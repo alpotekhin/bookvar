@@ -10,9 +10,12 @@ import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT/"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa.md"
+ENGLISH = ROOT/"en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03 BERT, RoBERTa, and DeBERTa.md"
 body = CHAPTER.read_text()
 blocks = re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60",body,re.S)
 assert len(blocks)==9
+python_fence = r"^\x60\x60\x60python[^\n]*\n[\s\S]*?^\x60\x60\x60$"
+assert re.findall(python_fence,body,re.M)==re.findall(python_fence,ENGLISH.read_text(),re.M)
 spaces=[]
 torch.set_num_threads(1)
 for i,block in enumerate(blocks,1):
@@ -37,6 +40,10 @@ with torch.no_grad():
     changed[0,8]=4
     right_changed=model(changed,*args[1:])
     assert (before[0][0,2]-right_changed[0][0,2]).abs().max()>1e-8
+    changed=args[0].clone()
+    changed[0,2]=4
+    left_changed=model(changed,*args[1:])
+    assert (before[0][0,6]-left_changed[0][0,6]).abs().max()>1e-8  # he reads across SEP
 assert model.encoder.layers[0].self_attn.in_proj_weight is not model.encoder.layers[1].self_attn.in_proj_weight
 assert model.word.weight.grad is not None
 assert model.encoder.layers[0].self_attn.in_proj_weight.grad.norm()>0
@@ -68,6 +75,14 @@ for x in ("start","end"):
 assert n["scores"][3,3]==5 and torch.isneginf(n["scores"][3,0])
 print("PASS constrained span choice, invalid independent argmax and both CE gradients")
 
+# Use the existing Paris span as the second window's best non-null result.
+null_scores = (6,3)
+best_span = max(2,n["scores"][n["left"],n["right"]].item())
+assert min(null_scores)-best_span == -2
+assert max(null_scores)-best_span == 1
+assert not min(null_scores)-best_span > 0 and max(null_scores)-best_span > 0
+print("PASS SQuAD multi-window null rule and wrong maximum negative control")
+
 n=next(ns for ns in spaces if "disentangled" in ns)
 fn=n["disentangled"]
 q,k,v,kr,qr=[n[x].clone().requires_grad_() for x in ("q","k","v","kr","qr")]
@@ -91,6 +106,20 @@ assert torch.autograd.gradcheck(lambda q,k,v,kr,qr:fn(q,k,v,kr,qr)[0],(q,k,v,kr,
 torch.testing.assert_close(weights.sum(-1),torch.ones(3,dtype=q.dtype))
 assert torch.count_nonzero(weights)==9
 print("PASS DeBERTa three terms, reversed relative index, normalized output and gradients/gradcheck")
+
+wrong_scores = []
+for j in range(len(k)):
+    same = max(0,min(3,1-j+2))
+    wrong_scores.append(q[1]@k[j] + q[1]@kr[same] + k[j]@qr[same])
+wrong_scores = torch.stack(wrong_scores)
+torch.testing.assert_close(wrong_scores,torch.tensor([6.,5.,10.],dtype=q.dtype))
+assert f"{weights[1,2].item():.4f}" == "0.6715"
+assert f"{(wrong_scores/6**.5).softmax(-1)[2].item():.4f}" == "0.7546"
+print("PASS wrong signed relative index changes the printed third key weight")
+
+assert 30_000*768 == 23_040_000
+assert 30_000*128 + 128*768 == 3_938_304
+assert 8192*31_000 == 253_952_000 and 256*1_000_000 == 256_000_000
 
 n=next(ns for ns in spaces if "attention_weights" in ns and "history" in ns)
 memory=n["memory"]

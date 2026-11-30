@@ -1,0 +1,269 @@
+{
+  "date": "2026-12-01",
+  "scope": "Thirty-first main-route chapter: bilingual full reading, prose and explanation revision of encoder-only, decoder-only, encoder–decoder, and the fixed prefix mask. Retain the common Russian-sentence example and original source diagrams.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна.md",
+      "before_sha256": "506410800209b6d39a9f1e3d005f84cea0d2721faf7c8aabff5d859fd61cc60f",
+      "after_sha256": "e23daf4bcbff18254bf3d9a1905f88b633aebc2dd7ec11b8d7b1d9d73e4b8b70",
+      "changes": [
+        {
+          "old": "Возьмём фразу `Кошка не стала есть корм`. В BERT можно заменить слово `есть` на `[MASK]` и искать его по словам слева и справа. Причинная языковая модель предсказывает то же слово по префиксу `Кошка не стала`: слова `корм` у неё во входе ещё нет. В переводчике русская фраза известна целиком. По ней и английскому префиксу `The cat did` декодер может предсказать `not`.\n\n",
+          "new": "В предложении `Кошка не стала есть корм` спрячем слово `есть`. BERT получит `[MASK]` на его месте и сможет прочитать `корм` справа. Для GPT это другая задача: дописать `есть` после `Кошка не стала`, ещё не зная, что за ним будет. При переводе исходная фраза известна целиком. По ней и по уже написанному `The cat did` декодер может предсказать `not`.\n\n"
+        },
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "*Полная, причинная и причинная с двунаправленным префиксом маски.\nУ авторов $y_1$ находится внизу: строки пронумерованы снизу вверх.\nВ распечатанном тензоре первая строка обычно сверху, поэтому внешний вид\nтреугольника будет отражён по вертикали. Условие причинности в обоих случаях\nодно: $j\\le i$.\nИсточник: Colin Raffel et al., [T5, рис. 3, §3.2.1](https://jmlr.org/papers/volume21/20-074/20-074.pdf#page=15),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\nРисунок и английская подпись сохранены без изменений.*\n\nПолная маска разрешает все связи внутри действительного входа.\nПричинная разрешает позиции $i$ читать только ключи $j\\le i$.\nВ prefix-LM первые $P$ позиций читают друг друга в обоих направлениях,\nа следующие позиции читают весь префикс и уже известную часть продолжения.\nПоследний вариант использует один стек; это не отдельный энкодер\nс дополнительным cross-attention.\n\nДля cross-attention матрица обычно прямоугольная:\n$T_{tgt}\\times T_{src}$. Каждая целевая строка может читать все действительные\nисходные ключи. Причинная маска ограничивает связи внутри перевода. На исходный\nтекст она не накладывается: энкодер получил его целиком. Исключение PAD-ключей добавляется к любой из этих масок\nи не заменяет её.\n\n",
+          "new": "*В ячейках тёмного цвета связь разрешена. Возьмём вторую снизу строку, $y_2$. Слева она читает все пять ключей; в средней матрице только $x_1$ и $x_2$; справа — $x_1$, $x_2$ и $x_3$, потому что все три входят в двунаправленный префикс.\nИсточник: Colin Raffel et al., [T5, рис. 3, §3.2.1](https://jmlr.org/papers/volume21/20-074/20-074.pdf#page=15),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\nРисунок и английская подпись сохранены без изменений.*\n\nНа рисунке $y_1$ внизу; в выводе кода первая строка будет сверху. Порядок\nрисования меняется, условие причинности $j\\le i$ — нет. В prefix-LM первые\n$P$ позиций читают друг друга, но не продолжение. В любой строке продолжения\nразрешены весь префикс и целевые ключи вплоть до собственной позиции. Все\nпозиции проходят через один стек.\n\nУ cross-attention другие оси: запросы из перевода, ключи из исходного\nтекста. Поэтому матрица может быть прямоугольной, $T_{tgt}\\times T_{src}$.\nКаждому запросу перевода доступны все действительные исходные позиции.\nТреугольник нужен только внутри перевода. К любой из этих масок добавляется\nзапрет читать ключи PAD.\n\n"
+        },
+        {
+          "old": "В этом небольшом примере выбраны две последние позиции, чтобы показать\nразные варианты замены, а не воспроизвести долю отбора. Одна заменена на `[MASK]`,\nдругая оставлена неизменной. В исходном BERT выбираются 15% WordPiece-позиций;\nсреди выбранных 80% заменяются на `[MASK]`, 10% — случайным токеном,\n10% сохраняются. Это доли **выбранных** позиций, не три доли всего текста.\nВыходной классификатор восстанавливает исходный токен во всех трёх случаях:\n\n",
+          "new": "Выберем две последние позиции: `есть` заменим на `[MASK]`, а `корм` оставим.\nТокен `[MASK]` меняет вход в одной строке; маска внимания остаётся полной.\nПоэтому эта строка может читать `корм`. В оригинальном BERT выбирают 15%\nWordPiece-позиций. Из выбранных 80% заменяют на `[MASK]`, 10% — случайным\nтокеном, 10% оставляют как есть. Во всех трёх случаях правильный ответ —\nисходный токен.\n\n"
+        },
+        {
+          "old": "Для `[MASK]` посреди фразы энкодер получает известный правый контекст.\nПри свободном продолжении правых слов ещё нет.\nКроме того, сумма MLM-потерь по выбранным позициям не является\nавторегрессионным разложением вероятности всей фразы.\n\nМожно многократно добавлять `[MASK]`, выбирать предсказанный токен\nи повторять вычисление. Такой алгоритм можно определить и выполнить,\nно он не превращает предобучение BERT в обучение продолжению префикса.\nИтеративное заполнение пропусков, порядок обновления позиций и обычная\nгенерация слева направо задают разные процедуры.\nПрепятствие связано с задачей обучения и доступным контекстом,\nа не с наличием слова decoder в имени класса.\n\n",
+          "new": "В примере BERT вероятность слова `есть` зависит от всей входной строки\n`Кошка не стала [MASK] корм`. Для прогноза при генерации доступен только\nпрефикс `Кошка не стала`. Вероятности из MLM нельзя подставить в\nразложение вероятности фразы слева направо: в условиях некоторых\nмножителей окажутся слова, которых ещё не было на том шаге генерации.\n\nС BERT можно построить другой алгоритм: добавлять `[MASK]`, заполнять пропуск\nи повторять. Такой алгоритм задаёт порядок подстановок, но сама цель MLM\nне учит модель продолжать текст слева направо.\n\n"
+        },
+        {
+          "old": "Эта голова может использовать, например, исходные позиции `не стала`\nпри вычислении состояния, по которому выбирается `not`.\nЭто иллюстрация возможного выравнивания, не утверждение о конкретной голове:\nреальные веса обучаются и не обязаны соответствовать переводу слово в слово.\n\nИзменение выбранного английского токена изменит запросы следующих шагов,\nно не сам выход энкодера. Поэтому исходную память можно вычислить один раз.\nТот же запрос на перевод можно подать причинной модели одним префиксом: `Кошка не стала есть корм <SEP> The cat did`. Теперь `did` читает русские и английские ключи в одном self-attention, с одним softmax на голову. В модели с двумя стеками веса над целевым префиксом и над исходной фразой считаются отдельно.\n\n",
+          "new": "Здесь $H_{\\mathrm{dec}}$ содержит состояния после self-attention, на входе\nв cross-attention. Слова `не стала` могут получить большой вес при прогнозе\n`not`, но из маски это не следует. Маска открывает доступ ко всей фразе;\nвеса зависят от полученных оценок. Следующий английский токен меняет запросы\nдекодера, а $H_{\\mathrm{src}}$ остаётся прежней: энкодер не получает перевод.\n\n<a id=\"architecture-one-or-two-softmaxes\"></a>\n\n### Один softmax или два\n\nТу же задачу можно подать GPT одним префиксом:\n`Кошка не стала есть корм <SEP> The cat did`. Запрос из строки `did` читает\nдевять ключей через одну голову self-attention. Разделитель `<SEP>` тоже\nзанимает позицию; он относится к четырём ключам вне исходной фразы.\n\nДля счёта положим все разрешённые оценки равными нулю. У энкодера–декодера\nкаждый из четырёх целевых ключей получает вес $1/4$ в self-attention.\nОтдельно в cross-attention каждый из пяти ключей исходного текста\nполучает $1/5$, сумма равна 1. В GPT все девять ключей делят одну\nнормировку. Вес каждого равен $1/9$, так что суммарный вес русской\nфразы равен $5/9$.\n\nПосле добавления `not` у нового запроса уже десять ключей в общем префиксе.\nЕсли для этого сравнения оставить все оценки нулевыми, доля исходного\nтекста снизится до $5/10$. В отдельном cross-attention при тех же нулевых\nоценках по-прежнему пять исходных ключей с весами по $1/5$.\nМожно увидеть разницу прямо на выходе головы: если исходные значения\nравны 1, а остальные 0, среднее в cross-attention равно 1, а в общем\nself-attention меняется с $5/9$ на $1/2$. Это выход одной игрушечной\nголовы, не вероятность слова `not`. У обученной модели при переходе к\nновому запросу меняются и сами оценки.\n\n"
+        },
+        {
+          "old": "### Откуда состояние did получает контекст",
+          "new": "### Два запроса из строки `did`"
+        },
+        {
+          "old": "В распространённой реализации T5 начальный токен декодера имеет ID PAD.\nВ примере это 0. Он всё равно является действительным началом префикса.\nМаска `decoder_ids != PAD` ошибочно закрыла бы ему доступ ко всем ключам\nпервой строки. Здесь действительные позиции определяются отдельно\nпо длине цели. Два добавленных `-100` — только заполнители меток;\nостаются семь обучаемых целей: шесть элементов авторской целевой строки и EOS.\n\nСдвиг и замена `-100` на PAD соответствуют\n[`_shift_right` в Transformers v4.57.1](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/t5/modeling_t5.py#L859-L885).\nЭто правило конкретной реализации, не общий закон для всех энкодер–декодеров.\n\n",
+          "new": "В реализации Transformers начальный токен декодера T5 имеет тот же ID,\nчто и PAD. В примере это 0. Первые три строки сдвига выглядят так:\nдекодер начинает с PAD, а затем получает предыдущий правильный токен.\n\n| Вход декодера | Цель |\n| --- | --- |\n| `PAD` (старт) | `<X>` |\n| `<X>` | `for` |\n| `for` | `inviting` |\n\nВ коде `<X>` записан как `<extra_id_0>`. У стартового запроса доступен один\nключ — его собственный. Условие `decoder_ids != PAD` закрыло бы и его:\nоно не различает старт и заполнение. В примере допустимые позиции\nопределяются по длине цели. Потеря считается по семи целям: шести\nэлементам строки с рисунка и EOS. Две метки `-100` добавлены для заполнения.\n\nСдвиг меток и подстановка PAD вместо `-100` соответствуют\n[`_shift_right` в Transformers v4.57.1](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/t5/modeling_t5.py#L859-L885).\nУ других энкодеров–декодеров стартовый токен может иметь свой ID.\n\n"
+        },
+        {
+          "old": "Если исходным строкам ошибочно разрешены все шесть ключей,\nих состояния после первого слоя равны $4.5,5.5,6.5$.\nВторой слой даст первой целевой строке $12.25$.\nЗамена последнего будущего значения с 6 на 66 увеличит её ещё на $7.5$.\nС правильной маской результат $11.125$ останется прежним.\n\n",
+          "new": "Если открыть исходным строкам все шесть ключей, после первого слоя\nполучится $4.5,5.5,6.5$ вместо $3,4,5$. Первая целевая строка на этом\nслое по-прежнему равна $6.5$: ей доступны те же четыре ключа. На втором\nслое она уже читает изменённый префикс и получает\n$6.5+(4.5+5.5+6.5+6.5)/4=12.25$.\n\nЗаменим последнее будущее значение с 6 на 66. На первом слое каждое\nиз трёх исходных состояний вырастет на $60/6=10$, а первая целевая\nстрока не изменится. Они встретятся на втором слое: эта целевая строка\nусредняет четыре значения, три из которых выросли на 10. Её прибавка\nравна $3\\cdot 10/4=7.5$. При правильной маске изменения нет ни на первом,\nни на втором слое, и результат остаётся $11.125$.\n\n"
+        },
+        {
+          "old": "Изменение исходного текста требует обновить и его память, и зависящие\nот неё кэши.",
+          "new": "Если заменить исходную фразу, нужно пересчитать её состояния и проекции\ncross-attention. Даже при том же переводе часть ключей и значений\nself-attention тоже устареет: верхние слои декодера строят их из состояний,\nв которые нижние слои уже добавили информацию об источнике."
+        },
+        {
+          "old": "третьей — $(1,1)$, последней",
+          "new": "третья — $(1,1)$, последняя"
+        },
+        {
+          "old": "| Свойство | Encoder-only | Decoder-only | Encoder–Decoder |\n|---|---|---|---|\n| исходный текст | весь известный вход | часть общего префикса | отдельный вход энкодера |\n| self-attention | обычно двунаправленное | обычно причинное | полное в энкодере, причинное в декодере |\n| отдельное cross-attention к памяти | нет в обычном BERT | нет в обычном GPT | есть |\n| выход | состояния и выбранная выходная голова | состояния и словарная голова | состояния декодера и словарная голова |\n| примеры задач предобучения | MLM, контрастивное обучение | NTP | восстановление фрагментов |\n| типичные исходные модели | BERT | GPT | T5, BART |\n\nPrefix-LM уточняет второй столбец: в одном стеке известная входная часть\nможет быть двунаправленной. Разделение по числу стеков и разделение\nпо attention-маске поэтому нужно указывать вместе.\n\n",
+          "new": "| Архитектура | Стек, выход и пример цели |\n| --- | --- |\n| Encoder-only (BERT) | Один стек читает весь вход в обоих направлениях. Из его состояний получают метку, границы ответа или вектор, в зависимости от выходного слоя. Примеры обучения: MLM и контрастивное обучение. |\n| Decoder-only (GPT) | Вход и ответ идут через один причинный стек. Проекция состояний на словарь даёт логиты следующего токена; NTP обучает эти прогнозы. |\n| Encoder–decoder (T5, BART) | Энкодер двунаправленно читает отдельный источник. Причинный декодер обращается к нему через cross-attention и выдаёт логиты по словарю. Пример цели T5: восстановление фрагментов. |\n\nВ prefix-LM известный вход тоже двунаправлен, хотя он проходит через тот\nже стек, что и ответ. Поэтому по числу стеков нельзя восстановить маску.\n\n"
+        },
+        {
+          "old": "Задача сначала задаёт требуемый выход и доступный контекст.\nНазвание семейства само по себе не выбирает модель и не оценивает её качество.\n\n",
+          "new": "В задаче извлечения ответа нужно вернуть две позиции во входном тексте.\nПри переводе результатом будет новая последовательность. В первом случае\nдостаточно проекций двух граничных оценок над состояниями токенов, во\nвтором требуется распределение следующего токена на каждом шаге.\n\n"
+        },
+        {
+          "old": "Полный доступ к контексту разрешает зависимости, но не доказывает,\nчто сеть использует их содержательно. Равенство причинных состояний\nпри изменении будущих токенов проверяет запрет связей; различие состояний\nдвунаправленной модели само по себе не проверяет понимание смысла.\n\nОтсутствие cross-attention не мешает декодеру отвечать по документу:\nдокумент может находиться в общем префиксе. И наличие cross-attention\nне гарантирует, что модель верно использует источник.\nДля этого проверяют обучение и результаты на соответствующих задачах.\n\nMLM, NTP и восстановление фрагментов задают разные наборы условных\nпредсказаний. Ни один из них не является определением «понимания».\nТа же архитектура может участвовать в классификации, поиске и генерации\nпосле соответствующего обучения и выбора выходного слоя.\n\n",
+          "new": "Если замена правого контекста изменила состояние токена, информация справа\nдошла до этой позиции. Такой опыт проверяет работу маски. Чтобы проверить,\nнапример, различает ли модель два значения слова `bank`, нужно измерить\nотдельный результат: выбирает ли она правильное значение в обоих контекстах.\nПо одному изменившемуся вектору это определить нельзя.\n\n"
+        },
+        {
+          "old": "строка не изменится. Они встретятся на втором слое: эта целевая строка\nусредняет четыре значения, три из которых выросли на 10.",
+          "new": "строка не изменится. На втором слое целевая строка усредняет четыре\nзначения, три из которых выросли на 10."
+        },
+        {
+          "old": "Для опыта с готовыми англоязычными моделями подходят две фразы:",
+          "new": "В этих фразах левый контекст слова `bank` один и тот же:"
+        },
+        {
+          "old": "Левый префикс и токен `bank` одинаковы, меняется только правое продолжение.\nНужно проверить совпадение subword-позиций, отключить dropout и сопоставить\nодин слой и одну позицию.",
+          "new": "При одинаковой токенизации префикса и отключённом dropout можно сравнить\nсостояния `bank` в одном и том же слое."
+        },
+        {
+          "old": "Код вычисляет именно эту потерю для заданных вероятностей.\nОн не обучает BERT; таблица логитов нужна для проверки отбора целей\nи производных.",
+          "new": "В коде задана таблица логитов. На ней можно вычислить обе потери\nи проверить, в каких строках выходные логиты получают градиент."
+        },
+        {
+          "old": "По ней и по уже написанному",
+          "new": "По ней и уже написанному"
+        },
+        {
+          "old": "У стартового запроса доступен один\nключ — его собственный.",
+          "new": "Стартовому запросу доступен только собственный ключ."
+        },
+        {
+          "old": "и сложения с входом получается $(0.330238,2.339523,0)$.\nLayerNorm",
+          "new": "и сложения с входом получается $(0.330238,2.339523,0)$.\nДальше считаем без округления промежуточных значений. LayerNorm"
+        },
+        {
+          "old": "и генерировали его краткое содержание. Эти способы переноса разобраны в соответствующих\nглавах GPT.",
+          "new": "и генерировали его краткое содержание. Этот опыт описан в\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык|главе о GPT-2]]."
+        },
+        {
+          "old": "Токен `[MASK]` меняет вход в одной строке; маска внимания остаётся полной.\nПоэтому эта строка может читать `корм`.",
+          "new": "Токен `[MASK]` меняет вход в одной строке. Маска внимания остаётся полной,\nпоэтому запрос из этой строки может читать `корм`."
+        },
+        {
+          "old": "### Два запроса из строки `did`",
+          "new": "<a id=\"откуда-состояние-did-получает-контекст\"></a>\n\n### Два запроса из строки `did`"
+        },
+        {
+          "old": "| Требуемый результат | Вычисление | Откуда берётся обучение |\n|---|---|---|\n| метка всего текста | выходной слой над свёрткой состояний или CLS | размеченные тексты |\n| метки позиций или границы ответа | проекции отдельных строк | разметка токенов или фрагментов |\n| вектор для поиска | независимое кодирование и pooling | пары, ранжирование или другая задача близости |\n| оценка пары | совместное кодирование двух текстов | размеченные пары |\n| продолжение текста | причинные состояния и словарные логиты | следующие токены |\n| текстовый ответ на известный источник | условное авторегрессионное распределение | пары источник–ответ или восстановление фрагментов |\n\n",
+          "new": "| Результат | Как его получают и на чём учатся |\n| --- | --- |\n| Метка текста | Классификатор читает CLS или свёртку состояний. Нужны размеченные тексты. |\n| Метки токенов или границы ответа | Проекции читают отдельные строки. Нужна разметка токенов или фрагментов. |\n| Вектор для поиска | Тексты кодируют отдельно и сворачивают состояния в векторы. Обучение использует пары, ранжирование или другую задачу близости. |\n| Оценка пары | Два текста кодируют вместе. Нужны размеченные пары. |\n| Продолжение текста | Из причинных состояний получают логиты словаря. Цели — следующие токены. |\n| Ответ на известный источник | Декодер предсказывает следующий токен с учётом источника. Примеры обучения: пары источник–ответ и восстановление фрагментов. |\n\n"
+        },
+        {
+          "old": "Исходная длина и длина перевода независимы.",
+          "new": "Число исходных и целевых позиций может различаться."
+        },
+        {
+          "old": "Для фразы из пяти токенов в первый вход добавим BOS,\nа в цели — EOS.",
+          "new": "Перед пятью токенами фразы поставим BOS. Цели сдвинем на один токен\nвперёд, после последнего токена добавим EOS."
+        },
+        {
+          "old": "Это выход одной игрушечной\nголовы, не вероятность слова `not`.",
+          "new": "В этом расчёте мы получили выход головы, не вероятность слова `not`."
+        },
+        {
+          "old": "Последнее слово причинной модели таким свойством уже не обладает:\nизменённое продолжение входит в его префикс.",
+          "new": "Состояния на последней позиции могут различаться: её запрос читает\nи изменившееся продолжение."
+        },
+        {
+          "old": "Перед пятью токенами фразы поставим BOS. Цели сдвинем на один токен\nвперёд, после последнего токена добавим EOS.",
+          "new": "Перед пятью токенами фразы поставим BOS. Цель для каждой позиции —\nследующий токен, после последнего — EOS."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/01 Three architectural patterns.md",
+      "before_sha256": "27e6d28e4a73ace91d4bd0e268c9d0771ccec1eb00239e0b24a169255c66ef65",
+      "after_sha256": "ae290ee02f7ca964059c0319b652f6465c64268e764afe6f62bc78c4cf065582",
+      "changes": [
+        {
+          "old": "Take the Russian sentence `Кошка не стала есть корм` (“The cat did not eat the food”). BERT can fill in `есть` (“eat”) when given words on either side of `[MASK]`. A causal language model can predict the same word after `Кошка не стала`, before it has seen `корм` (“food”). In translation, the whole Russian sentence is available. The decoder can predict `not` from it and the English prefix `The cat did`.\n\n",
+          "new": "Hide `есть` (“eat”) in `Кошка не стала есть корм` (“The cat did not eat the food”). BERT receives `[MASK]` in its place and can read `корм` (“food”) on the right. GPT has a different task: continue `Кошка не стала` by predicting `есть` without seeing what follows. In translation, the full Russian sentence is already known. Given that sentence and the English prefix `The cat did`, a decoder can predict `not`.\n\n"
+        },
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "*Full, causal, and causal-with-bidirectional-prefix masks. The authors\nplace $y_1$ at the bottom: rows are numbered bottom to top. A printed\ntensor usually places its first row at the top, so the triangle appears\nvertically reflected. Causality has the same condition in either view:\n$j\\le i$.\nSource: Colin Raffel et al., [T5, Figure 3, §3.2.1](https://jmlr.org/papers/volume21/20-074/20-074.pdf#page=15),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\nThe figure and its English caption are unchanged.*\n\nA full mask allows all connections within the real input. A causal mask\nlets position $i$ read only keys $j\\le i$. In a prefix LM, the first $P$\npositions read one another in both directions; subsequent positions read\nthe entire prefix and the known part of the continuation. This last\nvariant uses one stack, not a separate encoder with added cross-attention.\n\nCross-attention usually has a rectangular matrix:\n$T_{tgt}\\times T_{src}$. Every target row may read all real source keys.\nThe causal mask restricts links within the target. It does not mask\nsource words by their position, because the entire source is already known. PAD-key exclusion is added to any of these masks; it does\nnot replace the visibility rule.\n\n",
+          "new": "*A dark cell allows a connection. Take $y_2$, the second row from the bottom. On the left it reads all five keys; in the middle it reads only $x_1$ and $x_2$; on the right it reads $x_1$, $x_2$, and $x_3$ because all three are in the bidirectional prefix.\nSource: Colin Raffel et al., [T5, Figure 3, §3.2.1](https://jmlr.org/papers/volume21/20-074/20-074.pdf#page=15),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\nThe figure and its English caption are unchanged.*\n\nThe figure places $y_1$ at the bottom, whereas a printed tensor puts the\nfirst row at the top. In either orientation, the causal rule is $j\\le i$.\nIn a prefix LM, the first $P$ positions can read each other but cannot\nread the continuation. A row in the continuation can read the entire\nprefix and target keys through its own position. All positions share\none stack.\n\nCross-attention has different axes: queries from the translation, keys\nfrom the source. Its matrix can be rectangular, $T_{tgt}\\times T_{src}$.\nEvery target query can read all valid source positions. Only target\nself-attention needs the causal triangle. PAD keys can be excluded\nin any of these masks.\n\n"
+        },
+        {
+          "old": "This small example selects the last two positions to demonstrate different\nreplacement cases, not the actual selection rate. One becomes `[MASK]`;\nthe other stays unchanged. Original BERT selects 15% of WordPiece\npositions. Of those selected positions, 80% become `[MASK]`, 10% become\na random token, and 10% remain unchanged. These are proportions of the\n**selected** set, not three proportions of the entire text. The vocabulary\nclassifier reconstructs the original token in all three cases:\n\n",
+          "new": "Select the last two positions: replace `есть` with `[MASK]` and leave `корм`\nunchanged. The `[MASK]` token changes one input row; the attention mask\nstays fully visible. That row can still read `корм`. Original BERT selects\n15% of WordPiece positions. Of those selected positions, 80% become\n`[MASK]`, 10% become a random token, and 10% stay as they are. In all three\ncases the target is the original token.\n\n"
+        },
+        {
+          "old": "For a `[MASK]` inside a sentence, the encoder receives known right\ncontext. In free continuation, those words do not exist yet. Moreover,\nsummed MLM losses over selected positions are not an autoregressive\nfactorization of the whole sentence's probability.\n\nOne can repeatedly append `[MASK]`, choose a predicted token, and\nrecompute. That algorithm can be defined and run, but it does not turn\nBERT's pre-training into prefix-continuation training. Iterative\ninfilling, the order of position updates, and ordinary left-to-right\ngeneration define different procedures. The difficulty concerns\ntraining objective and available context, not whether a class name\ncontains “decoder.”\n\n",
+          "new": "In the BERT example, the probability of `есть` depends on the whole\ninput `Кошка не стала [MASK] корм`. At generation time, its next-token\nprobability would have to depend only on `Кошка не стала`. The MLM\nprobabilities cannot replace the factors in a left-to-right likelihood:\nthey can condition on tokens that were unavailable at the corresponding\nstep of generation.\n\nOne could devise a different algorithm for BERT: append `[MASK]`, fill\nthe blank, and repeat. That procedure specifies an order for filling\nblanks, but the MLM objective itself does not train left-to-right\ncontinuation.\n\n"
+        },
+        {
+          "old": "For example, this head may use source positions `не стала` while computing\nthe state used to choose `not`. This illustrates a possible alignment,\nnot a claim about a particular head: actual weights are learned and need\nnot follow word-for-word translation.\n\nChanging a chosen English token changes future queries, but not the\nencoder output, so source memory can be computed once. The same translation can be requested from a causal model with one prefix: `Кошка не стала есть корм <SEP> The cat did`. Now `did` reads Russian and English keys in the same self-attention operation, with one softmax per head. In the two-stack model, target-prefix and source attention are normalized separately.\n\n",
+          "new": "Here $H_{\\mathrm{dec}}$ contains the states that enter cross-attention\nafter target self-attention. The source tokens `не стала` may receive\nhigh weights when predicting `not`, but the mask only makes the entire\nsource available; it does not prescribe the weights. The next English\ntoken changes the decoder's queries and leaves $H_{\\mathrm{src}}$ intact\nbecause the encoder does not receive the translation.\n\n<a id=\"architecture-one-or-two-softmaxes\"></a>\n\n### One softmax or two\n\nA GPT-style model can receive the same task as one prefix:\n`Кошка не стала есть корм <SEP> The cat did`. The query at `did` reads\nnine keys through one self-attention head. The separator `<SEP>` takes\nup a position too; it is one of the four keys outside the source phrase.\n\nSet all allowed scores to zero for the calculation. In an encoder–decoder,\neach of the four target keys gets weight $1/4$ in self-attention.\nCross-attention normalizes separately: each of the five source keys\ngets $1/5$, and their weights sum to 1. In GPT the nine keys share one\nnormalization. Each gets $1/9$, so the Russian phrase has a total weight\nof $5/9$.\n\nAfter appending `not`, the new query in the joint prefix has ten keys.\nIf all scores remain zero for this comparison, the source share falls\nto $5/10$. Separate cross-attention still has five source keys with\nweights of $1/5$ each. The difference is visible in the head output:\nif the source values are all 1 and the other values are 0, the\ncross-attention average is 1, while the joint self-attention average\nchanges from $5/9$ to $1/2$. This is a toy head output, not the\nprobability of `not`. In a trained model the scores themselves also\nchange when the query changes.\n\n"
+        },
+        {
+          "old": "### Where the did state gets its context",
+          "new": "### Two queries from the `did` row"
+        },
+        {
+          "old": "A common T5 implementation uses the PAD ID as the decoder's start token.\nHere it is 0. It is nevertheless a real prefix start. A mask based on\n`decoder_ids != PAD` would incorrectly block every key in the first\nrow. Real positions are instead determined separately from target length.\nThe two added `-100` values are label padding only; seven supervised\ntargets remain: the six elements in the authors' target sequence plus EOS.\n\nShifting and replacement of `-100` with PAD follow\n[`_shift_right` in Transformers v4.57.1](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/t5/modeling_t5.py#L859-L885).\nThis is a rule of that implementation, not a universal encoder–decoder rule.\n\n",
+          "new": "In the Transformers implementation of T5, the decoder start token uses\nthe PAD ID. Here it is 0. For the first three rows of the shifted\nsequence, the decoder starts at PAD and then receives the previous\nreference token.\n\n| Decoder input | Target |\n| --- | --- |\n| `PAD` (start) | `<X>` |\n| `<X>` | `for` |\n| `for` | `inviting` |\n\nIn the code, `<X>` is `<extra_id_0>`. The first query has one available\nkey, its own. A mask based on `decoder_ids != PAD` would exclude it too:\nthe test cannot distinguish start from padding. The example uses the\ntarget length to find valid positions. Seven targets contribute to the\nloss: the six tokens shown in the figure and EOS. The two `-100` labels\nare padding.\n\nThe shift and the replacement of `-100` with PAD follow\n[`_shift_right` in Transformers v4.57.1](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/t5/modeling_t5.py#L859-L885).\nOther encoder–decoders can use a separate start token ID.\n\n"
+        },
+        {
+          "old": "If source rows are incorrectly allowed all six keys, their first-layer\nstates are $4.5,5.5,6.5$. The second layer gives the first target row\n$12.25$. Changing the last future value from 6 to 66 increases it by\nanother $7.5$. With the correct mask, the result stays $11.125$.\n\n",
+          "new": "If the source rows can read all six keys, their first-layer states\nbecome $4.5,5.5,6.5$ instead of $3,4,5$. At this layer the first\ntarget row stays at $6.5$ because it still reads the same four keys.\nAt layer two it reads the changed prefix and gets\n$6.5+(4.5+5.5+6.5+6.5)/4=12.25$.\n\nNow change the final future value from 6 to 66. At layer one, each of\nthe three source states increases by $60/6=10$, while the first target\nrow stays unchanged. At layer two that row averages four values, three\nof which increased by 10. Its result therefore rises by $3\\cdot 10/4=7.5$.\nWith the correct mask, neither layer can pass on the change, and the\nresult remains $11.125$.\n\n"
+        },
+        {
+          "old": "Changing the source requires updating both its memory and dependent caches.",
+          "new": "Changing the source invalidates the encoder states and cross-attention\nprojections. Even if the target prefix stays the same, some self-attention\nkeys and values are stale too: upper decoder layers compute them from\nstates that lower layers have already conditioned on the old source."
+        },
+        {
+          "old": "| Property | Encoder-only | Decoder-only | Encoder–decoder |\n|---|---|---|---|\n| source text | entire known input | part of a shared prefix | separate encoder input |\n| self-attention | usually bidirectional | usually causal | full in encoder, causal in decoder |\n| separate cross-attention to memory | absent in ordinary BERT | absent in ordinary GPT | present |\n| output | states and a chosen output head | states and vocabulary head | decoder states and vocabulary head |\n| pre-training examples | MLM, contrastive learning | NTP | span reconstruction |\n| original model examples | BERT | GPT | T5, BART |\n\nPrefix LMs qualify the second column: known input may be bidirectional\nwithin one stack. Stack count and attention-mask type should therefore\nboth be specified.\n\n",
+          "new": "| Architecture | Stack, output, and example objective |\n| --- | --- |\n| Encoder-only (BERT) | One stack reads the full input in both directions. An output head turns its states into a label, span boundaries, or a vector. Examples of training objectives include MLM and contrastive learning. |\n| Decoder-only (GPT) | Input and answer pass through one causal stack. A vocabulary projection produces next-token logits, which NTP trains. |\n| Encoder–decoder (T5, BART) | The encoder reads the separate source in both directions. A causal decoder reads that memory through cross-attention and produces vocabulary logits. T5's objective, for example, reconstructs spans. |\n\nA prefix LM also reads the known input in both directions, despite\nusing the same stack for input and answer. Stack count alone does\nnot tell you the mask.\n\n"
+        },
+        {
+          "old": "A task first specifies the required output and available context.\nA family name alone neither selects a model nor evaluates its quality.\n\n",
+          "new": "Extractive question answering returns two positions in an input.\nTranslation produces a new sequence. The first task can use two score\nprojections over the input states; the second needs a next-token\ndistribution at every step.\n\n"
+        },
+        {
+          "old": "Full context access permits dependencies but does not prove that the\nnetwork uses them meaningfully. Equality of causal states after future\ntokens change checks a forbidden connection; differing bidirectional\nstates do not by themselves demonstrate semantic understanding.\n\nA decoder does not need cross-attention to answer questions about a\ndocument: the document can occupy its shared prefix. Conversely,\ncross-attention does not guarantee correct use of a source. Training\nand results on relevant tasks must be evaluated.\n\nMLM, NTP, and span reconstruction specify different sets of conditional\npredictions. None defines “understanding.” The same architecture can\nparticipate in classification, retrieval, and generation with appropriate\ntraining and an appropriate output head.\n\n",
+          "new": "If replacing the right context changes a token state, information\nfrom the right reached that position. This experiment tests the mask.\nTo find out whether the model distinguishes two senses of `bank`, test\nwhether it picks the right sense in each context. A changed vector\ndoes not answer that question.\n\n"
+        },
+        {
+          "old": "Two sentences suitable for a pretrained English-model experiment are:",
+          "new": "These sentences have the same left context for `bank`:"
+        },
+        {
+          "old": "The left prefix and token `bank` match; only the right continuation\nchanges. Check subword alignment, disable dropout, and compare the same\nlayer and position.",
+          "new": "If tokenization of the prefix matches and dropout is disabled, compare\nthe `bank` states at the same layer and position."
+        },
+        {
+          "old": "The following code computes this loss for the specified probabilities.\nIt does not train BERT; the logit table checks target selection and derivatives.",
+          "new": "The code supplies a table of logits. It computes both losses and\nchecks which rows of output logits receive a gradient."
+        },
+        {
+          "old": "Adding the input gives $(0.330238,2.339523,0)$. The mean",
+          "new": "Adding the input gives $(0.330238,2.339523,0)$. Keeping full precision in the arithmetic, the mean"
+        },
+        {
+          "old": "document and generates a summary. The GPT chapters examine these transfer methods.",
+          "new": "document and generates a summary. The\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык|GPT-2 chapter]]\ndescribes that experiment."
+        },
+        {
+          "old": "The `[MASK]` token changes one input row; the attention mask\nstays fully visible. That row can still read `корм`.",
+          "new": "The `[MASK]` token changes one input row. The attention mask still allows\nthe query from that row to read `корм`."
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-21\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "### Two queries from the `did` row",
+          "new": "<a id=\"where-the-did-state-gets-its-context\"></a>\n\n### Two queries from the `did` row"
+        },
+        {
+          "old": "canonical_revision: \"506410800209b6d39a9f1e3d005f84cea0d2721faf7c8aabff5d859fd61cc60f\"",
+          "new": "canonical_revision: \"65d1f0e19fa2c941a8f2b683b3c9faf98447f94a7de46feb6e5ceb9e1d1f0768\""
+        },
+        {
+          "old": "| Required output | Computation | Training signal |\n|---|---|---|\n| whole-text label | output layer over pooled states or CLS | labeled texts |\n| position labels or answer boundaries | projections of individual rows | token or span annotations |\n| retrieval vector | independent encoding and pooling | pairs, ranking, or another similarity objective |\n| pair score | joint encoding of two texts | labeled pairs |\n| text continuation | causal states and vocabulary logits | next tokens |\n| textual answer to a known source | conditional autoregressive distribution | source–answer pairs or span reconstruction |\n\n",
+          "new": "| Output | How it is computed and trained |\n| --- | --- |\n| Text label | A classifier reads CLS or pooled states. It trains on labeled texts. |\n| Token labels or answer boundaries | Projections read individual rows. Training uses token or span annotations. |\n| Retrieval vector | Texts are encoded independently and pooled into vectors. Training uses pairs, ranking, or another similarity objective. |\n| Pair score | Two texts are encoded together. Training uses labeled pairs. |\n| Text continuation | A vocabulary head reads causal states. The targets are the next tokens. |\n| Answer given a source | The decoder predicts the next token conditioned on the source. Training examples include source–answer pairs and span reconstruction. |\n\n"
+        },
+        {
+          "old": "Source and translation\nlengths are independent.",
+          "new": "The source and target can have\ndifferent lengths."
+        },
+        {
+          "old": "For a five-token phrase, add BOS to the first input and EOS to the\ntargets.",
+          "new": "Put BOS before the five tokens. Shift the targets one token forward\nand place EOS after the last token."
+        },
+        {
+          "old": "Keeping full precision in the arithmetic, the mean is $0.889921$ and the variance is $1.068850$.",
+          "new": "Using the unrounded coordinates gives a mean of $0.889921$ and a variance of $1.068850$."
+        },
+        {
+          "old": "The\ncausal model's last word does not have this invariance: the changed\ncontinuation lies in its prefix.",
+          "new": "At the final position, the causal model can read the changed\ncontinuation, so its state may differ."
+        },
+        {
+          "old": "Put BOS before the five tokens. Shift the targets one token forward\nand place EOS after the last token.",
+          "new": "Put BOS before the five tokens. The target at each position is the\ntoken that follows it, with EOS after the last token."
+        },
+        {
+          "old": "canonical_revision: \"65d1f0e19fa2c941a8f2b683b3c9faf98447f94a7de46feb6e5ceb9e1d1f0768\"",
+          "new": "canonical_revision: \"e23daf4bcbff18254bf3d9a1905f88b633aebc2dd7ec11b8d7b1d9d73e4b8b70\""
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Devlin et al., BERT §§3–3.2 and Figure 4: distinguish the selected MLM positions and their original labels from attention visibility, NSP, and the four downstream heads in the figure.",
+      "Jay Alammar, The Illustrated BERT, Masked Language Model: the original figure illustrates the vocabulary classifier at a selected position, using words instead of WordPiece positions.",
+      "Raffel et al., T5 §§2.1, 2.4, 3.1.4, 3.2.1, 3.3.4 and Figures 1–4: text labels, four illustrative tasks, sentinel corruption and decoder target, mask rows read bottom-up, separate versus shared stacks, independent corruption versus sampling spans. The English figure captions are unchanged.",
+      "Radford et al., GPT-1 §3.1 and original train.py block: check post-norm and vocabulary projection with shared embeddings, while using the toy scores from the preceding Bookvar chapter.",
+      "Dong et al., UniLM v3 §§2.1–2.4 and the pinned UniLM v1 loader: four pre-training modes, cloze objectives, bidirectional source with causal target, and padding.",
+      "Transformers v4.57.1 T5Attention and _shift_right at pinned revision 8cb5963c: distinct self and cross cache and the PAD-ID decoder start. The toy loss masks PAD targets by positions rather than comparing decoder IDs."
+    ],
+    "worked_example": "In the shared translation example, the query at did has four target keys and five separate source keys. Zero scores give weights 1/4 and 1/5 under separate normalization. With one causal stream, the source share is 5/9, or 5/10 once not is appended. Source values 1 and other values 0 make these shares the actual joint head outputs; separate cross-attention returns 1 for both lengths. BERT's two selected labels contribute 1.832581 total loss, the unrounded cat head gives vocabulary probability 0.083421 for sleeps, and T5 maps the first three decoder inputs PAD, <X>, for to <X>, for, inviting. In the prefix-leak example, increasing the future token by 60 raises each of three source rows by 10 and the first target row by 0 after one layer; after two layers the first target row increases by 7.5. The correct mask prevents both effects.",
+    "preserved": "Four standalone Python blocks are byte-identical to both previous editions. All original images, attributions, display formulas, math in the original worked examples and explicit anchors remain; the two rendered legacy anchors for the translation-step heading are kept as well. Former code checks by array index now locate examples by defined symbols. No new standalone exercises or synthetic figures.",
+    "verification": "Full reread in both languages and separate prose and explanation passes. PyTorch 2.14.1 executed the four byte-identical RU/EN programs, checked the pinned T5 and UniLM code, Figure 3 mask row, the source/target weights, unrounded vocabulary arithmetic, multilayer cache checks and the layer-by-layer leakage. Four T5 figures and one BERT figure matched the pinned PDF crops pixel-for-pixel; Alammar's original PNG matched byte-for-byte. The final site build produced 2137 pages with no broken internal links; 896 publication and 398 rendered-output tests passed. Chrome checked both locales at 390 and 1440 px, with six original figures, six display formulas, five tables with no overflow, a working 3× original-mask viewer and its source link, and navigation from the complete Transformer through to the BERT family. Both English and Russian were rendered from their own text."
+  }
+}

@@ -14,9 +14,14 @@ const anchors = ['whole-word-masking','spanbert-boundary-objective',
 const normalize = (s: string) => s.replace(/\s+/g,' ').trim();
 
 describe('source-faithful grouped masking and sentence-order additions', () => {
-  it('keeps one unchanged English explanation in both existing chapters', () => {
-    const fragment = (body: string) => body.slice(body.indexOf('<a id="whole-word-masking">'),
-      body.indexOf('\n## DeBERTa:',body.indexOf('<a id="whole-word-masking">')));
+  it('keeps the same original-language chapter fragment in both editions', () => {
+    const fragment = (body: string) => {
+      const start = body.indexOf('<a id="whole-word-masking">');
+      const end = body.indexOf('\n</details>\n\n<details id="bert-rtd-variants">',start);
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(end).toBeGreaterThan(start);
+      return body.slice(start,end);
+    };
     expect(fragment(read(ru))).toBe(fragment(read(en)));
     expect(fragment(read(ru)).length).toBeGreaterThan(15000);
     for (const p of [ru,en]) {

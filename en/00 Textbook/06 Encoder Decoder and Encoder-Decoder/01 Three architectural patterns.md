@@ -4,10 +4,10 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "506410800209b6d39a9f1e3d005f84cea0d2721faf7c8aabff5d859fd61cc60f"
-translation_reviewed: "2026-11-21"
+canonical_revision: "e23daf4bcbff18254bf3d9a1905f88b633aebc2dd7ec11b8d7b1d9d73e4b8b70"
+translation_reviewed: "2026-12-01"
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна.md"
-last_updated: 2026-11-21
+last_updated: 2026-12-01
 primary_sources:
   - https://aclanthology.org/N19-1423/
   - https://jmlr.org/papers/v21/20-074.html
@@ -21,7 +21,7 @@ next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decod
 
 <a id="one-example-for-the-whole-chapter"></a>
 
-Take the Russian sentence `Кошка не стала есть корм` (“The cat did not eat the food”). BERT can fill in `есть` (“eat”) when given words on either side of `[MASK]`. A causal language model can predict the same word after `Кошка не стала`, before it has seen `корм` (“food”). In translation, the whole Russian sentence is available. The decoder can predict `not` from it and the English prefix `The cat did`.
+Hide `есть` (“eat”) in `Кошка не стала есть корм` (“The cat did not eat the food”). BERT receives `[MASK]` in its place and can read `корм` (“food”) on the right. GPT has a different task: continue `Кошка не стала` by predicting `есть` without seeing what follows. In translation, the full Russian sentence is already known. Given that sentence and the English prefix `The cat did`, a decoder can predict `not`.
 
 | Where the prediction is made | Tokens it can read |
 | --- | --- |
@@ -57,26 +57,23 @@ as an error.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/architecture-patterns-2026-10-21/t5-figure3.png|Three T5 attention masks: full, causal, and causal with a bidirectional prefix]]
 
-*Full, causal, and causal-with-bidirectional-prefix masks. The authors
-place $y_1$ at the bottom: rows are numbered bottom to top. A printed
-tensor usually places its first row at the top, so the triangle appears
-vertically reflected. Causality has the same condition in either view:
-$j\le i$.
+*A dark cell allows a connection. Take $y_2$, the second row from the bottom. On the left it reads all five keys; in the middle it reads only $x_1$ and $x_2$; on the right it reads $x_1$, $x_2$, and $x_3$ because all three are in the bidirectional prefix.
 Source: Colin Raffel et al., [T5, Figure 3, §3.2.1](https://jmlr.org/papers/volume21/20-074/20-074.pdf#page=15),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 The figure and its English caption are unchanged.*
 
-A full mask allows all connections within the real input. A causal mask
-lets position $i$ read only keys $j\le i$. In a prefix LM, the first $P$
-positions read one another in both directions; subsequent positions read
-the entire prefix and the known part of the continuation. This last
-variant uses one stack, not a separate encoder with added cross-attention.
+The figure places $y_1$ at the bottom, whereas a printed tensor puts the
+first row at the top. In either orientation, the causal rule is $j\le i$.
+In a prefix LM, the first $P$ positions can read each other but cannot
+read the continuation. A row in the continuation can read the entire
+prefix and target keys through its own position. All positions share
+one stack.
 
-Cross-attention usually has a rectangular matrix:
-$T_{tgt}\times T_{src}$. Every target row may read all real source keys.
-The causal mask restricts links within the target. It does not mask
-source words by their position, because the entire source is already known. PAD-key exclusion is added to any of these masks; it does
-not replace the visibility rule.
+Cross-attention has different axes: queries from the translation, keys
+from the source. Its matrix can be rectangular, $T_{tgt}\times T_{src}$.
+Every target query can read all valid source positions. Only target
+self-attention needs the causal triangle. PAD keys can be excluded
+in any of these masks.
 
 <a id="encoder-only-build-a-contextual-representation"></a>
 
@@ -100,13 +97,12 @@ input:    Кошка не стала [MASK] корм
 targets:                есть   корм
 ```
 
-This small example selects the last two positions to demonstrate different
-replacement cases, not the actual selection rate. One becomes `[MASK]`;
-the other stays unchanged. Original BERT selects 15% of WordPiece
-positions. Of those selected positions, 80% become `[MASK]`, 10% become
-a random token, and 10% remain unchanged. These are proportions of the
-**selected** set, not three proportions of the entire text. The vocabulary
-classifier reconstructs the original token in all three cases:
+Select the last two positions: replace `есть` with `[MASK]` and leave `корм`
+unchanged. The `[MASK]` token changes one input row. The attention mask still allows
+the query from that row to read `корм`. Original BERT selects
+15% of WordPiece positions. Of those selected positions, 80% become
+`[MASK]`, 10% become a random token, and 10% stay as they are. In all three
+cases the target is the original token.
 
 $$
 \mathcal L_{\mathrm{MLM}}
@@ -128,8 +124,8 @@ tokenization. The target is the original token, not its random replacement;
 Source: Jay Alammar, [The Illustrated BERT, Masked Language Model](https://jalammar.github.io/illustrated-bert/#masked-language-model),
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).*
 
-The following code computes this loss for the specified probabilities.
-It does not train BERT; the logit table checks target selection and derivatives.
+The code supplies a table of logits. It computes both losses and
+checks which rows of output logits receive a gradient.
 
 <details>
 <summary>Code: MLM loss and shifted language-model targets</summary>
@@ -225,18 +221,17 @@ follows simply from the name BERT.
 
 ### Why MLM does not give a continuation probability
 
-For a `[MASK]` inside a sentence, the encoder receives known right
-context. In free continuation, those words do not exist yet. Moreover,
-summed MLM losses over selected positions are not an autoregressive
-factorization of the whole sentence's probability.
+In the BERT example, the probability of `есть` depends on the whole
+input `Кошка не стала [MASK] корм`. At generation time, its next-token
+probability would have to depend only on `Кошка не стала`. The MLM
+probabilities cannot replace the factors in a left-to-right likelihood:
+they can condition on tokens that were unavailable at the corresponding
+step of generation.
 
-One can repeatedly append `[MASK]`, choose a predicted token, and
-recompute. That algorithm can be defined and run, but it does not turn
-BERT's pre-training into prefix-continuation training. Iterative
-infilling, the order of position updates, and ordinary left-to-right
-generation define different procedures. The difficulty concerns
-training objective and available context, not whether a class name
-contains “decoder.”
+One could devise a different algorithm for BERT: append `[MASK]`, fill
+the blank, and repeat. That procedure specifies an order for filling
+blanks, but the MLM objective itself does not train left-to-right
+continuation.
 
 <a id="decoder-only-next-token"></a>
 
@@ -248,8 +243,8 @@ $$
 p(x_{1:T})=\prod_{t=1}^{T}p(x_t\mid x_{<t}).
 $$
 
-For a five-token phrase, add BOS to the first input and EOS to the
-targets. There are six predictions: BOS predicts `Кошка`, `Кошка`
+Put BOS before the five tokens. The target at each position is the
+token that follows it, with EOS after the last token. There are six predictions: BOS predicts `Кошка`, `Кошка`
 predicts `не`, followed by `стала`, `есть`, `корм`, and the end
 of the phrase. The code above constructs two shifted slices of one sequence.
 
@@ -273,7 +268,7 @@ For the prefix `a cat`, the next token is still unknown. Take the
 $z_2\approx(0.330238,1.339523)$. The example uses a block with normalization
 after each residual sum, as in [the original GPT-1 `block` implementation](https://github.com/openai/finetune-transformer-lm/blob/a69b5c43b0452462890bca8ff92fb75dee9290cf/train.py#L140-L147).
 
-The input state at `cat` is $x_2=(0,1,0)$. Let the output projection append a zero to the two head coordinates. Adding the input gives $(0.330238,2.339523,0)$. The mean is $0.889921$ and the variance is $1.068850$. LayerNorm subtracts that mean and divides by $\sqrt{\operatorname{Var}+10^{-5}}$, giving approximately $(-0.541354,1.402131,-0.860777)$.
+The input state at `cat` is $x_2=(0,1,0)$. Let the output projection append a zero to the two head coordinates. Adding the input gives $(0.330238,2.339523,0)$. Using the unrounded coordinates gives a mean of $0.889921$ and a variance of $1.068850$. LayerNorm subtracts that mean and divides by $\sqrt{\operatorname{Var}+10^{-5}}$, giving approximately $(-0.541354,1.402131,-0.860777)$.
 
 For this calculation, position additions and the FFN output are zero. Both LayerNorms have unit scale and zero bias. The second residual sum therefore equals the first LayerNorm output, and the second LayerNorm gives $h_2\approx(-0.541353,1.402130,-0.860777)$. Neither normalization nor the position-wise FFN can read the hidden `sleeps` input row.
 
@@ -298,7 +293,9 @@ and translation as `Russian: ... English: ...`. For a language model,
 answers become text continuations. GPT-1 adds labeled-task training after
 pre-training; GPT-2 studies transfer without weight changes by specifying
 tasks through textual context. For example, it appends `TL;DR:` to a
-document and generates a summary. The GPT chapters examine these transfer methods.
+document and generates a summary. The
+[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык|GPT-2 chapter]]
+describes that experiment.
 
 The format alone does not guarantee instruction following. NTP fits
 the distribution of continuations to training data; instruction-following
@@ -316,8 +313,8 @@ Appending a token to a causal decoder does not alter earlier states when the wei
 
 For translation, an encoder builds memory
 $H_{\mathrm{src}}\in\mathbb R^{T_{src}\times d}$. The decoder receives a
-target prefix and reads that memory at each layer. Source and translation
-lengths are independent.
+target prefix and reads that memory at each layer. The source and target can have
+different lengths.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/architecture-patterns-2026-10-21/t5-figure4.png|Separate encoder and decoder stacks beside two single-stack variants: causal and prefix LM]]
 
@@ -331,7 +328,9 @@ The diagram and its original English caption are preserved.*
 
 <a id="one-translation-step"></a>
 
-### Where the did state gets its context
+<a id="where-the-did-state-gets-its-context"></a>
+
+### Two queries from the `did` row
 
 Take source tokens `Кошка не стала есть корм` and decoder input `<BOS> The cat did`. In self-attention, the query at `did` reads four target positions. In cross-attention, a new query from that row reads five source positions. The score matrix has shape $4\times 5$, omitting batch and head axes. Row four belongs to `did`; the column for `не` is not hidden because of where it occurs in the Russian phrase.
 
@@ -343,13 +342,38 @@ V&=H_{\mathrm{src}}W_V.
 \end{aligned}
 $$
 
-For example, this head may use source positions `не стала` while computing
-the state used to choose `not`. This illustrates a possible alignment,
-not a claim about a particular head: actual weights are learned and need
-not follow word-for-word translation.
+Here $H_{\mathrm{dec}}$ contains the states that enter cross-attention
+after target self-attention. The source tokens `не стала` may receive
+high weights when predicting `not`, but the mask only makes the entire
+source available; it does not prescribe the weights. The next English
+token changes the decoder's queries and leaves $H_{\mathrm{src}}$ intact
+because the encoder does not receive the translation.
 
-Changing a chosen English token changes future queries, but not the
-encoder output, so source memory can be computed once. The same translation can be requested from a causal model with one prefix: `Кошка не стала есть корм <SEP> The cat did`. Now `did` reads Russian and English keys in the same self-attention operation, with one softmax per head. In the two-stack model, target-prefix and source attention are normalized separately.
+<a id="architecture-one-or-two-softmaxes"></a>
+
+### One softmax or two
+
+A GPT-style model can receive the same task as one prefix:
+`Кошка не стала есть корм <SEP> The cat did`. The query at `did` reads
+nine keys through one self-attention head. The separator `<SEP>` takes
+up a position too; it is one of the four keys outside the source phrase.
+
+Set all allowed scores to zero for the calculation. In an encoder–decoder,
+each of the four target keys gets weight $1/4$ in self-attention.
+Cross-attention normalizes separately: each of the five source keys
+gets $1/5$, and their weights sum to 1. In GPT the nine keys share one
+normalization. Each gets $1/9$, so the Russian phrase has a total weight
+of $5/9$.
+
+After appending `not`, the new query in the joint prefix has ten keys.
+If all scores remain zero for this comparison, the source share falls
+to $5/10$. Separate cross-attention still has five source keys with
+weights of $1/5$ each. The difference is visible in the head output:
+if the source values are all 1 and the other values are 0, the
+cross-attention average is 1, while the joint self-attention average
+changes from $5/9$ to $1/2$. This is a toy head output, not the
+probability of `not`. In a trained model the scores themselves also
+change when the query changes.
 
 <a id="teacher-forcing"></a>
 
@@ -502,16 +526,27 @@ print("supervised targets", int(valid.sum()), "decoder IDs", decoder_ids.tolist(
 
 </details>
 
-A common T5 implementation uses the PAD ID as the decoder's start token.
-Here it is 0. It is nevertheless a real prefix start. A mask based on
-`decoder_ids != PAD` would incorrectly block every key in the first
-row. Real positions are instead determined separately from target length.
-The two added `-100` values are label padding only; seven supervised
-targets remain: the six elements in the authors' target sequence plus EOS.
+In the Transformers implementation of T5, the decoder start token uses
+the PAD ID. Here it is 0. For the first three rows of the shifted
+sequence, the decoder starts at PAD and then receives the previous
+reference token.
 
-Shifting and replacement of `-100` with PAD follow
+| Decoder input | Target |
+| --- | --- |
+| `PAD` (start) | `<X>` |
+| `<X>` | `for` |
+| `for` | `inviting` |
+
+In the code, `<X>` is `<extra_id_0>`. The first query has one available
+key, its own. A mask based on `decoder_ids != PAD` would exclude it too:
+the test cannot distinguish start from padding. The example uses the
+target length to find valid positions. Seven targets contribute to the
+loss: the six tokens shown in the figure and EOS. The two `-100` labels
+are padding.
+
+The shift and the replacement of `-100` with PAD follow
 [`_shift_right` in Transformers v4.57.1](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/t5/modeling_t5.py#L859-L885).
-This is a rule of that implementation, not a universal encoder–decoder rule.
+Other encoder–decoders can use a separate start token ID.
 
 <a id="one-model-can-combine-three-masks"></a>
 
@@ -558,10 +593,18 @@ and adds the average to its input. With the correct mask, prefix states
 after one layer are $3,4,5$, and the first target row is $6.5$. At layer
 two it becomes $6.5+(3+4+5+6.5)/4=11.125$.
 
-If source rows are incorrectly allowed all six keys, their first-layer
-states are $4.5,5.5,6.5$. The second layer gives the first target row
-$12.25$. Changing the last future value from 6 to 66 increases it by
-another $7.5$. With the correct mask, the result stays $11.125$.
+If the source rows can read all six keys, their first-layer states
+become $4.5,5.5,6.5$ instead of $3,4,5$. At this layer the first
+target row stays at $6.5$ because it still reads the same four keys.
+At layer two it reads the changed prefix and gets
+$6.5+(4.5+5.5+6.5+6.5)/4=12.25$.
+
+Now change the final future value from 6 to 66. At layer one, each of
+the three source states increases by $60/6=10$, while the first target
+row stays unchanged. At layer two that row averages four values, three
+of which increased by 10. Its result therefore rises by $3\cdot 10/4=7.5$.
+With the correct mask, neither layer can pass on the change, and the
+result remains $11.125$.
 
 <details>
 <summary>Code: two-layer leakage through source positions</summary>
@@ -738,7 +781,10 @@ its own K/V projections of that memory. Queries from the changing target
 prefix must be computed anew.
 [T5 v4.57.1](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/t5/modeling_t5.py#L493-L535)
 maintains separate `self_attention_cache` and `cross_attention_cache`.
-Changing the source requires updating both its memory and dependent caches.
+Changing the source invalidates the encoder states and cross-attention
+projections. Even if the target prefix stays the same, some self-attention
+keys and values are stale too: upper decoder layers compute them from
+states that lower layers have already conditioned on the old source.
 
 </details>
 
@@ -749,17 +795,19 @@ Changing the source requires updating both its memory and dependent caches.
 
 <h3>Model outputs and training data</h3>
 
-A task first specifies the required output and available context.
-A family name alone neither selects a model nor evaluates its quality.
+Extractive question answering returns two positions in an input.
+Translation produces a new sequence. The first task can use two score
+projections over the input states; the second needs a next-token
+distribution at every step.
 
-| Required output | Computation | Training signal |
-|---|---|---|
-| whole-text label | output layer over pooled states or CLS | labeled texts |
-| position labels or answer boundaries | projections of individual rows | token or span annotations |
-| retrieval vector | independent encoding and pooling | pairs, ranking, or another similarity objective |
-| pair score | joint encoding of two texts | labeled pairs |
-| text continuation | causal states and vocabulary logits | next tokens |
-| textual answer to a known source | conditional autoregressive distribution | source–answer pairs or span reconstruction |
+| Output | How it is computed and trained |
+| --- | --- |
+| Text label | A classifier reads CLS or pooled states. It trains on labeled texts. |
+| Token labels or answer boundaries | Projections read individual rows. Training uses token or span annotations. |
+| Retrieval vector | Texts are encoded independently and pooled into vectors. Training uses pairs, ranking, or another similarity objective. |
+| Pair score | Two texts are encoded together. Training uses labeled pairs. |
+| Text continuation | A vocabulary head reads causal states. The targets are the next tokens. |
+| Answer given a source | The decoder predicts the next token conditioned on the source. Training examples include source–answer pairs and span reconstruction. |
 
 If a document is encoded independently of a query, its vector can be
 stored and reused. With joint query–document encoding, document states
@@ -779,18 +827,15 @@ required regime, not only the mask.
 
 <h3>Stacks, masks, and output heads</h3>
 
-| Property | Encoder-only | Decoder-only | Encoder–decoder |
-|---|---|---|---|
-| source text | entire known input | part of a shared prefix | separate encoder input |
-| self-attention | usually bidirectional | usually causal | full in encoder, causal in decoder |
-| separate cross-attention to memory | absent in ordinary BERT | absent in ordinary GPT | present |
-| output | states and a chosen output head | states and vocabulary head | decoder states and vocabulary head |
-| pre-training examples | MLM, contrastive learning | NTP | span reconstruction |
-| original model examples | BERT | GPT | T5, BART |
+| Architecture | Stack, output, and example objective |
+| --- | --- |
+| Encoder-only (BERT) | One stack reads the full input in both directions. An output head turns its states into a label, span boundaries, or a vector. Examples of training objectives include MLM and contrastive learning. |
+| Decoder-only (GPT) | Input and answer pass through one causal stack. A vocabulary projection produces next-token logits, which NTP trains. |
+| Encoder–decoder (T5, BART) | The encoder reads the separate source in both directions. A causal decoder reads that memory through cross-attention and produces vocabulary logits. T5's objective, for example, reconstructs spans. |
 
-Prefix LMs qualify the second column: known input may be bidirectional
-within one stack. Stack count and attention-mask type should therefore
-both be specified.
+A prefix LM also reads the known input in both directions, despite
+using the same stack for input and answer. Stack count alone does
+not tell you the mask.
 
 <a id="ошибки-которые-стоит-научиться-замечать"></a>
 
@@ -798,20 +843,11 @@ both be specified.
 
 <h3>What changing the right context tests</h3>
 
-Full context access permits dependencies but does not prove that the
-network uses them meaningfully. Equality of causal states after future
-tokens change checks a forbidden connection; differing bidirectional
-states do not by themselves demonstrate semantic understanding.
-
-A decoder does not need cross-attention to answer questions about a
-document: the document can occupy its shared prefix. Conversely,
-cross-attention does not guarantee correct use of a source. Training
-and results on relevant tasks must be evaluated.
-
-MLM, NTP, and span reconstruction specify different sets of conditional
-predictions. None defines “understanding.” The same architecture can
-participate in classification, retrieval, and generation with appropriate
-training and an appropriate output head.
+If replacing the right context changes a token state, information
+from the right reached that position. This experiment tests the mask.
+To find out whether the model distinguishes two senses of `bank`, test
+whether it picks the right sense in each context. A changed vector
+does not answer that question.
 
 <a id="why-the-word-decoder-is-confusing"></a>
 
@@ -858,19 +894,17 @@ axes. For two queries and four source keys, a full mask has shape
 
 <h3>Right context for bank</h3>
 
-Two sentences suitable for a pretrained English-model experiment are:
+These sentences have the same left context for `bank`:
 
 ```text
 They reached the bank beside the river.
 They reached the bank beside the office.
 ```
 
-The left prefix and token `bank` match; only the right continuation
-changes. Check subword alignment, disable dropout, and compare the same
-layer and position. A causal model's `bank` state must match within
-numerical tolerance; a bidirectional model's state may change. The
-causal model's last word does not have this invariance: the changed
-continuation lies in its prefix.
+If tokenization of the prefix matches and dropout is disabled, compare
+the `bank` states at the same layer and position. A causal model's `bank` state must match within
+numerical tolerance; a bidirectional model's state may change. At the final position, the causal model can read the changed
+continuation, so its state may differ.
 
 The four-V numerical example checks the same information access without
 loading weights. It does not replace an experiment with pretrained

@@ -4,10 +4,10 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "7ae01f5ceabee591297dad10b1db720f2d9e4a1d96e1b01040239da6acf8e712"
-translation_reviewed: "2026-11-21"
+canonical_revision: "2d94fd23f100bc5e672502ed07acc8908bf6b0febba4ff3a7024ff1ec33534de"
+translation_reviewed: "2026-12-01"
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa.md"
-last_updated: 2026-11-21
+last_updated: 2026-12-01
 primary_sources:
   - https://aclanthology.org/N19-1423/
   - https://arxiv.org/abs/1907.11692v1
@@ -26,8 +26,10 @@ next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decod
 
 ## How BERT combines two segments
 
-In Figure 2 of the BERT paper, two segments form one input.
-The word `playing` occupies two positions, `play` and `##ing`.
+In `my dog is cute` followed by `he likes playing`, `he` can refer to the
+dog in the first segment. BERT puts both segments in the same encoder so
+their tokens can attend to each other. In the example from Figure 2,
+`playing` splits into `play` and `##ing`:
 
 ```text
 [CLS] my dog is cute [SEP] he likes play ##ing [SEP]
@@ -50,7 +52,9 @@ $$
 At position 4, BERT adds the embedding of `cute`, the embedding of
 position 4, and the type A embedding. At positions 8 and 9, `play` and
 `##ing` have different vocabulary and position rows but share type B.
-The type tells the encoder which segment a token belongs to. Tokens in the two segments can still attend to each other across `[SEP]`.
+The type marks which segment a token belongs to. `[SEP]` sits between
+`dog` and `he` but does not block the connection: the query from `he` can
+read the key for `dog` directly.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/bert-family-2026-10-22/bert-figure2.png|Each BERT input row sums token, segment type, and position embeddings]]
 
@@ -209,10 +213,11 @@ $$
 L=L_{\mathrm{MLM}}+L_{\mathrm{NSP}}.
 $$
 
-Summing unnormalized losses for all MLM positions with one NSP loss
-would be a different normalization: the objective ratio would then
-change with text length. Original code normalizes MLM by the sum of
-valid-target weights and adds $10^{-5}$ to the denominator. Weights of zero keep target padding out of the mean.
+If MLM used the sum, doubling the number of selected positions at the
+same average error would double its contribution. NSP would still have
+one label per pair. BERT's code assigns weight 1 to each valid MLM target
+and 0 to padding. It divides the weighted loss by the sum of those weights
+plus $10^{-5}$, so adding padding does not change the result.
 
 <a id="one-executable-pre-training-step"></a>
 
@@ -398,7 +403,9 @@ new output head, trained on labeled examples.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/architecture-patterns-2026-10-21/bert-figure4.png|Four BERT readouts, including separate start and end positions for an answer]]
 
-*Single-text and pair classification above; answer extraction and NER below.
+*The upper left panel classifies a pair; the upper right classifies one
+text. Below, the left panel scores the two boundaries of an answer,
+while the right labels individual words for NER.
 Source: Jacob Devlin et al., [BERT, Figure 4](https://aclanthology.org/N19-1423.pdf#page=15),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 All four panels and the original caption are preserved.*
@@ -441,11 +448,12 @@ and overlong spans. It splits long documents into overlapping windows
 and maps window positions back to the original text. The example
 above has only four passage positions and the constraint $j\ge i$.
 
-In SQuAD 2.0, some questions have no answer. Original BERT assigns
-`[CLS]` as both their correct start and end. At decoding, the best
-nonempty span is compared with the summed `[CLS]` start/end scores
-using a threshold selected on dev
-([BERT, §§4.2–4.3](https://aclanthology.org/N19-1423/)).
+In SQuAD 2.0, some questions have no answer in the passage. During
+training BERT makes `[CLS]` both boundaries for these questions
+([BERT, §4.2](https://aclanthology.org/N19-1423/)). At inference it compares
+two scores: the sum of the boundary logits at `[CLS]` for an empty answer,
+and the sum for the best valid nonempty span. It returns an empty string
+if the empty score minus the nonempty score exceeds a threshold chosen on dev.
 
 <details id="bert-span-code">
 <summary>Code for selecting a valid span</summary>
@@ -470,6 +478,25 @@ print("answer:", " ".join(words[left:right+1]), "loss:", float(loss.detach()))
 ```
 
 </details>
+
+#### Answers from different windows
+
+BERT's 512 positions must hold the question, passage subwords, and
+special tokens. For a longer passage, the code reads overlapping windows.
+Each candidate must lie within one window: a start in one and an end in
+another do not form a candidate. Overlap helps recover phrases near a
+boundary if one window contains the whole answer.
+
+<a id="bert-squad-window-scores"></a>
+
+Suppose the first window has no `Paris`. Its best valid pair scores 2
+and its `[CLS]` scores 6. The second window contains `Paris`, with the
+score of 5 from the earlier example, and its `[CLS]` scores 3.
+[The authors' code](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L703-L843)
+uses the best nonempty score across windows, 5, but takes the **minimum**
+empty score, 3. With a threshold of zero, $3-5=-2$ keeps `Paris`.
+Using the maximum at `[CLS]` instead would give $6-5=1$ and discard
+the answer because of a window that could not contain it.
 
 <details id="bert-features-and-evaluation">
 <summary>Frozen features and BERT results</summary>
@@ -554,8 +581,8 @@ four times.
 
 RoBERTa draws the positions again whenever it presents a sequence.
 On the next pass `dog` might be hidden and `cute` might appear in the
-context. The encoder still predicts selected subword IDs, and its
-attention still reads right context.
+context. MLM still predicts the original token at each selected position.
+The attention mask still allows right context.
 
 | Masking | SQuAD 2.0 | MNLI-m | SST-2 |
 |---|---:|---:|---:|
@@ -582,8 +609,8 @@ compares four ways to assemble an input:
 | FULL-SENTENCES | whole sentences filling input up to 512; a separator permits crossing into another document | no |
 | DOC-SENTENCES | whole sentences from one document only; its end may produce a short input | no |
 
-A short pair of individual sentences offers fewer long-range dependencies
-than long contiguous segments. The authors increase the short-example
+A short pair of sentences leaves fewer positions able to attend over
+long distances than a pair of longer contiguous segments. The authors increase the short-example
 batch to roughly preserve token count, but SENTENCE-PAIR still underperforms
 SEGMENT-PAIR: 76.2 versus 78.7 F1 on SQuAD 2.0.
 
@@ -601,11 +628,12 @@ ablation requires checking which inputs remain after removing the loss.
 
 ### Batch size, update count, and vocabulary size
 
-More examples per update can distribute computation more efficiently.
-But one million steps with batch 256 and one million with batch 8192
-represent different amounts of presented data. In the controlled
-Section 4.3 experiment, step count falls as batch size rises, and
-learning rate is tuned separately:
+In Section 4.3, the authors separate batch size from the number of
+sequence presentations. One million updates with a batch of 256 give
+256 million presentations. A batch of 8192 for 31,000 updates gives
+about 254 million. A sequence may appear more than once, and token
+counts depend on sequence length. The authors tune learning rate
+separately:
 
 | Batch size | Steps | Peak learning rate | MNLI-m |
 |---|---:|---:|---:|
@@ -712,8 +740,13 @@ $$
 
 The first product compares content. The second lets a query prefer a
 relative key position: `learning` may score a nearby word on the left
-differently from a distant word on the right. The third compares key content with the query’s location relative to that key, so it uses the reverse index $\delta(j,i)$. The authors omit the position-to-position term
-from the general decomposition.
+differently from a distant word on the right. The third compares key
+content with the query’s position relative to that key, so it uses
+the reverse index $\delta(j,i)$. On [the authors' slide 5](https://iclr.cc/media/iclr-2021/Slides/2562.pdf#page=5),
+the example is “Deep Learning”: C2P uses the known word `Deep` and
+its neighbor's position; P2C uses a position relative to `Learning` and
+the content of `Learning`. The indices below follow the paper's formula.
+The authors omit the position-to-position term.
 
 Take $k=2$, $i=1$, $j=2$, and $d_h=2$. Then $\delta(i,j)=1$ and
 $\delta(j,i)=3$. Let $Q_i^c=(1,2)$, $K_j^c=(3,1)$, $K_1^r=(0,1)$,
@@ -768,6 +801,15 @@ $(1,0)$, $(0,1)$, and $(2,2)$, the output is approximately
 $(1.5403,1.4742)$. The third key gets the largest weight, but both
 others still contribute.
 
+<a id="deberta-relative-index-direction"></a>
+
+If the third term uses $\delta(i,j)$ instead of $\delta(j,i)$, the
+third key gets $Q_1^r=(1,0)$ instead of $Q_3^r=(1,-1)$.
+Its dot product with $(3,1)$ is 3 rather than 2. The first two key
+scores happen to stay the same, so the softmax sees $(6,5,10)/\sqrt6$
+instead of $(6,5,9)/\sqrt6$. The third key's weight rises from $0.6715$
+to $0.7546$, though none of the content vectors changed.
+
 An out-of-range distance uses a boundary table row. The distant key
 remains accessible: clipping is not a local-attention mask. Permuting
 tokens can change $i-j$ even when token vectors themselves are unchanged.
@@ -790,15 +832,18 @@ first blank is in the subject and the second in the phrase headed by `beside`.
 The fact that each follows `new` does not distinguish them, though
 their full relative contexts differ.
 
-In [Figure 2](https://arxiv.org/pdf/2006.03654v6#page=20) and Appendix A.8,
-EMD has two inputs: $H$ contains contextual K/V states, and $I$ supplies
-query states. After one pass, updated $I$ reads the same memory $H$
-again. The paper's experiment uses two passes with shared parameters,
-followed by the MLM head.
+In [Figure 2 of the paper](https://arxiv.org/pdf/2006.03654v6#page=20),
+EMD has two inputs. The block derives keys and values from $H$ and
+queries from $I$. The first pass updates $I$; the second uses it to
+read the same $H$. Both passes use the same block, followed by the
+MLM head.
 
-With `position_biased_input=False`, the released code initializes its queries as
-$H+P_{\rm abs}$, adding the position vectors to the states $H$ from
-the penultimate layer. Both reads of $H$ use the final block's weights.
+Appendix A.8 names the absolute positions as the initial $I$.
+[The authors' slide 6](https://iclr.cc/media/iclr-2021/Slides/2562.pdf#page=6)
+shows those positions added to the state on the path to $Q$.
+The released code does this with `position_biased_input=False`:
+$I^{(0)}=H+P_{\mathrm{abs}}$, where $H$ is the penultimate layer's
+output. The following calculation uses that initialization.
 
 We can trace two reads of fixed memory numerically. Keep only ordinary
 attention and a residual connection: $Q=I$, $K=V=H$, with identity
@@ -857,8 +902,6 @@ relative scores, normalization, and the FFN. The code computes the
 query states and gathers the prediction positions for the vocabulary
 head. This decoder fills blanks in a known sequence without generating
 a new sequence.
-
-The [authors’ ICLR 2021 slides](https://iclr.cc/media/Slides/iclr/2021/virtual%2804-00-00%29-04-00-00UTC-2562-deberta_decodi.pdf) show the same two inputs.
 
 <details id="deberta-original-emd">
 <summary>Microsoft’s implementation</summary>
@@ -927,15 +970,12 @@ V3 changes the pre-training objective and how embeddings are updated.
 
 ## Input length and answer extraction
 
-BERT's 512-position limit includes subwords, the question, and
-separators. If the passage spans several windows, at least one must
-contain the entire answer, and scores from different windows have to
-be compared. A benchmark with short GLUE examples does not test this.
+BERT's 512 positions include the question, passage, and separators.
+That is why the long-passage example searched by window. Scores on
+short GLUE examples do not test this behavior.
 
-BERT attends across a known input. MLM fills selected positions in it; that loss does not teach ordinary left-to-right continuation.
-
-On SQuAD 2.0 the model finds a span already present in the passage or
-chooses `[CLS]`. The encoder in
+In extractive QA, a nonempty answer is a span of the passage. A
+different approach is to generate the answer text. The encoder in
 [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5]]
 also reads the question and passage in both directions. A separate
 decoder uses those states to generate an answer, so its output need
@@ -1229,14 +1269,15 @@ The model also uses a single contiguous training segment without NSP.
 That input change and the auxiliary objective must be separated when
 reading results. In the paper's 1.2M-step ablation, Table 7 reports:
 
-| Span-masking setting | SQuAD 2.0 Dev F1 | NewsQA Dev F1 | Coreference F1 |
-|---|---:|---:|---:|
-| two segments + NSP | 85.4 | 73.0 | 76.4 |
-| one segment | 86.7 | 73.4 | 76.3 |
-| one segment + SBO | 86.8 | 74.1 | 79.0 |
+| Dev metric | Two + NSP | One | One + SBO |
+| --- | ---: | ---: | ---: |
+| SQuAD 2.0 F1 | 85.4 | 86.7 | 86.8 |
+| NewsQA F1 | 73.0 | 73.4 | 74.1 |
+| Coreference F1 | 76.4 | 76.3 | 79.0 |
 
-The first transition changes both the segment construction and NSP.
-The second keeps single-segment span masking and adds SBO.
+“Two” and “one” are counts of segments in the input. The first
+transition changes both segment construction and NSP. The second
+keeps one segment and adds SBO.
 Its coreference gain is much larger than its SQuAD gain in this ablation.
 These are not the final 2.4M-step test results, and they do not establish
 one fixed improvement from adding SBO to any model.
@@ -1267,6 +1308,17 @@ Both rows contain the same words. A topic histogram of the combined
 text is identical, so that feature alone cannot distinguish these two
 labels. Token order, positions and segment membership do change.
 The segments need not be single linguistic sentences.
+
+ALBERT also changes the encoder's parameterization. With a vocabulary
+of 30,000 and hidden width 768, a full token table needs
+$30{,}000\cdot768=23{,}040{,}000$ weights. ALBERT-base uses embeddings of
+width 128 and a separate projection to 768, for
+$30{,}000\cdot128+128\cdot768=3{,}938{,}304$ weights, excluding bias and
+other embeddings. It also reuses block weights at successive depths.
+A 12-layer stack still applies the block 12 times, to different
+intermediate activations; it stores one set of block weights instead of
+12. These two changes are distinct from the sentence-order objective
+([ALBERT, §§3.1, 4.4–4.5](https://arxiv.org/pdf/1909.11942v6#page=3)).
 
 The released ALBERT generator implements the swapped case as follows:
 
@@ -1342,11 +1394,12 @@ account for that fallback and truncation.
 compare three losses in an ALBERT-base configuration. The following
 are their reported measurements, not results of the small example:
 
-| Sentence loss | NSP accuracy, % | SOP accuracy, % | SQuAD 2.0 Dev F1 | RACE accuracy, % |
-|---|---:|---:|---:|---:|
-| none | 52.4 | 53.3 | 78.1 | 61.7 |
-| NSP | 90.5 | 52.0 | 77.2 | 62.3 |
-| SOP | 78.9 | 86.5 | 80.0 | 64.0 |
+| Metric | MLM only | + NSP | + SOP |
+| --- | ---: | ---: | ---: |
+| NSP accuracy, % | 52.4 | 90.5 | 78.9 |
+| SOP accuracy, % | 53.3 | 52.0 | 86.5 |
+| SQuAD 2.0 Dev F1 | 78.1 | 77.2 | 80.0 |
+| RACE accuracy, % | 61.7 | 62.3 | 64.0 |
 
 High NSP accuracy did not transfer to the SOP diagnostic in this
 experiment. The downstream columns support the authors' choice for
@@ -1389,8 +1442,12 @@ For the target $y_i=\mathbb 1[\hat{x}_i\ne x_i]$ and the logit $s_i$
 from the discriminator state, let $p_i=\sigma(s_i)$. The mean loss is
 
 $$
-L_{\mathrm{RTD}}=-\frac{1}{|\mathcal V|}
-\sum_{i\in\mathcal V}\big[y_i\log p_i+(1-y_i)\log(1-p_i)\big].
+\begin{aligned}
+L_{\mathrm{RTD}}
+&=-\frac{1}{|\mathcal V|}
+\sum_{i\in\mathcal V}\big[y_i\log p_i\\
+&\qquad +(1-y_i)\log(1-p_i)\big].
+\end{aligned}
 $$
 
 Here $p_i$ is the probability of a replacement. The original paper
@@ -1544,6 +1601,11 @@ $E_G+E_\Delta$. Fine-tuning the encoder for answer extraction, for
 example, requires neither the generator nor the RTD head.
 
 </details>
+
+In answer extraction, BERT selected one span for a question. The next
+chapter, [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|Named entity recognition]],
+shows how to combine position labels into mentions of people,
+organizations, and places.
 
 ## Sources and further reading
 

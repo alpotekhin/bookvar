@@ -390,11 +390,11 @@
         "stopBefore": "2026-11-21-bert-family-editorial-pass.json"
       },
       "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa.md": {
-        "currentSha256": "7ae01f5ceabee591297dad10b1db720f2d9e4a1d96e1b01040239da6acf8e712",
+        "currentSha256": "2d94fd23f100bc5e672502ed07acc8908bf6b0febba4ff3a7024ff1ec33534de",
         "stopBefore": "2026-11-21-architecture-patterns-editorial-pass.json"
       },
       "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна.md": {
-        "currentSha256": "506410800209b6d39a9f1e3d005f84cea0d2721faf7c8aabff5d859fd61cc60f",
+        "currentSha256": "e23daf4bcbff18254bf3d9a1905f88b633aebc2dd7ec11b8d7b1d9d73e4b8b70",
         "stopBefore": "2026-11-21-full-transformer-editorial-pass.json"
       },
       "00 Учебник/05 Attention и Transformer/03 Полный Transformer.md": {
@@ -8434,7 +8434,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first thirty chapters have hash-pinned sequence journals, ending with 2026-12-01-full-transformer-reading-sequence.json. Next: Three Transformer architectures."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first thirty-two chapters have hash-pinned sequence journals, ending with 2026-12-01-bert-family-reading-sequence.json. Next: Named entity recognition."
     },
     {
       "id": "linked-figures",

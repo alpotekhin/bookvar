@@ -10,9 +10,12 @@ import torch
 import torch.nn.functional as F
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT/"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна.md"
+ENGLISH = ROOT/"en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/01 Three architectural patterns.md"
 body = CHAPTER.read_text()
-blocks = re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60",body,re.S)
+pattern = r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60"
+blocks = re.findall(pattern,body,re.S)
 assert len(blocks)==4
+assert blocks == re.findall(pattern,ENGLISH.read_text(),re.S)
 spaces=[]
 torch.set_num_threads(1)
 for i,code in enumerate(blocks,1):
@@ -21,7 +24,12 @@ for i,code in enumerate(blocks,1):
  spaces.append(ns)
  print("PASS standalone published block",i)
 
-n=spaces[0]
+def example(symbol):
+ matches=[namespace for namespace in spaces if symbol in namespace]
+ assert len(matches)==1, symbol
+ return matches[0]
+
+n=example("next_labels")
 assert n["labels"].tolist()==[-100,-100,-100,6,7]
 assert n["corrupted"][4]==n["original"][4]
 assert math.isclose(n["loss"].item(),1.83258146374831)
@@ -38,7 +46,7 @@ torch.testing.assert_close(torch.tensor([1.,-1.]).softmax(-1),
  torch.tensor([.8807970779778823,.11920292202211755]))
 print("PASS MLM selection/replacement distinction, unchanged target, six NTP targets and head example")
 
-n=spaces[1]
+n=example("visibility")
 visibility,attention=n["visibility"],n["masked_attention"]
 for size in (1,2,3,6):
  for mode in ("full","causal","right-to-left"):
@@ -96,6 +104,44 @@ mlm_head=torch.tensor([[1.,-.5],[.2,.8]],dtype=values.dtype)
 F.cross_entropy((h@mlm_head)[[1]],torch.tensor([0])).backward()
 assert values.grad[0].abs().sum()>0 and values.grad[3].abs().sum()>0
 print("PASS four visibility modes, rectangular attention, gradients/gradcheck and indirect MLM paths")
+
+# Figure 3 numbers query rows from the bottom. Row y_2 is zero-based row 1.
+for mode,prefix,count in [("full",0,5),("causal",0,2),("prefix",3,3)]:
+ assert visibility(5,mode,prefix)[1].nonzero().flatten().tolist()==list(range(count))
+
+# Each allowed score is zero. Compare a separate source softmax with
+# a joint causal softmax, using V=1 for source positions and 0 elsewhere.
+def single_row(values,mask):
+ values=torch.tensor(values,dtype=torch.float64).view(-1,1)
+ keys=torch.zeros_like(values)
+ queries=torch.zeros_like(values[:1])
+ return attention(queries,keys,values,mask)
+
+for target_count in (4,5):
+ self_output,self_weights=single_row([0]*target_count,visibility(target_count)[-1:])
+ cross_output,cross_weights=single_row([1]*5,torch.ones(1,5,dtype=torch.bool))
+ joined_count=5+target_count
+ joined_output,joined_weights=single_row([1]*5+[0]*target_count,visibility(joined_count)[-1:])
+ assert math.isclose(self_weights[0,-1].item(),1/target_count)
+ assert math.isclose(cross_weights[0,-1].item(),1/5)
+ assert math.isclose(joined_weights[0,-1].item(),1/joined_count)
+ assert self_output.item()==0
+ assert math.isclose(cross_output.item(),1.)
+ assert math.isclose(joined_output.item(),5/joined_count)
+ assert math.isclose(joined_output.item(),joined_weights[0,:5].sum().item())
+print("PASS Figure 3 row y_2 and competing source/target weights 5/9 → 5/10")
+
+# Reconstruct the cat head from the unrounded scores in the preceding chapter.
+d=torch.float64
+probs=torch.tensor([0.,1/math.sqrt(2)],dtype=d).softmax(-1)
+result=torch.stack((probs[0],1+2*probs[1],torch.zeros((),dtype=d)))
+assert f"{result.mean().item():.6f}"=="0.889921"
+assert f"{result.var(unbiased=False).item():.6f}"=="1.068850"
+norm=F.layer_norm(result,(3,))
+state=F.layer_norm(norm,(3,))
+assert [f"{value:.6f}" for value in state.tolist()]==["-0.541353","1.402130","-0.860777"]
+assert [f"{value:.6f}" for value in state.softmax(-1).tolist()]==["0.114816","0.801763","0.083421"]
+print("PASS unrounded cat head, two LayerNorm operations and three vocabulary probabilities")
 
 # The appended position may change all full-attention states, but not old
 # causal states or states of a fixed bidirectional prefix plus causal suffix.
@@ -162,10 +208,13 @@ prefix_new,_=stack(sequence,"prefix",3)
 assert not torch.allclose(prefix_old[:2],prefix_new[:2])
 print("PASS append arithmetic, fixed-prefix boundary and three-layer K/V reuse for three chunkings")
 
-n=spaces[2]
+n=example("corrupt_spans")
 corrupt=n["corrupt_spans"]
 assert len(n["inputs"])==9 and len(n["targets"])==6
 assert n["valid"].sum().item()==7 and n["labels"].tolist()[-2:]==[-100,-100]
+vocab=n["vocab"]
+assert n["decoder_ids"][:3].tolist()==[n["PAD"],vocab["<extra_id_0>"],vocab["for"]]
+assert n["labels"][:3].tolist()==[vocab["<extra_id_0>"],vocab["for"],vocab["inviting"]]
 for words,mask,expected_in,expected_out in [
  (["a","b","c"],[True,True,True],["<extra_id_0>"],["<extra_id_0>","a","b","c","<extra_id_1>"]),
  (["a","b","c"],[True,False,True],["<extra_id_0>","b","<extra_id_1>"],["<extra_id_0>","a","<extra_id_1>","c","<extra_id_2>"]),
@@ -189,8 +238,14 @@ torch.testing.assert_close(ns["_shift_right"](obj,n["labels"]),n["decoder_ids"])
 assert n["allowed"][0,0] and not n["wrong"][0].any()
 print("PASS T5 spans/sentinels, EOS/ignored PAD, valid PAD-ID start and pinned HF shift")
 
-n=spaces[3]
+n=example("two_layers")
 assert n["correct"][3].item()==11.125 and n["leaking"][3].item()==12.25
+for label,changes in [("good",[0.,0.,0.,0.]),("bad",[10.,10.,10.,0.])]:
+ allowed=n[label].to(n["x"].dtype)
+ weights=allowed/allowed.sum(-1,keepdim=True)
+ layer1=lambda x:x+weights@x
+ torch.testing.assert_close((layer1(n["changed"])-layer1(n["x"]))[:4,0],
+                            torch.tensor(changes,dtype=n["x"].dtype))
 # Jacobian confirms whether the future value influences the first target row.
 values=n["x"].clone().requires_grad_()
 good_grad=torch.autograd.grad(n["two_layers"](values,n["good"])[3].sum(),values)[0]

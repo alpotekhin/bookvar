@@ -6526,10 +6526,15 @@ describe('static handbook output', () => {
     ];
     for(const [prefix,pair,roberta,deberta] of routes){
       const html=await readFile(join(distDir,prefix+'textbook/models/bert-roberta-deberta/index.html'),'utf8');
-      const sequence=['id="'+pair+'"','14.928394','2.369681','1.184840','id="'+roberta+'"',
-        'id="'+deberta+'"','3.674235','2.390310','id="bert-corruption-variants"','id="bert-rtd-variants"'];
+      const sequence=['id="'+pair+'"','14.928394','2.369681','1.184840',
+        'id="bert-squad-window-scores"','3-5=-2</annotation>','6-5=1</annotation>',
+        'id="'+roberta+'"','id="'+deberta+'"','3.674235',
+        'id="deberta-relative-index-direction"','0.7546</annotation>','2.390310',
+        'id="bert-corruption-variants"','3{,}938{,}304</annotation>','id="bert-rtd-variants"'];
       const offsets=sequence.map(token=>html.indexOf(token));
       expect(offsets.every((at,i)=>at>=0&&(i===0||at>offsets[i-1]))).toBe(true);
+      for (const page of [5,6])
+        expect(html).toContain('https://iclr.cc/media/iclr-2021/Slides/2562.pdf#page='+page);
       expect(html).toContain('href="/'+prefix+'textbook/models/named-entity-recognition/" rel="next"');
     }
   });
@@ -6565,9 +6570,15 @@ describe('static handbook output', () => {
     for (const locale of ['', 'en/']) {
       const page = await readFile(join(distDir,locale+'textbook/transformer/encoder-decoder-patterns/index.html'),'utf8');
       const stages = ['id="encoder-only-bidirectional"', 'id="decoder-only-next-token"',
-        'id="causal-head-to-logits"', '0.083421', 'id="encoder-decoder-conditional"', '4\\times 5', '11.125'];
+        'id="causal-head-to-logits"', '0.083421', 'id="encoder-decoder-conditional"', '4\\times 5',
+        'id="architecture-one-or-two-softmaxes"', 'id="teacher-forcing"', '11.125'];
       const offsets = stages.map(stage => page.indexOf(stage));
       expect(offsets.every((offset,i)=>offset>=0 && (!i || offset>offsets[i-1]))).toBe(true);
+      const softmax = page.slice(offsets[6],offsets[7]);
+      for (const weight of ['1/4','1/5','1/9','5/9','5/10','1/2'])
+        expect(softmax).toContain(weight+'</annotation>');
+      expect(page).toContain('id="'+(locale?'where-the-did-state-gets-its-context':'откуда-состояние-did-получает-контекст')+'"');
+      expect(page).toContain('60/6=10</annotation>');
       expect(page.match(/<pre data-language="python"/g)).toHaveLength(4);
       const headExample = locale ? 'the-query-for-cat-in-a-cat-sleeps' : 'что-видит-второй-токен-в-a-cat-sleeps';
       const logitLinks = [...page.slice(offsets[2],offsets[3]).matchAll(/href="([^"]+)"/g)]

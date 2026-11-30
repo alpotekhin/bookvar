@@ -1,0 +1,233 @@
+{
+  "date": "2026-12-01",
+  "scope": "Thirty-second main-route chapter: bilingual full reading of BERT, RoBERTa and DeBERTa with original-language material on their pre-training variants. Distinguish the effects of input construction, training objective, position scores and downstream span decoding.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa.md",
+      "before_sha256": "7ae01f5ceabee591297dad10b1db720f2d9e4a1d96e1b01040239da6acf8e712",
+      "after_sha256": "2d94fd23f100bc5e672502ed07acc8908bf6b0febba4ff3a7024ff1ec33534de",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "На рисунке 2 из статьи BERT два фрагмента образуют одну\nпоследовательность. `playing` занимает две позиции: `play` и `##ing`.\n\n",
+          "new": "В `my dog is cute` и `he likes playing` второе местоимение может относиться\nк собаке из первого фрагмента. BERT подаёт оба фрагмента в один энкодер,\nчтобы их токены могли читать друг друга. В примере с рисунка 2\n`playing` разбито на `play` и `##ing`:\n\n"
+        },
+        {
+          "old": "Вектор типа подсказывает,\nоткуда взят токен. Токены двух фрагментов по-прежнему могут читать друг друга через `[SEP]`.",
+          "new": "Вектор типа отмечает принадлежность\nк фрагменту. `[SEP]` стоит между `dog` и `he`, но не закрывает связь между\nними: запрос из строки `he` может обратиться прямо к ключу `dog`."
+        },
+        {
+          "old": "Суммировать необработанные потери всех MLM-позиций с одной NSP-потерей —\nдругая нормировка: соотношение целей тогда меняется вместе с длиной текста.\nВ исходном коде для MLM применяется сумма весов действительных целей\nи добавляется $10^{-5}$ в знаменатель.\nПоэтому дополнение массива целей до фиксированного размера не меняет их вес в среднем.",
+          "new": "Если вместо среднего взять сумму потерь MLM, удвоение числа выбранных\nпозиций при тех же ошибках по токенам удвоит слагаемое MLM. У NSP\nпо-прежнему одна метка на пару. В коде BERT каждой действительной\nMLM-цели дают вес 1, заполнителям — вес 0. Сумму потерь делят на сумму\nэтих весов плюс $10^{-5}$; добавление заполнителей не меняет результат."
+        },
+        {
+          "old": "*Сверху классификация одного текста и пары, снизу извлечение ответа и NER.",
+          "new": "*Сверху слева классификация пары, справа — одного текста. Снизу слева\nдва выхода отмечают границы ответа, справа отдельные выходы размечают\nслова для NER."
+        },
+        {
+          "old": "В SQuAD 2.0 часть вопросов не имеет ответа. В исходном BERT для них\nправильными началом и концом становится `[CLS]`.\nПри декодировании лучший непустой фрагмент сравнивается с суммой\nоценок начала/конца `[CLS]` и порогом, подобранным на dev\n([BERT, §§4.2–4.3](https://aclanthology.org/N19-1423/)).\n\n",
+          "new": "В SQuAD 2.0 у части вопросов нет ответа в тексте. При обучении BERT\nдля них ставит начало и конец в позицию `[CLS]`\n([BERT, §4.2](https://aclanthology.org/N19-1423/)). На выдаче сравниваются\nдве оценки: сумма логитов на `[CLS]` для пустого ответа и сумма на\nлучшей допустимой паре границ. Если разность «пустой минус непустой»\nбольше порога, настроенного на dev, возвращается пустая строка.\n\n"
+        },
+        {
+          "old": "У BERT лимит 512 включает подслова, вопрос и разделители. Если абзац\nприходится разрезать, правильный ответ должен целиком попасть хотя бы в\nодно окно, а оценки кандидатов из разных окон нужно сравнить. Это отдельная\nзадача, которую тест на коротких примерах GLUE не измеряет.\n\nВнимание BERT читает известный вход целиком. Пропуски в MLM заполняются в выбранных позициях; эта потеря сама по себе не обучает модель генерировать произвольное продолжение слева направо.\n\n",
+          "new": "В 512 позиций BERT должны поместиться вопрос, подслова абзаца и служебные\nтокены. Если абзац длиннее, его читают перекрывающимися окнами.\nОтвет приходится искать внутри каждого окна: начало из одного окна\nи конец из другого не образуют кандидата. Перекрытие позволяет найти фразу\nу границы, если она целиком помещается хотя бы в одном окне.\n\n<a id=\"bert-squad-window-scores\"></a>\n\nПусть первое окно не содержит `Paris`. Лучшая допустимая пара в нём\nполучила сумму логитов 2, а позиция `[CLS]` — 6. Во втором окне\nесть `Paris` с оценкой 5 из примера выше, а сумма на `[CLS]` равна 3.\n[Код авторов](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L703-L843)\nберёт лучший непустой ответ по всем окнам, то есть 5, но для пустого\nответа использует **минимум** по окнам, то есть 3. При пороге 0 разность\n$3-5=-2$ оставляет `Paris`. Если по ошибке взять максимум на `[CLS]`,\nполучится $6-5=1$ и ответ исчезнет из-за окна, где его и не было.\n\nВ таком разбиении имеют значение длина окна и перекрытие. Результат\nна коротких примерах GLUE не измеряет качество поиска ответа в длинном\nтексте.\n\n"
+        },
+        {
+          "old": "Для SQuAD 2.0 модель ищет в абзаце ответ, уже присутствующий в нём\nбуквально, либо выбирает `[CLS]`.",
+          "new": "В этом варианте QA непустой ответ — фрагмент абзаца. Другой вариант —\nсгенерировать текст ответа."
+        },
+        {
+          "old": "Задача всё та же: предсказать ID скрытого подслова со стороны\nэнкодера. Маска внимания по-прежнему допускает правый контекст.",
+          "new": "Цель MLM — исходный токен выбранной позиции. Правый контекст\nостаётся доступен, потому что маска внимания не меняется."
+        },
+        {
+          "old": "Короткая пара отдельных предложений даёт меньше дальних зависимостей,\nчем длинные связные фрагменты.",
+          "new": "В паре коротких предложений меньше позиций, которые могут читать\nдалёкий контекст, чем в длинных связных фрагментах."
+        },
+        {
+          "old": "Больше примеров за обновление позволяет эффективнее распределить вычисления.\nНо 1 млн шагов с пакетом 256 и 1 млн шагов с пакетом 8192 —\nразные объёмы предъявленных данных. В контролируемом опыте §4.3\nчисло шагов уменьшают при увеличении пакета и отдельно подбирают\nскорость обучения:",
+          "new": "В §4.3 авторы отделяют размер пакета от числа предъявлений. Миллион\nобновлений с пакетом 256 даёт 256 млн предъявлений последовательностей.\nПакет 8192 за 31 тыс. обновлений даёт примерно 254 млн. Один текст\nможет встретиться несколько раз, а число токенов зависит от длины\nпоследовательностей. Скорость обучения подбирают отдельно:"
+        },
+        {
+          "old": "Третье сравнивает содержание ключа с положением запроса относительно него.\nПоэтому индекс берётся в обратном направлении: $\\delta(j,i)$.\nPosition-to-position слагаемое из общей декомпозиции авторы отбрасывают.",
+          "new": "Третье сравнивает содержание ключа с положением запроса относительно него.\nПоэтому индекс берётся в обратном направлении: $\\delta(j,i)$.\nНа [слайде 5 авторов](https://iclr.cc/media/iclr-2021/Slides/2562.pdf#page=5)\nдля этих двух слагаемых стрелки идут в противоположные стороны:\nот известного слова к месту соседнего и от этого места обратно\nк слову. Индексы ниже считаются по формуле статьи.\nPosition-to-position слагаемое авторы не включают."
+        },
+        {
+          "old": "Если расстояние выходит за диапазон, используется крайняя строка таблицы.",
+          "new": "<a id=\"deberta-relative-index-direction\"></a>\n\nЕсли в третьем слагаемом взять $\\delta(i,j)$ вместо $\\delta(j,i)$, для\nтретьего ключа получится $Q_1^r=(1,0)$ вместо $Q_3^r=(1,-1)$.\nСкалярное произведение с $(3,1)$ тогда равно 3 вместо 2.\nУ первых двух ключей оценки в этом примере не изменятся, поэтому\nв softmax попадёт $(6,5,10)/\\sqrt6$ вместо $(6,5,9)/\\sqrt6$.\nВес третьего ключа вырастет с $0.6715$ до $0.7546$, хотя ни один\nвектор содержания не изменился.\n\nЕсли расстояние выходит за диапазон, используется крайняя строка таблицы."
+        },
+        {
+          "old": "для этих двух слагаемых стрелки идут в противоположные стороны:\nот известного слова к месту соседнего и от этого места обратно\nк слову. Индексы ниже считаются по формуле статьи.",
+          "new": "эти роли показаны на паре «Deep Learning»: известное слово `Deep`\nи место его соседа в C2P, место относительно `Learning` и содержание\n`Learning` в P2C. Используем индексы из формулы статьи."
+        },
+        {
+          "old": "В [рис. 2](https://arxiv.org/pdf/2006.03654v6#page=20) и приложении A.8\nу EMD два входа. $H$ содержит контекстные состояния для K/V,\nа $I$ задаёт состояния запросов. После первого прохода новое $I$\nснова обращается к той же памяти $H$. В опыте статьи используются\nдва прохода с общими параметрами, затем MLM-голова.\n\nВ опубликованном коде при `position_biased_input=False` запросы инициализируются как $H+P_{\\rm abs}$:\nк абсолютным векторам прибавляют состояния предпоследнего слоя $H$.\nПараметры последнего блока общие для обоих обращений к $H$.\n\n",
+          "new": "На [рисунке 2 статьи](https://arxiv.org/pdf/2006.03654v6#page=20)\nу EMD два входа. Из $H$ строятся ключи и значения, из $I$ — запросы.\nПервый проход обновляет $I$, второй читает с ним ту же память $H$.\nОба раза используется один и тот же блок, затем применяется MLM-голова.\n\nВ приложении A.8 в качестве начального $I$ названы абсолютные позиции.\nНа [слайде 6 авторов](https://iclr.cc/media/iclr-2021/Slides/2562.pdf#page=6)\nвидно сложение позиционного вектора с состоянием на пути к $Q$.\nИменно так инициализирует запросы опубликованный код при\n`position_biased_input=False`: $I^{(0)}=H+P_{\\mathrm{abs}}$, где $H$ —\nсостояния предпоследнего слоя. Числовой пример ниже следует этому коду.\n\n"
+        },
+        {
+          "old": "он не порождает.\n\nТе же два входа показаны в [слайдах авторов на ICLR 2021](https://iclr.cc/media/Slides/iclr/2021/virtual%2804-00-00%29-04-00-00UTC-2562-deberta_decodi.pdf).",
+          "new": "он не порождает."
+        },
+        {
+          "old": "The released ALBERT generator implements the swapped case as follows:",
+          "new": "ALBERT also changes the encoder's parameterization. With a vocabulary\nof 30,000 and hidden width 768, a full token table needs\n$30{,}000\\cdot768=23{,}040{,}000$ weights. ALBERT-base uses embeddings of\nwidth 128 and a separate projection to 768, for\n$30{,}000\\cdot128+128\\cdot768=3{,}938{,}304$ weights, excluding bias and\nother embeddings. It also reuses block weights at successive depths.\nA 12-layer stack still applies the block 12 times, to different\nintermediate activations; it stores one set of block weights instead of\n12. These two changes are distinct from the sentence-order objective\n([ALBERT, §§3.1, 4.4–4.5](https://arxiv.org/pdf/1909.11942v6#page=3)).\n\nThe released ALBERT generator implements the swapped case as follows:"
+        },
+        {
+          "old": "| Span-masking setting | SQuAD 2.0 Dev F1 | NewsQA Dev F1 | Coreference F1 |\n|---|---:|---:|---:|\n| two segments + NSP | 85.4 | 73.0 | 76.4 |\n| one segment | 86.7 | 73.4 | 76.3 |\n| one segment + SBO | 86.8 | 74.1 | 79.0 |",
+          "new": "| Dev metric | Two + NSP | One | One + SBO |\n| --- | ---: | ---: | ---: |\n| SQuAD 2.0 F1 | 85.4 | 86.7 | 86.8 |\n| NewsQA F1 | 73.0 | 73.4 | 74.1 |\n| Coreference F1 | 76.4 | 76.3 | 79.0 |"
+        },
+        {
+          "old": "The first transition changes both the segment construction and NSP.\nThe second keeps single-segment span masking and adds SBO.",
+          "new": "“Two” and “one” are counts of segments in the input. The first\ntransition changes both segment construction and NSP. The second\nkeeps one segment and adds SBO."
+        },
+        {
+          "old": "| Sentence loss | NSP accuracy, % | SOP accuracy, % | SQuAD 2.0 Dev F1 | RACE accuracy, % |\n|---|---:|---:|---:|---:|\n| none | 52.4 | 53.3 | 78.1 | 61.7 |\n| NSP | 90.5 | 52.0 | 77.2 | 62.3 |\n| SOP | 78.9 | 86.5 | 80.0 | 64.0 |",
+          "new": "| Metric | MLM only | + NSP | + SOP |\n| --- | ---: | ---: | ---: |\n| NSP accuracy, % | 52.4 | 90.5 | 78.9 |\n| SOP accuracy, % | 53.3 | 52.0 | 86.5 |\n| SQuAD 2.0 Dev F1 | 78.1 | 77.2 | 80.0 |\n| RACE accuracy, % | 61.7 | 62.3 | 64.0 |"
+        },
+        {
+          "old": "L_{\\mathrm{RTD}}=-\\frac{1}{|\\mathcal V|}\n\\sum_{i\\in\\mathcal V}\\big[y_i\\log p_i+(1-y_i)\\log(1-p_i)\\big].",
+          "new": "\\begin{aligned}\nL_{\\mathrm{RTD}}\n&=-\\frac{1}{|\\mathcal V|}\n\\sum_{i\\in\\mathcal V}\\big[y_i\\log p_i\\\\\n&\\qquad +(1-y_i)\\log(1-p_i)\\big].\n\\end{aligned}"
+        },
+        {
+          "old": "</details>\n\n## Источники и дальнейшее чтение",
+          "new": "</details>\n\nПри извлечении ответа BERT выбирал один фрагмент для вопроса. В следующей\nглаве задача другая: найти в тексте имена людей, организации и места.\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|Распознавание именованных сущностей]]\nпоказывает, как из последовательности меток на позициях собрать эти фрагменты.\n\n## Источники и дальнейшее чтение"
+        },
+        {
+          "old": "В 512 позиций BERT должны поместиться вопрос, подслова абзаца и служебные\nтокены. Если абзац длиннее, его читают перекрывающимися окнами.\nОтвет приходится искать внутри каждого окна: начало из одного окна\nи конец из другого не образуют кандидата. Перекрытие позволяет найти фразу\nу границы, если она целиком помещается хотя бы в одном окне.\n\n<a id=\"bert-squad-window-scores\"></a>\n\nПусть первое окно не содержит `Paris`. Лучшая допустимая пара в нём\nполучила сумму логитов 2, а позиция `[CLS]` — 6. Во втором окне\nесть `Paris` с оценкой 5 из примера выше, а сумма на `[CLS]` равна 3.\n[Код авторов](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L703-L843)\nберёт лучший непустой ответ по всем окнам, то есть 5, но для пустого\nответа использует **минимум** по окнам, то есть 3. При пороге 0 разность\n$3-5=-2$ оставляет `Paris`. Если по ошибке взять максимум на `[CLS]`,\nполучится $6-5=1$ и ответ исчезнет из-за окна, где его и не было.\n\nВ таком разбиении имеют значение длина окна и перекрытие. Результат\nна коротких примерах GLUE не измеряет качество поиска ответа в длинном\nтексте.\n\n",
+          "new": "В 512 позиций BERT входят вопрос, подслова абзаца и разделители.\nПоэтому в длинном документе мы искали ответ по окнам. Эту задачу нельзя\nоценить только по результатам на коротких примерах GLUE.\n\n"
+        },
+        {
+          "old": "<details id=\"bert-features-and-evaluation\">",
+          "new": "#### Ответы из разных окон\n\nВ 512 позиций BERT должны поместиться вопрос, подслова абзаца и служебные\nтокены. Если абзац длиннее, его читают перекрывающимися окнами.\nОтвет приходится искать внутри каждого окна: начало из одного окна\nи конец из другого не образуют кандидата. Перекрытие позволяет найти фразу\nу границы, если она целиком помещается хотя бы в одном окне.\n\n<a id=\"bert-squad-window-scores\"></a>\n\nПусть первое окно не содержит `Paris`. Лучшая допустимая пара в нём\nполучила сумму логитов 2, а позиция `[CLS]` — 6. Во втором окне\nесть `Paris` с оценкой 5 из примера выше, а сумма на `[CLS]` равна 3.\n[Код авторов](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L703-L843)\nберёт лучший непустой ответ по всем окнам, то есть 5, но для пустого\nответа использует **минимум** по окнам, то есть 3. При пороге 0 разность\n$3-5=-2$ оставляет `Paris`. Если по ошибке взять максимум на `[CLS]`,\nполучится $6-5=1$ и ответ исчезнет из-за окна, где его и не было.\n\n<details id=\"bert-features-and-evaluation\">"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03 BERT, RoBERTa, and DeBERTa.md",
+      "before_sha256": "1db88893119cee279801633e3350fc438c8045738a55903b0fc7623d5dd315f2",
+      "after_sha256": "04fb48d3fbe670f8fdc82a1f1c08350caf1e890511a1525f9b8917e64042a795",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-21\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "In Figure 2 of the BERT paper, two segments form one input.\nThe word `playing` occupies two positions, `play` and `##ing`.\n\n",
+          "new": "In `my dog is cute` followed by `he likes playing`, `he` can refer to the\ndog in the first segment. BERT puts both segments in the same encoder so\ntheir tokens can attend to each other. In the example from Figure 2,\n`playing` splits into `play` and `##ing`:\n\n"
+        },
+        {
+          "old": "The type tells the encoder which segment a token belongs to. Tokens in the two segments can still attend to each other across `[SEP]`.",
+          "new": "The type marks which segment a token belongs to. `[SEP]` sits between\n`dog` and `he` but does not block the connection: the query from `he` can\nread the key for `dog` directly."
+        },
+        {
+          "old": "Summing unnormalized losses for all MLM positions with one NSP loss\nwould be a different normalization: the objective ratio would then\nchange with text length. Original code normalizes MLM by the sum of\nvalid-target weights and adds $10^{-5}$ to the denominator. Weights of zero keep target padding out of the mean.",
+          "new": "If MLM used the sum, doubling the number of selected positions at the\nsame average error would double its contribution. NSP would still have\none label per pair. BERT's code assigns weight 1 to each valid MLM target\nand 0 to padding. It divides the weighted loss by the sum of those weights\nplus $10^{-5}$, so adding padding does not change the result."
+        },
+        {
+          "old": "*Single-text and pair classification above; answer extraction and NER below.",
+          "new": "*The upper left panel classifies a pair; the upper right classifies one\ntext. Below, the left panel scores the two boundaries of an answer,\nwhile the right labels individual words for NER."
+        },
+        {
+          "old": "In SQuAD 2.0, some questions have no answer. Original BERT assigns\n`[CLS]` as both their correct start and end. At decoding, the best\nnonempty span is compared with the summed `[CLS]` start/end scores\nusing a threshold selected on dev\n([BERT, §§4.2–4.3](https://aclanthology.org/N19-1423/)).\n\n",
+          "new": "In SQuAD 2.0, some questions have no answer in the passage. During\ntraining BERT makes `[CLS]` both boundaries for these questions\n([BERT, §4.2](https://aclanthology.org/N19-1423/)). At inference it compares\ntwo scores: the sum of the boundary logits at `[CLS]` for an empty answer,\nand the sum for the best valid nonempty span. It returns an empty string\nif the empty score minus the nonempty score exceeds a threshold chosen on dev.\n\n"
+        },
+        {
+          "old": "BERT's 512-position limit includes subwords, the question, and\nseparators. If the passage spans several windows, at least one must\ncontain the entire answer, and scores from different windows have to\nbe compared. A benchmark with short GLUE examples does not test this.\n\nBERT attends across a known input. MLM fills selected positions in it; that loss does not teach ordinary left-to-right continuation.\n\n",
+          "new": "BERT's 512 positions must hold the question, passage subwords, and\nspecial tokens. For a longer passage, the code reads overlapping windows.\nEach candidate must lie within one window: a start in one and an end in\nanother do not form a candidate. Overlap helps recover phrases near a\nboundary if one window contains the whole answer.\n\n<a id=\"bert-squad-window-scores\"></a>\n\nSuppose the first window has no `Paris`. Its best valid pair scores 2\nand its `[CLS]` scores 6. The second window contains `Paris`, with the\nscore of 5 from the earlier example, and its `[CLS]` scores 3.\n[The authors' code](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L703-L843)\nuses the best nonempty score across windows, 5, but takes the **minimum**\nempty score, 3. With a threshold of zero, $3-5=-2$ keeps `Paris`.\nUsing the maximum at `[CLS]` instead would give $6-5=1$ and discard\nthe answer because of a window that could not contain it.\n\nWindow length and overlap now matter. A score on short GLUE examples\ndoes not measure how well the model finds answers in a long passage.\n\n"
+        },
+        {
+          "old": "On SQuAD 2.0 the model finds a span already present in the passage or\nchooses `[CLS]`.",
+          "new": "In extractive QA, a nonempty answer is a span of the passage. A\ndifferent approach is to generate the answer text."
+        },
+        {
+          "old": "The encoder still predicts selected subword IDs, and its\nattention still reads right context.",
+          "new": "MLM still predicts the original token at each selected position.\nThe attention mask still allows right context."
+        },
+        {
+          "old": "A short pair of individual sentences offers fewer long-range dependencies\nthan long contiguous segments.",
+          "new": "A short pair of sentences leaves fewer positions able to attend over\nlong distances than a pair of longer contiguous segments."
+        },
+        {
+          "old": "More examples per update can distribute computation more efficiently.\nBut one million steps with batch 256 and one million with batch 8192\nrepresent different amounts of presented data. In the controlled\nSection 4.3 experiment, step count falls as batch size rises, and\nlearning rate is tuned separately:",
+          "new": "In Section 4.3, the authors separate batch size from the number of\nsequence presentations. One million updates with a batch of 256 give\n256 million presentations. A batch of 8192 for 31,000 updates gives\nabout 254 million. A sequence may appear more than once, and token\ncounts depend on sequence length. The authors tune learning rate\nseparately:"
+        },
+        {
+          "old": "differently from a distant word on the right. The third compares key content with the query’s location relative to that key, so it uses the reverse index $\\delta(j,i)$. The authors omit the position-to-position term\nfrom the general decomposition.",
+          "new": "differently from a distant word on the right. The third compares key\ncontent with the query’s position relative to that key, so it uses\nthe reverse index $\\delta(j,i)$. On [the authors' slide 5](https://iclr.cc/media/iclr-2021/Slides/2562.pdf#page=5),\nthe arrows for the two terms point in opposite directions: from a\nknown word to its neighbor's position and from the position back to\nthe word. The indices below follow the paper's formula.\nThe authors omit the position-to-position term."
+        },
+        {
+          "old": "An out-of-range distance uses a boundary table row. The distant key",
+          "new": "<a id=\"deberta-relative-index-direction\"></a>\n\nIf the third term uses $\\delta(i,j)$ instead of $\\delta(j,i)$, the\nthird key gets $Q_1^r=(1,0)$ instead of $Q_3^r=(1,-1)$.\nIts dot product with $(3,1)$ is 3 rather than 2. The first two key\nscores happen to stay the same, so the softmax sees $(6,5,10)/\\sqrt6$\ninstead of $(6,5,9)/\\sqrt6$. The third key's weight rises from $0.6715$\nto $0.7546$, though none of the content vectors changed.\n\nAn out-of-range distance uses a boundary table row. The distant key"
+        },
+        {
+          "old": "the arrows for the two terms point in opposite directions: from a\nknown word to its neighbor's position and from the position back to\nthe word. The indices below follow the paper's formula.",
+          "new": "the example is “Deep Learning”: C2P uses the known word `Deep` and\nits neighbor's position; P2C uses a position relative to `Learning` and\nthe content of `Learning`. The indices below follow the paper's formula."
+        },
+        {
+          "old": "In [Figure 2](https://arxiv.org/pdf/2006.03654v6#page=20) and Appendix A.8,\nEMD has two inputs: $H$ contains contextual K/V states, and $I$ supplies\nquery states. After one pass, updated $I$ reads the same memory $H$\nagain. The paper's experiment uses two passes with shared parameters,\nfollowed by the MLM head.\n\nWith `position_biased_input=False`, the released code initializes its queries as\n$H+P_{\\rm abs}$, adding the position vectors to the states $H$ from\nthe penultimate layer. Both reads of $H$ use the final block's weights.\n\n",
+          "new": "In [Figure 2 of the paper](https://arxiv.org/pdf/2006.03654v6#page=20),\nEMD has two inputs. The block derives keys and values from $H$ and\nqueries from $I$. The first pass updates $I$; the second uses it to\nread the same $H$. Both passes use the same block, followed by the\nMLM head.\n\nAppendix A.8 names the absolute positions as the initial $I$.\n[The authors' slide 6](https://iclr.cc/media/iclr-2021/Slides/2562.pdf#page=6)\nshows those positions added to the state on the path to $Q$.\nThe released code does this with `position_biased_input=False`:\n$I^{(0)}=H+P_{\\mathrm{abs}}$, where $H$ is the penultimate layer's\noutput. The following calculation uses that initialization.\n\n"
+        },
+        {
+          "old": "a new sequence.\n\nThe [authors’ ICLR 2021 slides](https://iclr.cc/media/Slides/iclr/2021/virtual%2804-00-00%29-04-00-00UTC-2562-deberta_decodi.pdf) show the same two inputs.",
+          "new": "a new sequence."
+        },
+        {
+          "old": "The released ALBERT generator implements the swapped case as follows:",
+          "new": "ALBERT also changes the encoder's parameterization. With a vocabulary\nof 30,000 and hidden width 768, a full token table needs\n$30{,}000\\cdot768=23{,}040{,}000$ weights. ALBERT-base uses embeddings of\nwidth 128 and a separate projection to 768, for\n$30{,}000\\cdot128+128\\cdot768=3{,}938{,}304$ weights, excluding bias and\nother embeddings. It also reuses block weights at successive depths.\nA 12-layer stack still applies the block 12 times, to different\nintermediate activations; it stores one set of block weights instead of\n12. These two changes are distinct from the sentence-order objective\n([ALBERT, §§3.1, 4.4–4.5](https://arxiv.org/pdf/1909.11942v6#page=3)).\n\nThe released ALBERT generator implements the swapped case as follows:"
+        },
+        {
+          "old": "| Span-masking setting | SQuAD 2.0 Dev F1 | NewsQA Dev F1 | Coreference F1 |\n|---|---:|---:|---:|\n| two segments + NSP | 85.4 | 73.0 | 76.4 |\n| one segment | 86.7 | 73.4 | 76.3 |\n| one segment + SBO | 86.8 | 74.1 | 79.0 |",
+          "new": "| Dev metric | Two + NSP | One | One + SBO |\n| --- | ---: | ---: | ---: |\n| SQuAD 2.0 F1 | 85.4 | 86.7 | 86.8 |\n| NewsQA F1 | 73.0 | 73.4 | 74.1 |\n| Coreference F1 | 76.4 | 76.3 | 79.0 |"
+        },
+        {
+          "old": "The first transition changes both the segment construction and NSP.\nThe second keeps single-segment span masking and adds SBO.",
+          "new": "“Two” and “one” are counts of segments in the input. The first\ntransition changes both segment construction and NSP. The second\nkeeps one segment and adds SBO."
+        },
+        {
+          "old": "| Sentence loss | NSP accuracy, % | SOP accuracy, % | SQuAD 2.0 Dev F1 | RACE accuracy, % |\n|---|---:|---:|---:|---:|\n| none | 52.4 | 53.3 | 78.1 | 61.7 |\n| NSP | 90.5 | 52.0 | 77.2 | 62.3 |\n| SOP | 78.9 | 86.5 | 80.0 | 64.0 |",
+          "new": "| Metric | MLM only | + NSP | + SOP |\n| --- | ---: | ---: | ---: |\n| NSP accuracy, % | 52.4 | 90.5 | 78.9 |\n| SOP accuracy, % | 53.3 | 52.0 | 86.5 |\n| SQuAD 2.0 Dev F1 | 78.1 | 77.2 | 80.0 |\n| RACE accuracy, % | 61.7 | 62.3 | 64.0 |"
+        },
+        {
+          "old": "L_{\\mathrm{RTD}}=-\\frac{1}{|\\mathcal V|}\n\\sum_{i\\in\\mathcal V}\\big[y_i\\log p_i+(1-y_i)\\log(1-p_i)\\big].",
+          "new": "\\begin{aligned}\nL_{\\mathrm{RTD}}\n&=-\\frac{1}{|\\mathcal V|}\n\\sum_{i\\in\\mathcal V}\\big[y_i\\log p_i\\\\\n&\\qquad +(1-y_i)\\log(1-p_i)\\big].\n\\end{aligned}"
+        },
+        {
+          "old": "</details>\n\n## Sources and further reading",
+          "new": "</details>\n\nIn answer extraction, BERT selected one span for a question. The next\nchapter, [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|Named entity recognition]],\nshows how to combine position labels into mentions of people,\norganizations, and places.\n\n## Sources and further reading"
+        },
+        {
+          "old": "BERT's 512 positions must hold the question, passage subwords, and\nspecial tokens. For a longer passage, the code reads overlapping windows.\nEach candidate must lie within one window: a start in one and an end in\nanother do not form a candidate. Overlap helps recover phrases near a\nboundary if one window contains the whole answer.\n\n<a id=\"bert-squad-window-scores\"></a>\n\nSuppose the first window has no `Paris`. Its best valid pair scores 2\nand its `[CLS]` scores 6. The second window contains `Paris`, with the\nscore of 5 from the earlier example, and its `[CLS]` scores 3.\n[The authors' code](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L703-L843)\nuses the best nonempty score across windows, 5, but takes the **minimum**\nempty score, 3. With a threshold of zero, $3-5=-2$ keeps `Paris`.\nUsing the maximum at `[CLS]` instead would give $6-5=1$ and discard\nthe answer because of a window that could not contain it.\n\nWindow length and overlap now matter. A score on short GLUE examples\ndoes not measure how well the model finds answers in a long passage.\n\n",
+          "new": "BERT's 512 positions include the question, passage, and separators.\nThat is why the long-passage example searched by window. Scores on\nshort GLUE examples do not test this behavior.\n\n"
+        },
+        {
+          "old": "<details id=\"bert-features-and-evaluation\">",
+          "new": "#### Answers from different windows\n\nBERT's 512 positions must hold the question, passage subwords, and\nspecial tokens. For a longer passage, the code reads overlapping windows.\nEach candidate must lie within one window: a start in one and an end in\nanother do not form a candidate. Overlap helps recover phrases near a\nboundary if one window contains the whole answer.\n\n<a id=\"bert-squad-window-scores\"></a>\n\nSuppose the first window has no `Paris`. Its best valid pair scores 2\nand its `[CLS]` scores 6. The second window contains `Paris`, with the\nscore of 5 from the earlier example, and its `[CLS]` scores 3.\n[The authors' code](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L703-L843)\nuses the best nonempty score across windows, 5, but takes the **minimum**\nempty score, 3. With a threshold of zero, $3-5=-2$ keeps `Paris`.\nUsing the maximum at `[CLS]` instead would give $6-5=1$ and discard\nthe answer because of a window that could not contain it.\n\n<details id=\"bert-features-and-evaluation\">"
+        },
+        {
+          "old": "canonical_revision: \"7ae01f5ceabee591297dad10b1db720f2d9e4a1d96e1b01040239da6acf8e712\"",
+          "new": "canonical_revision: \"2d94fd23f100bc5e672502ed07acc8908bf6b0febba4ff3a7024ff1ec33534de\""
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Devlin et al., BERT §§3–5, Appendices A.1, A.2 and C.2, Figures 1, 2 and 4, and the original embedding, MLM, NSP and run_squad code at eedf5716: joint attention across segments, target-padding normalization, and single- and multi-window span scoring. Official run_squad.py lines 703–843 select the minimum null score and threshold its difference from the best non-null span.",
+      "Liu et al., RoBERTa v1 §§4.1–4.4 and Tables 1–4: differentiate dynamic mask sampling, removing NSP while changing input assembly, matched numbers of sequence presentations, and data mixture plus longer training.",
+      "He et al., DeBERTa v6 §3.1 Equation 4 and Algorithm 1; §3.2 and Appendix A.8 Figure 2. Authors' ICLR 2021 slides 5–6 illustrate the roles of the position terms and the addition of absolute position to Q. The pinned Microsoft code initializes I with H+P_abs and reuses the final block with fixed H twice. Figures from the arXiv v6 paper and conference slides are linked, not reproduced; independent redistribution permission was not established.",
+      "Joshi et al., SpanBERT §3.2, Figures 1–2 and Tables 6–7; pinned source for the grouped target budget and SBO: retain the original English and distinguish span selection, final-state SBO input, and positions as MLM targets.",
+      "Lan et al., ALBERT v6 §§3.1, 4.4–4.6 and Table 5: factorized embedding width, block parameter sharing and the SOP ablation. Keep the original ALBERT swap code unchanged.",
+      "Clark et al., ELECTRA §2 Figure 2 and He et al., DeBERTaV3 v4 §§2.3 and 3–4.1: actual replacement labels, joint and separated embedding gradients, and the distinction between generator loss and downstream results."
+    ],
+    "worked_example": "In the BERT pair, he reads the dog key directly across SEP. The example's MLM norms distinguish the actual context from the shared vocabulary weight gradient. In extractive QA, standalone logits pick Paris with score 5 after rejecting a reversed span. Across two windows, taking the minimum CLS score 3, not maximum 6, gives -2 rather than +1 against that span. In DeBERTa, the wrong relative direction in the third term changes the sums from (6,5,9) to (6,5,10) and the last weight from 0.6715 to 0.7546. Appendix cross-check: factorizing a 30,000-by-768 table via width 128 reduces 23,040,000 weights to 3,938,304 before bias and other embeddings. Batch schedule arithmetic distinguishes 256 million and 253,952,000 sequence presentations from unique data or token counts.",
+    "preserved": "All nine standalone Python blocks, both licensed source code excerpts, source-language quotations and eleven original embeds are unchanged. Existing explicit anchors and the intended routing from the previous chapter through BERT to NER are preserved. The RTD display is line-wrapped without changing its terms. The SpanBERT and ALBERT tables are transposed, retaining scores and settings. The former T5 route expectation and an obsolete delimiter for the original-language section are brought in line with the current publication route without relaxing their checks. No new standalone exercises.",
+    "verification": "Full RU/EN read and a separate prose and explanation pass. PyTorch 2.14.1 executed all nine standalone blocks and checked the new signed-distance and multi-window QA counterexamples, attention across SEP in both directions, gradients and the pinned BERT/DeBERTa/ALBERT source paths. The two targeted archival suites passed all 10 tests in a sequential run; the first parallel run timed out during historical journal reversal under load. The final site build produced 2137 pages and no broken links, with 896 publication and 398 rendered-output tests passing. Chrome followed the route into and out of the chapter in each language at 390 and 1440 px, with 11 original images, 17 display formulas and nine tables fitting the content column after the RTD reflow and table transposes. The BERT four-panel illustration zoomed to 3× and linked to its exact source figure. Verified the RU/EN examples and absence of English fallback."
+  }
+}

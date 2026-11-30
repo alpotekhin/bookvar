@@ -80,7 +80,7 @@ describe('BERT family chapter contracts',()=>{
   it('preserves the reading route and removes stale figure uses',()=>{
     const fm=YAML.parse(body.split('---')[1]);
     expect(fm.previous).toContain('01 Три архитектурных паттерна');
-    expect(fm.next).toContain('07 T5');
+    expect(fm.next).toContain('03a Распознавание именованных сущностей');
     const footer=body.slice(body.lastIndexOf('**Назад:**'));
     expect(footer).toContain(fm.previous);
     expect(footer).toContain(fm.next);
