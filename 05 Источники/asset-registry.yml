@@ -467,6 +467,104 @@ assets:
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
+  - id: curated-mit-source-filter-27dd7fa27a88
+    asset: 00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/mit-source-filter.png
+    title: "The source-filter model of speech production, lecture 4"
+    author: "MIT OpenCourseWare; Edward Flemming"
+    source_url: https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/
+    source_image_url: https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/8f4e9d5d8ea634dbbf0e2da8b92675ea_MIT24_915F15_lec4.pdf#page=1
+    rights_evidence: https://ocw.mit.edu/pages/privacy-and-terms-of-use/
+    sha256: 27dd7fa27a88faac4edbb63a3965544afa9e8574629887e42fe142f8da61a031
+    dimensions_px: [1735, 1145]
+    source_pdf_sha256: dcb81eaa0cf8ab64e71c9f0f40642b524d98c72cb0439ff8babb060d5733a19c
+    source_page: 1
+    crop_px: [950, 1620, 1735, 1145]
+    derivation: source-pdf-render
+    modifications: "Full diagram and original MIT OCW credit cropped from slide 1 at -scale-to 3600."
+    license: CC BY-NC-SA 4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/16 Multimodal Models/64ea Распознавание речи.md
+      - en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition.md
+
+  - id: curated-torchaudio-mel-triangles-6ab40efb4de5
+    asset: 00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/torchaudio-mel-triangles.png
+    title: "Visualization of the generated mel filter bank"
+    author: "TorchAudio contributors"
+    source_url: https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html
+    source_image_url: https://download.pytorch.org/torchaudio/doc-assets/mel_fbanks.png
+    rights_evidence: https://github.com/pytorch/audio/blob/v2.8.0/LICENSE
+    sha256: 6ab40efb4de52c3942b16547f6ce5f77718b88804b63b3790416376b5d3c51e4
+    dimensions_px: [600, 200]
+    source_asset_sha256: 6ab40efb4de52c3942b16547f6ce5f77718b88804b63b3790416376b5d3c51e4
+    derivation: source-raster-copy
+    modifications: "Unmodified figure linked from the v2.8.0 melscale_fbanks documentation."
+    license_notice: site/public/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt
+    license_evidence: site/public/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt
+    license_evidence_sha256: c23327aa7dc5240acce57117302ed02c38886f10fa2e41fb33af86812fd3f88a
+    source_license_sha256: 93a58861a858cc108e6b6b833e08e76e8b2a66339e4a8007c8a5a8c1ff9c40d6
+    license: BSD-2-Clause
+    license_url: https://github.com/pytorch/audio/blob/v2.8.0/LICENSE
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/16 Multimodal Models/64ea Распознавание речи.md
+      - en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition.md
+
+  - id: curated-zmigrod-root-fig2-a640aca73928
+    asset: 00 Учебник/Assets/Figures/curated/graph-parsing-2026-11-30/zmigrod-root-fig2.png
+    title: "Cycle contraction and the root constraint, Figure 2"
+    author: "Ran Zmigrod, Tim Vieira, and Ryan Cotterell"
+    source_url: https://aclanthology.org/2020.emnlp-main.390/
+    source_image_url: https://aclanthology.org/2020.emnlp-main.390.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: a640aca73928d83c33939fae6278abd6c37092037e27b35364c5d940e65eab02
+    source_pdf_sha256: 95f55dbd07a2b98f029a8d697c8ac7e7475d6a110feb9164fb7ecc59378b56fd
+    source_page: 3
+    dimensions_px: [2180, 338]
+    crop_px: [335, 285, 2180, 338]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Full labeled diagram cropped from the official PDF at -scale-to 4000; surrounding text and original caption excluded."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md
+      - en/00 Textbook/02 Text representation and tokenization/04 Syntactic parsing.md
+
+  - id: curated-dozat-parser-fig1-826f14bc4573
+    asset: 00 Учебник/Assets/Figures/curated/graph-parsing-2026-11-30/dozat-parser-fig1.png
+    title: "The architecture of a biaffine dependency parser, Figure 1"
+    author: "Timothy Dozat, Peng Qi, and Christopher D. Manning"
+    source_url: https://aclanthology.org/K17-3002/
+    source_image_url: https://aclanthology.org/K17-3002.pdf#page=2
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 826f14bc45732e8f5f50ccc163c65dad4adeb80fbf51c51bcab7a52d33b31193
+    source_pdf_sha256: c6c6f80756a9de2243c5c40d85be07dd1cbba8bb4bf41c76bd86f53d3d29fd78
+    source_page: 2
+    dimensions_px: [2125, 555]
+    crop_px: [350, 284, 2125, 555]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Full labeled diagram cropped from the official PDF at -scale-to 4000; surrounding text and original caption excluded."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md
+      - en/00 Textbook/02 Text representation and tokenization/04 Syntactic parsing.md
+
   - id: curated-maingec-seq2seq-seq2edit-fig1-85a76201339d
     asset: 00 Учебник/Assets/Figures/curated/gec-2026-11-30/maingec-seq2seq-seq2edit-fig1.png
     title: "Two model outputs for GEC, Figure 1"
@@ -536,6 +634,54 @@ assets:
     used_in:
       - 00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md
       - en/00 Textbook/03 Language modeling/01a Contextual spelling correction.md
+  - id: curated-kamath-scope-fig1-top-41de888f8c79
+    asset: 00 Учебник/Assets/Figures/curated/logical-form-2026-11-30/kamath-scope-fig1-top.png
+    title: "Surface and inverse scope, top of Figure 1"
+    author: "Gaurav Kamath, Sebastian Schuster, Sowmya Vajjala, and Siva Reddy"
+    source_url: https://aclanthology.org/2024.tacl-1.41/
+    source_image_url: https://aclanthology.org/2024.tacl-1.41.pdf#page=2
+    rights_evidence: https://aclanthology.org/2024.tacl-1.41.pdf#page=1
+    sha256: 41de888f8c79a0baa851d6e42e1b3f928870dea7bbd1fedef6458438e424cf5a
+    source_pdf_sha256: 54cc530bd2677602fffff47ad0f6d0cbe73b9737bc73bfe2f11cb6dbf56cdd37
+    source_page: 2
+    dimensions_px: [1160, 355]
+    crop_px: [385, 284, 1160, 355]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "The two illustrated readings and headings are cropped from the top of Figure 1. Extended explanations and experiment diagrams are excluded. Rendered with Poppler at -scale-to 4500."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md
+
+  - id: curated-pustejovsky-umr-example11-14f5bc35021b
+    asset: 00 Учебник/Assets/Figures/curated/logical-form-2026-11-30/pustejovsky-umr-example11.png
+    title: "UMR scope graph, example (11b)"
+    author: "James Pustejovsky, Nianwen Xue, and Kenneth Lai"
+    source_url: https://aclanthology.org/W19-3303/
+    source_image_url: https://aclanthology.org/W19-3303.pdf#page=4
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 14f5bc35021b2dea329fa0c39066523be5039695044f275bf35d8ae9568f1d78
+    source_pdf_sha256: d86f8c112cd0251c646356696eda0eb057009993baf713ca948e793013257d6d
+    source_page: 4
+    dimensions_px: [875, 600]
+    crop_px: [420, 265, 875, 600]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "The full graph and all its edge labels are cropped from the PDF page. Rendered with Poppler at -scale-to 3800."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md
+
   - id: curated-grapes-amr-fig1-2acaddd073d1
     asset: 00 Учебник/Assets/Figures/curated/amr-2026-11-30/grapes-amr-fig1.png
     title: "AMR graph for the mechanic and the centrifuge, Figure 1"

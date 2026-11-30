@@ -7,13 +7,17 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/16 Multimodal Models/64ea Распознавание речи.md"
 translation_status: current
-canonical_revision: "61d7736f676c43ae95a160986ba1a35157a2ab6be0dc4a10c13439b39789fdfb"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "2704781e44e498a6907fa39f14c626a16707852236f97bbb1eb96700f190c97d"
+translation_reviewed: "2026-11-30"
+last_updated: 2026-11-30
+last_verified: 2026-11-30
 reference_terms:
   - label: "Speech recognition inputs and outputs"
     anchor: asr-input
+  - label: "Fundamental frequency, harmonics, and formants"
+    anchor: asr-formants
+  - label: "Log-mel features for one frame"
+    anchor: asr-log-mel
   - label: "CTC: blank, repeated labels, and alignment"
     anchor: asr-ctc
   - label: "CTC: forward probabilities and decoding"
@@ -25,7 +29,10 @@ reference_terms:
   - label: "WER, CER, and streaming speech recognition latency"
     anchor: asr-evaluation
 primary_sources:
+  - https://web.stanford.edu/~jurafsky/slp3/15.pdf
   - https://web.stanford.edu/~jurafsky/slp3/16.pdf
+  - https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/
+  - https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html
   - https://distill.pub/2017/ctc/
   - https://proceedings.mlr.press/v32/graves14.html
   - https://arxiv.org/abs/2006.11477v3
@@ -49,10 +56,118 @@ window and a 10 ms hop, each window contains 400 samples and
 advances by 160. Without padding, we get 48 full windows.
 For each window we can compute energies in mel bands and take
 their logarithms. The result is a sequence of 48 vectors in
-place of the 8,000 samples. The
-[[02 Areas/ML & DL/00 Учебник/16 Multimodal Models/64e Видео, аудио и omni-модели|previous chapter on audio]]
-goes through this feature extraction. These counts are for
-unpadded windows, not the particular Whisper preprocessor.
+place of the 8,000 samples. These counts assume no padding.
+Padding the ends of the recording, as some STFT implementations
+do, changes the number of frames.
+
+<a id="asr-formants"></a>
+
+### What changes in a vowel spectrum
+
+Hold [i] as in *see* and then [u] as in *food* on the same note.
+The vocal folds can still vibrate at about the same rate, but
+the tongue and lips change the shape of the vocal tract. You
+hear a different vowel at roughly the same pitch.
+
+For a vowel the source is nearly periodic. If the folds vibrate
+120 times per second, the fundamental frequency $f_0$ is about
+120 Hz and the harmonics lie near 120, 240, 360 Hz, and so on.
+The vocal tract acts as an acoustic filter and boosts some
+harmonics relative to others. The formants $F_1,F_2,\ldots$
+are resonances of that filter. They show up as peaks in the
+spectral envelope, not as new harmonics. A higher tongue position
+usually lowers $F_1$; front [i] usually has a higher $F_2$ than
+back rounded [u]. The frequencies also vary with the speaker,
+so they are not fixed labels for a vowel.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/mit-source-filter.png|Top: the vocal folds and tract shape airflow into a sound wave. Bottom: source harmonics are multiplied by a vocal tract response with three resonances. The output emphasizes harmonics near the resonances.]]
+
+*MIT OpenCourseWare, Edward Flemming, [The source-filter model of speech production, Lecture 4](https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/8f4e9d5d8ea634dbbf0e2da8b92675ea_MIT24_915F15_lec4.pdf#page=1),
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Cropped from the slide with the original credit intact.*
+
+In the bottom row the bars on the left are source harmonics.
+The curve in the middle has peaks near 500, 1,500, and 2,500 Hz.
+On the right the bars have the same spacing, but those near
+the resonances stand out. Mel features do not estimate $F_1$
+and $F_2$ directly. They measure power in frequency regions,
+retaining information about the envelope. The same bands can
+measure power in a noisy consonant without regular harmonics.
+
+<a id="asr-log-mel"></a>
+
+### Computing log-mel features for one frame
+
+Start with a stretch of audio short enough that its spectrum
+does not change much. A window such as Hann tapers the ends:
+an abrupt cut can spread a peak across neighboring frequencies.
+For this calculation take two cosines and a rectangular window
+of $N=14$ samples. This is a toy signal, not recorded speech.
+At a sample rate of 9,800 Hz the FFT bin spacing is
+$9\,800/14=700$ Hz:
+
+$$
+x[n]=\cos(2\pi n/14)+\tfrac12\cos(4\pi n/14).
+$$
+
+The first cosine makes one cycle in the window and the second
+makes two. Each cosine splits into positive and negative
+frequency components. In the unnormalized discrete Fourier
+transform, $X[1]=14/2=7$ and $X[2]=14/4=3.5$. The other
+coefficients from zero to the Nyquist frequency are zero.
+For a real signal the negative frequencies mirror the magnitudes.
+Here we use $P[k]=|X[k]|^2/N^2$ without doubling the positive bins.
+
+To collect this power into mel bands, place equally spaced points
+on the mel scale and convert them back to hertz. The HTK formula
+is $m(f)=2595\log_{10}(1+f/700)$. Use two bands between 0 and
+4,900 Hz. The points at 0, 700, 2,100, and 4,900 Hz are
+equally spaced in mels: the logarithm's arguments are 1, 2, 4,
+and 8. The triangles peak at 700 and 2,100 Hz and decrease
+linearly in hertz to zero at the neighboring points.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/torchaudio-mel-triangles.png|A matrix of weights at left and triangular filters at right. Lower frequency bands are narrower, higher bands are wider, and neighboring bands overlap.]]
+
+*TorchAudio, [melscale_fbanks](https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html),
+[original figure](https://download.pytorch.org/torchaudio/doc-assets/mel_fbanks.png),
+[BSD 2-Clause](/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt).
+The figure is unchanged and shows more bands than the calculation below.*
+
+| Frequency | $P[k]$ | Band 1 | Band 2 |
+|---:|---:|---:|---:|
+| 700 Hz | $1/4$ | $1$ | $0$ |
+| 1,400 Hz | $1/16$ | $1/2$ | $1/2$ |
+
+The two right columns give the weights. The frequency in the
+second row is halfway between the two peaks, so each
+band receives half its power. The weighted sums across
+frequency are $E_1=1/4+(1/2)(1/16)=9/32$ and
+$E_2=(1/2)(1/16)=1/32$. Taking the logarithms gives one frame:
+
+$$
+(\ln E_1,\ln E_2)\approx(-1.269,\;-3.466).
+$$
+
+Take the logarithm after pooling, flooring the energy at a
+small positive value to avoid $\log 0$. If the waveform
+amplitude doubles, the energies are four times larger and
+both logarithms increase by $\ln 4$, provided no limit is
+hit. Their difference still represents the ratio of energies.
+MFCCs add a discrete cosine transform across the mel bands.
+For two bands, the orthonormal transform replaces $(a,b)$
+with their sum and difference, each divided by $\sqrt{2}$.
+The first coefficient tracks the common level, the second
+the relative strength. With dozens of bands, the early
+coefficients describe broad variations in the envelope.
+Some of the higher coefficients are usually discarded.
+
+### Feature frames and encoder steps
+
+With 80 bands instead of two, the 48 full windows in the
+opening example give a $48\times80$ array. Successive windows
+start 10 ms apart. If the encoder combines adjacent pairs,
+it produces 24 steps. CTC assigns a distribution over letters
+to each of those steps, not to each input sample or mel band.
 
 A recognizer can consume precomputed features or learn its
 first transformation on the waveform. In
@@ -378,6 +493,9 @@ print("CTC LL 0.3384; CTC L 0.5832; WER 0.60; first partial 315 ms")
 
 ## Sources
 
+- Daniel Jurafsky and James H. Martin, [Phonetics and Speech Feature Extraction](https://web.stanford.edu/~jurafsky/slp3/15.pdf), Sections 15.4.5–15.6: spectra, the source–filter model, log-mel features, and MFCCs.
+- Edward Flemming, [MIT 24.915: Linguistic Phonetics, Lecture 4](https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/): source and vocal tract spectra.
+- TorchAudio 2.8, [Audio Feature Extractions](https://docs.pytorch.org/audio/2.8/tutorials/audio_feature_extractions_tutorial.html#mel-filter-bank) and [melscale_fbanks](https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html): spectrograms, filter weights, and normalization options.
 - Daniel Jurafsky and James H. Martin, [Automatic Speech Recognition](https://web.stanford.edu/~jurafsky/slp3/16.pdf), Chapter 16: features, architectures, and WER.
 - Awni Hannun, [Sequence Modeling With CTC](https://distill.pub/2017/ctc/); Alex Graves and Navdeep Jaitly, [Towards End-to-End Speech Recognition with Recurrent Neural Networks](https://proceedings.mlr.press/v32/graves14.html): collapse, path sums, and speech recognition.
 - Alexei Baevski et al., [wav2vec 2.0](https://arxiv.org/abs/2006.11477v3), §§ 2–3: self-supervised speech representations and CTC fine-tuning.

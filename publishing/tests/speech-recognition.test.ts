@@ -28,27 +28,68 @@ describe('Automatic speech recognition', () => {
     const math = (s: string) => [...s.matchAll(/^\$\$\n([\s\S]*?)^\$\$$/gm)].map(m => m[1]);
     expect(blocks(ru)).toHaveLength(1);
     expect(blocks(en)).toEqual(blocks(ru));
-    expect(math(ru)).toHaveLength(2);
-    expect(math(en)).toEqual(math(ru));
+    expect(math(ru)).toHaveLength(4);
+    expect(math(ru).map(eq => eq.replaceAll('{,}', '.'))).toEqual(math(en));
     expect(execFileSync('python3', ['-c', blocks(ru)[0]], { encoding: 'utf8' }).trim())
       .toBe('CTC LL 0.3384; CTC L 0.5832; WER 0.60; first partial 315 ms');
   });
 
-  it('keeps four original licensed figures, cited and described in both languages', () => {
+  it('reconstructs the printed log-mel frame by direct DFT and band weighting', () => {
+    const n = 14;
+    const samples = Array.from({ length: n }, (_, t) =>
+      Math.cos(2 * Math.PI * t / n) + 0.5 * Math.cos(4 * Math.PI * t / n));
+    const powers = Array.from({ length: n / 2 + 1 }, (_, k) => {
+      const [re, im] = samples.reduce<[number, number]>(([a, b], value, t) => {
+        const angle = 2 * Math.PI * k * t / n;
+        return [a + value * Math.cos(angle), b - value * Math.sin(angle)];
+      }, [0, 0]);
+      return (re ** 2 + im ** 2) / n ** 2;
+    });
+    expect(powers[1]).toBeCloseTo(1 / 4, 12);
+    expect(powers[2]).toBeCloseTo(1 / 16, 12);
+    expect(powers.filter((_, k) => k !== 1 && k !== 2).every(power => power < 1e-12)).toBe(true);
+    const mel = (hz: number) => 2595 * Math.log10(1 + hz / 700);
+    const edgeMel = mel(4900);
+    const hz = [0, 1, 2, 3].map(i => 700 * (10 ** (i * edgeMel / (3 * 2595)) - 1));
+    expect(hz.map(Math.round)).toEqual([0, 700, 2100, 4900]);
+    const values = [0, 1].map(band => {
+      const [low, peak, high] = hz.slice(band, band + 3);
+      const total = powers.reduce((sum, power, k) => {
+        const frequency = k * 700;
+        const weight = Math.max(0, Math.min((frequency - low) / (peak - low),
+          (high - frequency) / (high - peak)));
+        return sum + weight * power;
+      }, 0);
+      return Math.log(total).toFixed(3);
+    });
+    expect(values).toEqual(['-1.269', '-3.466']);
+    for (const chapter of [ru, en]) {
+      const normalized = chapter.replaceAll('{,}', '.');
+      for (const value of [...values, '9/32', '1/32']) expect(normalized).toContain(value);
+    }
+  });
+
+  it('keeps six original licensed figures, cited and described in both languages', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
-    expect(a).toHaveLength(4);
+    expect(a.map(([path]) => path.split('/').at(-1))).toEqual([
+      'mit-source-filter.png', 'torchaudio-mel-triangles.png',
+      'hannun-ctc-collapse.svg', 'hannun-ctc-forward.svg',
+      'xu-rnnt-tdt-fig1.png', 'radford-whisper-task-fig1.png',
+    ]);
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, ruAlt]] of a.entries()) {
       expect(b[i][1]).not.toBe(ruAlt);
       const row = registry.assets.find((asset: {asset:string}) => asset.asset === path);
-      expect(row).toMatchObject({ license: 'CC BY 4.0',
+      expect(row).toMatchObject({ license: ['CC BY-NC-SA 4.0', 'BSD-2-Clause'][i] ?? 'CC BY 4.0',
         rights_status: 'source-license-verified', sha256: hash(read(path)), used_in: [ruPath, enPath] });
       for (const chapter of [ru, en]) {
         expect(chapter).toContain(row.source_url);
         expect(chapter).toContain(row.source_image_url);
       }
     }
+    expect(read(registry.assets.find((a: {asset:string}) => a.asset.endsWith('/torchaudio-mel-triangles.png')).license_notice)
+      .toString()).toContain('BSD 2-Clause License');
   });
 });

@@ -1,13 +1,13 @@
 ---
 title: Syntactic parsing
-description: "Constituency and dependency trees, CKY, parse probabilities, arc-standard transitions, and evaluation."
+description: "Constituency and dependency trees: CKY, parse probabilities, stack transitions, and decoding trees from arc scores."
 type: textbook-chapter
 status: canonical
 locale: en
 source_language: en
 translation_of: "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md"
 translation_status: current
-canonical_revision: "35bed2bd24f6f02ae716bbd54838ca164ae7a0788fd09e83633123621af76ce9"
+canonical_revision: "921cdad24813d7ac39246494b9ed8575ab4b7f4ba0e96f1976b6780dfe40269d"
 translation_reviewed: "2026-11-30"
 last_updated: 2026-11-30
 last_verified: 2026-11-30
@@ -22,6 +22,10 @@ reference_terms:
     anchor: syntax-ud
   - label: "The arc-standard dependency parser"
     anchor: syntax-arc-standard
+  - label: "Chu–Liu/Edmonds dependency decoding"
+    anchor: syntax-graph
+  - label: "Biaffine arc scores"
+    anchor: syntax-biaffine
   - label: "Evaluating syntactic parses"
     anchor: syntax-evaluation
 primary_sources:
@@ -31,6 +35,9 @@ primary_sources:
   - https://link.springer.com/article/10.1007/s10579-025-09826-3
   - https://aclanthology.org/P17-1076/
   - https://aclanthology.org/D14-1082/
+  - https://aclanthology.org/2020.emnlp-main.390/
+  - https://aclanthology.org/K17-3002/
+  - https://universaldependencies.org/u/dep/root.html
   - https://universaldependencies.org/format.html
 ---
 
@@ -325,10 +332,133 @@ classifier performs for each transition.
 Both trees are projective: every word between a head and its dependent
 is a descendant of that head. Basic arc-standard builds only projective
 trees. Non-projective dependencies require another transition system or
-graph-based decoding. Scoring pairs of words also needs a structural
-constraint. If independent choices make `telescope` the head of `man`
-and `man` the head of `telescope`, they form a cycle. A global decoder
-searches for a tree, even when that means giving up a locally best arc.
+graph-based decoding.
+
+<a id="syntax-graph"></a>
+
+## Finding a tree from arc scores
+
+Assign a score to each allowed arc $i\to j$, where $i$ is the head
+and $j$ is the dependent. The score of a parse is the sum of its arc
+scores. Each word other than `ROOT` must have one incoming arc, and
+following the arcs from `ROOT` must reach every word without a cycle.
+
+Keep five arcs from the UD example fixed: `0 → saw`, `saw → I`,
+`man → a` for the first article, and `telescope → with` and
+`telescope → a` for the second. Allow two possible heads for each of
+the remaining words. The scores are illustrative; the five fixed
+arcs contribute the same amount to every choice.
+
+| Dependent | Candidate heads and scores |
+|---|---|
+| `man` | `telescope`: 9; `saw`: 7 |
+| `telescope` | `man`: 8; `saw`: 5 |
+
+Choosing each head independently gives 9 for `man` and 8 for
+`telescope`. Each word now has a head, but neither is reachable from
+`ROOT`: the two arcs form a cycle. Attaching `man` to `saw` replaces
+the arc scored 9 and preserves `man → telescope`, for $7+8=15$.
+Attaching `telescope` to `saw` instead leaves `telescope → man`,
+for $5+9=14$. The third choice attaches both words to `saw` and
+scores $7+5=12$. The best valid tree attaches *with a telescope* to
+*man*. The cycle's score of 17 does not count as a parse.
+
+Chu–Liu/Edmonds starts by choosing the best incoming arc at each node.
+If this is already a tree, exchanging arcs cannot improve its score.
+If the chosen arcs contain a cycle $C$, contract the cycle into a
+single node. An incoming arc $i\to j$ from outside the cycle tells us
+which internal arc $e_j$ it would replace. Zmigrod et al. give the
+incoming arc this weight in the contracted graph:
+
+$$
+s'(i\to C)=s(i\to j)+W_C-s(e_j),
+$$
+
+where $W_C$ is the total weight of the cycle. In our example
+$W_C=17$. The new arc for the entrance at `man` scores $7+17-9=15$;
+the entrance at `telescope` scores $5+17-8=14$. Arcs leaving the cycle
+keep their scores, as do arcs with both ends outside it. Keep track of
+the original endpoints when contracting. Search the smaller graph,
+contracting another cycle if necessary. On expansion, restore every
+arc of the cycle except the one entering the word where the tree
+enters the cycle.
+
+A connected, acyclic tree can still violate the UD constraint that
+`ROOT` has exactly one child. Add `0 → man` with weight 8 to our
+example. It can now score 16 together with `man → telescope`. All
+words are reachable, but both `saw` and `man` are children of `ROOT`.
+One exact solution is to keep just one candidate arc out of `ROOT`
+at a time, find the best tree for each feasible choice, and take the
+best result. [Section 2.2 of Zmigrod et al.](https://aclanthology.org/2020.emnlp-main.390.pdf#page=4)
+gives an algorithm that does not restart the search for each candidate.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/graph-parsing-2026-11-30/zmigrod-root-fig2.png|Five panels contract the cycle 2 → 4 → 3 → 2 into c. The tree with two arcs out of ρ is replaced by ρ → 1 → 3 → 2 → 4.]]
+
+*Ran Zmigrod, Tim Vieira, and Ryan Cotterell,
+[Please Mind the Root, Figure 2](https://aclanthology.org/2020.emnlp-main.390.pdf#page=3),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+All panels and their original labels are retained in the PDF crop.*
+
+The cycle in the figure weighs $60+70+50=180$. Entering from $\rho$
+at node 2 gives $40+180-50=170$. Entering from node 1 at node 3
+gives $10+180-70=120$. Panel (b) selects both arcs out of $\rho$,
+scored 90 and 170. Panel (c) keeps $\rho\to1$ and enters the cycle
+from node 1, for $90+120=210$. Keeping only the root arc scored 170
+would require an arc scored 20 into node 1, for a total of 190.
+Panel (d) expands the cycle at node 3: `4 → 3` is dropped, and
+`3 → 2` and `2 → 4` are restored.
+
+<a id="syntax-biaffine"></a>
+
+### How a neural parser scores an arc
+
+In the parser by Dozat, Qi, and Manning, a bidirectional LSTM reads
+the sentence and returns a contextual vector $r_i$ for each word.
+Two learned networks give it a head representation $u_i$ and a
+dependent representation $v_i$. The arc `man → telescope` uses
+$u_{\mathrm{man}}$ and $v_{\mathrm{telescope}}$. The reverse arc
+uses the other two vectors. Both networks share their parameters
+across positions. The biaffine arc score is
+
+$$
+s(i\to j)=u_i^\top U v_j+b^\top u_i .
+$$
+
+The score is affine in $u_i$ when $v_j$ is fixed, and in $v_j$ when
+$u_i$ is fixed. Hence the name biaffine. For two vectors of length
+$d$, the matrix $U$ is $d\times d$. The term $b^\top u_i$ depends
+on the head alone and can reduce the score for an article,
+regardless of the dependent. Let $v_{\mathrm{telescope}}=(1,1)$,
+let $U$ be diagonal with entries $(2,1)$, and let $b=(1,0)$. Then
+$Uv_{\mathrm{telescope}}=(2,1)$. With $u_{\mathrm{saw}}=(1,2)$ the
+score is $2+2+1=5$. With $u_{\mathrm{man}}=(2,2)$ it is $4+2+2=8$.
+These toy vectors reproduce the two scores for `telescope` above.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/graph-parsing-2026-11-30/dozat-parser-fig1.png|At left, a bidirectional RNN and four projections per word. At right, arc-dep and arc-head score an arc, while rel-dep and rel-head score its labels.]]
+
+*Timothy Dozat, Peng Qi, and Christopher D. Manning,
+[Stanford’s Graph-based Neural Dependency Parser, Figure 1](https://aclanthology.org/K17-3002.pdf#page=2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The full diagram is cropped from the PDF page. The authors use $j$
+for the head and $i$ for the dependent, the reverse of our notation.*
+
+For $n$ words the score matrix has $n$ dependent columns and $n+1$
+candidate head rows, including `ROOT`. Mask out impossible choices
+such as a word heading itself. Softmax normalizes each column over
+the candidate heads. If only `man` and `saw` can head `telescope`,
+the probability of `man` is $1/(1+e^{-3})\approx0.953$. The head
+cross-entropy is the negative log probability of the gold head.
+High probabilities in individual columns can still yield a cycle.
+At test time a tree decoder can sum either the scores or the log
+probabilities: every tree uses one arc per dependent, so the same
+normalizing terms cancel when comparing any two trees. The same
+does not hold when summing the probabilities themselves.
+
+A second classifier uses its own head and dependent representations
+to score the labels of each selected arc. After choosing
+`man → telescope` it considers labels such as `nmod`. For
+`saw → telescope` it can select `obl`. In this setup a label
+prediction does not change the selected head.
 
 <a id="syntax-evaluation"></a>
 
@@ -446,6 +576,8 @@ this sentence alone when that reading depends on earlier context.
 - Chiara Alzetta et al., [Parallel Trees](https://link.springer.com/article/10.1007/s10579-025-09826-3), Section 2.1 and Figure 1: two annotations of the same sentence.
 - Mitchell Stern, Jacob Andreas, and Dan Klein, [A Minimal Span-Based Neural Constituency Parser](https://aclanthology.org/P17-1076.pdf), Sections 2–4: scores, the chart decoder, and top-down parsing.
 - Danqi Chen and Christopher D. Manning, [A Fast and Accurate Dependency Parser using Neural Networks](https://aclanthology.org/D14-1082.pdf), Sections 2–3: stack transitions and the transition classifier.
+- Ran Zmigrod, Tim Vieira, and Ryan Cotterell, [Please Mind the Root](https://aclanthology.org/2020.emnlp-main.390/), Sections 2.1–2.2 and Figure 2: cycle contraction and the single-root constraint.
+- Timothy Dozat, Peng Qi, and Christopher D. Manning, [Stanford’s Graph-based Neural Dependency Parser](https://aclanthology.org/K17-3002/), Section 2.1, Equations (4)–(11), and Figure 1: arc and label scores.
 - Universal Dependencies, [CoNLL-U](https://universaldependencies.org/format.html#syntactic-annotation), [obl](https://universaldependencies.org/u/dep/obl.html), [nmod](https://universaldependencies.org/u/dep/nmod.html), and [case](https://universaldependencies.org/u/dep/case.html).
 
 **Previous:** [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|Morphology and sequence labeling]] ·

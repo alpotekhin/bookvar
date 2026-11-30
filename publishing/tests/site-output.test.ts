@@ -92,7 +92,7 @@ describe('static handbook output', () => {
     }
   });
 
-  it('publishes both ASR editions in the audio sequence with four original illustrations', async () => {
+  it('publishes both ASR editions in the audio sequence with the feature example and source figures', async () => {
     const route = 'textbook/multimodal/speech-recognition';
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
@@ -104,15 +104,17 @@ describe('static handbook output', () => {
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/multimodal/video-audio-omni/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/multimodal/speech-synthesis/" rel="next"');
-      for (const id of ['asr-input', 'asr-ctc', 'asr-forward', 'asr-transducer', 'asr-whisper', 'asr-evaluation']) {
+      for (const id of ['asr-input', 'asr-formants', 'asr-log-mel', 'asr-ctc', 'asr-forward', 'asr-transducer', 'asr-whisper', 'asr-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ["hannun-ctc-collapse.svg","hannun-ctc-forward.svg","xu-rnnt-tdt-fig1.png","radford-whisper-task-fig1.png"]) {
+      for (const file of ["mit-source-filter.png","torchaudio-mel-triangles.png","hannun-ctc-collapse.svg","hannun-ctc-forward.svg","xu-rnnt-tdt-fig1.png","radford-whisper-task-fig1.png"]) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
       }
       for (const value of ['Token-and-Duration Transducer', locale ? '0.5832' : '0,5832',
-        locale ? '315 ms' : '315 мс', 'creativecommons.org/licenses/by/4.0/']) expect(html).toContain(value);
+        locale ? '315 ms' : '315 мс', 'creativecommons.org/licenses/by/4.0/',
+        '9/32', '1/32', 'creativecommons.org/licenses/by-nc-sa/4.0/',
+        '/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt']) expect(html).toContain(value);
     }
   });
 
@@ -338,7 +340,7 @@ describe('static handbook output', () => {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
     }
   });
-  it('renders the same AMR graphs, source figure and Smatch calculation in both routes', async () => {
+  it('renders the same AMR graphs, scoped formulas, and Smatch calculation in both routes', async () => {
     const route = 'textbook/models/semantic-parsing-amr';
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
@@ -349,6 +351,11 @@ describe('static handbook output', () => {
       expect(html).toContain('href="/' + locale + 'textbook/models/t5/" rel="next"');
       expect(html).toContain('https://aclanthology.org/2023.emnlp-main.662.pdf#page=1');
       expect(html).toMatch(/<img[^>]+src="[^"]*\/grapes-amr-fig1\.png"[^>]+alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]+src="[^"]*\/kamath-scope-fig1-top\.png"[^>]+alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]+src="[^"]*\/pustejovsky-umr-example11\.png"[^>]+alt="[^"]+"/);
+      expect(html).toContain('https://aclanthology.org/2024.tacl-1.41.pdf#page=2');
+      expect(html).toContain('https://aclanthology.org/W19-3303.pdf#page=4');
+      expect(html).toContain('class="katex-display"');
       expect(html).toContain('https://creativecommons.org/licenses/by/4.0/');
       expect(html).toContain('>7/8</annotation>');
       expect(html).toContain(locale ? '>0.875</annotation>' : '>0{,}875</annotation>');
@@ -357,7 +364,7 @@ describe('static handbook output', () => {
       expect(graphs).toHaveLength(3);
       expect(graphs[1]).toMatch(/:ARG0 b\)\s+:polarity -\)/);
       expect(graphs[2]).toMatch(/:ARG0 y\s+:polarity -\)\)/);
-      for (const id of ['amr-graph', 'amr-negation', 'amr-linearization', 'amr-smatch']) {
+      for (const id of ['amr-graph', 'amr-negation', 'amr-quantifiers', 'amr-composition', 'amr-umr', 'amr-linearization', 'amr-smatch']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
@@ -468,7 +475,7 @@ describe('static handbook output', () => {
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/text-representation/morphology-pos/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/recurrent-networks/rnn-bptt/" rel="next"');
-      for (const id of ['syntax-two-trees', 'syntax-cky', 'syntax-pcfg', 'syntax-ud', 'syntax-arc-standard', 'syntax-evaluation']) {
+      for (const id of ['syntax-two-trees', 'syntax-cky', 'syntax-pcfg', 'syntax-ud', 'syntax-arc-standard', 'syntax-graph', 'syntax-biaffine', 'syntax-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
@@ -481,6 +488,14 @@ describe('static handbook output', () => {
       expect(html).toContain(locale ? '0.0050625' : '0,0050625');
       expect(html).toContain(locale ? '0.0070875' : '0{,}0070875');
       expect(html).toContain('logsumexp');
+      expect(html).toContain('7+17-9=15');
+      expect(html).toContain('5+17-8=14');
+      expect(html).toContain('90+120=210');
+      expect(html).toContain('4+2+2=8');
+      expect(html).toMatch(/<img[^>]*zmigrod-root-fig2\.png"[^>]*alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]*dozat-parser-fig1\.png"[^>]*alt="[^"]+"/);
+      expect(html).toContain('https://aclanthology.org/2020.emnlp-main.390.pdf#page=3');
+      expect(html).toContain('https://aclanthology.org/K17-3002.pdf#page=2');
     }
   });
   it('serves all 23 imbalanced-learn gallery figures locally with their original attribution', async () => {

@@ -5,8 +5,12 @@
     "00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md": "2026-11-22-agent-security-ru-revision.json"
   },
   "editorialRevisions": {
+    "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md": {
+      "currentSha256": "233f5623dccedac89ed0cc97859a1dbc3e7e1ea7dff0fc63186d66dd3506e668",
+      "stopBefore": "2026-11-30-amr-editorial-pass.json"
+    },
     "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md": {
-      "currentSha256": "35bed2bd24f6f02ae716bbd54838ca164ae7a0788fd09e83633123621af76ce9",
+      "currentSha256": "921cdad24813d7ac39246494b9ed8575ab4b7f4ba0e96f1976b6780dfe40269d",
       "stopBefore": "2026-11-30-grammatical-correction-editorial-pass.json"
     },
     "00 Учебник/01 Классическое машинное обучение/05 Оценивание, кросс-валидация и выбор порога.md": {
@@ -58,7 +62,7 @@
       "stopBefore": "2026-11-22-word-senses-editorial-pass.json"
     },
     "00 Учебник/16 Multimodal Models/64ea Распознавание речи.md": {
-      "currentSha256": "61d7736f676c43ae95a160986ba1a35157a2ab6be0dc4a10c13439b39789fdfb",
+      "currentSha256": "2704781e44e498a6907fa39f14c626a16707852236f97bbb1eb96700f190c97d",
       "stopBefore": "2026-11-22-speech-recognition-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md": {

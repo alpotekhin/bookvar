@@ -378,6 +378,8 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-pcfg|Rule and parse probabilities in a PCFG]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-ud|Arcs in Universal Dependencies]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-arc-standard|The arc-standard dependency parser]]
+  - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-graph|Chu–Liu/Edmonds dependency decoding]]
+  - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-biaffine|Biaffine arc scores]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-evaluation|Evaluating syntactic parses]]
 - [[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction|Text probability and next-token prediction]]
   - [[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-sequence-nll|Autoregressive NLL and shared parameters]]
@@ -496,6 +498,9 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]] · **EN**
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-graph|Meaning graphs and AMR]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-negation|Negation scope in AMR]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-quantifiers|Logical form and quantifier scope]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-composition|Composing the meanings of noun phrases]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-umr|Representing quantifier scope in UMR]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-linearization|AMR parsing as sequence prediction]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-smatch|Smatch: comparing graphs by triples]]
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**
@@ -1615,6 +1620,8 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
 
 - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи|Automatic speech recognition]] · **EN**
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-input|Speech recognition inputs and outputs]]
+  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-formants|Fundamental frequency, harmonics, and formants]]
+  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-log-mel|Log-mel features for one frame]]
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-ctc|CTC: blank, repeated labels, and alignment]]
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-forward|CTC: forward probabilities and decoding]]
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-transducer|RNN-T and Token-and-Duration Transducer]]

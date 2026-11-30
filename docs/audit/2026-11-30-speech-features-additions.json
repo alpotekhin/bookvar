@@ -1,0 +1,182 @@
+{
+  "date": "2026-11-30",
+  "scope": "Extend the existing Russian and English ASR chapter between raw waveform and framewise recognition; preserve the chapter order and earlier ASR examples.",
+  "read_scope": "full-body",
+  "sources": [
+    {
+      "url": "https://web.stanford.edu/~jurafsky/slp3/15.pdf",
+      "source_sha256": "05e0ba57975ca6892ffff4e45973a33fa66cc99144539e129fd1dcc17ccca158",
+      "sections": "15.4.5–15.4.6 and 15.5.1–15.6",
+      "use": "Spectral peaks and formants for two different vowels, tapered windows, DFT and mel energies, cepstral coefficients. The example below chooses a short synthetic frame, HTK mel and an explicit normalization. SLP figure 15.24 and other figures were not copied."
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/",
+      "sections": "Source-Filter Model of Speech Production, slide 1 and accompanying explanation",
+      "use": "Tract resonances change relative harmonic heights without changing spacing. Only the MIT OCW-credited diagram is used, with the original credit retained."
+    },
+    {
+      "url": "https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html",
+      "sections": "TorchAudio 2.8 melscale_fbanks and linked Audio Feature Extractions tutorial",
+      "use": "Mel centers, triangular weights in hertz, matrix dimensions, distinction of mel scales and area normalization."
+    }
+  ],
+  "figures": [
+    {
+      "name": "mit-source-filter.png",
+      "author": "MIT OpenCourseWare; Edward Flemming",
+      "title": "The source-filter model of speech production, lecture 4",
+      "source": "https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/",
+      "image": "https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/8f4e9d5d8ea634dbbf0e2da8b92675ea_MIT24_915F15_lec4.pdf#page=1",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rights": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+      "sha": "27dd7fa27a88faac4edbb63a3965544afa9e8574629887e42fe142f8da61a031",
+      "pdf": "dcb81eaa0cf8ab64e71c9f0f40642b524d98c72cb0439ff8babb060d5733a19c",
+      "wh": [
+        1735,
+        1145
+      ],
+      "crop": [
+        950,
+        1620,
+        1735,
+        1145
+      ],
+      "asset": "00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/mit-source-filter.png"
+    },
+    {
+      "name": "torchaudio-mel-triangles.png",
+      "author": "TorchAudio contributors",
+      "title": "Visualization of the generated mel filter bank",
+      "source": "https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html",
+      "image": "https://download.pytorch.org/torchaudio/doc-assets/mel_fbanks.png",
+      "license": "BSD-2-Clause",
+      "license_url": "https://github.com/pytorch/audio/blob/v2.8.0/LICENSE",
+      "rights": "https://github.com/pytorch/audio/blob/v2.8.0/LICENSE",
+      "sha": "6ab40efb4de52c3942b16547f6ce5f77718b88804b63b3790416376b5d3c51e4",
+      "wh": [
+        600,
+        200
+      ],
+      "notice": "site/public/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt",
+      "asset": "00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/torchaudio-mel-triangles.png"
+    }
+  ],
+  "files": [
+    {
+      "source": "00 Учебник/16 Multimodal Models/64ea Распознавание речи.md",
+      "before_sha256": "61d7736f676c43ae95a160986ba1a35157a2ab6be0dc4a10c13439b39789fdfb",
+      "after_sha256": "2704781e44e498a6907fa39f14c626a16707852236f97bbb1eb96700f190c97d",
+      "changes": [
+        {
+          "old": "type: textbook-chapter\nstatus: canonical\nsource_language: mixed\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\nreference_terms:\n  - label: \"Вход и выход распознавателя речи\"\n    label_en: \"Speech recognition inputs and outputs\"\n    anchor: asr-input\n  - label: \"CTC: blank, свёртка повторов и выравнивание\"\n    label_en: \"CTC: blank, repeated labels, and alignment\"\n    anchor: asr-ctc\n",
+          "new": "type: textbook-chapter\nstatus: canonical\nsource_language: mixed\nlast_updated: 2026-11-30\nlast_verified: 2026-11-30\nreference_terms:\n  - label: \"Вход и выход распознавателя речи\"\n    label_en: \"Speech recognition inputs and outputs\"\n    anchor: asr-input\n  - label: \"Основная частота, гармоники и форманты\"\n    label_en: \"Fundamental frequency, harmonics, and formants\"\n    anchor: asr-formants\n  - label: \"Построение log-mel-признаков одного кадра\"\n    label_en: \"Log-mel features for one frame\"\n    anchor: asr-log-mel\n  - label: \"CTC: blank, свёртка повторов и выравнивание\"\n    label_en: \"CTC: blank, repeated labels, and alignment\"\n    anchor: asr-ctc\n"
+        },
+        {
+          "old": "    label_en: \"WER, CER, and streaming speech recognition latency\"\n    anchor: asr-evaluation\nprimary_sources:\n  - https://web.stanford.edu/~jurafsky/slp3/16.pdf\n  - https://distill.pub/2017/ctc/\n  - https://proceedings.mlr.press/v32/graves14.html\n  - https://arxiv.org/abs/2006.11477v3\n",
+          "new": "    label_en: \"WER, CER, and streaming speech recognition latency\"\n    anchor: asr-evaluation\nprimary_sources:\n  - https://web.stanford.edu/~jurafsky/slp3/15.pdf\n  - https://web.stanford.edu/~jurafsky/slp3/16.pdf\n  - https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/\n  - https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html\n  - https://distill.pub/2017/ctc/\n  - https://proceedings.mlr.press/v32/graves14.html\n  - https://arxiv.org/abs/2006.11477v3\n"
+        },
+        {
+          "old": "дополнения краёв получится 48 полных окон. Для каждого можно\nвычислить энергии в mel-полосах и взять их логарифмы. Так 8 000\nотсчётов превращаются в последовательность из 48 векторов.\nШаги этого преобразования показаны в\n[[02 Areas/ML & DL/00 Учебник/16 Multimodal Models/64e Видео, аудио и omni-модели|предыдущей главе об аудио]].\nЧисла здесь рассчитаны для окон без дополнения, а не для\nконкретного кода подготовки входа Whisper.\n\nРаспознаватель может принимать уже рассчитанные признаки\nили учить первый преобразователь на звуковой волне. У\n[wav2vec 2.0](https://arxiv.org/abs/2006.11477v3) свёртки сначала\n",
+          "new": "дополнения краёв получится 48 полных окон. Для каждого можно\nвычислить энергии в mel-полосах и взять их логарифмы. Так 8 000\nотсчётов превращаются в последовательность из 48 векторов.\nЭти числа относятся к окнам без дополнения. При дополнении краёв,\nкак в некоторых реализациях STFT, число кадров меняется.\n\n<a id=\"asr-formants\"></a>\n\n### Что в спектре меняется при произнесении гласного\n\nПопробуйте протянуть [i], как в слове «имя», а затем [u], как в\n«утро», на одной ноте. Темп колебаний голосовых складок почти\nне меняется, но язык и губы меняют форму речевого тракта. Нота\nостаётся примерно той же, а гласный слышится другой.\n\nДля гласного источник почти периодичен. Если складки колеблются\n120 раз в секунду, основная частота $f_0$ близка к 120 Гц, а\nгармоники расположены около 120, 240, 360 Гц и так далее. Речевой\nтракт действует как акустический фильтр: усиливает одни гармоники\nотносительно других. Форманты $F_1,F_2,\\ldots$ — резонансы этого\nфильтра. На спектре они видны как максимумы огибающей, а не как\nновые гармоники. Например, подъём языка обычно понижает $F_1$;\nу переднего [i] $F_2$ обычно выше, чем у заднего огубленного\n[u]. Сами частоты зависят от говорящего и не являются метками,\nпо которым можно однозначно восстановить гласный.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/mit-source-filter.png|Сверху голосовые складки и речевой тракт преобразуют поток воздуха в звуковую волну. Снизу гармоники источника умножаются на отклик тракта с тремя резонансами; справа громче гармоники около резонансов.]]\n\n*MIT OpenCourseWare, Edward Flemming, [The source-filter model of speech production, лекция 4](https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/8f4e9d5d8ea634dbbf0e2da8b92675ea_MIT24_915F15_lec4.pdf#page=1),\n[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).\nСхема вырезана из слайда вместе с исходной подписью.*\n\nСлева внизу столбцы показывают гармоники источника, в центре\nкривая поднимается вблизи 500, 1 500 и 2 500 Гц. Сравните с\nправой панелью: расстояния между гармониками не изменились,\nзато вокруг этих частот столбцы выделяются сильнее. Mel-признаки\nне вычисляют $F_1$ и $F_2$ явно. Они описывают, сколько мощности\nпопало в разные частотные области, и отражают такие изменения\nогибающей. Для шумных согласных в тех же полосах можно измерять\nмощность и без регулярных гармоник.\n\n<a id=\"asr-log-mel\"></a>\n\n### Как из окна получается log-mel-вектор\n\nСначала берём короткий участок, на котором спектр не успевает\nсильно измениться. Обычно края сглаживают, например окном Ханна:\nсильный скачок на границе фрагмента иначе размажет спектральный\nпик по соседним частотам. Возьмём два косинуса и прямоугольное\nокно из $N=14$ отсчётов. Это учебный сигнал, не запись речи.\nПри частоте дискретизации 9 800 Гц шаг сетки FFT равен\n$9\\,800/14=700$ Гц:\n\n$$\nx[n]=\\cos(2\\pi n/14)+\\tfrac12\\cos(4\\pi n/14).\n$$\n\nВ первом слагаемом один период на окно, во втором два.\nУ каждого косинуса по две комплексные составляющие,\nна положительной и отрицательной частотах. Поэтому для\nобычного ненормированного ДПФ на положительной стороне\n$X[1]=14/2=7$ и $X[2]=14/4=3{,}5$; другие коэффициенты\nот нулевой частоты до частоты Найквиста равны нулю.\nОтрицательная половина спектра вещественного сигнала\nдублирует модули. Здесь возьмём $P[k]=|X[k]|^2/N^2$\nбез дополнительного удвоения слагаемых.\n\nСледующий шаг — сложить эти мощности в mel-полосы. На\nпрактике задают равноотстоящие точки на шкале mel и\nпереводят их обратно в герцы. Для шкалы HTK\n$m(f)=2595\\log_{10}(1+f/700)$. Возьмём границы 0 и 4 900 Гц\nи две полосы между ними. На шкале mel точки 0, 700, 2 100,\n4 900 Гц отстоят поровну: аргументы логарифма равны 1, 2, 4 и 8.\nТреугольники имеют вершины на 700 и 2 100 Гц, а к соседним\nточкам их веса линейно падают до нуля в шкале герц.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/torchaudio-mel-triangles.png|Слева матрица весов, справа треугольные частотные веса: низкие полосы уже, высокие шире, соседние полосы перекрываются.]]\n\n*TorchAudio, [melscale_fbanks](https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html),\n[исходный график](https://download.pytorch.org/torchaudio/doc-assets/mel_fbanks.png),\n[BSD 2-Clause](/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt).\nИсходный рисунок без изменений; на нём больше полос, чем в расчёте ниже.*\n\n| Частота | $P[k]$ | Полоса 1 | Полоса 2 |\n|---:|---:|---:|---:|\n| 700 Гц | $1/4$ | $1$ | $0$ |\n| 1 400 Гц | $1/16$ | $1/2$ | $1/2$ |\n\nВ двух правых столбцах указаны веса. Частота во второй строке\nлежит посередине между вершинами, поэтому\nполовина её мощности попадает в каждую полосу. Суммы по всем\nчастотам дают $E_1=1/4+(1/2)(1/16)=9/32$ и\n$E_2=(1/2)(1/16)=1/32$. После логарифма получаем один кадр:\n\n$$\n(\\ln E_1,\\ln E_2)\\approx(-1{,}269,\\;-3{,}466).\n$$\n\nЛогарифм берут после суммирования и ограничивают энергию\nснизу малым положительным числом, чтобы не получить $\\log 0$.\nЕсли амплитуда всей волны удвоится, обе энергии вырастут в\nчетыре раза, а логарифмы увеличатся на одну и ту же величину\n$\\ln 4$, пока не срабатывают ограничения. Отношение энергий\nсохраняется в разности логарифмов. Для MFCC к этим числам\nприменяют дискретное косинусное преобразование по оси\nmel-полос. У двух полос ортонормированное преобразование\nзаменяет $(a,b)$ на сумму и разность с делением на $\\sqrt{2}$.\nПервый коэффициент отражает общий уровень, второй — перевес\nодной полосы над другой. При десятках полос первые коэффициенты\nописывают плавные изменения огибающей, а часть высоких\nкоэффициентов обычно отбрасывают.\n\n### Входные кадры и шаги энкодера\n\nЕсли вместо двух полос взять 80, наш пример с 48 полными\nокнами даст массив $48\\times80$. Начала соседних окон разделены\n10 мс. Если энкодер объединит соседние\nпары кадров, на выходе будет 24 шага. Именно на этих шагах,\nа не на исходных 8 000 отсчётах и не по mel-полосам, CTC\nпредсказывает распределения по буквам.\n\nРаспознаватель может принимать уже рассчитанные признаки\nили учить первый преобразователь на звуковой волне. У\n[wav2vec 2.0](https://arxiv.org/abs/2006.11477v3) свёртки сначала\n"
+        },
+        {
+          "old": "\n## Источники\n\n- Daniel Jurafsky и James H. Martin, [Automatic Speech Recognition](https://web.stanford.edu/~jurafsky/slp3/16.pdf), гл. 16: признаки, архитектуры и WER.\n- Awni Hannun, [Sequence Modeling With CTC](https://distill.pub/2017/ctc/); Alex Graves и Navdeep Jaitly, [Towards End-to-End Speech Recognition with Recurrent Neural Networks](https://proceedings.mlr.press/v32/graves14.html): свёртка меток, сумма по путям и распознавание.\n- Alexei Baevski и соавторы, [wav2vec 2.0](https://arxiv.org/abs/2006.11477v3), §§ 2–3: предобучение речевых признаков и дообучение с CTC.\n",
+          "new": "\n## Источники\n\n- Daniel Jurafsky и James H. Martin, [Phonetics and Speech Feature Extraction](https://web.stanford.edu/~jurafsky/slp3/15.pdf), §§ 15.4.5–15.6: спектр, модель «источник — фильтр», log-mel и MFCC.\n- Edward Flemming, [MIT 24.915: Linguistic Phonetics, лекция 4](https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/): спектры источника и речевого тракта.\n- TorchAudio 2.8, [Audio Feature Extractions](https://docs.pytorch.org/audio/2.8/tutorials/audio_feature_extractions_tutorial.html#mel-filter-bank) и [melscale_fbanks](https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html): спектрограмма, веса mel-фильтров и соглашения о нормировке.\n- Daniel Jurafsky и James H. Martin, [Automatic Speech Recognition](https://web.stanford.edu/~jurafsky/slp3/16.pdf), гл. 16: признаки, архитектуры и WER.\n- Awni Hannun, [Sequence Modeling With CTC](https://distill.pub/2017/ctc/); Alex Graves и Navdeep Jaitly, [Towards End-to-End Speech Recognition with Recurrent Neural Networks](https://proceedings.mlr.press/v32/graves14.html): свёртка меток, сумма по путям и распознавание.\n- Alexei Baevski и соавторы, [wav2vec 2.0](https://arxiv.org/abs/2006.11477v3), §§ 2–3: предобучение речевых признаков и дообучение с CTC.\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition.md",
+      "before_sha256": "f4774bdae53d504fab83d5d766cf64d3e8c3660d2bb0e9e1724ce73eeb518ec6",
+      "after_sha256": "7bf6f36b4507f29e67c2ea51835dc02210fd90d6056b1bcd215b4bdd7fdf3b98",
+      "changes": [
+        {
+          "old": "source_language: en\ntranslation_of: \"00 Учебник/16 Multimodal Models/64ea Распознавание речи.md\"\ntranslation_status: current\ncanonical_revision: \"61d7736f676c43ae95a160986ba1a35157a2ab6be0dc4a10c13439b39789fdfb\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\nreference_terms:\n  - label: \"Speech recognition inputs and outputs\"\n    anchor: asr-input\n  - label: \"CTC: blank, repeated labels, and alignment\"\n    anchor: asr-ctc\n  - label: \"CTC: forward probabilities and decoding\"\n",
+          "new": "source_language: en\ntranslation_of: \"00 Учебник/16 Multimodal Models/64ea Распознавание речи.md\"\ntranslation_status: current\ncanonical_revision: \"2704781e44e498a6907fa39f14c626a16707852236f97bbb1eb96700f190c97d\"\ntranslation_reviewed: \"2026-11-30\"\nlast_updated: 2026-11-30\nlast_verified: 2026-11-30\nreference_terms:\n  - label: \"Speech recognition inputs and outputs\"\n    anchor: asr-input\n  - label: \"Fundamental frequency, harmonics, and formants\"\n    anchor: asr-formants\n  - label: \"Log-mel features for one frame\"\n    anchor: asr-log-mel\n  - label: \"CTC: blank, repeated labels, and alignment\"\n    anchor: asr-ctc\n  - label: \"CTC: forward probabilities and decoding\"\n"
+        },
+        {
+          "old": "  - label: \"WER, CER, and streaming speech recognition latency\"\n    anchor: asr-evaluation\nprimary_sources:\n  - https://web.stanford.edu/~jurafsky/slp3/16.pdf\n  - https://distill.pub/2017/ctc/\n  - https://proceedings.mlr.press/v32/graves14.html\n  - https://arxiv.org/abs/2006.11477v3\n",
+          "new": "  - label: \"WER, CER, and streaming speech recognition latency\"\n    anchor: asr-evaluation\nprimary_sources:\n  - https://web.stanford.edu/~jurafsky/slp3/15.pdf\n  - https://web.stanford.edu/~jurafsky/slp3/16.pdf\n  - https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/\n  - https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html\n  - https://distill.pub/2017/ctc/\n  - https://proceedings.mlr.press/v32/graves14.html\n  - https://arxiv.org/abs/2006.11477v3\n"
+        },
+        {
+          "old": "advances by 160. Without padding, we get 48 full windows.\nFor each window we can compute energies in mel bands and take\ntheir logarithms. The result is a sequence of 48 vectors in\nplace of the 8,000 samples. The\n[[02 Areas/ML & DL/00 Учебник/16 Multimodal Models/64e Видео, аудио и omni-модели|previous chapter on audio]]\ngoes through this feature extraction. These counts are for\nunpadded windows, not the particular Whisper preprocessor.\n\nA recognizer can consume precomputed features or learn its\nfirst transformation on the waveform. In\n[wav2vec 2.0](https://arxiv.org/abs/2006.11477v3), convolutional\n",
+          "new": "advances by 160. Without padding, we get 48 full windows.\nFor each window we can compute energies in mel bands and take\ntheir logarithms. The result is a sequence of 48 vectors in\nplace of the 8,000 samples. These counts assume no padding.\nPadding the ends of the recording, as some STFT implementations\ndo, changes the number of frames.\n\n<a id=\"asr-formants\"></a>\n\n### What changes in a vowel spectrum\n\nHold [i] as in *see* and then [u] as in *food* on the same note.\nThe vocal folds can still vibrate at about the same rate, but\nthe tongue and lips change the shape of the vocal tract. You\nhear a different vowel at roughly the same pitch.\n\nFor a vowel the source is nearly periodic. If the folds vibrate\n120 times per second, the fundamental frequency $f_0$ is about\n120 Hz and the harmonics lie near 120, 240, 360 Hz, and so on.\nThe vocal tract acts as an acoustic filter and boosts some\nharmonics relative to others. The formants $F_1,F_2,\\ldots$\nare resonances of that filter. They show up as peaks in the\nspectral envelope, not as new harmonics. A higher tongue position\nusually lowers $F_1$; front [i] usually has a higher $F_2$ than\nback rounded [u]. The frequencies also vary with the speaker,\nso they are not fixed labels for a vowel.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/mit-source-filter.png|Top: the vocal folds and tract shape airflow into a sound wave. Bottom: source harmonics are multiplied by a vocal tract response with three resonances. The output emphasizes harmonics near the resonances.]]\n\n*MIT OpenCourseWare, Edward Flemming, [The source-filter model of speech production, Lecture 4](https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/8f4e9d5d8ea634dbbf0e2da8b92675ea_MIT24_915F15_lec4.pdf#page=1),\n[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).\nCropped from the slide with the original credit intact.*\n\nIn the bottom row the bars on the left are source harmonics.\nThe curve in the middle has peaks near 500, 1,500, and 2,500 Hz.\nOn the right the bars have the same spacing, but those near\nthe resonances stand out. Mel features do not estimate $F_1$\nand $F_2$ directly. They measure power in frequency regions,\nretaining information about the envelope. The same bands can\nmeasure power in a noisy consonant without regular harmonics.\n\n<a id=\"asr-log-mel\"></a>\n\n### Computing log-mel features for one frame\n\nStart with a stretch of audio short enough that its spectrum\ndoes not change much. A window such as Hann tapers the ends:\nan abrupt cut can spread a peak across neighboring frequencies.\nFor this calculation take two cosines and a rectangular window\nof $N=14$ samples. This is a toy signal, not recorded speech.\nAt a sample rate of 9,800 Hz the FFT bin spacing is\n$9\\,800/14=700$ Hz:\n\n$$\nx[n]=\\cos(2\\pi n/14)+\\tfrac12\\cos(4\\pi n/14).\n$$\n\nThe first cosine makes one cycle in the window and the second\nmakes two. Each cosine splits into positive and negative\nfrequency components. In the unnormalized discrete Fourier\ntransform, $X[1]=14/2=7$ and $X[2]=14/4=3.5$. The other\ncoefficients from zero to the Nyquist frequency are zero.\nFor a real signal the negative frequencies mirror the magnitudes.\nHere we use $P[k]=|X[k]|^2/N^2$ without doubling the positive bins.\n\nTo collect this power into mel bands, place equally spaced points\non the mel scale and convert them back to hertz. The HTK formula\nis $m(f)=2595\\log_{10}(1+f/700)$. Use two bands between 0 and\n4,900 Hz. The points at 0, 700, 2,100, and 4,900 Hz are\nequally spaced in mels: the logarithm's arguments are 1, 2, 4,\nand 8. The triangles peak at 700 and 2,100 Hz and decrease\nlinearly in hertz to zero at the neighboring points.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/torchaudio-mel-triangles.png|A matrix of weights at left and triangular filters at right. Lower frequency bands are narrower, higher bands are wider, and neighboring bands overlap.]]\n\n*TorchAudio, [melscale_fbanks](https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html),\n[original figure](https://download.pytorch.org/torchaudio/doc-assets/mel_fbanks.png),\n[BSD 2-Clause](/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt).\nThe figure is unchanged and shows more bands than the calculation below.*\n\n| Frequency | $P[k]$ | Band 1 | Band 2 |\n|---:|---:|---:|---:|\n| 700 Hz | $1/4$ | $1$ | $0$ |\n| 1,400 Hz | $1/16$ | $1/2$ | $1/2$ |\n\nThe two right columns give the weights. The frequency in the\nsecond row is halfway between the two peaks, so each\nband receives half its power. The weighted sums across\nfrequency are $E_1=1/4+(1/2)(1/16)=9/32$ and\n$E_2=(1/2)(1/16)=1/32$. Taking the logarithms gives one frame:\n\n$$\n(\\ln E_1,\\ln E_2)\\approx(-1.269,\\;-3.466).\n$$\n\nTake the logarithm after pooling, flooring the energy at a\nsmall positive value to avoid $\\log 0$. If the waveform\namplitude doubles, the energies are four times larger and\nboth logarithms increase by $\\ln 4$, provided no limit is\nhit. Their difference still represents the ratio of energies.\nMFCCs add a discrete cosine transform across the mel bands.\nFor two bands, the orthonormal transform replaces $(a,b)$\nwith their sum and difference, each divided by $\\sqrt{2}$.\nThe first coefficient tracks the common level, the second\nthe relative strength. With dozens of bands, the early\ncoefficients describe broad variations in the envelope.\nSome of the higher coefficients are usually discarded.\n\n### Feature frames and encoder steps\n\nWith 80 bands instead of two, the 48 full windows in the\nopening example give a $48\\times80$ array. Successive windows\nstart 10 ms apart. If the encoder combines adjacent pairs,\nit produces 24 steps. CTC assigns a distribution over letters\nto each of those steps, not to each input sample or mel band.\n\nA recognizer can consume precomputed features or learn its\nfirst transformation on the waveform. In\n[wav2vec 2.0](https://arxiv.org/abs/2006.11477v3), convolutional\n"
+        },
+        {
+          "old": "\n## Sources\n\n- Daniel Jurafsky and James H. Martin, [Automatic Speech Recognition](https://web.stanford.edu/~jurafsky/slp3/16.pdf), Chapter 16: features, architectures, and WER.\n- Awni Hannun, [Sequence Modeling With CTC](https://distill.pub/2017/ctc/); Alex Graves and Navdeep Jaitly, [Towards End-to-End Speech Recognition with Recurrent Neural Networks](https://proceedings.mlr.press/v32/graves14.html): collapse, path sums, and speech recognition.\n- Alexei Baevski et al., [wav2vec 2.0](https://arxiv.org/abs/2006.11477v3), §§ 2–3: self-supervised speech representations and CTC fine-tuning.\n",
+          "new": "\n## Sources\n\n- Daniel Jurafsky and James H. Martin, [Phonetics and Speech Feature Extraction](https://web.stanford.edu/~jurafsky/slp3/15.pdf), Sections 15.4.5–15.6: spectra, the source–filter model, log-mel features, and MFCCs.\n- Edward Flemming, [MIT 24.915: Linguistic Phonetics, Lecture 4](https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/): source and vocal tract spectra.\n- TorchAudio 2.8, [Audio Feature Extractions](https://docs.pytorch.org/audio/2.8/tutorials/audio_feature_extractions_tutorial.html#mel-filter-bank) and [melscale_fbanks](https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html): spectrograms, filter weights, and normalization options.\n- Daniel Jurafsky and James H. Martin, [Automatic Speech Recognition](https://web.stanford.edu/~jurafsky/slp3/16.pdf), Chapter 16: features, architectures, and WER.\n- Awni Hannun, [Sequence Modeling With CTC](https://distill.pub/2017/ctc/); Alex Graves and Navdeep Jaitly, [Towards End-to-End Speech Recognition with Recurrent Neural Networks](https://proceedings.mlr.press/v32/graves14.html): collapse, path sums, and speech recognition.\n- Alexei Baevski et al., [wav2vec 2.0](https://arxiv.org/abs/2006.11477v3), §§ 2–3: self-supervised speech representations and CTC fine-tuning.\n"
+        }
+      ]
+    },
+    {
+      "source": "01 Справочник/_index.md",
+      "before_sha256": "c476295e5c75721420a5cfa5c7f0d0e25ae72008b630fa7cb3775f8f782eb1d7",
+      "after_sha256": "20c3e22babbffcc040e6ba37bda09030605f831954803530cb89c80fb5375514",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/16 Multimodal Models/64b Разрешение, tiling и пространственные позиции#vlm-tile-boxes|Visual grounding — рамки перекрывающихся плиток]]\n- [[00 Учебник/16 Multimodal Models/64ea Распознавание речи|Распознавание речи]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-input|Вход и выход распознавателя речи]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-ctc|CTC: blank, свёртка повторов и выравнивание]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-forward|CTC: расчёт вероятности и декодирование]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-transducer|RNN-T и Token-and-Duration Transducer]]\n",
+          "new": "  - [[00 Учебник/16 Multimodal Models/64b Разрешение, tiling и пространственные позиции#vlm-tile-boxes|Visual grounding — рамки перекрывающихся плиток]]\n- [[00 Учебник/16 Multimodal Models/64ea Распознавание речи|Распознавание речи]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-input|Вход и выход распознавателя речи]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-formants|Основная частота, гармоники и форманты]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-log-mel|Построение log-mel-признаков одного кадра]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-ctc|CTC: blank, свёртка повторов и выравнивание]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-forward|CTC: расчёт вероятности и декодирование]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-transducer|RNN-T и Token-and-Duration Transducer]]\n"
+        }
+      ]
+    },
+    {
+      "source": "en/01 Reference/_index.md",
+      "before_sha256": "bcde2920131ea6de0cce42d675585b4d02ac74246cebefaeee3e65012700f895",
+      "after_sha256": "025421927db7e8b8c97d165ab3b74624e48e7b71b9a5aceefc5bd40d1142f4b4",
+      "changes": [
+        {
+          "old": "\n- [[00 Учебник/16 Multimodal Models/64ea Распознавание речи|Automatic speech recognition]] · **EN**\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-input|Speech recognition inputs and outputs]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-ctc|CTC: blank, repeated labels, and alignment]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-forward|CTC: forward probabilities and decoding]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-transducer|RNN-T and Token-and-Duration Transducer]]\n",
+          "new": "\n- [[00 Учебник/16 Multimodal Models/64ea Распознавание речи|Automatic speech recognition]] · **EN**\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-input|Speech recognition inputs and outputs]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-formants|Fundamental frequency, harmonics, and formants]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-log-mel|Log-mel features for one frame]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-ctc|CTC: blank, repeated labels, and alignment]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-forward|CTC: forward probabilities and decoding]]\n  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-transducer|RNN-T and Token-and-Duration Transducer]]\n"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "f2ff7f43d93b580d3047f6dae3ab480a6e00f27ae43ca312691bfbe1131224fa",
+      "after_sha256": "50b9d27c65d15d17b01a5fd52fbe3c02aae5adc1409ed04db9c3a21c42f7d73f",
+      "changes": [
+        {
+          "old": "    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-zmigrod-root-fig2-a640aca73928\n    asset: 00 Учебник/Assets/Figures/curated/graph-parsing-2026-11-30/zmigrod-root-fig2.png\n    title: \"Cycle contraction and the root constraint, Figure 2\"\n",
+          "new": "    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-mit-source-filter-27dd7fa27a88\n    asset: 00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/mit-source-filter.png\n    title: \"The source-filter model of speech production, lecture 4\"\n    author: \"MIT OpenCourseWare; Edward Flemming\"\n    source_url: https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/resources/mit24_915f15_lec4/\n    source_image_url: https://ocw.mit.edu/courses/24-915-linguistic-phonetics-fall-2015/8f4e9d5d8ea634dbbf0e2da8b92675ea_MIT24_915F15_lec4.pdf#page=1\n    rights_evidence: https://ocw.mit.edu/pages/privacy-and-terms-of-use/\n    sha256: 27dd7fa27a88faac4edbb63a3965544afa9e8574629887e42fe142f8da61a031\n    dimensions_px: [1735, 1145]\n    source_pdf_sha256: dcb81eaa0cf8ab64e71c9f0f40642b524d98c72cb0439ff8babb060d5733a19c\n    source_page: 1\n    crop_px: [950, 1620, 1735, 1145]\n    derivation: source-pdf-render\n    modifications: \"Full diagram and original MIT OCW credit cropped from slide 1 at -scale-to 3600.\"\n    license: CC BY-NC-SA 4.0\n    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-30\"\n    used_in:\n      - 00 Учебник/16 Multimodal Models/64ea Распознавание речи.md\n      - en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition.md\n\n  - id: curated-torchaudio-mel-triangles-6ab40efb4de5\n    asset: 00 Учебник/Assets/Figures/curated/speech-features-2026-11-30/torchaudio-mel-triangles.png\n    title: \"Visualization of the generated mel filter bank\"\n    author: \"TorchAudio contributors\"\n    source_url: https://docs.pytorch.org/audio/2.8/generated/torchaudio.functional.melscale_fbanks.html\n    source_image_url: https://download.pytorch.org/torchaudio/doc-assets/mel_fbanks.png\n    rights_evidence: https://github.com/pytorch/audio/blob/v2.8.0/LICENSE\n    sha256: 6ab40efb4de52c3942b16547f6ce5f77718b88804b63b3790416376b5d3c51e4\n    dimensions_px: [600, 200]\n    source_asset_sha256: 6ab40efb4de52c3942b16547f6ce5f77718b88804b63b3790416376b5d3c51e4\n    derivation: source-raster-copy\n    modifications: \"Unmodified figure linked from the v2.8.0 melscale_fbanks documentation.\"\n    license_notice: site/public/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt\n    license_evidence: site/public/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt\n    license_evidence_sha256: c23327aa7dc5240acce57117302ed02c38886f10fa2e41fb33af86812fd3f88a\n    source_license_sha256: 93a58861a858cc108e6b6b833e08e76e8b2a66339e4a8007c8a5a8c1ff9c40d6\n    license: BSD-2-Clause\n    license_url: https://github.com/pytorch/audio/blob/v2.8.0/LICENSE\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-30\"\n    used_in:\n      - 00 Учебник/16 Multimodal Models/64ea Распознавание речи.md\n      - en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition.md\n\n  - id: curated-zmigrod-root-fig2-a640aca73928\n    asset: 00 Учебник/Assets/Figures/curated/graph-parsing-2026-11-30/zmigrod-root-fig2.png\n    title: \"Cycle contraction and the root constraint, Figure 2\"\n"
+        }
+      ]
+    }
+  ],
+  "numerical_verification": {
+    "samples": 14,
+    "sample_rate_hz": 9800,
+    "fft_bin_spacing_hz": 700,
+    "nonzero_spectrum_power": [
+      0.25,
+      0.0625
+    ],
+    "mel_edges_hz": [
+      0,
+      700,
+      2100,
+      4900
+    ],
+    "mel_energies": [
+      0.28125,
+      0.03125
+    ],
+    "natural_log_energies": [
+      -1.268511325463507,
+      -3.4657359027997265
+    ],
+    "unpadded_frames": 48,
+    "illustrative_encoder_steps": 24
+  },
+  "limitations": [
+    "The 14-sample signal is a calculation example, not speech data. The frame count, power and log conventions are stated explicitly; the example is not the Whisper preprocessor. The two illustrated articulations and 80-band dimension do not imply speaker-independent formant boundaries or a fixed number of ASR features."
+  ],
+  "acceptance": {
+    "prose": "Both existing language editions read in full; new prose checked against no-ai-slop. The new section explains the intermediate quantities with one signal, keeps the original labeled figures, and leaves the earlier CTC, RNN-T, Whisper, and WER examples intact.",
+    "example": "Direct DFT of all 14 samples, HTK centers and triangular weights independently recomputed. The publication test repeats the calculation and checks both printed editions. The 48 windows and 24 illustrative encoder steps follow from the stated hop and pairwise reduction.",
+    "build": "2137 pages, zero broken internal links, fragments, or files. Both new anchors are indexed.",
+    "tests": "886 publication tests passed; 13 skipped. All 392 rendered-output tests passed.",
+    "reader": "Russian and English checked at 390 and 1440 px. Shortened the filter table headers after observing overflow; all four final views have two new display formulas, six illustrations total, no errors, and a table that fits. Both originals open, zoom to 2.5x and pan on mobile with source links; the local TorchAudio license opens. MIT desktop and TorchAudio mobile and zoom screenshots manually inspected."
+  },
+  "publication": "local only"
+}

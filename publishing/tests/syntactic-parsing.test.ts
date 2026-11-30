@@ -26,7 +26,11 @@ describe('Syntactic parsing', () => {
     });
     const code = (s: string) => [...s.matchAll(/^~~~python\n([\s\S]*?)^~~~$/gm)].map(m => m[1]);
     const equations = (s: string) => [...s.matchAll(/^\$\$\n([\s\S]*?)^\$\$$/gm)].map(m => m[1]);
-    expect(equations(ru)).toHaveLength(1);
+    expect(equations(ru)).toHaveLength(3);
+    expect(equations(ru).slice(1)).toEqual([
+      String.raw`s'(i\to C)=s(i\to j)+W_C-s(e_j),` + '\n',
+      String.raw`s(i\to j)=u_i^\top U v_j+b^\top u_i .` + '\n',
+    ]);
     expect(equations(en)).toEqual(equations(ru));
     expect(code(ru)).toHaveLength(1);
     expect(code(en)).toEqual(code(ru));
@@ -45,12 +49,54 @@ describe('Syntactic parsing', () => {
     }
   });
 
-  it('keeps the two licensed originals and their localized descriptions', () => {
+  it('rejects the locally best cycle and enforces one root on the printed graph', () => {
+    type Arc = [head: string, weight: number];
+    const rooted = (parents: Map<string, string>) => {
+      for (const word of parents.keys()) {
+        const seen = new Set<string>();
+        let current = word;
+        while (current !== '0') {
+          if (seen.has(current) || !parents.has(current)) return false;
+          seen.add(current);
+          current = parents.get(current)!;
+        }
+      }
+      return true;
+    };
+    for (const text of [ru, en]) {
+      const rows = [...text.matchAll(/^\| `(man|telescope)` \| `(\w+)`: (\d+); `(\w+)`: (\d+) \|$/gm)];
+      expect(rows).toHaveLength(2);
+      const candidates = new Map<string, Arc[]>(rows.map(([, word, a, x, b, y]) => [
+        word, [[a, Number(x)], [b, Number(y)]],
+      ]));
+      const scores = (singleRoot: boolean) => {
+        const out: number[] = [];
+        for (const [man, m] of candidates.get('man')!) {
+          for (const [telescope, t] of candidates.get('telescope')!) {
+            // Other words have the same heads in every candidate; they cannot form a cycle.
+            const parents = new Map([['saw', '0'], ['man', man], ['telescope', telescope]]);
+            if (singleRoot && [...parents.values()].filter(head => head === '0').length !== 1) continue;
+            if (rooted(parents)) out.push(m + t);
+          }
+        }
+        return out.sort((a, b) => b - a);
+      };
+      expect(scores(true)).toEqual([15, 14, 12]);
+      candidates.get('man')!.push(['0', 8]);
+      expect(scores(false)[0]).toBe(16);
+      expect(scores(true)[0]).toBe(15);
+    }
+  });
+
+  it('keeps four licensed originals and their localized descriptions', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const images = figures(ru);
     const alternate = figures(en);
-    expect(images).toHaveLength(2);
+    expect(images.map(([path]) => path.split('/').at(-1))).toEqual([
+      'parallel-trees-fig1.png', 'stern-top-down-fig1.png',
+      'zmigrod-root-fig2.png', 'dozat-parser-fig1.png',
+    ]);
     expect(alternate.map(([path]) => path)).toEqual(images.map(([path]) => path));
     for (const [i, [path, alt]] of images.entries()) {
       expect(alternate[i][1]).not.toBe(alt);
