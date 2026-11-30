@@ -1,13 +1,13 @@
 ---
 title: Syntactic parsing
-description: "Constituency and dependency trees: CKY, parse probabilities, stack transitions, and decoding trees from arc scores."
+description: "Constituency and dependency trees: CKY, PCFGs, Combinatory Categorial Grammar, stack transitions, and graph-based decoding."
 type: textbook-chapter
 status: canonical
 locale: en
 source_language: en
 translation_of: "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md"
 translation_status: current
-canonical_revision: "921cdad24813d7ac39246494b9ed8575ab4b7f4ba0e96f1976b6780dfe40269d"
+canonical_revision: "881472b8b6319ae1f40e9f5bbd01a3196b2ada42260636d5d2dd9cd410d7d9b7"
 translation_reviewed: "2026-11-30"
 last_updated: 2026-11-30
 last_verified: 2026-11-30
@@ -16,8 +16,20 @@ reference_terms:
     anchor: syntax-two-trees
   - label: "CKY constituency parsing"
     anchor: syntax-cky
+  - label: "Chomsky normal form"
+    anchor: syntax-cnf
   - label: "Rule and parse probabilities in a PCFG"
     anchor: syntax-pcfg
+  - label: "Inside–outside and PCFG estimation"
+    anchor: syntax-inside-outside
+  - label: "Lexicalized PCFGs"
+    anchor: syntax-lexicalized
+  - label: "Lexical categories in CCG"
+    anchor: syntax-ccg
+  - label: "Type raising and composition in CCG"
+    anchor: syntax-ccg-composition
+  - label: "Supertags and CCG parsing"
+    anchor: syntax-supertags
   - label: "Arcs in Universal Dependencies"
     anchor: syntax-ud
   - label: "The arc-standard dependency parser"
@@ -32,6 +44,14 @@ primary_sources:
   - https://web.stanford.edu/~jurafsky/slp3/19.pdf
   - https://web.stanford.edu/~jurafsky/slp3/20.pdf
   - https://web.stanford.edu/~jurafsky/slp3/E.pdf
+  - https://web.stanford.edu/~jurafsky/slp3/F.pdf
+  - https://aclanthology.org/W16-5901/
+  - https://aclanthology.org/2020.emnlp-main.392/
+  - https://aclanthology.org/J03-4003/
+  - https://aclanthology.org/2020.tacl-1.42/
+  - https://web.stanford.edu/~jurafsky/slp3/G.pdf
+  - https://aclanthology.org/2021.cmcl-1.3/
+  - https://aclanthology.org/N16-1026/
   - https://link.springer.com/article/10.1007/s10579-025-09826-3
   - https://aclanthology.org/P17-1076/
   - https://aclanthology.org/D14-1082/
@@ -148,6 +168,77 @@ time. Other grammars may have rules such as `NP → Pron` or rules with
 more than two children. Those rules need conversion or a parser that
 handles them directly.
 
+<a id="syntax-cnf"></a>
+
+### Preparing a grammar for CKY
+
+Take a different grammar for the same sentence. This time it
+labels the pronoun `Pron`, allows *perhaps* at the beginning, and
+can attach *with a telescope* directly alongside a verb and its
+object. Write `ε` for the empty string.
+
+~~~text
+S    → Adv NP VP
+Adv  → perhaps | ε
+NP   → Pron | D N | NP PP
+Pron → I
+VP   → saw NP | saw NP PP
+PP   → with NP
+D    → a
+N    → man | telescope
+~~~
+
+The chart above uses only `A → B C` and `A → a`: two nonterminals
+or one terminal. This is **Chomsky normal form** for nonempty
+strings. We can convert the new grammar as follows.
+
+1. Since `Adv` can disappear, add `S → NP VP` to keep the reading
+   without *perhaps*, then remove `Adv → ε`. In general, find
+   every category that can generate the empty string, including
+   those that can do so indirectly. For each right-hand side,
+   add variants that omit any subset of those nullable positions.
+2. Replace `NP → Pron → I` with `NP → I`. For longer chains
+   of unit productions `A → B`, copy the non-unit productions
+   of each reachable `B` to `A`. Then remove the unit rules and
+   the now unreachable `Pron`.
+3. In right-hand sides of length greater than one, replace each
+   terminal by a new category. The rules `V → saw` and `P → with`
+   fill the single-word cells. The longer productions use `V` and `P`.
+4. Split `VP → V NP PP` into `VP → V Tail` and `Tail → NP PP`.
+   Likewise, introduce `Core → NP VP` for `S → Adv NP VP`.
+
+~~~text
+S    → Adv Core | NP VP
+Core → NP VP
+Adv  → perhaps
+NP   → I | D N | NP PP
+VP   → V NP | V Tail
+Tail → NP PP
+PP   → P NP
+V    → saw
+P    → with
+D    → a
+N    → man | telescope
+~~~
+
+CKY still finds two parses for *I saw a man with a telescope*.
+With noun attachment, cell `[2,7)` holds the `NP` *a man with a
+telescope*, which combines with `V`. With verb attachment, the same
+cell holds `Tail`: `NP` *a man* and `PP` *with a telescope* first
+combine under this helper node. To recover the original tree,
+remove `Tail` and put its children directly under `VP`.
+The chart needs the helper node, but the original grammar does not.
+
+If the original start symbol can generate the empty string, handle
+it separately: allow `S₀ → ε` for a fresh start symbol `S₀` that
+never appears on a right-hand side. CKY on nonempty spans does not
+use that rule. The conversion preserves the set of strings, not
+necessarily the original trees or their number. Preserving the
+language is insufficient for a probabilistic grammar. For simple
+binarization, for example, put the original rule's probability on
+the first step and give its private helper a single rule of
+probability 1.
+
 <a id="syntax-scoring"></a>
 
 ### Choosing a parse
@@ -227,20 +318,146 @@ Given the words, the verb attachment has probability
 $0.25C/(0.25C+0.10C)=5/7$. The other parse gets $2/7$.
 Without a labeled tree, we can add $5/7$ to the count of
 `VP → VP PP` and $2/7$ to the count of `NP → NP PP`.
-Those are the expected numbers of uses of the two rules for
-this sentence. Inside–outside computes such counts without
-listing the trees: inside probabilities account for subtrees,
-and outside probabilities account for their surroundings.
-The counts over the corpus are then normalized by left side.
+Those are the expected counts for this sentence. We can get them
+from the chart without enumerating complete trees.
 
-Add `beard` to the lexicon as an `N`, then use it in place of
-`telescope`.
-The attachment a reader prefers changes, but the lexical rule
-for the last word appears in both trees and cancels in the
-comparison. These attachment odds do not depend on whether the
-word is `telescope` or `beard`. A parser can account for the
-words by conditioning rules on heads, for instance, or by
-scoring spans with a representation of the whole sentence.
+<a id="syntax-inside-outside"></a>
+
+### Outside probabilities and rule estimation
+
+Write $I_A(i,j)$ for the inside probability and $Z=I_S(0,n)$
+for the probability of the sentence. The outside weight $O_A(i,j)$
+sums the weights of parses that leave an unexpanded `A` on $[i,j)$.
+It includes the rules above this node and the subtrees over the
+other words, but no rules inside the node. Multiplying $I_A(i,j)$
+by $O_A(i,j)$ gives the mass of complete trees containing the node.
+Dividing by $Z$ gives its probability after observing the sentence.
+
+First compute the inside entries from short spans to long ones.
+Fill the outside entries in reverse order. Start with $O_S(0,n)=1$:
+there is nothing above the root. Suppose parent `A` on $[i,j)$
+uses rule $r:A\to BC$ at split $k$. To leave a hole at the child
+`B`, multiply the parent's outside weight by $p(r)$ and by the
+inside weight of its sibling `C`. For the other child, swap their roles:
+
+$$
+\begin{aligned}
+O_B(i,k)&\mathrel{+}=O_A(i,j)\,p(r)\,I_C(k,j),\\
+O_C(k,j)&\mathrel{+}=O_A(i,j)\,p(r)\,I_B(i,k).
+\end{aligned}
+$$
+
+Add each contribution to the chart entry: the same child can
+appear in several larger parses.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/pcfg-training-2026-11-30/drozdov-chart-passes-fig2.png|Left: two neighboring spans form their parent. Right: the target span's context combines its sibling with the context outside their parent.]]
+
+*Andrew Drozdov et al.,
+[Unsupervised Parsing with S-DIORA, Figure 2](https://aclanthology.org/2020.emnlp-main.392.pdf#page=3),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The picture shows the span geometry of the two passes. Their model
+computes neural vectors and scores, not PCFG probabilities.
+The figure uses inclusive endpoints; our right endpoints are exclusive.*
+
+In the telescope sentence, $O_{\mathrm{VP}}(1,7)=0.30$.
+Use `S → NP VP` with probability 1 and the inside probability for
+the subject `I`. Now consider the `NP` *a man* on $[2,4)$.
+Two contexts contribute to its outside weight.
+
+| Parent of `NP` | Outside contribution |
+|---|---:|
+| Short `VP` *saw a man* | $0.30\cdot0.25\cdot0.30\cdot0.75=0.016875$ |
+| Long `NP` *a man with a telescope* | $0.30\cdot0.75\cdot0.10\cdot0.30=0.00675$ |
+
+In the first row the factors are the subject, the rule `VP → VP PP`,
+the inside probability of the sibling `PP`, and the rule `VP → V NP`.
+The second row goes through `VP → V NP` and `NP → NP PP` instead.
+The lexical rule `V → saw` has probability 1. The weights sum
+to 0.023625. Multiplying by the inside probability of *a man*, 0.30,
+gives $Z=0.0070875$. This node appears in both parses even though
+they give it different parents.
+
+For a count of a particular rule, use only the contribution from
+that rule and those children, rather than the parent's entire inside
+probability:
+
+$$
+\frac{O_A(i,j)\,p(r)\,I_B(i,k)\,I_C(k,j)}{Z}.
+$$
+
+For `VP → VP PP`, the only matching split is $k=4$. The inside
+weight of the short `VP` is $0.75\cdot0.30=0.225$, while that of
+`PP` is 0.30. The numerator is therefore
+$0.30\cdot0.25\cdot0.225\cdot0.30=0.0050625$.
+Dividing by $Z$ gives $5/7$. The same calculation gives
+`NP → NP PP` a count of $2/7$. For a rule that can occur in
+several positions, sum their contributions. A lexical rule has
+no child subtrees: multiply the outside weight by the rule's
+probability and divide by $Z$.
+
+This gives one step of EM. Sum the expected counts across sentences
+and normalize them for each left-hand side. In a one-sentence corpus
+containing our example, `VP → V NP` occurs once in each parse.
+The expected count of `VP → VP PP` is $5/7$. Normalizing gives
+$7/12$ and $5/12$ instead of $0.75$ and $0.25$. This update uses
+one sentence; it does not establish who actually had the telescope.
+
+The outside pass also follows by backpropagation:
+$O_A(i,j)=\partial Z/\partial I_A(i,j)$. Each product in a parent's
+inside sum has three factors: a rule probability and two child
+weights. Differentiating with respect to one child weight leaves
+the other two factors. Contributions from all parents are added.
+[Eisner, Sections 5–6](https://aclanthology.org/W16-5901.pdf#page=5)
+derives the algorithm this way.
+
+<a id="syntax-lexicalized"></a>
+
+### How heads change the attachment
+
+Replace *telescope* with *beard*. The noun attachment now sounds
+more natural, but the original PCFG multiplies both tree
+probabilities by the same final lexical probability. That factor
+cancels, leaving the same odds of $0.25/0.10$.
+
+A lexicalized grammar records a head word in each category:
+`VP(saw)`, `NP(man)`, and, with our choice of head rule,
+`PP(telescope)`. A phrase inherits the head of one of its children.
+Verb attachment uses `VP(saw) → VP(saw) PP(telescope)`;
+noun attachment uses `NP(man) → NP(man) PP(telescope)`.
+In this example the `PP` inherits its head from the noun phrase,
+as in the UD annotation below. Other conventions can choose the
+preposition instead.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/pcfg-training-2026-11-30/zhu-lexicalized-tree-fig1.png|In The dog is chasing the cat, NP is annotated DOG, and both VP nodes and the root S inherit CHASING.]]
+
+*Hao Zhu, Yonatan Bisk, and Graham Neubig,
+[The Return of Lexical Dependencies, Figure 1](https://aclanthology.org/2020.tacl-1.42.pdf#page=2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The crop preserves the tree and its original labels.*
+
+Keep the two structural weights, $0.25$ and $0.10$, but change
+how the model chooses the head of the prepositional phrase.
+Replace the shared lexical factor for the final word with
+$q(w\mid h)$, the probability of its head $w$ given the head
+$h$ of the phrase it attaches to. For this example allow just
+two words. Given *saw*, the probabilities of *telescope* and
+*beard* are 0.9 and 0.1. Given *man*, they are 0.2 and 0.8.
+These are illustrative values, not corpus estimates.
+
+With *telescope*, compare $0.25\cdot0.9=0.225$ for `VP`
+with $0.10\cdot0.2=0.02$ for `NP`. With *beard*, the two
+scores are $0.25\cdot0.1=0.025$ and $0.10\cdot0.8=0.08$.
+The shared factor is still irrelevant, but the conditional factor
+now favors attaching the beard to the man. In a chart, alternatives
+with different heads must stay separate even if they have the same
+`NP` or `VP` label: a parent may score them differently.
+
+Many fully specified rules will never occur in a treebank.
+[Collins](https://aclanthology.org/J03-4003/) factors a rule into
+the choice of a head child and sequences of dependent phrases on
+its left and right. A `STOP` event ends each sequence. The
+model can estimate more frequent parts of a rule even when it
+has not seen the complete expansion.
 
 ### Neural span scores
 
@@ -266,6 +483,147 @@ in the output tree. A split at $k=4$ separates the period from the
 `VP`, so the period ends up directly under `S`. Greedy top-down
 decoding chooses a split before building its children. Bottom-up search
 can compare splits using the best scores of both subtrees.
+
+<a id="syntax-ccg"></a>
+
+## Combinatory Categorial Grammar
+
+In *Mary reads papers*, *reads* takes a subject to its left and
+an object to its right. The context-free grammar above expressed
+those requirements in two rules, `VP → V NP` and `S → NP VP`.
+Combinatory Categorial Grammar (CCG) puts both requirements in the
+category of the verb itself: `(S\NP)/NP`.
+
+`S` stands for a sentence, `NP` for a noun phrase, and `N` for
+a nominal without a determiner. `X/Y`
+combines with an adjacent `Y` to its right and returns `X`.
+`X\Y` does the same with a `Y` to its left. The outer slash
+in `(S\NP)/NP` tells us that the verb combines first with the
+`NP` on the right. This gives *reads papers* the category
+`S\NP`. Combining it with *Mary* on the left gives `S`.
+The figures mark these steps with `>` (forward application)
+and `<` (backward application). The line spans the pieces being
+combined, and the resulting category appears below the line.
+
+We can calculate a meaning alongside the category. Let $m$
+stand for *Mary*, $p$ for *papers*, and $\mathrm{read}(y,x)$
+for $y$ reading $x$. The verb has the meaning
+$\lambda x.\lambda y.\mathrm{read}(y,x)$. The first application
+substitutes $p$ for $x$, leaving $\lambda y.\mathrm{read}(y,p)$.
+Substituting $m$ for $y$ gives $\mathrm{read}(m,p)$. We use $p$
+for the whole object here without analyzing the semantics of the
+bare plural.
+
+<a id="syntax-ccg-composition"></a>
+
+### Type raising and composition
+
+If we start with *Mary reads*, there is no noun phrase on the
+right for *reads* to take. CCG can change the category of *Mary*
+from `NP` to `S/(S\NP)`. This is **type raising**. Now *Mary*
+takes a verb phrase of category `S\NP` to its right. Its meaning
+is $\lambda q.q(m)$: take a predicate $q$ and apply it to $m$.
+
+The verb does not yet have category `S\NP`, but it will return
+that category once it gets an object. Forward composition,
+`X/Y Y/Z → X/Z`, combines two functions in this position:
+the second still needs a `Z`, but its eventual result `Y`
+is the first function's argument. If their meanings are $f$
+and $g$, composition gives $\lambda z.f(g(z))$. Here `X` is `S`,
+`Y` is `S\NP`, and `Z` is `NP`. The category of *Mary reads*
+is `S/NP` and its meaning is $\lambda x.\mathrm{read}(m,x)$.
+Combining it with *papers* gives the same $\mathrm{read}(m,p)$
+as the first derivation.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/ccg-2026-11-30/stanojevic-derivations-fig1.png|At left, reads combines with papers before taking Mary. At right, Mary undergoes type raising and composes with reads first. Both yield reads′(mary′, papers′).]]
+
+*Miloš Stanojević et al.,
+[Modeling Incremental Language Comprehension in the Brain with Combinatory Categorial Grammar, Figure 1](https://aclanthology.org/2021.cmcl-1.3.pdf#page=2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Both panels and their original labels are retained in the PDF crop.
+`>T` marks type raising and `>B` marks forward composition.
+The figure writes $m$ and $p$ as $\mathrm{mary}'$ and $\mathrm{papers}'$.*
+
+The category `S/NP` also lets us parse *Mary reads and John writes
+papers*. Both *Mary reads* and *John writes* have the same category:
+each still needs its object. The conjunction joins them into a single
+`S/NP`. When that phrase combines with *papers*, both verbs take
+the same object.
+
+In *the flower that you love*, the object of *love* is *flower*,
+which appears before the relative clause. Type raising *you* and
+composing it with *love* gives *you love* the category `S/NP`.
+It means “you love $x$,” with $x$ still to be supplied. Here
+*that* has category `(N\N)/(S/NP)`. It takes `S/NP` on the
+right and returns `N\N`, a modifier that takes a noun on the left.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/ccg-2026-11-30/stanojevic-relative-fig2.png|In The flower that you love, you love has category S/NP, and that you love has N\N. The top arc connects flower to the object position of love.]]
+
+*Stanojević et al.,
+[same paper, Figure 2](https://aclanthology.org/2021.cmcl-1.3.pdf#page=2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The original diagram marks the declarative form with `[dcl]`.
+The categories in the prose omit that feature.*
+
+Combining `N\N` with *flower* gives an `N` again, but the
+result now has two conditions:
+
+$$
+\lambda x.\bigl(\mathrm{flower}(x)\land\mathrm{love}(u,x)\bigr),
+$$
+
+where $u$ is the person addressed by *you*. *The* has category
+`NP/N`, so it takes the resulting `N` and returns a noun phrase
+`NP`. The top arc in the figure connects *flower* to the object
+of *love*, with no extra word at the end of the clause. The
+[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-composition|semantic parsing chapter]]
+uses the same substitution of arguments to build a logical form.
+
+<a id="syntax-supertags"></a>
+
+### How a parser chooses categories
+
+At the start of the chapter, *with a telescope* could attach in
+two places. In CCG, the category of *with* can decide where.
+With `(NP\NP)/NP`, the preposition takes *a telescope* on its right
+and returns `NP\NP`, which modifies *a man* on the left. With
+`((S\NP)\(S\NP))/NP`, the phrase instead becomes `(S\NP)\(S\NP)`
+and attaches to the verb phrase *saw a man*. The part of speech
+stays the same; the modifier takes a different category.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/ccg-2026-11-30/lewis-supertags-fig1.png|Top: with nuts modifies squirrels, and with binoculars modifies saw squirrels. Bottom: of Paris attaches either to houses in suburbs or to suburbs despite identical lexical categories.]]
+
+*Mike Lewis, Kenton Lee, and Luke Zettlemoyer,
+[LSTM CCG Parsing, Figure 1](https://aclanthology.org/N16-1026.pdf#page=2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The PDF crop preserves all four parses and their labels.*
+
+In the top two parses, different categories of *with* determine
+the attachment. In the bottom two, the category of *of Paris*
+is `NP\NP` in both cases. Two spans on its left have category
+`NP`: *suburbs* and *houses in suburbs*. A fixed sequence of
+categories can therefore leave more than one possible tree.
+
+These lexical categories are called **supertags**. In Lewis et al.,
+a bidirectional LSTM reads the sentence and scores the candidate
+tags for each word. The parser uses those scores to search for a
+valid tree. Suppose *Mary* is fixed as `NP`, *reads* is assigned
+`(S\NP)/NP` with probability 0.8 or `S\NP` with probability 0.2,
+and *papers* is assigned `N` with 0.6 or `NP` with 0.4.
+Our toy grammar has no rule converting `N` to `NP`. Choosing the
+best tag for each word gives $0.8\cdot0.6=0.48$, but the tags cannot
+form a tree: the verb needs an `NP`, and nothing can take the `N`.
+A complete parse uses the less likely `NP` for *papers*. The
+product of its tag probabilities is $0.8\cdot0.4=0.32$.
+
+A parser can store categories and their scores by span in a chart,
+as in CKY. An $A^*$ search prioritizes a partial parse by an upper
+bound on its complete score. If *Mary reads* scores 0.8, the bound
+is $0.8\cdot0.6=0.48$: before we check the grammar, no tag for the
+remaining word scores more than 0.6. Application to *papers* yields
+a valid continuation with score 0.32. The paper computes the bound
+in log space, adding the best tag scores for the words outside the
+span to the scores of the tags already chosen.
 
 <a id="syntax-ud"></a>
 
@@ -573,6 +931,13 @@ this sentence alone when that reading depends on earlier context.
 
 - Dan Jurafsky and James H. Martin, *Speech and Language Processing*, [Chapter 19](https://web.stanford.edu/~jurafsky/slp3/19.pdf), Sections 19.5–19.8: ambiguity, CKY, span scoring, and evaluation; [Chapter 20](https://web.stanford.edu/~jurafsky/slp3/20.pdf), Sections 20.1–20.4: dependencies, transition and graph-based parsing, and evaluation.
 - Jurafsky and Martin, [Appendix E](https://web.stanford.edu/~jurafsky/slp3/E.pdf), Sections E.1–E.4: tree and sentence probabilities, probabilistic CKY, learning rules, and the assumptions of a PCFG.
+- Jurafsky and Martin, [Appendix F](https://web.stanford.edu/~jurafsky/slp3/F.pdf), Section F.5: grammar equivalence and normal form; see also [OpenDSA, Transforming Grammars](https://opendsa-server.cs.vt.edu/OpenDSA/Books/Catalog/html/CFGTransformations.html) for elimination of empty and unit productions.
+- Jason Eisner, [Inside-Outside and Forward-Backward Algorithms Are Just Backprop](https://aclanthology.org/W16-5901/), Sections 5–6, Algorithm 2: the outside pass and expected rule counts.
+- Andrew Drozdov et al., [Unsupervised Parsing with S-DIORA](https://aclanthology.org/2020.emnlp-main.392/), Section 2.1, Figure 2: how each pass divides the sentence into spans.
+- Michael Collins, [Head-Driven Statistical Models for Natural Language Parsing](https://aclanthology.org/J03-4003/), Sections 2.4 and 3.1; Hao Zhu, Yonatan Bisk, and Graham Neubig, [The Return of Lexical Dependencies](https://aclanthology.org/2020.tacl-1.42/), Section 2.3, Figure 1: lexical heads and the probabilities of expansions.
+- Jurafsky and Martin, [Appendix G](https://web.stanford.edu/~jurafsky/slp3/G.pdf), Sections G.1–G.3 and G.5–G.6: categories, composition rules, ambiguity, and decoding.
+- Miloš Stanojević et al., [Modeling Incremental Language Comprehension in the Brain with Combinatory Categorial Grammar](https://aclanthology.org/2021.cmcl-1.3/), Section 3 and Figures 1–2: different derivations with the same meaning, and a relative clause.
+- Mike Lewis, Kenton Lee, and Luke Zettlemoyer, [LSTM CCG Parsing](https://aclanthology.org/N16-1026/), Sections 2–3 and Figure 1: supertags, attachment ambiguities, and the $A^*$ upper bound.
 - Chiara Alzetta et al., [Parallel Trees](https://link.springer.com/article/10.1007/s10579-025-09826-3), Section 2.1 and Figure 1: two annotations of the same sentence.
 - Mitchell Stern, Jacob Andreas, and Dan Klein, [A Minimal Span-Based Neural Constituency Parser](https://aclanthology.org/P17-1076.pdf), Sections 2–4: scores, the chart decoder, and top-down parsing.
 - Danqi Chen and Christopher D. Manning, [A Fast and Accurate Dependency Parser using Neural Networks](https://aclanthology.org/D14-1082.pdf), Sections 2–3: stack transitions and the transition classifier.

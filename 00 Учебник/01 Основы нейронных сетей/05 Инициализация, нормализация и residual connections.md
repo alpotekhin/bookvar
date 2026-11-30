@@ -2,7 +2,7 @@
 title: Инициализация, нормализация и остаточные связи
 type: textbook-chapter
 status: canonical
-last_updated: 2026-11-21
+last_updated: 2026-11-30
 source_language: mixed
 reference_terms:
   - label: "Симметрия при инициализации"
@@ -73,23 +73,21 @@ primary_sources:
 
 # Инициализация, нормализация и остаточные связи
 
-В цепочке из ста скалярных преобразований с производной $0{,}9$
+В [[00 Учебник/01 Основы нейронных сетей/02 Оптимизация и стабильность обучения#gradient-norm-clipping|главе об оптимизаторах]]
+мы ограничивали уже вычисленный градиент. Это помогает, когда он слишком
+велик, но не добавляет градиента слою, до которого сигнал почти не дошёл.
+Если сто скалярных преобразований подряд имеют производную $0{,}9$,
 обратный проход умножит градиент на $0{,}9^{100}\approx0{,}0000266$.
-Если производная каждого преобразования равна $1{,}1$, множитель
-составит около $13\,781$. В обоих случаях небольшое отклонение
-от единицы на одном слое меняет масштаб градиента на несколько порядков.
+Если каждая производная равна $1{,}1$, множитель составит около $13\,781$.
 
-В нейросети вместо скалярных множителей обычно стоят матрицы производных.
-Одни направления могут усиливаться, другие затухать. Оптимизатор
-получает градиенты уже после этого произведения. Их масштаб зависит,
-в частности, от начальных весов и от устройства самих слоёв.
-Нормализация меняет масштаб промежуточных представлений. Остаточная
-связь (residual connection) добавляет к преобразованию прямой путь:
-выход слоя складывается с его входом.
-Порядок вычисления производных разобран в
-[[02 Areas/ML & DL/00 Учебник/01 Основы нейронных сетей/01 Нейрон, градиент и backpropagation|главе об обратном распространении]],
-а затухание и рост градиентов по глубине — в
-[D2L, §5.4.1](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html#vanishing-and-exploding-gradients).
+В нейросети перемножаются матрицы производных, поэтому разные направления
+могут затухать и расти одновременно. В начале обучения на этот расчёт
+влияет масштаб начальных весов. Нормализация делит промежуточное
+представление на масштаб, измеренный по выбранным осям, а остаточная
+связь добавляет путь в обход преобразования. Начнём с линейных слоёв:
+для них можно заранее оценить, как выбранные веса изменят разброс
+сигнала. Произведения производных в глубокой сети разбираются в
+[Dive into Deep Learning, §4.4.1](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html).
 
 <a id="initialization-symmetry"></a>
 ## Симметрия скрытых нейронов
@@ -177,7 +175,7 @@ $\sigma_w^2=1/n$, то есть стандартное отклонение $1/\
 Она не обещает точного совпадения эмпирических дисперсий в каждой
 конечной матрице и не описывает всю последующую траекторию обучения.
 Линейный вывод приведён в
-[D2L, Xavier Initialization](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html#xavier-initialization);
+[Dive into Deep Learning, §4.4.2.1 Xavier Initialization](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html);
 поправка на ненулевое среднее после ReLU явно разобрана у
 [He et al., §2.2, equations 6–10](https://arxiv.org/pdf/1502.01852v1#page=4).
 
@@ -399,7 +397,7 @@ $$
 После LayerNorm, наоборот, совпадают строки: каждая строка
 нормализуется по своим признакам, и общий сдвиг на $4$ исчезает.
 Сравнение осей также есть в
-[D2L, Residual Connection and Layer Normalization](https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html#residual-connection-and-layer-normalization).
+[Dive into Deep Learning, классическое издание, §10.7.3](https://classic.d2l.ai/chapter_attention-mechanisms/transformer.html#residual-connection-and-layer-normalization).
 
 ![[00 Учебник/Assets/Figures/curated/normalization-originals-2026-11-09/fleuret-normalization-axes.png|Флёре: слева BatchNorm считает статистики по B, H и W одного канала; справа LayerNorm считает статистики по D, H и W одного примера]]
 
@@ -522,10 +520,16 @@ $(B,C,H,W)$ одна оценка использует $BHW$ значений.
 $(1-3)/\sqrt{8/3}\approx-1{,}2247$. Заменим значение только
 во второй позиции: для $(1,9,3)$ среднее уже $13/3$, дисперсия
 $104/9$, а первый выход равен $-10/\sqrt{104}\approx-0{,}9806$.
-В авторегрессионной модели такой слой передаёт сведения о будущем
-через статистики, даже если причинная маска attention запрещает
-читать будущие позиции. Нормализация по признакам одного токена
-оставляет остальные позиции за пределами расчёта.
+У первого токена вход не изменился, а выход изменился. Если использовать
+такую нормализацию во время авторегрессионного обучения, модель получает
+сведения о будущих позициях через статистики, даже когда
+маска attention запрещает обращаться к ним напрямую.
+
+Добавим второй признак, чтобы на тех же входах посчитать LayerNorm:
+три токена имеют векторы $(1,3)$, $(5,7)$, $(3,5)$.
+Заменим только второй вектор на $(9,7)$, как в примере с BatchNorm.
+Токенная LayerNorm по-прежнему берёт для первого токена только $(1,3)$.
+Среднее равно 2, дисперсия равна 1, поэтому выход $(-1,1)$ не меняется.
 
 <a id="token-layernorm"></a>
 ### LayerNorm по признакам одного токена
@@ -644,76 +648,6 @@ assert torch.isinf(large.square()).all()
 torch.testing.assert_close(rmsnorm(large, torch.ones(2)), torch.ones_like(large))
 ```
 
-<a id="normalization-backward"></a>
-### Производные LayerNorm и RMSNorm
-
-Даже если потеря зависит только от $z_1$, изменение $x_2$ способно
-изменить $z_1$: обе координаты участвуют в среднем $\mu$ и
-масштабе $s=\sqrt{v+\epsilon}$. В LayerNorm
-$\partial\mu/\partial x_j=1/d$, а из
-$v=\overline{x^2}-\mu^2$ следует $\partial s/\partial x_j=z_j/d$.
-По правилу производной частного:
-
-$$
-\frac{\partial z_i}{\partial x_j}
-=\frac{\delta_{ij}-1/d-z_i z_j/d}{s},
-$$
-
-где $\delta_{ij}$ равна $1$ для $i=j$ и $0$ иначе. Чтобы найти
-градиент по $x_j$, суммируем вклады всех выходов $z_i$.
-Если градиент по выходу всего слоя обозначить через $g$,
-градиент по $z$ равен $u=\gamma\odot g$. Тогда
-
-$$
-\frac{\partial L}{\partial x}
-=\frac{u-\overline u-z\,\overline{uz}}{s}.
-$$
-
-Черта означает среднее по $d$ координатам, $uz$ — покоординатное
-произведение. Из двух вычитаемых вкладов $-\overline u$ отвечает
-за изменение среднего, а $-z\,\overline{uz}$ — за изменение масштаба.
-
-Для примера $x=(1,2,3)$, $\epsilon=0$,
-$\gamma=(1,1,1)$ и $g=(1,0,0)$ имеем
-$\mu=2$, $s=\sqrt{2/3}$ и
-$z=(-1/s,0,1/s)$.
-Тогда $\overline u=1/3$,
-$\overline{uz}=-1/(3s)$, а результат примерно
-
-$$
-\frac{\partial L}{\partial x}
-=(0{,}2041,\;-0{,}4082,\;0{,}2041).
-$$
-
-Хотя $g$ ненулевой только в первой координате,
-градиенты получили все три. Их сумма равна нулю:
-одинаковый сдвиг всех входов не меняет LayerNorm.
-
-Для RMSNorm, где $z=x/r$, аналогичный расчёт даёт
-
-$$
-\frac{\partial L}{\partial x}
-=\frac{u-z\,\overline{uz}}{r}.
-$$
-
-У RMSNorm нет слагаемого $-\overline u$. С теми же $x=(1,2,3)$
-и $g=(1,0,0)$, при единичном $\gamma$ и $\epsilon=0$,
-получаем $r=\sqrt{14/3}$ и $\overline{uz}=1/(3r)$.
-Градиент равен $(13,-2,-3)/(14r)$. Его сумма уже ненулевая:
-общий сдвиг меняет выход RMSNorm. Для обеих нормализаций
-$\partial L/\partial\gamma=g\odot z$,
-а у LayerNorm дополнительно
-$\partial L/\partial\beta=g$.
-Поскольку параметры общие для токенов,
-их градиенты суммируются по позициям и примерам.
-
-Положительный $\epsilon$ предотвращает деление на ноль,
-но не гарантирует малые производные.
-У $x=(1,1)$, $\epsilon=0{,}01$, $g=(1,0)$
-нормализованный вектор LayerNorm нулевой,
-а градиент входа равен $(5,-5)$.
-Разница между координатами делится на $s=0{,}1$.
-
 <a id="residual-addition"></a>
 <a id="residual-connection-учит-поправку"></a>
 ## Остаточное сложение
@@ -741,7 +675,7 @@ $$
 В обозначениях рисунка $f(x)$ — требуемое преобразование до этой активации,
 а $g(x)=f(x)-x$ — остаточная ветвь, обозначенная в тексте через $F(x)$.
 Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola,
-[D2L, Residual Blocks](https://d2l.ai/chapter_convolutional-modern/resnet.html#residual-blocks).
+[Dive into Deep Learning, Residual Blocks, классическое издание](https://classic.d2l.ai/chapter_convolutional-modern/resnet.html#residual-blocks).
 Оригинальный SVG без изменений,
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
 
@@ -770,7 +704,7 @@ $$
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/initialization-normalization-2026-10-21/d2l-resnet-block.svg|D2L: остаточные блоки с тождественным обходом и проекцией 1×1]]
 
 *Два варианта блока ResNet из
-[D2L, Residual Blocks](https://d2l.ai/chapter_convolutional-modern/resnet.html#residual-blocks).
+[Dive into Deep Learning, Residual Blocks, классическое издание](https://classic.d2l.ai/chapter_convolutional-modern/resnet.html#residual-blocks).
 В варианте с проекцией свёртка $1\times1$ согласует
 каналы и, при соответствующем шаге, пространственную форму
 обходного пути с основной ветвью.
@@ -904,13 +838,14 @@ $$
 J_{\rm post}=J_N(x+F(x))\,[I+J_F(x)].
 $$
 
-При $F=0$ pre-norm передаёт $x$ без изменения.
-У post-norm остаётся $N(x)$, и весь градиент проходит
+Если отключить ветвь, положив $F(u)=0$ для любого $u$, pre-norm передаст
+$x$ без изменения. У post-norm останется $N(x)$, и весь градиент пройдёт
 через производную нормализации.
 Например, для $x=(1,2,3)$ и входящего $g=(1,0,0)$
 pre-norm с нулевой ветвью вернёт градиент $(1,0,0)$.
-Post-norm с LayerNorm вернёт посчитанные выше
-$(0{,}2041,-0{,}4082,0{,}2041)$.
+Post-norm с LayerNorm вернёт $(0{,}2041,-0{,}4082,0{,}2041)$:
+отдельного пути для первой координаты в обход нормализации уже нет.
+Числа получаются из [производных LayerNorm по всем входам](#normalization-backward).
 
 В примере выше меняется градиент по входу блока. В
 [Xiong et al., §3.2](https://proceedings.mlr.press/v119/xiong20b/xiong20b.pdf)
@@ -924,6 +859,86 @@ $(0{,}2041,-0{,}4082,0{,}2041)$.
 После последнего блока там стоит ещё одна нормализация
 перед выходной проекцией. Она работает с итоговым представлением
 и не меняет порядок операций внутри блоков.
+
+Стандартная BatchNorm берёт статистики текущего батча при обучении,
+а при оценке использует накопленные.
+В следующей главе о
+[[00 Учебник/01 Основы нейронных сетей/06 Dropout и регуляризация|Dropout и регуляризации нейросетей]]
+появится похожее различие между режимами: во время обучения Dropout
+случайно обнуляет активации, при оценке маску не применяют.
+
+<details>
+<summary>Производные нормализаций и масштаб остаточной суммы</summary>
+
+<a id="normalization-backward"></a>
+### Производные LayerNorm и RMSNorm
+
+Даже если потеря зависит только от $z_1$, изменение $x_2$ способно
+изменить $z_1$: обе координаты участвуют в среднем $\mu$ и
+масштабе $s=\sqrt{v+\epsilon}$. В LayerNorm
+$\partial\mu/\partial x_j=1/d$, а из
+$v=\overline{x^2}-\mu^2$ следует $\partial s/\partial x_j=z_j/d$.
+По правилу производной частного:
+
+$$
+\frac{\partial z_i}{\partial x_j}
+=\frac{\delta_{ij}-1/d-z_i z_j/d}{s},
+$$
+
+где $\delta_{ij}$ равна $1$ для $i=j$ и $0$ иначе. Чтобы найти
+градиент по $x_j$, суммируем вклады всех выходов $z_i$.
+Если градиент по выходу всего слоя обозначить через $g$,
+градиент по $z$ равен $u=\gamma\odot g$. Тогда
+
+$$
+\frac{\partial L}{\partial x}
+=\frac{u-\overline u-z\,\overline{uz}}{s}.
+$$
+
+Черта означает среднее по $d$ координатам, $uz$ — покоординатное
+произведение. Из двух вычитаемых вкладов $-\overline u$ отвечает
+за изменение среднего, а $-z\,\overline{uz}$ — за изменение масштаба.
+
+Для примера $x=(1,2,3)$, $\epsilon=0$,
+$\gamma=(1,1,1)$ и $g=(1,0,0)$ имеем
+$\mu=2$, $s=\sqrt{2/3}$ и
+$z=(-1/s,0,1/s)$.
+Тогда $\overline u=1/3$,
+$\overline{uz}=-1/(3s)$, а результат примерно
+
+$$
+\frac{\partial L}{\partial x}
+=(0{,}2041,\;-0{,}4082,\;0{,}2041).
+$$
+
+Хотя $g$ ненулевой только в первой координате,
+градиенты получили все три. Их сумма равна нулю:
+одинаковый сдвиг всех входов не меняет LayerNorm.
+
+Для RMSNorm, где $z=x/r$, аналогичный расчёт даёт
+
+$$
+\frac{\partial L}{\partial x}
+=\frac{u-z\,\overline{uz}}{r}.
+$$
+
+У RMSNorm нет слагаемого $-\overline u$. С теми же $x=(1,2,3)$
+и $g=(1,0,0)$, при единичном $\gamma$ и $\epsilon=0$,
+получаем $r=\sqrt{14/3}$ и $\overline{uz}=1/(3r)$.
+Градиент равен $(13,-2,-3)/(14r)$. Его сумма уже ненулевая:
+общий сдвиг меняет выход RMSNorm. Для обеих нормализаций
+$\partial L/\partial\gamma=g\odot z$,
+а у LayerNorm дополнительно
+$\partial L/\partial\beta=g$.
+Поскольку параметры общие для токенов,
+их градиенты суммируются по позициям и примерам.
+
+Положительный $\epsilon$ предотвращает деление на ноль,
+но не гарантирует малые производные.
+У $x=(1,1)$, $\epsilon=0{,}01$, $g=(1,0)$
+нормализованный вектор LayerNorm нулевой,
+а градиент входа равен $(5,-5)$.
+Разница между координатами делится на $s=0{,}1$.
 
 <a id="residual-variance"></a>
 ### Дисперсия остаточной суммы
@@ -989,6 +1004,11 @@ r = x.square().mean().sqrt()
 expected = torch.tensor([13., -2., -3.], dtype=x.dtype) / (14. * r.detach())
 torch.testing.assert_close(x.grad, expected)
 ```
+
+</details>
+
+<details>
+<summary>Диагностика и исходные примеры makemore</summary>
 
 <a id="normalization-diagnostics"></a>
 ## Диагностика
@@ -1158,6 +1178,8 @@ objects explicitly. The source notebook shows the surrounding optimizer
 and evaluation loop; the CPU comparison above tests the normalization
 and state conventions without rerunning its name-generation training.
 
+</details>
+
 ## Источники
 
 - Andrej Karpathy, [makemore, part 3](https://github.com/karpathy/nn-zero-to-hero/blob/73c3fcc741f0ec104ca850b1fb0df90e7e8d4cde/lectures/makemore/makemore_part3_bn.ipynb),
@@ -1176,8 +1198,8 @@ and state conventions without rerunning its name-generation training.
   масштаб случайных весов, ReLU, нулевые bias.
 - He et al., [Delving Deep into Rectifiers](https://arxiv.org/abs/1502.01852), §2.2:
   второй момент после ReLU, прямой/обратный проход и PReLU.
-- D2L, [Batch Normalization](https://d2l.ai/chapter_convolutional-modern/batch-norm.html), §§8.5.1–8.5.2,
-  и [Add & Norm](https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html#residual-connection-and-layer-normalization):
+- D2L, [Normalization Layers](https://d2l.ai/chapter_convolutional-modern/batch-norm.html), §§7.3.1 и 7.3.4.1,
+  и [Add & Norm в классическом издании](https://classic.d2l.ai/chapter_attention-mechanisms/transformer.html#residual-connection-and-layer-normalization):
   статистики, оси и сравнение двух нормализаций.
 - Ba, Kiros, Hinton, [Layer Normalization](https://arxiv.org/abs/1607.06450), §§3–3.1:
   статистики внутри одного примера и общие параметры по времени.

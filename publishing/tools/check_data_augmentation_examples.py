@@ -77,6 +77,23 @@ for classes, lam in product([2, 3, 7], [0., .1, .25, .5, .9, 1.]):
 # both swapped and self pairings are checked. The parents must not mutate.
 cutmix_cases = 0
 cutmix = scope["cutmix_batch"]
+# Recreate the published comparison at identical, hypothetical class scores.
+comparison_images = torch.stack([torch.zeros(1, 4, 4), torch.ones(1, 4, 4)]).double()
+comparison_labels = torch.tensor([0, 1])
+comparison_partners = torch.tensor([1, 0])
+centre = cutmix(comparison_images, comparison_labels, comparison_partners, .5, (2, 2), 2)
+corner = cutmix(comparison_images, comparison_labels, comparison_partners, .5, (0, 0), 2)
+rows = (("Mixup", comparison_images.new_tensor([.5, .5])),
+        ("CutMix, centre", centre[1][0]), ("CutMix, corner", corner[1][0]))
+for method, target in rows:
+    line, = [line for line in text.splitlines() if line.startswith(f"| {method} |")]
+    _, weight, derivative = [part.strip() for part in line.split("|")[1:4]]
+    numerator, denominator = (int(n) for n in weight.strip("$").split("/"))
+    assert target[0].item() == numerator / denominator
+    logits = target.new_tensor([.8, .2]).log().requires_grad_()
+    loss = F.cross_entropy(logits[None], target[None])
+    gradient, = torch.autograd.grad(loss, logits)
+    assert isclose(gradient[0].item(), float(derivative.replace("−", "-")), abs_tol=1e-14)
 for height, width, nominal in product([3, 4, 5], [2, 6, 7], [0., .1, .5, .9, 1.]):
     images = torch.stack([torch.zeros(2, height, width), torch.ones(2, height, width)]).double()
     parents = images.clone()

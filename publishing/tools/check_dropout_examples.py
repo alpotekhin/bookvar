@@ -19,6 +19,19 @@ for number, code in enumerate(blocks, 1):
     print(f"Execute actual dropout block {number}", flush=True)
     exec(compile(code, f"{CHAPTER}:block{number}", "exec"), scope)
 
+fixed_input = scope["h"].detach().clone().requires_grad_()
+initial_readout = torch.ones_like(fixed_input, requires_grad=True)
+clean_loss = .5 * ((initial_readout @ fixed_input) - 8).square()
+assert clean_loss.item() == 0.
+for derivative in torch.autograd.grad(clean_loss, (fixed_input, initial_readout)):
+    assert torch.count_nonzero(derivative).item() == 0
+masked_predictions = scope["all_hidden"] @ initial_readout.detach()
+assert masked_predictions.mean().item() == 8.
+assert masked_predictions.var(correction=0).item() == 30.
+assert ((masked_predictions - 8).square().mean() / 2).item() == 15.
+assert 0 < .5 * (scope["readout"].detach() @ fixed_input - 8).square().item()
+assert .5 * (scope["readout"].detach() @ scope["masked"] - 8).square().item() < 2.
+
 dropout = scope["dropout"]
 for p in (-1., 1., 1.1, float("nan"), float("inf")):
     for training in (True, False):

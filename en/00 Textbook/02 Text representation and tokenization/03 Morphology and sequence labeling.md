@@ -1,20 +1,22 @@
 ---
 title: Morphology and sequence labeling
-description: "Word forms, lemmas, part-of-speech tags, and features. A worked hidden Markov model, Viterbi decoding, and linear-chain CRF."
+description: "Word forms, lemmas, part-of-speech tags, and features. Viterbi decoding, training a hidden Markov model, and linear-chain CRFs."
 type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей.md"
-canonical_revision: "004332a58fefa44803fd686b3737cf42eba141a9945ee0b439a23564864b216e"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "f9c6d80170922d3acab14531c19855b14002372acc7e39828ad9098f5c8a230b"
+translation_reviewed: "2026-11-30"
+last_updated: 2026-11-30
+last_verified: 2026-11-30
 reference_terms:
   - label: "Morphological annotation: lemma, UPOS, and FEATS"
     anchor: morphology-tags
   - label: "Hidden Markov models and the Viterbi algorithm"
     anchor: hmm-viterbi
+  - label: "HMM backward pass and Baum–Welch"
+    anchor: hmm-baum-welch
   - label: "Linear-chain CRF and sequence scores"
     anchor: linear-chain-crf
   - label: "Evaluating morphological annotation"
@@ -22,6 +24,8 @@ reference_terms:
 primary_sources:
   - https://universaldependencies.org/format.html
   - https://www.kamperh.com/nlp817/notes/05_hmm_notes.pdf
+  - https://web.stanford.edu/~jurafsky/slp3/A.pdf
+  - https://aclanthology.org/W16-5901/
   - https://arxiv.org/abs/1503.07283
   - https://aclanthology.org/A00-1031/
   - https://www.cs.columbia.edu/~jebara/6772/papers/crf.pdf
@@ -251,6 +255,115 @@ print(path, float(prob))
 
 </details>
 
+<a id="hmm-baum-welch"></a>
+
+### Training an HMM without labeled tags
+
+If we have only words, the transitions between tags are not
+observed. Instead of treating the Viterbi path as a gold sequence,
+give both paths weight: $5/7$ to the verb path and $2/7$ to the
+noun path. Two paths are easy to list; for longer sentences, two
+passes over the chart give the weights without listing every path.
+Keep the same restriction: one candidate tag at the first and last
+positions, and two at the second. These are allowed candidates,
+not annotated answers.
+
+The forward weight $\alpha_t(u)$ sums the weights of prefixes
+that have reached tag $u$ and emitted $x_t$. Use the same
+initialization and transition as in Viterbi, but sum over the
+preceding tag instead of taking a maximum. The table above gives
+$\alpha_2(\mathrm{NOUN})=0.048$ and $\alpha_2(\mathrm{VERB})=0.030$.
+
+The backward pass starts at the end. Given state $u$ at time $t$,
+$\beta_t(u)$ is the probability of emitting the remaining words
+and ending the sentence. It excludes the emission of $x_t$;
+the forward weight already includes it. In our convention the
+final word is followed by a transition to `EOS`. At earlier
+positions the sum runs over the allowed tags $v$ at the next
+position:
+
+$$
+\begin{aligned}
+\beta_T(u)&=a_{u,\mathrm{EOS}},\\
+\beta_t(u)&=\sum_v a_{uv}\,b_v(x_{t+1})\,\beta_{t+1}(v).
+\end{aligned}
+$$
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/hmm-training-2026-11-30/eisner-hmm-trellis-fig1.png|Three positions with NOUN and VERB between ROOT and HALT. Arrows from each tag lead to both tags at the next position.]]
+
+*Jason Eisner, [Inside-Outside and Forward-Backward Algorithms Are Just Backprop, Figure 1](https://aclanthology.org/W16-5901.pdf#page=14),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The crop preserves the trellis and its labels. Set the gray edge
+weights to zero to allow `ROOT` only at the start. The diagram
+omits the words and their emission probabilities.*
+
+After `работать`, the exit from `VERB` contributes $0.2$.
+At `стали` with `NOUN`, the backward weight is
+$0.15\cdot0.5\cdot0.2=0.015$. With `VERB` it is
+$0.6\cdot0.5\cdot0.2=0.06$. At `мы`, the backward pass adds
+both continuations:
+$0.4\cdot0.4\cdot0.015+0.5\cdot0.2\cdot0.06=0.0084$.
+Multiplying by the first-word weight 0.30 gives the same total
+$Z=0.00252$ as summing the two complete paths in the forward pass.
+
+The product $\alpha_t(u)\beta_t(u)$ includes each emission
+and transition once. It counts the mass of all paths through
+$u$ at time $t$. For an edge $u\to v$, combine the prefix at
+$t$, the transition, the next emission, and the suffix from $v$.
+Dividing by $Z$ gives the posterior probability of one state
+$\gamma$ or two adjacent states $\xi$, given the words:
+
+$$
+\begin{aligned}
+\gamma_t(u)&=\frac{\alpha_t(u)\,\beta_t(u)}{Z},\\
+\xi_t(u,v)&=\frac{\alpha_t(u)\,a_{uv}\,b_v(x_{t+1})\,\beta_{t+1}(v)}{Z}.
+\end{aligned}
+$$
+
+For `NOUN` at `стали`, the result is $0.048\cdot0.015/Z=2/7$.
+For the transition from `PRON` to `VERB` before `стали`, the
+numerator is $0.30\cdot0.5\cdot0.2\cdot0.06$; after division
+by $Z$ we get $5/7$. Both paths take the final transition
+from `VERB` to `EOS`, giving it an expected count of
+$\gamma_3(\mathrm{VERB})=1$.
+
+This is the E-step of Baum–Welch. Sum $\xi$ across positions and
+sentences for transition counts, and use $\gamma$ for emission
+counts. For a particular word, include only the positions that
+contain that word. In the M-step, normalize the counts. Divide a
+transition count by the total number of exits from its source
+state, including exits to `EOS`. Divide a word's count by the
+total number of emissions from its state. The probability of
+starting in each state comes from each sentence's $\gamma_1$.
+
+On a corpus of just this sentence, the two distributions for
+`VERB` become:
+
+| Event | Count | New probability |
+| --- | ---: | ---: |
+| Transition to `VERB` | $5/7$ | $5/12$ |
+| Transition to `EOS` | $1$ | $7/12$ |
+| Emission of `стали` | $5/7$ | $5/12$ |
+| Emission of `работать` | $1$ | $7/12$ |
+
+The two distributions are normalized separately. Both happen to
+have a denominator of $5/7+1$ here. After updating every row,
+only observed events with positive expected counts retain positive
+weights. For example, `PRON → NOUN` gets $2/7$, while `NOUN → VERB`
+and the emission of `стали` from `NOUN` both get 1.
+
+Score the same two paths again. The noun path now has probability
+$7/72\approx0.0972$, and the verb path has $875/20736\approx0.0422$.
+The combined weight of the words and the allowed tags rises from
+0.00252 to about 0.1394, yet the noun path wins. The algorithm
+improves the likelihood under the given restrictions, not
+part-of-speech accuracy. One sentence cannot yield reliable
+estimates: transitions that were never expected now have zero weight.
+With a larger corpus the counts are summed before normalization;
+the fit still depends on the initialization and the allowed states.
+The next chapter uses the same idea to compute expected counts
+over [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-inside-outside|parse trees]].
+
 <a id="linear-chain-crf"></a>
 
 ## Linear-chain CRF: features of the full sentence
@@ -351,6 +464,8 @@ between training and test sets.
 
 - Universal Dependencies: [CoNLL-U](https://universaldependencies.org/format.html), [UPOS](https://universaldependencies.org/u/pos/index.html), and [morphological features](https://universaldependencies.org/u/feat/index.html).
 - Herman Kamper, [NLP817: Hidden Markov Models](https://www.kamperh.com/nlp817/notes/05_hmm_notes.pdf), pp. 2–19: part-of-speech tagging, Viterbi, and the forward algorithm.
+- Dan Jurafsky and James H. Martin, [Speech and Language Processing, Appendix A](https://web.stanford.edu/~jurafsky/slp3/A.pdf), Sections A.3 and A.5: both passes, $\gamma$ and $\xi$, and re-estimating transition and emission probabilities. Our example has a separate `EOS` transition.
+- Jason Eisner, [Inside-Outside and Forward-Backward Algorithms Are Just Backprop](https://aclanthology.org/W16-5901/), Section 8.1 and Appendix B, Figure 1: prefix and suffix paths in the trellis.
 - Mikhail Korobov, [Morphological Analyzer and Generator for Russian and Ukrainian Languages](https://arxiv.org/abs/1503.07283), 2015: dictionaries, inflection patterns, and unknown forms.
 - Thorsten Brants, [TnT: A Statistical Part-of-Speech Tagger](https://aclanthology.org/A00-1031/), 2000, §§2–3: the second-order model and evaluation.
 - John Lafferty, Andrew McCallum, and Fernando Pereira, [Conditional Random Fields](https://www.cs.columbia.edu/~jebara/6772/papers/crf.pdf), 2001, §§1–4: conditional chain models and parameter estimation.

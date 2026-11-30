@@ -75,7 +75,9 @@ describe('N-gram source count matrix and normalization',()=>{
   });
   it('preserves the n-gram examples and replaces the four copied course images with licensed source figures',()=>{
     const note=text(row.source);
-    expect(programs(note)).toEqual(programs(current));
+    // The linear route puts the standalone makemore normalization example in
+    // the appendix; program bodies still have to match the audited versions.
+    expect(programs(note).sort()).toEqual(programs(current).sort());
     expect(excerpts(note)).toEqual(excerpts(current));
     const entries=parse(text('05 Источники/asset-registry.yml')).assets;
     const authors=entries.filter((entry:any)=>entry.asset.startsWith('00 Учебник/Assets/Figures/curated/ngram-author-figures-2026-11-10/'));

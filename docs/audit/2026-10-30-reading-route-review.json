@@ -5,12 +5,84 @@
     "00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md": "2026-11-22-agent-security-ru-revision.json"
   },
   "editorialRevisions": {
+    "00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction.md": {
+      "currentSha256": "43976cce49f5bcb8c791d3156a9f3d5d475a056e6c8c282271efd23d135d346c",
+      "stopBefore": "2026-11-30-spelling-correction-editorial-pass.json"
+    },
+    "00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель.md": {
+      "currentSha256": "8acea6b43c2c91a27db214e347824c5a561a57fed8aa484c12034a805413d338",
+      "stopBefore": "2026-11-21-ngram-editorial-pass.json"
+    },
+    "00 Учебник/02 Представление текста и токенизация/01 Представление текста числами.md": {
+      "currentSha256": "59099255d782e92f5ff0669e37f50edc34bc57cae7ebb76a95a4bd53adf42f8e",
+      "stopBefore": "2026-11-21-text-representation-editorial-pass.json"
+    },
+    "00 Учебник/01 Основы нейронных сетей/07 CNN — от свёртки до ResNet.md": {
+      "currentSha256": "cf3bfb8dc5884dd067c173f98f694c51170eacc4a6f098188ac55e14d1da9cec",
+      "stopBefore": "2026-11-21-cnn-editorial-pass.json"
+    },
+    "00 Учебник/01 Основы нейронных сетей/06a Аугментация данных — Mixup, CutMix и политики преобразований.md": {
+      "currentSha256": "1e47c928b3898f13903da7299f2a6e48206c4c83f62895effee1c6bfeea78f0c",
+      "stopBefore": "2026-11-21-augmentation-editorial-pass.json"
+    },
+    "00 Учебник/01 Основы нейронных сетей/06 Dropout и регуляризация.md": {
+      "currentSha256": "edd8d28fb0b9cdc9f35e79524e2b28aecaaef6ab20934281beb940b6f4faa083",
+      "stopBefore": "2026-11-21-dropout-editorial-pass.json"
+    },
+    "00 Учебник/01 Основы нейронных сетей/05 Инициализация, нормализация и residual connections.md": {
+      "currentSha256": "608a553dccd24189ecdb287b9530a35b0987ad666e574e2b232fb725b6bd8480",
+      "stopBefore": "2026-11-21-initialization-editorial-pass.json"
+    },
+    "00 Учебник/01 Основы нейронных сетей/02 Оптимизация и стабильность обучения.md": {
+      "currentSha256": "9f8daf0e6dd9dfbd615d49ba8bdacdee0924650b32d1983de55bba4cc789bcbe",
+      "stopBefore": "2026-11-21-optimizers-editorial-pass.json"
+    },
+    "00 Учебник/01 Основы нейронных сетей/01 Нейрон, градиент и backpropagation.md": {
+      "currentSha256": "4ee0d14556c516f1a80ead1aeac0d6c1b8b2462fea03ca8489620da1a3b8ccb1",
+      "stopBefore": "2026-11-21-backprop-editorial-pass.json"
+    },
+    "00 Учебник/01 Основы нейронных сетей/02 Функции активации.md": {
+      "currentSha256": "9a3bccd9b3823c1f27ebcff51d982843e5d7aa8c64a9c70dbf29b5cceb951910",
+      "stopBefore": "2026-11-21-activations-editorial-pass.json"
+    },
+    "00 Учебник/01 Основы нейронных сетей/01 Нейрон и MLP.md": {
+      "currentSha256": "3a0e45af88bac42c36ec84db73a70c0bce44d3629a75b5d19461788e2dcaa3f8",
+      "stopBefore": "2026-11-21-mlp-editorial-pass.json"
+    },
+    "00 Учебник/00 Математические и ML-основания/06 Переобучение, регуляризация и оценивание.md": {
+      "currentSha256": "45e2b5de6edb4ed8851db99ab4bf4a3a0c240a154972c49161391f275ad6ff31",
+      "stopBefore": "2026-11-21-generalization-editorial-pass.json"
+    },
+    "00 Учебник/00 Математические и ML-основания/05 Train, validation и test.md": {
+      "currentSha256": "16acbfc126a674921868c3b692684a3a917ac40852c3aea304363245033b4662",
+      "stopBefore": "2026-11-21-data-split-editorial-pass.json"
+    },
+    "00 Учебник/00 Математические и ML-основания/04 Функции потерь.md": {
+      "currentSha256": "792380962f9d878ffe2e002cf7e04f48722f2b75460792a318e68bc0808a1783",
+      "stopBefore": "2026-11-21-loss-editorial-pass.json"
+    },
+    "00 Учебник/00 Математические и ML-основания/03 Вероятность, правдоподобие и логарифм.md": {
+      "currentSha256": "33bda98ee477d4ffc778b6a0c281b4541fe36f7221d2bde659ef32f75fddcdd1",
+      "stopBefore": "2026-11-21-probability-editorial-pass.json"
+    },
+    "00 Учебник/00 Математические и ML-основания/02 Производная и градиент.md": {
+      "currentSha256": "da46feddac53ce95be1ea04ee8b9591274b5aaee5787607ab54d7371706791af",
+      "stopBefore": "2026-11-21-derivatives-editorial-pass.json"
+    },
+    "00 Учебник/00 Математические и ML-основания/01 Векторы, матрицы и тензоры.md": {
+      "currentSha256": "5f9638815d74bd8b670cefe6cbbcbef1aff1ac27c85074ae5df8daad27c64aba",
+      "stopBefore": "2026-11-21-tensor-editorial-pass.json"
+    },
+    "00 Учебник/17 Tools и Agents/00a Структура диалога.md": {
+      "currentSha256": "5a51f10e334918b2bc67e7f60b7e1c9b7db3a3c1b07c2caa7c4d8b308842ebe8",
+      "stopBefore": "2026-11-22-discourse-dialogue-editorial-pass.json"
+    },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md": {
       "currentSha256": "233f5623dccedac89ed0cc97859a1dbc3e7e1ea7dff0fc63186d66dd3506e668",
       "stopBefore": "2026-11-30-amr-editorial-pass.json"
     },
     "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md": {
-      "currentSha256": "921cdad24813d7ac39246494b9ed8575ab4b7f4ba0e96f1976b6780dfe40269d",
+      "currentSha256": "881472b8b6319ae1f40e9f5bbd01a3196b2ada42260636d5d2dd9cd410d7d9b7",
       "stopBefore": "2026-11-30-grammatical-correction-editorial-pass.json"
     },
     "00 Учебник/01 Классическое машинное обучение/05 Оценивание, кросс-валидация и выбор порога.md": {
@@ -50,7 +122,7 @@
       "stopBefore": "2026-11-22-semantic-roles-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md": {
-      "currentSha256": "1d71c10d4d96ceb4ba1365523749123d8ceec31cd5c73567964641cf5feecdc3",
+      "currentSha256": "0abf5afc84d64dec37b90ebdb1dea9a1497754063f95fc551b3f4536ccb12c0a",
       "stopBefore": "2026-11-22-speech-synthesis-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md": {
@@ -78,7 +150,7 @@
       "stopBefore": "2026-11-22-document-classification-editorial-pass.json"
     },
     "00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей.md": {
-      "currentSha256": "004332a58fefa44803fd686b3737cf42eba141a9945ee0b439a23564864b216e",
+      "currentSha256": "f9c6d80170922d3acab14531c19855b14002372acc7e39828ad9098f5c8a230b",
       "stopBefore": "2026-11-22-morphology-pos-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей.md": {
@@ -8350,7 +8422,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "All 153 owners have hash-pinned whole reads (139 fresh in the route pass, 14 reused), not 153 accepted chapters. TTC/distillation reader verification and the full local evidence suite are now green. Continue source-by-source completeness and remaining inherited illustration rights. Archive-free root and Pages artifacts passed locally; final scoped diff and CI on an authorized revision remain open. Do not push dev."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first seventeen chapters have hash-pinned local sequence journals, ending with 2026-11-30-next-token-reading-sequence.json. Next: contextual spelling correction. Later local changes are outside the previously authorized dev snapshot."
     },
     {
       "id": "linked-figures",

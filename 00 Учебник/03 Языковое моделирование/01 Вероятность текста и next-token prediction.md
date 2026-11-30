@@ -2,7 +2,7 @@
 title: Вероятность текста и предсказание следующего токена
 type: textbook-chapter
 status: canonical
-last_updated: 2026-11-03
+last_updated: 2026-11-30
 source_language: mixed
 reference_terms:
   - label: Авторегрессионная NLL и общие параметры
@@ -74,18 +74,16 @@ next: "[[00 Учебник/03 Языковое моделирование/01a И
 
 # Вероятность текста и предсказание следующего токена
 
-В строке `кот спит бежит` слово `спит` уже записано, но для
-модели оно становится ответом на отдельную задачу: увидев `кот`,
-она должна оценить, какое слово идёт следом. В предыдущей главе
-мы брали эту оценку из таблицы: после `кот` было три перехода,
-два из них вели к `спит`. Теперь вероятность вычислит нейронная
-сеть. Если она даёт `спит` вероятность $1/3$, эта позиция
-добавляет к потере $-\log(1/3)=\log 3$.
+В [[00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель#ngram-counts|биграммной модели]]
+мы оценили вероятность слова `спит` после `кот` как $2/3$: два из трёх
+наблюдавшихся переходов вели к `спит`. Нейронная сеть получает тот же
+контекст, но вычисляет свои оценки. Если она даст правильному слову
+вероятность $1/3$, потеря на этом предсказании составит $-\log(1/3)=\log 3$.
+Чем меньше вероятность правильного ответа, тем больше потеря.
 
-На входе по-прежнему три текста: D1 — `кот кот спит`,
-D2 — `пёс спит`, D3 — `кот спит бежит`. В конце главы
-из них соберём один батч и обучим модель с окном в два слова.
-Для этого достаточно таблицы векторов токенов и MLP.
+Возьмём те же три текста: D1 — `кот кот спит`, D2 — `пёс спит`,
+D3 — `кот спит бежит`. Сначала посчитаем потерю на одном слове D3,
+затем соберём все цели в один батч для обучения.
 
 <a id="autoregressive-objective"></a>
 
@@ -98,7 +96,7 @@ D2 — `пёс спит`, D3 — `кот спит бежит`. В конце г�
 дополнительной предсказываемой целью.
 Цепное правило и различие между префиксом и законченным текстом
 разобраны в
-[[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель#Цепное правило|предыдущей главе]].
+[[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель#ngram-chain-rule|предыдущей главе]].
 
 У D3 четыре цели: `кот`, `спит`, `бежит` и EOS.
 Отрицательный логарифм вероятности текста — сумма потерь
@@ -147,10 +145,12 @@ next-token prediction (NTP), и относят к self-supervised learning:
 | 6 | `<s>`, BOS |
 | 7 | `</s>`, EOS |
 
-Входной и выходной словари совпадают: $V=8$. У BOS и PAD
-есть выходные логиты, хотя среди правильных целей этих токенов
-нет. Пока эти ответы могут получить ненулевую вероятность:
-мы не исключаем их из знаменателя softmax.
+В таблице биграмм было шесть возможных ответов: BOS служил только
+контекстом, а PAD не использовался. Здесь выходной слой для простоты
+выдаёт по одному логиту на каждый из восьми ID. BOS и PAD не бывают
+правильными целями, но их логиты входят в знаменатель softmax.
+Исключить позицию из потерь и исключить токен из словаря ответов —
+разные операции.
 
 В простейшей нейронной биграмме вектор контекста —
 embedding последнего входного токена:
@@ -174,7 +174,7 @@ $$
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/neural-language-model-2026-10-21/d2l-softmaxreg.svg|Полносвязная выходная проекция из четырёх признаков в три оценки]]
 
 *Zhang, Lipton, Li, Smola,
-[D2L, Softmax Regression — Linear Model](https://d2l.ai/chapter_linear-classification/softmax-regression.html#linear-model).
+[D2L, Softmax Regression, рис. 3.4.1](https://classic.d2l.ai/chapter_linear-networks/softmax-regression.html#network-architecture).
 На исходной схеме четыре входных признака и три линейные оценки.
 Каждый выход использует все признаки, но имеет собственные веса.
 В языковой модели на месте входных признаков стоит вектор контекста,
@@ -227,105 +227,9 @@ $$
 Переход от счётчиков к обучаемым логитам подробно прослеживается
 в [makemore, Part 1](https://github.com/karpathy/nn-zero-to-hero/blob/73c3fcc741f0ec104ca850b1fb0df90e7e8d4cde/lectures/makemore/makemore_part1_bigrams.ipynb).
 
-<details>
-<summary>Модель Бенжио: оригинальная схема и порядок векторов в окне</summary>
-
-<a id="nlm-bengio-architecture"></a>
-
-### The original feed-forward neural language model
-
-![[00 Учебник/Assets/Figures/curated/neural-lm-bengio-2026-11-03/bengio-original-figure1.png|Original Bengio neural language model: shared word lookup, tanh, softmax and optional direct connections]]
-
-*Yoshua Bengio, Réjean Ducharme, Pascal Vincent and Christian Jauvin,
-[Figure 1, A Neural Probabilistic Language Model](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=6),
-JMLR 3 (2003), p.1142. Complete original diagram and caption, rendered from
-the publisher PDF; no labels redrawn. Author copyright ©2003.
-[JMLR publication policy and reuse note](/licenses/bengio03a-figure1-jmlr-policy.txt).*
-
-Read the figure from the word indices at the bottom. Each index selects
-a row of the same matrix $C$; the three lookup positions do not own
-three separate embedding tables. The selected vectors form the input to
-a tanh hidden layer. The output layer produces one score per vocabulary
-word, then softmax normalizes the scores.
-
-The dashed green paths bypass the hidden layer. In the paper's notation,
-the unnormalized output vector is
-
-$$
-y=b+Wx+U\tanh(d+Hx).
-$$
-
-Here $x$ concatenates the selected word vectors. The direct matrix $W$ is
-optional: setting it to zero leaves the hidden-layer route used by
-`WindowLM` below. The paper's $y$ corresponds to this chapter's
-logits $z$, not to a target token ID. Its $W$ is also not the output
-matrix called $W$ in our earlier bigram calculation.
-
-For the `WindowLM` dimensions used at the end of the chapter, the
-correspondence is:
-
-| Paper | `WindowLM` parameter | Shape |
-|---|---|---|
-| $C$ | `embedding.weight` | $8\times2$ |
-| $H,d$ | `network[0].weight`, `.bias` | $8\times4$, $8$ |
-| $U,b$ | `network[2].weight`, `.bias` | $8\times8$, $8$ |
-| Optional $W$ | No direct path in this implementation | $8\times4$ if added |
-
-The hidden-layer-only version has 128 parameters, as counted in the
-training example. Adding the direct $W$ would add 32 weights and change
-the model. The source annotation “most computation here” concerns its
-large-vocabulary output layer; the diagram alone does not measure the
-runtime of our eight-token example.
-
-<a id="nlm-context-permutation"></a>
-
-### Context order and repeated lookups
-
-The paper writes its concatenation from the newest context word to the
-oldest. `WindowLM` constructs windows in chronological order.
-Either fixed convention works, but the columns of the first projection
-must follow the same ordering as the input blocks.
-
-For the vectors already used above, `кот` is $(1,0)$ and `пёс`
-is $(1,1)$. Chronological concatenation gives $(1,0,1,1)$.
-With projection row $(1,2,3,4)$, its pre-activation is 8.
-Reversing the two vector blocks gives $(1,1,1,0)$; the corresponding
-projection row must become $(3,4,1,2)$ to keep 8. Keeping the old row
-instead gives 6.
-
-When the same word occurs twice, both lookups select one parameter row.
-For the context `кот кот`, the projection is $(1+3)C_{\rm cat,0}
-+(2+4)C_{\rm cat,1}$. The gradient of this pre-activation with respect
-to the shared cat vector is therefore $(4,6)$, not two independently
-updated vectors.
-
-```python
-import torch
-
-source_vectors = torch.zeros(8, 2, dtype=torch.float64)
-source_vectors[2] = torch.tensor([1., 0.])  # кот
-source_vectors[4] = torch.tensor([1., 1.])  # пёс
-source_vectors.requires_grad_()
-source_row = torch.tensor([1., 2., 3., 4.], dtype=torch.float64)
-chronological = source_vectors[[2, 4]].flatten()
-newest_first = source_vectors[[4, 2]].flatten()
-permuted_row = source_row.reshape(2, 2).flip(0).flatten()
-assert (chronological @ source_row).item() == 8
-assert (newest_first @ permuted_row).item() == 8
-assert (newest_first @ source_row).item() == 6
-
-repeated = source_vectors[[2, 2]].flatten()
-lookup_gradient, = torch.autograd.grad(repeated @ source_row, source_vectors)
-expected_gradient = torch.zeros_like(source_vectors)
-expected_gradient[2] = torch.tensor([4., 6.])
-torch.testing.assert_close(lookup_gradient, expected_gradient)
-```
-
-This calculation checks lookup sharing and block order. The complete
-nonlinear model, loss and optimizer are implemented below; it is not
-a reproduction of the paper's corpus-scale experiment.
-
-</details>
+В [[#nlm-bengio-architecture|приложении со схемой Бенжио]]
+можно сопоставить это окно с моделью из статьи 2003 года. Там также
+показано, какие столбцы весов надо переставить при смене порядка векторов.
 
 <a id="один-текст-даёт-много-обучающих-примеров"></a>
 <a id="nlm-target-shift"></a>
@@ -333,14 +237,14 @@ a reproduction of the paper's corpus-scale experiment.
 ## Сдвиг входов и целей
 
 Логиты $z_t$ в позиции $t$ относятся к следующему токену $x_{t+1}$.
-Для D3 выпишем вход и цель каждой позиции:
+Выпишем окно из двух токенов и цель для каждой позиции D3:
 
-| $t$ | Вход | Цель |
+| $t$ | Окно | Цель |
 |---:|---|---|
-| 0 | BOS | кот |
-| 1 | кот | спит |
-| 2 | спит | бежит |
-| 3 | бежит | EOS |
+| 0 | BOS BOS | кот |
+| 1 | BOS кот | спит |
+| 2 | кот спит | бежит |
+| 3 | спит бежит | EOS |
 
 Входная последовательность и цели имеют одинаковую длину,
 но сдвинуты на одну позицию:
@@ -350,17 +254,17 @@ input:  BOS  кот   спит   бежит
 target: кот  спит  бежит  EOS
 ```
 
-В коде это срезы `tokens[:, :-1]` и `tokens[:, 1:]`.
-Столбец «Вход» показывает токен текущей позиции, а не весь
-доступный контекст. Например, в позиции 2 модель может
-использовать и предыдущий `кот`. Если подать в сеть всю строку
-включая EOS, у последнего выхода не будет цели. В этом случае
-убирают последний выход, сохраняя тот же сдвиг.
+Срез `tokens[:, :-1]` даёт входы, а `tokens[:, 1:]` — цели.
+Чтобы собрать окна из двух токенов, модель добавит слева ещё один
+BOS: в первой строке таблицы поэтому два BOS, хотя во входном срезе
+только один. Затем окно сдвигается на одну позицию. Если передать
+модели и конечный EOS, последний выход надо исключить из расчёта:
+для него в этом документе больше нет цели.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/ntp-review-2026-10/d2l-language-model-data.png|Посимвольные входы и цели со сдвигом на одну позицию]]
 
 *Zhang, Lipton, Li, Smola,
-[D2L, Language Models — Partitioning Sequences](https://d2l.ai/chapter_recurrent-neural-networks/language-model.html#fig-lang-model-data).
+[D2L, Language Models — Partitioning Sequences](https://www.d2l.ai/chapter_recurrent-neural-networks/language-model.html#fig-lang-model-data).
 В оригинале показаны посимвольные отрезки длины пять:
 например, входу e tim соответствует цель « time», включая ведущий пробел.
 Сдвиг равен одному символу, а каждая пара отрезков даёт пять целей.
@@ -394,7 +298,7 @@ collator копирует входные ID в labels, а модель выра�
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/ntp-review-2026-10/d2l-gpt-decoder.png|Сдвинутые цели GPT и доступные причинные зависимости]]
 
 *Zhang, Lipton, Li, Smola,
-[D2L, GPT and GPT-2](https://d2l.ai/chapter_attention-mechanisms-and-transformers/large-pretraining-transformers.html#gpt-and-gpt-2).
+[D2L, GPT and GPT-2](https://www.d2l.ai/chapter_attention-mechanisms-and-transformers/large-pretraining-transformers.html#gpt-and-gpt-2).
 Слева входы и сдвинутые ответы, справа — разрешённые зависимости.
 Вертикальная ось справа подписана предсказываемыми токенами
 и читается снизу вверх. Поэтому строка like имеет доступ
@@ -431,11 +335,10 @@ wrong_other = changed.mean(dim=1, keepdim=True).expand_as(changed)
 assert not torch.allclose(wrong[:, :2], wrong_other[:, :2])
 ```
 
-Этот усреднитель — проверочный пример, не реализация attention.
-В MLP с окном в два токена будущие входы исключены
-самим построением окна.
-Для Transformer запрет обеспечивают маски в слоях attention;
-одного правильного сдвига labels недостаточно.
+Усреднение проверяет тот же принцип на простой операции.
+В нашем MLP он соблюдается уже при построении окна: в позиции 1
+на вход подаются только BOS и `кот`. В Transformer допустимые
+связи между позициями задаёт каузальная маска attention.
 
 Маска потерь отвечает за другую операцию:
 какие ответы входят в сумму ошибок.
@@ -528,11 +431,11 @@ $$
 
 В нашем примере для `спит` получаем $1/3-1=-2/3$,
 для `кот` — $1/6$, для остальных — $1/12$.
-Локальный сигнал повышает правильную оценку
-и понижает остальные, сохраняя связь через общий знаменатель.
-Их градиенты суммируются в ноль,
-как и должно быть для функции, не зависящей
-от общей добавленной к логитам константы.
+Если бы мы обновляли сами логиты, один шаг градиентного спуска
+повысил бы логит `спит` и понизил остальные. В модели обновляются
+веса, поэтому после шага логиты нужно пересчитать. Сумма их
+градиентов равна нулю: один и тот же сдвиг всех логитов оставляет
+softmax и потерю прежними.
 
 При $z=Wh$ градиенты параметров и входного вектора равны
 
@@ -546,8 +449,10 @@ $$
 координаты строк выходной матрицы.
 У строки `спит` градиент $(-2/3,0)$,
 у `кот` — $(1/6,0)$.
-Для входного embedding `кот` получаем
-$(-7\log2/6,0)\approx(-0{,}808672,0)$.
+В градиент входного вектора `кот` вносят вклад две ненулевые
+строки $W$. Первая координата равна
+$(1/6)\log2-(2/3)\log4=-7\log2/6\approx-0{,}808672$,
+вторая равна нулю.
 
 После SGD с шагом $0{,}3$:
 
@@ -597,12 +502,11 @@ print(float(before.detach()), float(after.detach()))
 и не изменилась. Но общая выходная матрица изменилась,
 поэтому для её вектора $(1,1)$ вероятность `спит`
 тоже увеличилась: с $1/3$ до примерно $0{,}386522$.
-Так проявляется общность параметров.
-В другом примере изменение общего слоя может ухудшить
-чужое предсказание; оценивать нужно и другие контексты.
+Обновление общей матрицы может и ухудшить ответ в другом контексте.
+Поэтому уменьшения ошибки в одной позиции недостаточно для оценки модели.
 
 Вывод производной и её связь с one-hot целью приведены в
-[D2L, Softmax and Cross-Entropy Loss](https://d2l.ai/chapter_linear-classification/softmax-regression.html#softmax-and-cross-entropy-loss).
+[D2L, Softmax and Derivatives, уравнение 3.4.10](https://classic.d2l.ai/chapter_linear-networks/softmax-regression.html#softmax-and-derivatives).
 У Карпати в makemore тот же переход разобран
 от явного one-hot входа до обратного прохода и обновления матрицы.
 
@@ -696,7 +600,7 @@ Accuracy не различит такие два правильных ответ
 Подробный расчёт с EOS, агрегирование по корпусу,
 различие логарифмических оснований и численный underflow
 уже разобраны
-[[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель#Логарифмы и perplexity|в главе о n-граммах]].
+[[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель#ngram-perplexity|в главе о n-граммах]].
 Протоколы длинного контекста и нормировка на байты
 появятся в разделе о предобучении.
 
@@ -743,8 +647,12 @@ $$
 | BOS кот | кот: 1; спит: 1 | 2 |
 | кот спит | EOS: 1; бежит: 1 | 2 |
 
-Как и в n-граммной оценке MLE, на каждой строке
-лучшее распределение воспроизводит частоты целей.
+Модель с таким окном выдаёт одно распределение на все появления
+контекста, даже когда цели различаются. Если дать каждой строке
+своё независимое распределение, минимум достигается на частотах целей,
+как в [[00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель#ngram-mle-derivation|выводе оценки MLE]].
+У MLP веса общие, поэтому этот расчёт даёт нижнюю границу,
+к которой он не обязан приблизиться.
 После двух BOS получаем вероятности $2/3$ и $1/3$,
 поэтому средняя потеря трёх наблюдений для этой строки
 равна их энтропии $H(2/3)$. Для двух остальных строк
@@ -791,11 +699,20 @@ targets:         кот EOS PAD
 target_valid:     1   1   0
 ```
 
-Настоящий EOS остаётся целью.
-Если удалить все ID $7$, модель не получит ошибки
-за завершение этого текста.
-Выбор позиций до вычисления cross-entropy также не допускает
-попадания `NaN` из исключённой строки в среднее.
+Срез маски после сдвига оставляет две строки по восемь логитов:
+одну с целью `кот` (ID 2), другую с целью EOS (ID 7).
+В первой строке все оценки равны нулю, поэтому $p(\text{кот})=1/8$.
+Во второй только логит EOS равен $\log 7$, остальные семь нулевые.
+Отсюда $p(\mathrm{EOS})=7/(7+7)=1/2$, и средняя потеря равна
+$(\log 8+\log 2)/2=\log 4$. Если удалить все цели с ID 7, останется
+только `кот` с потерей $\log 8$; настоящий EOS будет потерян вместе с PAD.
+
+Здесь `logits[keep]` отбирает строки до кросс-энтропии, поэтому `NaN`
+из третьей строки не попадёт в её расчёт. Если `NaN` возник раньше
+в самой сети, конечная потеря ещё не гарантирует конечных градиентов:
+нужно исправить операцию, породившую `NaN`.
+Такой случай разобран в
+[документации PyTorch об autograd](https://docs.pytorch.org/docs/2.14/notes/autograd.html#division-by-zero-in-autograd).
 
 ```python
 from math import log
@@ -987,12 +904,108 @@ in-context learning.
 Для переноса того же расчёта на Transformer см. [[02 Areas/ML & DL/00 Учебник/11 Pre-training и Scaling/42 Next-token prediction|главу о цели предобучения]].
 В ней также разобраны длинный контекст и дополнительные цели MTP.
 
-<details>
-<summary>Задание с проверкой обучения на малом батче</summary>
+Вероятность текста пригодится и без генерации. Чтобы исправить
+`actuall`, можно сравнить фразы с `actual` и `actually`.
+Соседние слова помогают выбрать вариант, но нужно учесть и то,
+насколько вероятна сама опечатка. Обе оценки соединяются в
+[[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|главе об исправлении опечаток]].
 
-Сдвиг, причинность и совпадение с библиотечной функцией потерь
-проверяют до обучения на полном корпусе. Эти проверки входят в
-[[02 Areas/ML & DL/06 Практика/20 Собрать языковую модель с нуля#Этап 3. Функция потерь, оптимизатор, данные и контрольная точка|Capstone 1]].
+<details>
+<summary>Модель Бенжио: оригинальная схема и порядок векторов в окне</summary>
+
+<a id="nlm-bengio-architecture"></a>
+
+### The original feed-forward neural language model
+
+![[00 Учебник/Assets/Figures/curated/neural-lm-bengio-2026-11-03/bengio-original-figure1.png|Original Bengio neural language model: shared word lookup, tanh, softmax and optional direct connections]]
+
+*Yoshua Bengio, Réjean Ducharme, Pascal Vincent and Christian Jauvin,
+[Figure 1, A Neural Probabilistic Language Model](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=6),
+JMLR 3 (2003), p.1142. Complete original diagram and caption, rendered from
+the publisher PDF; no labels redrawn. Author copyright ©2003.
+[JMLR publication policy and reuse note](/licenses/bengio03a-figure1-jmlr-policy.txt).*
+
+Read the figure from the word indices at the bottom. Each index selects
+a row of the same matrix $C$; the three lookup positions do not own
+three separate embedding tables. The selected vectors form the input to
+a tanh hidden layer. The output layer produces one score per vocabulary
+word, then softmax normalizes the scores.
+
+The dashed green paths bypass the hidden layer. In the paper's notation,
+the unnormalized output vector is
+
+$$
+y=b+Wx+U\tanh(d+Hx).
+$$
+
+Here $x$ concatenates the selected word vectors. The direct matrix $W$ is
+optional: setting it to zero leaves the hidden-layer route used by
+`WindowLM`. The paper's $y$ corresponds to this chapter's
+logits $z$, not to a target token ID. Its $W$ is also not the output
+matrix called $W$ in our earlier bigram calculation.
+
+For the `WindowLM` dimensions in the batch example, the correspondence is:
+
+| Paper | `WindowLM` parameter | Shape |
+|---|---|---|
+| $C$ | `embedding.weight` | $8\times2$ |
+| $H,d$ | `network[0].weight`, `.bias` | $8\times4$, $8$ |
+| $U,b$ | `network[2].weight`, `.bias` | $8\times8$, $8$ |
+| Optional $W$ | No direct path in this implementation | $8\times4$ if added |
+
+The hidden-layer-only version has 128 parameters, as counted in the
+training example. Adding the direct $W$ would add 32 weights and change
+the model. The source annotation “most computation here” concerns its
+large-vocabulary output layer; the diagram alone does not measure the
+runtime of our eight-token example.
+
+<a id="nlm-context-permutation"></a>
+
+### Context order and repeated lookups
+
+The paper writes its concatenation from the newest context word to the
+oldest. `WindowLM` constructs windows in chronological order.
+Either fixed convention works, but the columns of the first projection
+must follow the same ordering as the input blocks.
+
+For the vectors already used above, `кот` is $(1,0)$ and `пёс`
+is $(1,1)$. Chronological concatenation gives $(1,0,1,1)$.
+With projection row $(1,2,3,4)$, its pre-activation is 8.
+Reversing the two vector blocks gives $(1,1,1,0)$; the corresponding
+projection row must become $(3,4,1,2)$ to keep 8. Keeping the old row
+instead gives 6.
+
+When the same word occurs twice, both lookups select one parameter row.
+For the context `кот кот`, the projection is $(1+3)C_{\rm cat,0}
++(2+4)C_{\rm cat,1}$. The gradient of this pre-activation with respect
+to the shared cat vector is therefore $(4,6)$, not two independently
+updated vectors.
+
+```python
+import torch
+
+source_vectors = torch.zeros(8, 2, dtype=torch.float64)
+source_vectors[2] = torch.tensor([1., 0.])  # кот
+source_vectors[4] = torch.tensor([1., 1.])  # пёс
+source_vectors.requires_grad_()
+source_row = torch.tensor([1., 2., 3., 4.], dtype=torch.float64)
+chronological = source_vectors[[2, 4]].flatten()
+newest_first = source_vectors[[4, 2]].flatten()
+permuted_row = source_row.reshape(2, 2).flip(0).flatten()
+assert (chronological @ source_row).item() == 8
+assert (newest_first @ permuted_row).item() == 8
+assert (newest_first @ source_row).item() == 6
+
+repeated = source_vectors[[2, 2]].flatten()
+lookup_gradient, = torch.autograd.grad(repeated @ source_row, source_vectors)
+expected_gradient = torch.zeros_like(source_vectors)
+expected_gradient[2] = torch.tensor([4., 6.])
+torch.testing.assert_close(lookup_gradient, expected_gradient)
+```
+
+This calculation checks lookup sharing and block order. The complete
+nonlinear model, loss and optimizer are in the batch example above.
+Neither calculation reproduces the paper's corpus-scale experiment.
 
 </details>
 
@@ -1004,9 +1017,9 @@ in-context learning.
 - [CS336 Assignment 1](https://github.com/stanford-cs336/assignment1-basics/blob/a158843b20107949f1a8d7df1b05cd33b9166712/cs336_assignment1_basics.pdf),
   softmax в §3.4.4 и cross-entropy/PPL в §4.1.
 - Zhang, Lipton, Li, Smola, D2L:
-  [Partitioning Sequences](https://d2l.ai/chapter_recurrent-neural-networks/language-model.html#partitioning-sequences),
-  [Linear Model и Softmax](https://d2l.ai/chapter_linear-classification/softmax-regression.html#linear-model),
-  [Softmax and Cross-Entropy Loss](https://d2l.ai/chapter_linear-classification/softmax-regression.html#softmax-and-cross-entropy-loss).
+  [Partitioning Sequences](https://www.d2l.ai/chapter_recurrent-neural-networks/language-model.html#partitioning-sequences),
+  [Network Architecture](https://classic.d2l.ai/chapter_linear-networks/softmax-regression.html#network-architecture),
+  [Softmax and Derivatives](https://classic.d2l.ai/chapter_linear-networks/softmax-regression.html#softmax-and-derivatives).
   Исходники и рисунки закреплены на `23d7a5aecceee57d1292c56e90cce307f183bb0a`.
 - Andrej Karpathy, [makemore Part 1](https://github.com/karpathy/nn-zero-to-hero/blob/73c3fcc741f0ec104ca850b1fb0df90e7e8d4cde/lectures/makemore/makemore_part1_bigrams.ipynb),
   переход от таблицы к логитам, NLL, backward и обновлению весов.

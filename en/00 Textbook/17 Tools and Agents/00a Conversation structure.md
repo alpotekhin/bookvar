@@ -1,16 +1,16 @@
 ---
 title: Conversation structure
-description: "Turns, clarification and repair, dialogue acts, state tracking, and evaluation."
+description: "Dialogue acts, state tracking, choosing an action, and evaluating a conversation about a train."
 type: textbook-chapter
 status: canonical
 locale: en
 source_language: en
 translation_of: "00 Учебник/17 Tools и Agents/00a Структура диалога.md"
 translation_status: current
-canonical_revision: "bc8b8ec819ce2b2eec180e910445fb99ef31d65a12031fbd1d1174c55b4d5d91"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "5a51f10e334918b2bc67e7f60b7e1c9b7db3a3c1b07c2caa7c4d8b308842ebe8"
+translation_reviewed: "2026-11-30"
+last_updated: 2026-11-30
+last_verified: 2026-11-30
 reference_terms:
   - label: "Turns, dialogue acts, and adjacency pairs"
     anchor: dialogue-turns
@@ -20,10 +20,18 @@ reference_terms:
     anchor: dialogue-state
   - label: "Dialogue state tracking and TripPy's three copy sources"
     anchor: dialogue-trippy
+  - label: "Dialogue policy and action selection"
+    anchor: dialogue-policy
+  - label: "Confirmation under uncertainty"
+    anchor: dialogue-confirmation
   - label: "Joint goal accuracy and task success"
     anchor: dialogue-evaluation
 primary_sources:
   - https://web.stanford.edu/~jurafsky/slp3/26.pdf
+  - https://web.stanford.edu/~jurafsky/slp3/K.pdf
+  - https://aclanthology.org/2020.acl-demos.19/
+  - https://aclanthology.org/P18-1203/
+  - https://doi.org/10.1109/JPROC.2012.2225812
   - https://aclanthology.org/2021.naacl-main.62/
   - https://aclanthology.org/2020.sigdial-1.4/
   - https://aclanthology.org/2020.nlp4convai-1.13/
@@ -174,6 +182,139 @@ Thursday's trains after searching with the wrong day. In
 the first case it should report the empty result or ask
 about alternatives. In the second, the state needs correction.
 
+<a id="dialogue-policy"></a>
+
+## How the system chooses its next action
+
+“Friday, not Thursday” changes the day in the state. The
+system can now ask again, confirm Friday, or look up the
+timetable. The **dialogue policy** chooses an action and its
+arguments from the current state. A response can realize
+`confirm(day=Fri)` as “Friday, right?” or “Did you mean
+Friday?” By contrast, `search(Perm, Kazan, Fri)` queries the
+timetable and returns data rather than an utterance.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/dialogue-policy-2026-11-30/peng-dialogue-manager-fig2.png|NLU sends a semantic frame to the state tracker. Dialogue Policy takes the state and chooses an action, and NLG turns that into an utterance. At left, a world model supports training.]]
+
+*Baolin Peng, Xiujun Li, Jianfeng Gao, Jingjing Liu, and Kam-Fai Wong,
+[Deep Dyna-Q, Figure 2](https://aclanthology.org/P18-1203.pdf#page=3),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The PDF crop preserves the diagram and its original labels.*
+
+In the dialogue manager on the right, the state tracker
+updates the state from a new utterance, and the policy
+chooses an action. `NLG` turns it into words. If the tracker
+keeps Thursday, correct the state. If it records Friday
+but the system books a ticket instead of searching, the
+policy made the wrong choice. If the search returns one
+station and the answer names another, the error occurred
+after the search, when generating the response.
+
+A simple policy can check rules in order. If the traveler
+gives both cities and the day at once, there is no need to
+ask for them separately. If the day is missing, ask for it
+and keep the route:
+
+| State | Action |
+| --- | --- |
+| No day specified | `request(day)` |
+| The day is uncertain | `confirm(day=Fri)`, if Friday is plausible |
+| Route and day are known; this query has not been sent | `search` with those constraints |
+| The user asks for the station of a particular train | `inform(station)` using the result for that train |
+
+“Yes” after `request(day)` does not specify a day; after
+`confirm(day=Fri)` it confirms Friday. The state therefore
+has to keep the open question and its arguments as well
+as the slot values. “No, Saturday” changes the date.
+A result for Friday no longer answers a question about
+Saturday. If there are no matching trains, the assistant
+can suggest another day without changing the constraint
+until the traveler agrees.
+
+<a id="dialogue-confirmation"></a>
+
+### When to ask for clarification
+
+If the day is clear but the origin is missing, confirmation
+can be implicit: “On Friday. Where are you leaving from?”
+This avoids a separate yes/no turn. If the recording
+could say either Thursday or Friday, an explicit question
+is useful. If there is no plausible day to confirm, ask
+the traveler to repeat it. [Jurafsky and Martin, § K.1.3](https://web.stanford.edu/~jurafsky/slp3/K.pdf#page=6)
+give examples of each choice.
+
+Suppose the traveler has settled on Friday or Thursday and
+will not change the day during clarification. Friday has
+probability $p=0.70$. A wrong search costs
+6 units for correcting the answer and searching again.
+A question costs 1. If an answer resolves all uncertainty,
+searching for Friday at $p=0.70$ has expected loss
+$6(1-p)=1.8$, so it is cheaper to ask. At $p=0.95$ the
+expected loss is 0.3, and it is cheaper to search. The threshold
+in this model comes from
+
+$$
+6(1-p)\le 1 \quad\Longleftrightarrow\quad p\ge 5/6.
+$$
+
+The threshold depends on the costs and how well $p$
+estimates the chance of recognizing the right day.
+Confidence in the date cannot substitute for the traveler's
+agreement to buy a particular ticket.
+
+The confirmatory answer can also be misheard. Let `+`
+mean the system heard “yes” to Friday, and suppose
+$P(+\mid\mathrm{Fri})=0.95$ and $P(+\mid\mathrm{Thu})=0.10$.
+With the same prior of 0.70, Bayes' rule gives
+
+$$
+\begin{aligned}
+P(\mathrm{Fri}\mid +)&=\frac{0.70\cdot0.95}{0.70\cdot0.95+0.30\cdot0.10}\\
+&\approx 0.957 .
+\end{aligned}
+$$
+
+Hearing “no” instead lowers the probability of Friday to
+about 0.115. If we search Friday after “yes” and Thursday
+after “no,” there are two ways to be wrong: Thursday with
+a misheard “yes” or Friday with a misheard “no.” The total
+error probability is $0.30\cdot0.10+0.70\cdot0.05=0.065$.
+The question and residual risk cost $1+6\cdot0.065=1.39$,
+still less than 1.8. In a real conversation, “no” need not
+mean Thursday: the traveler might give a third day or
+abandon the search.
+
+In a partially observable model (POMDP), the system sees
+utterances but not the traveler's true goal. It updates a
+distribution over possible states after each observation.
+Only the day is uncertain here, and asking a different
+question changes what the system will observe next.
+[Young et al.](https://doi.org/10.1109/JPROC.2012.2225812)
+separate updating that distribution from selecting an action.
+
+### Learning a policy
+
+If a dataset records states and operator actions, a
+classifier can learn to predict the operator's action.
+For example, it can learn to ask for the day when it is
+missing and search when the slots are filled. This copies
+the recorded choices; it does not test whether fewer
+questions would have worked.
+[ConvLab-2, § 2.2.4](https://aclanthology.org/2020.acl-demos.19.pdf#page=3)
+supports imitation, rules, and reinforcement learning
+for the same component of the system.
+
+Reinforcement learning scores consequences across the
+conversation. If success earns 10 and each question
+costs 1, two successful conversations with one and two
+questions earn 9 and 8. A fast search for the wrong
+day does not count as a success. Deep Dyna-Q learns
+action values from rewards and next states. The
+`World Model` in the diagram simulates user responses
+for additional training steps. If a simulator answers
+unclear questions too readily, a policy can score better
+in simulation than with real users.
+
 <a id="dialogue-evaluation"></a>
 
 ## Correct slots and successful conversations
@@ -209,13 +350,20 @@ print("joint goal: 2/3; fixed-slot accuracy: 8/9")
 State accuracy does not say whether the assistant answered
 the question, carried out an agreed action, or asked when
 it needed clarification. It also misses excessive confirmation,
-a dropped turn, and a wrong search result. The next chapter
+a dropped turn, and a wrong search result. For the train example,
+check that the query after the correction uses Friday, the station
+belongs to the requested train, and confirming the date does not
+start a purchase. The next chapter
 tracks those decisions from the user's request through a
 tool call and its result.
 
 ## Sources
 
 - Daniel Jurafsky and James H. Martin, [Conversation and its Structure](https://web.stanford.edu/~jurafsky/slp3/26.pdf), Sections 26.1–26.2: turns, acts, common ground, clarification, and tag sets.
+- Jurafsky and Martin, [Frame-Based Dialogue Systems](https://web.stanford.edu/~jurafsky/slp3/K.pdf), Sections K.1.3–K.1.4: action choice, two forms of confirmation, and wording a response.
+- Qi Zhu et al., [ConvLab-2](https://aclanthology.org/2020.acl-demos.19/), Sections 2.2.4–2.2.5: rules, learned policies, and natural language generation.
+- Steve Young, Milica Gašić, Blaise Thomson, and Jason D. Williams, [POMDP-Based Statistical Spoken Dialog Systems](https://doi.org/10.1109/JPROC.2012.2225812): belief updates and action choice.
+- Baolin Peng et al., [Deep Dyna-Q](https://aclanthology.org/P18-1203/), Sections 2.1–2.2 and Figure 2: learning from real and simulated turns.
 - [Cao and Zhang, A Comparative Study on Schema-Guided Dialogue State Tracking](https://aclanthology.org/2021.naacl-main.62/), Section 2 and Figure 1: service schema and states across turns.
 - [Heck et al., TripPy](https://aclanthology.org/2020.sigdial-1.4/), Sections 3.1–3.8 and Figure 2: update classification, span boundaries, and slot memories.
 - [Zang et al., MultiWOZ 2.2](https://aclanthology.org/2020.nlp4convai-1.13/), Sections 3–5: annotation corrections, slot schema, and DST evaluation.

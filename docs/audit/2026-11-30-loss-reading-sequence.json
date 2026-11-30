@@ -1,0 +1,115 @@
+{
+  "date": "2026-11-30",
+  "scope": "Fourth main-route chapter. Carry the token-mask example through differentiation, then move alternative losses and API edge cases after the handoff to data splits.",
+  "files": [
+    {
+      "source": "00 Учебник/00 Математические и ML-основания/04 Функции потерь.md",
+      "before_sha256": "1b09103a20aa55c2937ef7d1fe7bbf5cea8b0bdae2343cc788e50512d406edb7",
+      "after_sha256": "792380962f9d878ffe2e002cf7e04f48722f2b75460792a318e68bc0808a1783",
+      "changes": [
+        {
+          "old": "<a id=\"loss-objective-и-метрика\"></a>\n\n## Функция потерь, регуляризация и метрики\n\nФункция потерь на данных может входить в общую цель вместе\nс регуляризацией:\n\n$$\nJ(\\theta)=L_{\\text{data}}(\\theta)+\\lambda R(\\theta).\n$$\n\nНапример, при $R(\\theta)=\\|\\theta\\|_2^2$, $\\lambda=0{,}01$\nи двух весах $\\theta=(2,-1)$ добавочный штраф равен\n$0{,}01(2^2+(-1)^2)=0{,}05$, его градиент — $(0{,}04;-0{,}02)$.\nМеняя $\\lambda$, меняют относительный вес ошибки на данных\nи этого ограничения. В MoE в общую цель могут входить потери\nбалансировки экспертов; их разбор будет в соответствующей главе.\n\nМетрика оценивает выбранное свойство прогноза. Accuracy зависит от argmax\nи почти всюду постоянна по логитам, поэтому её производная\nне даёт описанного выше обучающего сигнала.\nCross-entropy реагирует на вероятности даже без смены argmax.\nПри этом меньшее значение функции потерь на обучающих данных\nне доказывает улучшения на новых примерах: их нужно оценивать отдельно.\n\n## Типичные ошибки реализации\n",
+          "new": "### Типичные ошибки реализации\n"
+        },
+        {
+          "old": "last_updated: 2026-11-21\n",
+          "new": "last_updated: 2026-11-30\n"
+        },
+        {
+          "old": "На фотографии проще увидеть разницу между оценками и уже выбранным\nответом. Классификатор распознаёт кошку, машину или лягушку.\n",
+          "new": "Возьмём классификатор, который распознаёт кошку, машину или лягушку.\n"
+        },
+        {
+          "old": "в [D2L, §4.1.1.2](https://d2l.ai/chapter_linear-classification/softmax-regression.html#the-softmax).\n",
+          "new": "в [D2L, §4.1.1.2](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/softmax-regression.md#L154-L238).\n"
+        },
+        {
+          "old": "в [D2L, §4.1.2](https://d2l.ai/chapter_linear-classification/softmax-regression.html#loss-function).\n",
+          "new": "в [D2L, §4.1.2](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/softmax-regression.md#L264-L332).\n"
+        },
+        {
+          "old": "[D2L, §4.1.2.2](https://d2l.ai/chapter_linear-classification/softmax-regression.html#softmax-and-cross-entropy-loss).\n",
+          "new": "[D2L, §4.1.2.2](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/softmax-regression.md#L333-L394).\n"
+        },
+        {
+          "old": "[D2L, §4.1.1.1, Figure 4.1.1](https://d2l.ai/chapter_linear-classification/softmax-regression.html#linear-model),\n",
+          "new": "[D2L, §4.1.1.1, Figure 4.1.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/softmax-regression.md#L112-L153),\n"
+        },
+        {
+          "old": "### Оценки классов и границы решений\n",
+          "new": "### Градиент с маской ответа\n\nВернёмся к `кот спит <eos>`, где считаются только два последних штрафа.\nОбозначим номер строки логитов через $t$, а номер токена в словаре\nчерез $k$. Потеря каждой строки зависит от её собственных логитов.\nПоэтому при маске $m=(0,1,1)$ и $M=\\sum_t m_t=2$ производная по логиту\n$z_{tk}$ равна\n\n$$\n\\frac{\\partial L_{\\text{token}}}{\\partial z_{tk}}\n=\\frac{m_t}{M}\\left(p_{tk}-\\mathbf 1[k=y_t]\\right),\n$$\n\nгде $y_t$ — индекс токена из данных. Вычитание единицы относится только\nк его столбцу, а деление на 2 — ко всем столбцам двух учитываемых строк.\n\nВо второй строке модель оценивает `спит` после `<bos> кот`.\nДля столбца `спит` вычитаем единицу из $0{,}60$ и делим разность\nна 2. Получаем $-0{,}20$. В остальных столбцах этой строки вероятности\nпросто делим на 2. Строки матрицы идут в том же порядке, что в таблице\nс маской: от `<bos>` до `<bos> кот спит`. Столбцы соответствуют\n`кот`, `пёс`, `спит` и `<eos>`:\n\n$$\n\\begin{bmatrix}\n0 & 0 & 0 & 0\\\\\n0{,}075 & 0{,}075 & -0{,}20 & 0{,}05\\\\\n0{,}15 & 0{,}025 & 0{,}20 & -0{,}375\n\\end{bmatrix}.\n$$\n\nЕсли считать потерю по всему тексту, знаменатель равен 3.\nТогда производная по логиту `кот` в первой строке составляет\n$(0{,}50-1)/3=-1/6$. Без этого штрафа она равна нулю. Но входной токен\n`кот` по-прежнему участвует в вычислении второй строки: её градиент\nможет пройти через представление `кот` к параметрам сети.\nМаска определяет, какие предсказания оцениваются; сами токены она из\nвхода не убирает.\n\nПравило усреднения по позициям соответствует\n[PyTorch CrossEntropyLoss без весов классов](https://docs.pytorch.org/docs/2.14/generated/torch.nn.CrossEntropyLoss.html);\nусреднение NLL в языковой модели см. в\n[Jurafsky и Martin, формула 7.55](https://web.stanford.edu/~jurafsky/slp3/7.pdf#page=26).\n\n<a id=\"loss-objective-и-метрика\"></a>\n\n## Функция потерь, регуляризация и метрики\n\nФункция потерь на данных может входить в общую цель вместе\nс регуляризацией:\n\n$$\nJ(\\theta)=L_{\\text{data}}(\\theta)+\\lambda R(\\theta).\n$$\n\nНапример, при $R(\\theta)=\\|\\theta\\|_2^2$, $\\lambda=0{,}01$\nи двух весах $\\theta=(2,-1)$ добавочный штраф равен\n$0{,}01(2^2+(-1)^2)=0{,}05$, его градиент — $(0{,}04;-0{,}02)$.\nМеняя $\\lambda$, меняют относительный вес ошибки на данных\nи этого ограничения. В MoE в общую цель могут входить потери\nбалансировки экспертов; их разбор будет в соответствующей главе.\n\nМетрика оценивает выбранное свойство прогноза. Accuracy зависит от argmax\nи почти всюду постоянна по логитам, поэтому её производная\nне даёт описанного выше обучающего сигнала.\nCross-entropy реагирует на вероятности даже без смены argmax.\nПри этом меньшее значение функции потерь на обучающих данных\nне доказывает улучшения на новых примерах: их нужно оценивать отдельно.\n\nЧтобы сравнить модели, применим одну и ту же метрику к данным, по которым\nне обновляли веса. В следующей главе разделим эту проверку на два этапа:\nсначала выберем модель, затем измерим качество выбранного варианта.\n[[00 Учебник/00 Математические и ML-основания/05 Train, validation и test|Train, validation и test]].\n\n## Дополнения\n\nЗдесь сравниваются другие функции потерь, мягкие цели и способы\nвзвесить классы. В конце разобраны ошибки при передаче меток и логитов.\n\n### Оценки классов и границы решений\n"
+        },
+        {
+          "old": "## Hinge loss: отступ между оценками классов\n",
+          "new": "### Hinge loss: отступ между оценками классов\n"
+        },
+        {
+          "old": "### Одни логиты, разные функции потерь\n",
+          "new": "#### Одни логиты, разные функции потерь\n"
+        },
+        {
+          "old": "## Энтропия цели и расхождение с прогнозом\n",
+          "new": "### Энтропия цели и расхождение с прогнозом\n"
+        },
+        {
+          "old": "в [D2L, §4.1.3](https://d2l.ai/chapter_linear-classification/softmax-regression.html#information-theory-basics).\n",
+          "new": "в [D2L, §4.1.3](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/softmax-regression.md#L395-L466).\n"
+        },
+        {
+          "old": "### Мягкие цели и label smoothing\n",
+          "new": "#### Мягкие цели и label smoothing\n"
+        },
+        {
+          "old": "## Class weights and the meaning of mean\n",
+          "new": "### Class weights and the meaning of mean\n"
+        },
+        {
+          "old": "## Квадратичная и абсолютная ошибки\n",
+          "new": "### Квадратичная и абсолютная ошибки\n"
+        },
+        {
+          "old": "### Среднее при MSE, медиана при MAE\n",
+          "new": "#### Среднее при MSE, медиана при MAE\n"
+        },
+        {
+          "old": "### Почему из гауссовского правдоподобия получается MSE\n",
+          "new": "#### Почему из гауссовского правдоподобия получается MSE\n"
+        },
+        {
+          "old": "где шумы независимы, а общая дисперсия $\\sigma^2>0$ фиксирована.\nСреднее условного распределения равно прогнозу $\\hat y_i$.\n",
+          "new": "где шумы независимы, а общая дисперсия $\\sigma^2>0$ фиксирована.\nСреднее условного распределения равно прогнозу $\\hat y_i$. Здесь\nправдоподобие строят из плотностей, как в\n[[00 Учебник/00 Математические и ML-основания/03 Вероятность, правдоподобие и логарифм#Maximum likelihood for continuous variables|дополнении о непрерывных величинах]].\n"
+        },
+        {
+          "old": "[D2L, §3.1.3](https://d2l.ai/chapter_linear-regression/linear-regression.html#the-normal-distribution-and-squared-loss),\n",
+          "new": "[D2L, §3.1.3](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-regression/linear-regression.md#L489-L558),\n"
+        },
+        {
+          "old": "[D2L, §3.1.3](https://d2l.ai/chapter_linear-regression/linear-regression.html#the-normal-distribution-and-squared-loss).\n",
+          "new": "[D2L, §3.1.3](https://d2l.ai/chapter_linear-regression/linear-regression.html#sec-normal-distribution-and-squared-loss).\n"
+        },
+        {
+          "old": "### Квадратичная ошибка вероятностей: Brier score\n",
+          "new": "#### Квадратичная ошибка вероятностей: Brier score\n"
+        },
+        {
+          "old": "## Бинарная cross-entropy\n",
+          "new": "### Бинарная cross-entropy\n"
+        },
+        {
+          "old": "- [D2L, §3.1.3](https://d2l.ai/chapter_linear-regression/linear-regression.html#the-normal-distribution-and-squared-loss) — вывод MSE из гауссовской плотности.\n",
+          "new": "- [D2L, §3.1.3](https://d2l.ai/chapter_linear-regression/linear-regression.html#sec-normal-distribution-and-squared-loss) — вывод MSE из гауссовской плотности.\n"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "previous": "2026-11-21-loss-editorial-pass.json",
+    "sources": "D2L softmax regression at 23d7a5a, lines 112–466: diagram, conditional likelihood, p−q and entropy. PyTorch 2.14 CrossEntropyLoss: reduction and ignore_index for index targets. Jurafsky and Martin, Transformers and Pretraining, eq. 7.55: per-token mean. D2L 2.1.3, Squared Loss and Gaussian Noise, and the past source's original normal-density plot at 23d7a5a.",
+    "read": "Full prior chapter and the first sections of the next chapter read; no source figures or code fences removed. The core stops after training gradient and evaluation, before alternative functions. The optional Gaussian derivation links directly to the prior density explanation.",
+    "examples": "Differentiated the actual chapter loss by independently perturbing all twelve logits and compared the finite differences with the printed 3×4 matrix, not a second hand-written copy. Rechecked the first cat logit at −1/6 with all tokens and zero under the response mask. All six original NumPy examples and 461 exact mean/median cases passed.",
+    "prose": "Checked the new derivation against no-ai-slop: the supported example distinguishes no direct loss on the first row from the context token's use in the second row. The main handoff links training gradients to evaluation on unseen data.",
+    "reader": "Chromium at 390 and 1440 CSS px in RU and canonical-language EN fallback: eight source images loaded and fit, no KaTeX errors, all three new-section displays fit. Inspected the mobile matrix and desktop D2L figure. Clicked the in-body handoff in all four cases.",
+    "build": "Final artifact: 2,137 pages, sitemap and PageFind; zero broken internal routes, fragments or files, 396 output tests, and four targeted source/receipt tests. The final journal correction did not change any rendered input. No deployment.",
+    "limits": "Fourth-chapter evidence only. It does not accept the remaining main route."
+  }
+}

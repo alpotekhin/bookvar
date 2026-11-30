@@ -117,6 +117,12 @@ assert add_k(row, F(1, 10))["бежит"] == F(1, 36)
 assert set(add_k(Counter(), F(1)).values()) == {F(1, 6)}
 assert F(3 + 1, 3 + 50000) == F(4, 50003)
 assert "лиса" not in add_k(row, F(1))
+smoothed_factors = [
+    add_k(bigrams[(history,)], F(1))[token]
+    for history, token in zip([BOS, "кот", "бежит"], ["кот", "бежит", EOS])
+]
+assert smoothed_factors == [F(3, 9), F(1, 9), F(2, 7)]
+assert prod(smoothed_factors) == F(2, 189)
 
 weights = [F(3, 5), F(3, 10), F(1, 10)]
 mix = {w: sum(a * p[w] for a, p in zip(weights, [p3, p2, p1])) for w in V}
@@ -124,6 +130,11 @@ assert sum(mix.values()) == 1
 assert mix[EOS] == F(29, 55)
 assert mix["бежит"] == F(9, 22)
 assert mix["<unk>"] == 0
+dog_trigram = mle(trigrams[("пёс", "спит")])
+dog_mix = {w: sum(a * p[w] for a, p in zip(weights, [dog_trigram, p2, p1])) for w in V}
+assert (dog_trigram["бежит"], p2["бежит"], p1["бежит"]) == (0, F(1, 3), F(1, 11))
+assert sum(dog_mix.values()) == 1 and dog_mix["бежит"] == F(6, 55)
+print("PASS whole add-one sentence and a zero trigram rescued by interpolation")
 assert weights[1] / sum(weights[1:]) == F(3, 4)
 assert weights[2] / sum(weights[1:]) == F(1, 4)
 fallback = {w: F(3, 4) * p2[w] + F(1, 4) * p1[w] for w in V}

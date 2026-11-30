@@ -20,8 +20,13 @@ for number, block in enumerate(blocks, 1):
     namespaces.append(namespace)
     print(f"PASS published standalone block {number}")
 
+def example(symbol):
+    matches = [namespace for namespace in namespaces if symbol in namespace]
+    assert len(matches) == 1, symbol
+    return matches[0]
+
 # The source diagram's lookup sharing and input-block ordering.
-source = namespaces[0]
+source = example("lookup_gradient")
 torch.testing.assert_close(source['lookup_gradient'][2], torch.tensor([4.,6.],dtype=torch.float64))
 generator = torch.Generator().manual_seed(20261103)
 sharing_cases = 0
@@ -43,7 +48,7 @@ for nwords in [3,7]:
                 sharing_cases += 1
 print(f'PASS {sharing_cases} input-block permutation and independently accumulated lookup-gradient cases')
 
-n = namespaces[2]
+n = example("E")
 E, W = n["E"], n["W"]
 p = torch.tensor([1/12, 1/12, 1/6, 1/3, 1/12, 1/12, 1/12, 1/12], dtype=torch.float64)
 g = p.clone()
@@ -84,9 +89,20 @@ assert not isclose(17/11, (1+3+1)/3)
 assert 3*log(.75)+log(.25) > 3*log(.9)+log(.1)
 print("PASS CE/PPL, invalid logits, same argmax, token weighting, conditional MLE")
 
-mask = namespaces[4]
+mask = example("wrong_keep")
 assert mask["keep"].tolist() == [[True, True, False]]
 assert mask["targets"][mask["keep"]].tolist() == [2, 7]
+selected_logits = mask["logits"].detach()[mask["keep"]]
+selected_targets = mask["targets"][mask["keep"]]
+assert selected_logits.shape == (2, 8)
+torch.testing.assert_close(
+    selected_logits.softmax(-1)[torch.arange(2), selected_targets],
+    torch.tensor([1/8, 1/2], dtype=selected_logits.dtype),
+)
+torch.testing.assert_close(
+    F.cross_entropy(selected_logits, selected_targets, reduction="none"),
+    torch.tensor([log(8), log(2)], dtype=selected_logits.dtype),
+)
 assert torch.isfinite(mask["loss"])
 assert mask["wrong_keep"].sum() == 1
 assert isclose(mask["loss"].item(), log(4))
@@ -95,7 +111,13 @@ assert isclose(mask["wrong"].item(), log(8))
 all_losses = F.cross_entropy(mask["logits"].detach().reshape(-1, 8),
                              mask["targets"].reshape(-1), reduction="none")
 assert torch.isnan((all_losses * mask["keep"].reshape(-1)).sum())
-print("PASS real EOS retained, excluded NaN removed before CE, bad ID mask detected")
+# A loss that drops a bad row need not remove invalid derivatives upstream.
+upstream = torch.tensor([4., -1.], dtype=torch.float64, requires_grad=True)
+valid_loss = upstream.sqrt()[0]
+assert valid_loss.item() == 2
+valid_loss.backward()
+assert upstream.grad[0].item() == .25 and torch.isnan(upstream.grad[1])
+print("PASS both target losses, real EOS retained, bad ID mask and upstream NaN case")
 
 # Derive the optimal conditional loss from independent text counts.
 corpus = ["кот кот спит", "пёс спит", "кот спит бежит"]
@@ -111,7 +133,7 @@ assert rows[("кот", "спит")] == {"EOS": 1, "бежит": 1}
 bound = -sum(count * log(count/sum(row.values())) for row in rows.values()
              for count in row.values()) / 11
 assert isclose(bound, .4256482933749291, rel_tol=1e-12)
-n = namespaces[5]
+n = example("WindowLM")
 model, inputs, keep = n["model"], n["inputs"], n["keep"]
 assert sum(p.numel() for p in model.parameters()) == 128
 assert model(inputs).shape == (3, 4, 8)

@@ -61,6 +61,17 @@ print("upstream leakage accuracies:", leakage_scores, "fresh random set:", fresh
 validation_correct = np.array([900, 930, 910])
 assert validation_correct.argmax() == 1
 assert validation_correct.max() / 1000 == .93
+# One possible score distribution for the fixed B model's 100 spam and
+# 900 ordinary validation letters. Both thresholds use these same scores.
+scores = np.r_[np.repeat([.2, .5, .8], [25, 25, 50]),
+               np.repeat([.2, .5, .8], [868, 12, 20])]
+spam = np.r_[np.ones(100, dtype=bool), np.zeros(900, dtype=bool)]
+for cutoff, misses, false_blocks, correct in ((.60, 50, 20, 930), (.40, 25, 32, 943)):
+    blocked = scores >= cutoff
+    assert np.count_nonzero(spam & ~blocked) == misses
+    assert np.count_nonzero(~spam & blocked) == false_blocks
+    assert np.count_nonzero(spam == blocked) == correct
+assert Fraction(930 + 25 - 12, 1000) == Fraction("0.943")
 assert 1800 / 2000 == .9
 
 # Exactly one of the 1024 possible independent bit strings answers all ten
@@ -155,5 +166,6 @@ normal_accuracy, spam_recall = Fraction(95, 100), Fraction(60, 100)
 assert (normal_accuracy + spam_recall) / 2 == Fraction("0.775")
 assert (99 * normal_accuracy + spam_recall) / 100 == Fraction("0.9465")
 
-print("PASS: 6 published blocks; upstream AST parity, leakage/pipeline reproduction, selection, nested CV, groups, time, hashes, SE, rare class")
+print("PASS: 6 published blocks; upstream AST parity, leakage/pipeline reproduction, "
+      "validation threshold and fixed test, nested CV, groups, time, hashes, SE, rare class")
 print("chapter sha256:", sha256(CHAPTER.read_bytes()).hexdigest())

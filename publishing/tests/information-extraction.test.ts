@@ -46,11 +46,57 @@ describe('Information extraction from documents', () => {
     }
   });
 
-  it('preserves source attribution and the same three images with localized descriptions', () => {
+  it('selects a consistent temporal order and recognizes a redundant link', () => {
+    const all = ['A', 'L', 'S'];
+    const orders = all.flatMap(a => all.filter(b => b !== a)
+      .map(b => [a, b, all.find(c => c !== a && c !== b)!]));
+    const closure = (initial: string[]) => {
+      const edges = new Set(initial);
+      let size = -1;
+      while (size !== edges.size) {
+        size = edges.size;
+        for (const first of edges) for (const second of edges) {
+          const [u, v] = first.split(':'), [w, x] = second.split(':');
+          if (v === w) edges.add(u + ':' + x);
+        }
+      }
+      return edges;
+    };
+    for (const text of [ru, en]) {
+      const rows = [...text.matchAll(/^\| `([ALS])`, `([ALS])` \| (0[.,]\d+) \| (0[.,]\d+) \|$/gm)]
+        .map(([, u, v, a, b]) => ({ u, v, a: Number(a.replace(',', '.')), b: Number(b.replace(',', '.')) }));
+      expect(rows).toHaveLength(3);
+      for (const { a, b } of rows) expect(a + b).toBeCloseTo(1, 12);
+      const local = rows.map(({ u, v, a, b }) => a > b ? u + ':' + v : v + ':' + u);
+      expect(local).toEqual(['A:L', 'L:S', 'S:A']);
+      expect(closure(local).has('A:A')).toBe(true);
+      const ranked = orders.map(order => [order, rows.reduce((total, { u, v, a, b }) =>
+        total * (order.indexOf(u) < order.indexOf(v) ? a : b), 1)] as const)
+        .sort((x, y) => y[1] - x[1]);
+      expect(ranked[0][0]).toEqual(['A', 'L', 'S']);
+      expect(ranked[0][1]).toBeCloseTo(0.306, 12);
+      expect(ranked[1][1]).toBeCloseTo(0.0935, 12);
+      expect(ranked.map(([, p]) => p.toFixed(4))).toEqual([
+        '0.3060', '0.0935', '0.0765', '0.0660', '0.0540', '0.0165',
+      ]);
+      const gold = ['A:L', 'L:S'], prediction = gold.concat('A:S');
+      const reduce = (edges: string[]) => edges.filter((edge, i) =>
+        !closure(edges.filter((_, j) => i !== j)).has(edge));
+      expect(prediction.filter(edge => gold.includes(edge)).length / prediction.length).toBe(2 / 3);
+      expect(reduce(prediction).every(edge => closure(gold).has(edge))).toBe(true);
+      expect(reduce(gold).every(edge => closure(prediction).has(edge))).toBe(true);
+      expect(closure(gold).has('I:S')).toBe(false);
+      expect(closure(gold).has('S:I')).toBe(false);
+      expect(text).toContain(String.raw`$\operatorname{start}(P)<A<\operatorname{end}(P)$`);
+      expect(text).toContain('`VAGUE`');
+    }
+  });
+
+  it('preserves source attribution and five images with localized descriptions', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const r = figures(ru), e = figures(en);
-    expect(r).toHaveLength(3);
+    expect(r).toHaveLength(5);
     expect(e.map(([name]) => name)).toEqual(r.map(([name]) => name));
     for (const [k, [path, alt]] of r.entries()) {
       expect(e[k][1]).not.toBe(alt);

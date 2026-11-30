@@ -52,8 +52,8 @@ reference_terms:
   - label: TTA — усреднение вероятностей и логитов
     label_en: TTA probability and logit averaging
     anchor: tta-averaging
-last_updated: 2026-11-21
-last_verified: 2026-11-21
+last_updated: 2026-11-30
+last_verified: 2026-11-30
 primary_sources:
   - https://d2l.ai/chapter_computer-vision/image-augmentation.html
   - https://arxiv.org/html/1710.09412v2
@@ -67,13 +67,13 @@ primary_sources:
 
 # Аугментация данных — Mixup, CutMix и политики преобразований
 
-Flip a photograph of a cat and the class is still “cat.” Flip a left-turn
-arrow and the class changes to “right.” When the target includes a box, its
-coordinates must follow the object even if the class stays the same.
+A horizontal flip leaves a cat in the cat class. It turns a left-pointing
+arrow into a right-pointing arrow. If the target includes a bounding box,
+its coordinates move with the object even when the class stays the same.
 
-Mixup and CutMix start from two labelled images. Mixup blends their pixels;
-CutMix copies a patch from one image onto the other. Both change the class
-target as well as the input, but they determine the target weights differently.
+Mixup and CutMix use two labelled images. Mixup blends corresponding
+pixels and uses the same weights for the labels. CutMix copies a rectangle;
+the label weights depend on how much of each image actually remains.
 
 <a id="augmentation-target"></a>
 ## Transform the input and its target together
@@ -197,9 +197,10 @@ expectation over training. Saving ten variants once instead fixes a finite
 set of variants. Both reuse the original observation; neither collects ten
 independent objects, patients, speakers, or documents.
 
-The loss of an averaged prediction generally differs from the average loss
-used during augmentation. For a linear predictor with weights $(1,0)$,
-the input $(1,3)$ and its reflection $(3,1)$ produce predictions 1 and 3.
+The [[00 Учебник/01 Основы нейронных сетей/06 Dropout и регуляризация#dropout-forward-backward|dropout example]]
+averaged losses over masks. Here we average over transformed inputs.
+For a linear predictor with weights $(1,0)$, the input $(1,3)$ and its
+reflection $(3,1)$ produce predictions 1 and 3.
 If the target is 2, each squared error is 1. Averaging the predictions first
 would give 2 and zero error, but that is a different computation.
 
@@ -402,18 +403,26 @@ $W\sqrt{1-\lambda}$ and $H\sqrt{1-\lambda}$. In an array, those dimensions
 must become integers, and part of a centred rectangle may fall outside the image.
 The nominal coefficient can therefore differ from the target weight.
 
-Take two $4\times4$ images: A has class 0, B has class 1. At $\lambda=0.5$,
-Mixup averages every pair of corresponding pixels and gives target
-$(0.5,0.5)$. For CutMix, start with the same nominal $\lambda$ and a
-$2\times2$ rectangle. In the middle of the image, four of sixteen pixels
-come from B, giving target $(0.75,0.25)$. At a corner only one pixel is
-pasted after clipping, giving target $(15/16,1/16)$.
+Take two $4\times4$ images: A has class 0, B has class 1. With $\lambda=0.5$,
+Mixup averages each pair of pixels and gives target $(0.5,0.5)$. In the
+CutMix implementation below, the same nominal coefficient gives a
+$2\times2$ rectangle after rounding. At the centre four pixels come from B;
+at a corner only one survives clipping.
 
-Suppose the classifier assigns the corner example probabilities $(0.8,0.2)$.
-The cross-entropy gradient on the class-0 logit is $0.8-15/16=-0.1375$.
-Using the nominal target $(0.5,0.5)$ gives $0.8-0.5=+0.3$ instead.
-With the correct target the loss favours a larger class-0 logit; with the
-nominal target it favours a smaller one.
+To isolate the choice of target, suppose all three inputs give the same
+class probabilities $(0.8,0.2)$. For soft-target cross-entropy, the
+derivative with respect to the class-0 logit is $0.8-q_A$, where $q_A$ is
+the class-0 target weight.
+
+| Input | $q_A$ | Class-0 derivative |
+|---|---:|---:|
+| Mixup | $1/2$ | +0.3 |
+| CutMix, centre | $3/4$ | +0.05 |
+| CutMix, corner | $15/16$ | −0.1375 |
+
+On the corner example, using the nominal weight $1/2$ would give $+0.3$
+instead of $-0.1375$. The correct target calls for a larger class-0 logit;
+the nominal target would push it in the opposite direction.
 
 The released training loop performs that correction before calculating either
 cross-entropy term:
@@ -594,6 +603,34 @@ ensure that the original class is still recognizable.
 parameters is still a separate task. AutoAugment searches over such choices,
 while RandAugment restricts which policy parameters are tuned.
 
+<a id="augmentation-evaluation"></a>
+<span id="training-transforms-validation-and-test-time-augmentation"></span>
+
+## Training transforms and validation
+
+Training usually samples new transformations. A validation procedure needs
+its own declared input processing, often deterministic. In D2L's example,
+the training loader applies random horizontal reflection and the evaluation
+loader does not. A gallery showing many transformations should not be read
+as the exact training recipe used by a later code cell.
+
+Calling `model.eval()` changes modules such as dropout and BatchNorm.
+It does not disable a random crop in a dataset or data loader.
+If stochastic evaluation is intended, specify its seeds, number of views,
+aggregation rule, and uncertainty.
+
+Split by the original acquisition unit before generating variants. Crops of
+one photograph belong in the same split; evaluations on unseen speakers
+must hold out speakers, not just individual recordings.
+
+The next chapter, [[02 Areas/ML & DL/00 Учебник/01 Основы нейронных сетей/07 CNN — от свёртки до ResNet|CNNs: from convolution to ResNet]],
+moves from changing the training data to changing the model. A convolution
+uses the same local weights across an image; cropping, resizing, and
+occlusion still change what the model sees.
+
+<details>
+<summary>AutoAugment and RandAugment</summary>
+
 <a id="autoaugment-controller"></a>
 
 ### AutoAugment policy search
@@ -660,7 +697,9 @@ types are possible because sampling is with replacement. The 196 possible
 two-operation sequences are not 196 hyperparameter trials that must each be
 trained: the sampler draws from them while a model trains.
 
-A magnitude index must be mapped separately to rotation angle, translation,
+The AutoAugment count describes encoded choices, not distinct image
+transforms: some operations ignore magnitude. A magnitude index must
+be mapped separately to rotation angle, translation,
 colour adjustment, or another operation's units. The same index does not
 mean the same numerical change in those units. Magnitude scales and available
 operations can also differ between implementations.
@@ -670,6 +709,11 @@ RandAugment's motivation includes the failure of transferring an optimum
 from a small proxy task without adjustment. Neither paper establishes that
 every smaller model should receive stronger augmentation. A model can
 underfit when transformations or target mixtures are too strong.
+
+</details>
+
+<details>
+<summary>Augmentation for text and speech</summary>
 
 <a id="text-audio-augmentation"></a>
 ## Augmentation for text and speech
@@ -732,24 +776,17 @@ The same grouping applies to a document and its paraphrases, or a photograph
 and its crops. Assign the original to a split, then send all its derivatives
 to that same split.
 
-<a id="augmentation-evaluation"></a>
-## Training transforms, validation, and test-time augmentation
+</details>
 
-Training usually samples new transformations. A validation procedure needs
-its own declared input processing, often deterministic. In D2L's example,
-the training loader applies random horizontal reflection and the evaluation
-loader does not. A gallery showing many transformations should not be read
-as the exact training recipe used by a later code cell.
-
-Calling `model.eval()` changes modules such as dropout and BatchNorm.
-It does not disable a random crop in a dataset or data loader.
-If stochastic evaluation is intended, specify its seeds, number of views,
-aggregation rule, and uncertainty.
+<details>
+<summary>Test-time augmentation and how to compare policies</summary>
 
 Test-time augmentation runs the model on several transformed views and
 combines their predictions. For image classification, the views must refer
-to the same class space. Spatial predictions such as masks or keypoints
-must be transformed back into a common coordinate system before aggregation.
+to the same class space. A horizontal flip that swaps left and right
+requires swapping those class outputs back before averaging. Spatial
+predictions such as masks or keypoints likewise need to return to the
+original coordinate system.
 
 <a id="tta-averaging"></a>
 
@@ -796,11 +833,9 @@ correctness and distribution questions beyond a transform of a stored input;
 the [[02 Areas/ML & DL/00 Учебник/11 Pre-training и Scaling/53 Синтетические данные и учебные программы|synthetic-data chapter]]
 develops generation, filtering, mixtures and recursive training.
 
----
+</details>
 
 **Previous:** [[02 Areas/ML & DL/00 Учебник/01 Основы нейронных сетей/06 Dropout и регуляризация|Dropout and regularization]]
-
-**Next:** [[02 Areas/ML & DL/00 Учебник/01 Основы нейронных сетей/07 CNN — от свёртки до ResNet|CNNs: from convolution to ResNet]]
 
 **Sources:** Zhang et al.,
 [D2L, Image Augmentation](https://d2l.ai/chapter_computer-vision/image-augmentation.html),

@@ -110,6 +110,24 @@ causal=torch.nn.BatchNorm1d(1,affine=False,track_running_stats=False,eps=eps).do
 seqs=[torch.tensor([[[1.,v,3.]]],dtype=dtype) for v in (5.,9.)]
 np.testing.assert_allclose([causal(z)[0,0,0].item() for z in seqs],[-2/math.sqrt(8/3+eps),(-10/3)/math.sqrt(104/9+eps)],atol=1e-14)
 np.testing.assert_allclose([causal(z)[0,0,0].item() for z in seqs],[-1.2247448714,-.9805806757],atol=3e-6)
+# The chapter's two-feature extension keeps the exact same first channel
+# and future-token intervention in both normalization calls.
+before=torch.tensor([[[1.,3.],[5.,7.],[3.,5.]]],dtype=dtype)
+after=before.clone();after[0,1,0]=9.
+bn_train=torch.nn.BatchNorm1d(2,affine=False,track_running_stats=False,eps=eps).double()
+ln_token=torch.nn.LayerNorm(2,elementwise_affine=False,eps=0.).double()
+np.testing.assert_allclose(
+    [bn_train(seq.transpose(1,2))[0,0,0].item() for seq in (before,after)],
+    [-2/math.sqrt(8/3+eps),-10/math.sqrt(104+9*eps)],atol=1e-14,rtol=0,
+)
+np.testing.assert_allclose(
+    [(seq[0,0,0]-seq[0,:,0].mean()).item()/seq[0,:,0].var(correction=0).sqrt().item()
+     for seq in (before,after)],
+    [-2/math.sqrt(8/3),-10/math.sqrt(104)],atol=1e-14,rtol=0,
+)
+for seq in (before,after):
+    torch.testing.assert_close(ln_token(seq)[0,0],before.new_tensor([-1.,1.]))
+assert not torch.equal(ln_token(before)[0,1],ln_token(after)[0,1])
 x=torch.tensor([[[1.,3.],[5.,7.]]],dtype=dtype)
 y=x.clone();y[:,1,:]=torch.tensor([50.,70.])
 torch.testing.assert_close(F.layer_norm(x,(2,))[:,0,:],F.layer_norm(y,(2,))[:,0,:])

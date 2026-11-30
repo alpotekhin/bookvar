@@ -24,6 +24,10 @@ for i, code in enumerate(blocks, 1):
         exec(compile(code, str(CHAPTER)+f":block{i}", "exec"), scope)
     print(f"Block {i}:\n{captured.getvalue()}", end="")
     scopes.append(scope)
+def scope_with(key):
+    matches = [scope for scope in scopes if key in scope]
+    assert len(matches) == 1, key
+    return matches[0]
 
 # Chain rule: a supplied upstream derivative differs from a complete output loss.
 assert F.relu(torch.tensor(-2.)).item() == 0.
@@ -41,8 +45,9 @@ assert .25**10 < 1e-6
 h = np.array([[.2, .8], [.8, .2]])
 np.testing.assert_allclose((h*np.array([[1.], [-1.]])).mean(axis=0), [-.3, .3])
 
-np.testing.assert_allclose(scopes[0]["loss"].item(), 5.006715, atol=.5e-6)
-np.testing.assert_allclose(scopes[0]["z"].grad.item(), -.993307, atol=.5e-6)
+binary_loss = scope_with("loss")
+np.testing.assert_allclose(binary_loss["loss"].item(), 5.006715, atol=.5e-6)
+np.testing.assert_allclose(binary_loss["z"].grad.item(), -.993307, atol=.5e-6)
 for value, target in [(-1000., 1.), (1000., 0.), (-5., 1.), (5., 0.)]:
     logit = torch.tensor(value, dtype=torch.float64, requires_grad=True)
     loss = F.binary_cross_entropy_with_logits(logit, torch.tensor(target))
@@ -170,8 +175,9 @@ for name, fn, expected in [
 assert ran[1] < ran[0] == 0 < ran[2]
 
 # SwiGLU's actual matrix example, both branch derivatives, and equal matrix counts.
-np.testing.assert_allclose(scopes[1]["v"].numpy(), [[1.462117, .806824]], atol=.5e-6)
-np.testing.assert_allclose(scopes[1]["out"].numpy(), [[.655293, .806824]], atol=.5e-6)
+swiglu = scope_with("v")
+np.testing.assert_allclose(swiglu["v"].numpy(), [[1.462117, .806824]], atol=.5e-6)
+np.testing.assert_allclose(swiglu["out"].numpy(), [[.655293, .806824]], atol=.5e-6)
 gate = torch.tensor(0., dtype=torch.float64, requires_grad=True)
 up = torch.tensor(4., dtype=torch.float64, requires_grad=True)
 product = F.silu(gate)*up
@@ -180,16 +186,17 @@ np.testing.assert_allclose([product.item(), up.grad.item(), gate.grad.item()], [
 assert 2*3*12 == 3*3*8 == 72
 
 # The published Maxout uses all affine branches before reducing the piece axis.
-Maxout = scopes[2]["Maxout"]
-torch.testing.assert_close(scopes[2]["out"].detach(),
+maxout_example = scope_with("Maxout")
+Maxout = maxout_example["Maxout"]
+torch.testing.assert_close(maxout_example["out"].detach(),
     torch.tensor([[2.], [.5], [2.]], dtype=torch.float64))
-torch.testing.assert_close(scopes[2]["x"].grad,
+torch.testing.assert_close(maxout_example["x"].grad,
     torch.tensor([[-1.], [0.], [1.]], dtype=torch.float64))
-torch.testing.assert_close(scopes[2]["layer"].projections.weight.grad,
+torch.testing.assert_close(maxout_example["layer"].projections.weight.grad,
     torch.tensor([[2.], [-2.], [-.25]], dtype=torch.float64))
-torch.testing.assert_close(scopes[2]["layer"].projections.bias.grad,
+torch.testing.assert_close(maxout_example["layer"].projections.bias.grad,
     torch.ones(3, dtype=torch.float64))
-assert sum(p.numel() for p in scopes[2]["batched"].parameters()) == 18
+assert sum(p.numel() for p in maxout_example["batched"].parameters()) == 18
 # The chapter's 2D example is independent of the authors' Figure 6 weights.
 plane = Maxout(2, 1, 4).double()
 with torch.no_grad():
@@ -255,9 +262,10 @@ with torch.no_grad():
         finite = ((probe(plus) - probe(minus)) * upstream).sum() / (2*eps)
         torch.testing.assert_close(finite, xx.grad[coord], atol=1e-8, rtol=1e-8)
 
-torch.testing.assert_close(scopes[3]["first"].grad,
+maxout_tie = scope_with("first")
+torch.testing.assert_close(maxout_tie["first"].grad,
     torch.tensor([[1., 0., 0.]], dtype=torch.float64))
-torch.testing.assert_close(scopes[3]["shared"].grad,
+torch.testing.assert_close(maxout_tie["shared"].grad,
     torch.tensor([[.5, .5, 0.]], dtype=torch.float64))
 losing = torch.tensor([[1., 0.], [-2., -3.]], requires_grad=True)
 losing.max(dim=-1).values.sum().backward()

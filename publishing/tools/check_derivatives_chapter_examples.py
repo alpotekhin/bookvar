@@ -118,6 +118,29 @@ def main():
             if (i, j) == (1, 1):
                 assert change == Q(-4, 100)
 
+    # Differentiate the squared loss independently by perturbing each weight.
+    # For a quadratic, the central difference gives the exact first derivative.
+    target = 3
+    weight_loss = lambda weights: (weighted_output(weights) - target)**2
+    assert weight_loss(matrix) == 36
+    h = Q(1, 100)
+    weight_gradient = []
+    for i in range(3):
+        row = []
+        for j in range(2):
+            plus = [line.copy() for line in matrix]
+            minus = [line.copy() for line in matrix]
+            plus[i][j] += h
+            minus[i][j] -= h
+            row.append((weight_loss(plus) - weight_loss(minus)) / (2 * h))
+        weight_gradient.append(row)
+    assert weight_gradient == [[12, -24], [24, -48], [0, 0]]
+    stepped = [[wij - h * gij for wij, gij in zip(w_row, g_row)]
+               for w_row, g_row in zip(matrix, weight_gradient)]
+    assert stepped == [[Q(88, 100), Q(24, 100)], [Q(176, 100), Q(-52, 100)], [0, 2]]
+    assert weighted_output(stepped) == 6
+    assert weight_loss(stepped) == 9
+
     # Complete published 4x2 output: check every one of its 24 derivatives.
     def matrix_output(v):
         x1, x2, x3 = v
@@ -214,7 +237,8 @@ def main():
         if re.match(r"^1\.\s", line):
             assert not text.splitlines()[index-1].strip(), (index+1, line)
     print("PASS: 3 sequential published snippets; rational derivative/step checks; "
-          "branch accumulation; rectangular linear-map VJP, six weight derivatives, and matrix-output axes; vanishing/amplification "
+          "branch accumulation; rectangular linear-map VJP, six weight derivatives, "
+          "exact matrix step (squared loss 36 -> 9), and matrix-output axes; vanishing/amplification "
           "counterexamples; finite differences and nondifferentiable point; "
           "all 24 matrix-output derivatives and column-wise flattening; "
           "native tangent and three-path examples; 4 current figure embeds. "

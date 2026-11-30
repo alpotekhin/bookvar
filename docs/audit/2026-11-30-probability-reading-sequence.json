@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-30",
+  "scope": "Third chapter on the main route. Explain the probabilities of a prefix and an observed completion, how teacher forcing selects the condition, and how the same factors become the loss in the next chapter.",
+  "files": [
+    {
+      "source": "00 Учебник/00 Математические и ML-основания/03 Вероятность, правдоподобие и логарифм.md",
+      "before_sha256": "a8a858b400ac02eebd64ecd42d282d31913de5edbd019ca0e86c43d2c10d8db2",
+      "after_sha256": "33bda98ee477d4ffc778b6a0c281b4541fe36f7221d2bde659ef32f75fddcdd1",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21\n",
+          "new": "last_updated: 2026-11-30\n"
+        },
+        {
+          "old": "  - https://d2l.ai/chapter_linear-classification/softmax-regression.html#log-likelihood\n",
+          "new": "  - https://d2l.ai/chapter_linear-classification/softmax-regression.html#maximum-likelihood\n"
+        },
+        {
+          "old": "[D2L, §2.6.2–2.6.3](https://d2l.ai/chapter_preliminaries/probability.html#a-more-formal-treatment).\n",
+          "new": "[D2L, Events and Random Variables](https://d2l.ai/chapter_preliminaries/probability.html#events-and-random-variables).\n"
+        },
+        {
+          "old": "и [D2L, §2.6.4](https://d2l.ai/chapter_preliminaries/probability.html#multiple-random-variables).\n",
+          "new": "и [D2L, Conditional Probability](https://d2l.ai/chapter_preliminaries/probability.html#conditional-probability).\n"
+        },
+        {
+          "old": "Вернёмся к фразе `кот спит`. Первую вероятность возьмём из начальной\nтаблицы. После `кот` модель строит новое распределение, из которого\nберём вероятность `спит`. После обоих слов используем вероятность `<eos>`:\n\n$$\n\\begin{aligned}\nP(\\text{кот}\\mid\\text{<bos>})&=0{,}50,\\\\\nP(\\text{спит}\\mid\\text{кот})&=0{,}60,\\\\\nP(\\text{<eos>}\\mid\\text{кот спит})&=0{,}25.\n\\end{aligned}\n$$\n\nПри фиксированном маркере начала вероятность всей последовательности равна\n$0{,}50\\cdot0{,}60\\cdot0{,}25=0{,}075$.\nНа втором шаге используется вероятность `спит` после `кот`,\nа не частота `спит` во всех текстах. На третьем условие\nсодержит уже два предыдущих токена.\n\n",
+          "new": "Вернёмся к фразе `кот спит`. Модель получает начало текста и выдаёт\nраспределение по следующим токенам. В каждой строке берём вероятность\nтого токена, который стоит дальше в данных:\n\n| Контекст | Токен | Вероятность |\n|---|---|---:|\n| `<bos>` | `кот` | 0,50 |\n| `<bos> кот` | `спит` | 0,60 |\n| `<bos> кот спит` | `<eos>` | 0,25 |\n\nВероятность начала `кот спит` равна $0{,}50\\cdot0{,}60=0{,}30$.\nСюда входят и тексты, которые продолжаются после `спит`. Если нужен\nтекст, который тут же заканчивается, добавляем множитель за `<eos>`:\n$0{,}30\\cdot0{,}25=0{,}075$.\n\nПри обучении модель получает `<bos> кот`, даже если на предыдущей\nпозиции сама угадала бы другое слово. Такой способ обучения называют\n*teacher forcing*. При генерации продолжение зависит от выбранного\nтокена. Если модель случайно выбрала `пёс`, ей нужно новое\nраспределение после `<bos> пёс`. По таблице мы не можем узнать\nвероятность `спит` в этом случае.\nСм. [Jurafsky и Martin, «Transformers and Pretraining», стр. 25](https://web.stanford.edu/~jurafsky/slp3/7.pdf#page=25).\n\n"
+        },
+        {
+          "old": "[Jurafsky и Martin, Speech and Language Processing, гл. 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf).\n",
+          "new": "[Jurafsky и Martin, Speech and Language Processing, гл. 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf#page=3).\n"
+        },
+        {
+          "old": "[Dive into Deep Learning, §22.7.1.1](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html#a-concrete-example),\n",
+          "new": "[Dive into Deep Learning, §22.7.1.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.md#L29-L81),\n"
+        },
+        {
+          "old": "распределение параметров после наблюдения данных, $p(\\theta\\mid x)$,\nполучают с учётом априорного распределения. Ниже вычислим его для одного\nброска монеты.\n",
+          "new": "распределение параметров после наблюдения данных, $p(\\theta\\mid x)$,\nполучают с учётом априорного распределения. В дополнениях оно вычислено\nдля одного броска монеты.\n"
+        },
+        {
+          "old": "в [D2L, §22.7.1–22.7.2](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html#numerical-optimization-and-the-negative-log-likelihood).\n",
+          "new": "в [D2L, §22.7.1–22.7.2](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.md#L97-L127).\n"
+        },
+        {
+          "old": "[D2L, §4.1.2.1](https://d2l.ai/chapter_linear-classification/softmax-regression.html#log-likelihood).\n",
+          "new": "[D2L, Maximum Likelihood](https://d2l.ai/chapter_linear-classification/softmax-regression.html#maximum-likelihood).\n"
+        },
+        {
+          "old": "Каждый токен добавляет свой штраф. Последний добавляет больше остальных,\nпотому что модель дала наблюдённому завершению меньшую вероятность.\n",
+          "new": "При $\\theta_0$ наибольший штраф даёт `<eos>`. При $\\theta_1$ вероятность\nэтого токена удваивается, а два других множителя остаются прежними.\nПоэтому потеря за всю фразу уменьшается ровно на $\\log 2$.\n"
+        },
+        {
+          "old": "## Непрерывные распределения и правдоподобие\n",
+          "new": "## Дополнения\n\nПлотность понадобится, если модель предсказывает непрерывную величину,\nнапример длительность запроса. Ожидание и дисперсия помогут оценить\nразброс ошибки по батчам.\n\n<a id=\"непрерывные-распределения-и-правдоподобие\"></a>\n"
+        },
+        {
+          "old": "[D2L, Probability Density Functions](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/random-variables.html#probability-density-functions),\n",
+          "new": "[D2L, Probability Density Functions](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_appendix-mathematics-for-deep-learning/random-variables.md#L93-L193),\n"
+        },
+        {
+          "old": "[D2L, Probability Density Functions](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/random-variables.html#probability-density-functions).\n",
+          "new": "[D2L, Probability Density Functions](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_appendix-mathematics-for-deep-learning/random-variables.md#L132-L193).\n"
+        },
+        {
+          "old": "[D2L, Cumulative Distribution Functions](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/random-variables.html#cumulative-distribution-functions),\n",
+          "new": "[D2L, Cumulative Distribution Functions](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_appendix-mathematics-for-deep-learning/random-variables.md#L196-L224),\n"
+        },
+        {
+          "old": "[D2L, Joint Density Functions and Marginal Distributions](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/random-variables.html#joint-density-functions),\n",
+          "new": "[D2L, Joint Density Functions and Marginal Distributions](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_appendix-mathematics-for-deep-learning/random-variables.md#L557-L581),\n"
+        },
+        {
+          "old": "[D2L, Fig. 22.6.1](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/random-variables.html#fig-marginal).\n",
+          "new": "[D2L, Fig. 22.6.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_appendix-mathematics-for-deep-learning/random-variables.md#L581-L625).\n"
+        },
+        {
+          "old": "[D2L, Maximum Likelihood for Continuous Variables](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html#maximum-likelihood-for-continuous-variables),\n",
+          "new": "[D2L, Maximum Likelihood for Continuous Variables](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.md#L234-L272),\n"
+        },
+        {
+          "old": "## Среднее, ожидание и дисперсия\n",
+          "new": "### Среднее, ожидание и дисперсия\n"
+        },
+        {
+          "old": "### Дисперсия среднего по батчу\n",
+          "new": "#### Дисперсия среднего по батчу\n"
+        },
+        {
+          "old": "[D2L, §2.6.1](https://d2l.ai/chapter_preliminaries/probability.html#a-simple-example-tossing-coins),\n",
+          "new": "[D2L, §2.6.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_preliminaries/probability.md#L348-L374),\n"
+        },
+        {
+          "old": "в [D2L, §2.6.6](https://d2l.ai/chapter_preliminaries/probability.html#expectations).\n",
+          "new": "в [D2L, Expectation and Variance](https://d2l.ai/chapter_preliminaries/probability.html#expectation-and-variance).\n"
+        },
+        {
+          "old": "Средняя ошибка по трём токенам равна $2{,}5903/3\\approx0{,}8634$ ната.\n",
+          "new": "Для $\\theta_0$ средняя потеря по трём токенам равна $2{,}5903/3\\approx0{,}8634$ ната.\n"
+        },
+        {
+          "old": "Плотность понадобится, если модель предсказывает непрерывную величину,\nнапример длительность запроса. Ожидание и дисперсия помогут оценить\nразброс ошибки по батчам.\n",
+          "new": "Эти разделы понадобятся для непрерывных моделей и для оценки разброса\nошибки по батчам.\n"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "previous": "2026-11-21-probability-editorial-pass.json",
+    "source": "Jurafsky and Martin, N-grams §3.1, eqs. 3.3–3.4, and §3.3, boundary-token counting; Transformers and Pretraining, PDF p. 25, eq. 7.54 and the paragraph on observed histories in teacher forcing. D2L 1.6 and 3.1: conditional probability and maximum likelihood. D2L commit 23d7a5a: exact original continuous, coin-likelihood and running-frequency excerpts and examples. Preserve all figure files.",
+    "narrative": "Full prior owner and the next chapter's opening read. The example starts from the observed next token, applies the probability chain rule, distinguishes stopping from continuing, and reaches full and masked token NLL. Non-continuation material remains within the same chapter under Supplements.",
+    "examples": "The final NumPy-free checker passed on the chapter digest: exact prefix 3/10 equals stop 3/40 plus continuation 9/40; doubling EOS probability doubles completed-text likelihood and reduces total NLL by ln 2. The existing Python fence was not edited; unmasked and answer-only averaging, Bayes and the continuous examples still pass.",
+    "prose": "Applied the no-ai-slop checklist after the full read. The table names the supplied prefix and observed target at each position. A concrete alternate generated first token accounts for the different conditioning under sampling; no new model probabilities are assumed.",
+    "reader": "At 390 and 1440 CSS px in RU and the canonical-language EN fallback, the compact table cells matched all three expected prefixes, targets and probabilities; all four figures loaded and fit, and no KaTeX errors appeared. Clicked the link to the loss chapter at both widths and locales. Inspected the final mobile table and original desktop D2L likelihood figure.",
+    "build": "2,137 pages, sitemap and Pagefind generated on the final revision; zero broken internal routes, fragments or files, five targeted receipt/source tests and all 395 rendered-output tests passed. The full publication suite passed before the final table-label cleanup (895 passed, 13 skipped). No deployment.",
+    "limits": "Third chapter on the 103-chapter main route, not whole-book acceptance."
+  }
+}

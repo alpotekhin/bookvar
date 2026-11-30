@@ -256,6 +256,14 @@ torch.testing.assert_close(F.conv2d(F.conv2d(image, depth, groups=3), point), F.
 assert depth.numel() + point.numel() == 75 and combined.numel() == 432
 assert sum(p.numel() for p in nn.Conv2d(3, 16, 3).parameters()) == 448
 
+# Count the contributions to the two pixels in the worked stride-2 block.
+main = scope["main_grad"][0, 0]
+projection = scope["skip_grad"][0, 0]
+summed = main + projection
+for (row, col), expected in [((4, 6), (1, 1, 2)), ((3, 5), (4, 0, 4))]:
+    assert tuple(t[row, col].item() for t in (main, projection, summed)) == expected
+print("PASS both branch derivatives and their sum for the two worked ResNet pixels")
+
 # A shortcut does not rule out cancellation of the input derivative.
 scalar = torch.tensor([1.], requires_grad=True)
 cancelled = scalar + (-scalar)

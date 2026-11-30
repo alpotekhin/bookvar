@@ -89,12 +89,20 @@ def main():
     assert normalization == Q(1, 2)
     assert integrate_unit([0, 1/normalization]) == 1
 
-    sequence = masses[0]*Q(3, 5)*Q(1, 4)
+    prefix = masses[0]*Q(3, 5)
+    assert prefix == Q(3, 10)
+    sequence = prefix*Q(1, 4)
+    continues = prefix*Q(3, 4)
+    assert continues == Q(9, 40)
+    assert sequence + continues == prefix
     assert sequence == Q(3, 40)
     nll = -log(float(sequence))
     assert isclose(nll, 2.5902671654458267)
     assert isclose(nll/3, 0.8634223884819422)
-    assert masses[0]*Q(3, 5)*Q(1, 2) == Q(3, 20)
+    alternative = prefix*Q(1, 2)
+    assert alternative == Q(3, 20)
+    assert alternative/sequence == 2
+    assert isclose(nll - (-log(float(alternative))), log(2), rel_tol=1e-15)
     answer_given_cat = Q(3, 5)*Q(1, 4)
     assert answer_given_cat == sequence/masses[0] == Q(3, 20)
     assert isclose(-log(float(answer_given_cat))/2, scope["answer_nll"])
@@ -154,7 +162,8 @@ def main():
     assert re.findall(r"^```python\n(.*?)^```\s*$", prior, re.M | re.S) == re.findall(
         r"^```python\n(.*?)^```\s*$", native, re.M | re.S)
     assert "mml-discrete-continuous-density.png" in prior
-    print("PASS: published code, Bayes, density/CDF, continuous marginal, finite-window MLE, NLL and exact batch moments")
+    print("PASS: published code, prefix/stop/continue partition, two-model NLL, "
+          "Bayes, density/CDF, continuous marginal, finite-window MLE, and exact batch moments")
     print("chapter_sha256=" + sha256(text.encode()).hexdigest())
 
 

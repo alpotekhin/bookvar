@@ -300,6 +300,7 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
 - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|Morphology and sequence labeling]] · **EN**
   - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#morphology-tags|Morphological annotation: lemma, UPOS, and FEATS]]
   - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|Hidden Markov models and the Viterbi algorithm]]
+  - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-baum-welch|HMM backward pass and Baum–Welch]]
   - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#linear-chain-crf|Linear-chain CRF and sequence scores]]
   - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#pos-evaluation|Evaluating morphological annotation]]
 - [[00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель|N-gram language models]]
@@ -375,7 +376,13 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
 - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор|Syntactic parsing]] · **EN**
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-two-trees|Constituency and dependency trees]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-cky|CKY constituency parsing]]
+  - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-cnf|Chomsky normal form]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-pcfg|Rule and parse probabilities in a PCFG]]
+  - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-inside-outside|Inside–outside and PCFG estimation]]
+  - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-lexicalized|Lexicalized PCFGs]]
+  - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-ccg|Lexical categories in CCG]]
+  - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-ccg-composition|Type raising and composition in CCG]]
+  - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-supertags|Supertags and CCG parsing]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-ud|Arcs in Universal Dependencies]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-arc-standard|The arc-standard dependency parser]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-graph|Chu–Liu/Edmonds dependency decoding]]
@@ -471,6 +478,8 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-linking|Entity linking to a catalog]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-relations|Document-level relation extraction]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-events|Events and time normalization]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-temporal-relations|Temporal relations between events]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-temporal-consistency|Consistent temporal relation decoding]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-evaluation|Evaluating information extraction]]
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]] · **EN**
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод#mt-parallel-data|Parallel data and bitext mining]]
@@ -1725,6 +1734,8 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-grounding|Grounding and repair in conversation]]
   - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-state|Intents, requested slots, and dialogue state]]
   - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-trippy|Dialogue state tracking and TripPy's three copy sources]]
+  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-policy|Dialogue policy and action selection]]
+  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-confirmation|Confirmation under uncertainty]]
   - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-evaluation|Joint goal accuracy and task success]]
 - [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|Evaluating agent systems]] · **EN**
   - [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем#agent-eval-state-side-effects|Agent evaluation — state and side effects]]

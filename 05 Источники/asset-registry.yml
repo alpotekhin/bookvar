@@ -45,6 +45,26 @@ course_asset_defaults:
     metadata_status: verified
     provenance_confirmation: user-confirmed-open-materials
 assets:
+  - id: "curated-d2l-tokenization-granularity-74e645e4e9b0"
+    asset: "00 Учебник/Assets/Figures/curated/d2l/mdl-rnn-granularity-spectrum.svg"
+    title: "From Text to Tokens, Figure 8.2.1: Tokenization granularities"
+    author: "Alexander J. Smola"
+    source_url: "https://d2l.ai/chapter_recurrent-neural-networks/text-sequence.html#fig-granularity-spectrum"
+    source_image_url: "https://d2l.ai/img/mdl-rnn-granularity-spectrum.svg"
+    source_asset: "00 Учебник/Assets/Figures/curated/d2l/mdl-rnn-granularity-spectrum.svg"
+    source_asset_sha256: "74e645e4e9b0faedbd3f53e5d03ae84f8724ee34973b324132e8a0b5ab65f3de"
+    sha256: "74e645e4e9b0faedbd3f53e5d03ae84f8724ee34973b324132e8a0b5ab65f3de"
+    edition: "2026.11.25"
+    license: "CC BY-SA 4.0"
+    license_url: "https://creativecommons.org/licenses/by-sa/4.0/"
+    license_evidence_url: "https://d2l.ai/index.html#teach-with-the-book"
+    derivation: "source-svg-copy"
+    modifications: "Original SVG copied byte-for-byte without cropping, recolouring or relabeling."
+    metadata_status: "verified"
+    provenance_confirmation: "source-license-verified"
+    rights_status: "source-license-verified"
+    last_verified: "2026-11-30"
+    used_in: ["00 Учебник/02 Представление текста и токенизация/01 Представление текста числами.md"]
   - id: curated-sklearn-decision-threshold-comparison-9b9fa1a68c52
     asset: 00 Учебник/Assets/Figures/curated/classical-ml-evaluation/sklearn-decision-threshold-comparison.png
     title: "Comparison of the cut-off point for the vanilla and tuned GBDT model"
@@ -329,6 +349,31 @@ assets:
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md
+  - id: curated-peng-dialogue-manager-fig2-c7a344e486fc
+    asset: 00 Учебник/Assets/Figures/curated/dialogue-policy-2026-11-30/peng-dialogue-manager-fig2.png
+    title: "Dialogue state tracker, policy, and environment model, Figure 2"
+    author: "Baolin Peng, Xiujun Li, Jianfeng Gao, Jingjing Liu, and Kam-Fai Wong"
+    source_url: https://aclanthology.org/P18-1203/
+    source_image_url: https://aclanthology.org/P18-1203.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: c7a344e486fc8c54b4db34da1509d04db4f486365a33e8db430c12b859c37cec
+    source_pdf_sha256: 14913928945ce469f6f2217cec9895234fb4f4a556c4e32fd78b05dc34c56b76
+    source_page: 3
+    dimensions_px: [1173, 1005]
+    crop_px: [345, 294, 1173, 1005]
+    bytes: 201419
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Full labeled diagram cropped from page 3 of the official PDF at -scale-to 4350; surrounding text and original caption excluded."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/17 Tools и Agents/00a Структура диалога.md
+      - en/00 Textbook/17 Tools and Agents/00a Conversation structure.md
+
   - id: curated-cao-schema-dst-fig1-9de23c513cad
     asset: 00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/cao-schema-dst-fig1.png
     title: "Schema, conversation and state across three user turns, Figure 1"
@@ -516,6 +561,130 @@ assets:
     used_in:
       - 00 Учебник/16 Multimodal Models/64ea Распознавание речи.md
       - en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition.md
+
+
+
+  - id: curated-drozdov-chart-passes-fig2-5cc86a6db1c0
+    asset: 00 Учебник/Assets/Figures/curated/pcfg-training-2026-11-30/drozdov-chart-passes-fig2.png
+    title: "Inside and outside chart composition, Figure 2"
+    author: "Andrew Drozdov, Subendhu Rongali, Yi-Pei Chen, Tim O’Gorman, Mohit Iyyer, and Andrew McCallum"
+    source_url: https://aclanthology.org/2020.emnlp-main.392/
+    source_image_url: https://aclanthology.org/2020.emnlp-main.392.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 5cc86a6db1c0865929a7f3abb5e8d843becb626d4faddd33d21ccd6841585d9b
+    source_pdf_sha256: 1bc4c1b066c6f6c65b33e2908fb167defaf273b3316c17a0dc408fe24acc9584
+    source_page: 3
+    dimensions_px: [1155, 411]
+    crop_px: [357, 303, 1155, 411]
+    bytes: 23504
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Full original diagram and labels cropped from the official PDF at -scale-to 4350; surrounding text and caption excluded."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md
+      - en/00 Textbook/02 Text representation and tokenization/04 Syntactic parsing.md
+  - id: curated-zhu-lexicalized-tree-fig1-79ca078b79b0
+    asset: 00 Учебник/Assets/Figures/curated/pcfg-training-2026-11-30/zhu-lexicalized-tree-fig1.png
+    title: "Lexicalized phrase structure for The dog is chasing the cat, Figure 1"
+    author: "Hao Zhu, Yonatan Bisk, and Graham Neubig"
+    source_url: https://aclanthology.org/2020.tacl-1.42/
+    source_image_url: https://aclanthology.org/2020.tacl-1.42.pdf#page=2
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 79ca078b79b010409e1b6027f5e90d466017447fa2e2bc123882c004d156ca2b
+    source_pdf_sha256: 2002d41da68a2d7114d7059bc02c69e8318c50d767e1ccf62cb051864dbd0cb8
+    source_page: 2
+    dimensions_px: [1158, 507]
+    crop_px: [351, 276, 1158, 507]
+    bytes: 34791
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Full original diagram and labels cropped from the official PDF at -scale-to 4350; surrounding text and caption excluded."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md
+      - en/00 Textbook/02 Text representation and tokenization/04 Syntactic parsing.md
+
+  - id: curated-stanojevic-derivations-fig1-dbab14134019
+    asset: 00 Учебник/Assets/Figures/curated/ccg-2026-11-30/stanojevic-derivations-fig1.png
+    title: "Equivalent left- and right-branching CCG derivations, Figure 1"
+    author: "Miloš Stanojević, Shohini Bhattasali, Donald Dunagan, Luca Campanelli, Mark Steedman, Jonathan R. Brennan, and John Hale"
+    source_url: https://aclanthology.org/2021.cmcl-1.3/
+    source_image_url: https://aclanthology.org/2021.cmcl-1.3.pdf#page=2
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: dbab14134019a50d3c652ec6efd4660b152afdd2f423e26e7b1c94a65bc98574
+    source_pdf_sha256: 7df8663ebcab7528131dd7a6b3f4a196562f24180d31e5d94c48541c9f080846
+    source_page: 2
+    dimensions_px: [1920, 660]
+    crop_px: [570, 390, 1920, 660]
+    bytes: 128032
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Complete diagram cropped from page 2 of the official PDF at -scale-to 4350; labels retained, original caption and adjacent text excluded."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md
+      - en/00 Textbook/02 Text representation and tokenization/04 Syntactic parsing.md
+  - id: curated-stanojevic-relative-fig2-3e60103d0bed
+    asset: 00 Учебник/Assets/Figures/curated/ccg-2026-11-30/stanojevic-relative-fig2.png
+    title: "Object relative clause and filler-gap dependency, Figure 2"
+    author: "Miloš Stanojević, Shohini Bhattasali, Donald Dunagan, Luca Campanelli, Mark Steedman, Jonathan R. Brennan, and John Hale"
+    source_url: https://aclanthology.org/2021.cmcl-1.3/
+    source_image_url: https://aclanthology.org/2021.cmcl-1.3.pdf#page=2
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 3e60103d0bed10177c0fa40de2e7b1ebd1985dccd7072a8af8decc396be11cdb
+    source_pdf_sha256: 7df8663ebcab7528131dd7a6b3f4a196562f24180d31e5d94c48541c9f080846
+    source_page: 2
+    dimensions_px: [1086, 645]
+    crop_px: [414, 1263, 1086, 645]
+    bytes: 44410
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Complete diagram cropped from page 2 of the official PDF at -scale-to 4350; labels retained, original caption and adjacent text excluded."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md
+      - en/00 Textbook/02 Text representation and tokenization/04 Syntactic parsing.md
+  - id: curated-lewis-supertags-fig1-8b2d80ba7c77
+    asset: 00 Учебник/Assets/Figures/curated/ccg-2026-11-30/lewis-supertags-fig1.png
+    title: "Four prepositional attachment derivations, Figure 1"
+    author: "Mike Lewis, Kenton Lee, and Luke Zettlemoyer"
+    source_url: https://aclanthology.org/N16-1026/
+    source_image_url: https://aclanthology.org/N16-1026.pdf#page=2
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 8b2d80ba7c7725a647328d7968e1ee193fe556f3adc37ee4ab08eb8d7a3e530c
+    source_pdf_sha256: 3f93a8c30e30dc02de22563564cd7243a9f24a993e8cd59dd7695791d9a71517
+    source_page: 2
+    dimensions_px: [2520, 921]
+    crop_px: [420, 303, 2520, 921]
+    bytes: 96205
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Complete diagram cropped from page 2 of the official PDF at -scale-to 4350; labels retained, original caption and adjacent text excluded."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md
+      - en/00 Textbook/02 Text representation and tokenization/04 Syntactic parsing.md
 
   - id: curated-zmigrod-root-fig2-a640aca73928
     asset: 00 Учебник/Assets/Figures/curated/graph-parsing-2026-11-30/zmigrod-root-fig2.png
@@ -1159,6 +1328,56 @@ assets:
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03c Information extraction from documents.md
+
+  - id: curated-maven-ere-timeline-fig1-bc-b606eb0cc120
+    asset: 00 Учебник/Assets/Figures/curated/temporal-relations-2026-11-30/maven-ere-timeline-fig1-bc.png
+    title: "Event relations and timeline, Figure 1 panels (b)–(c)"
+    author: "Xiaozhi Wang, Yulin Chen, Ning Ding, Hao Peng, Zimu Wang, Yankai Lin, Xu Han, Lei Hou, Juanzi Li, Zhiyuan Liu, Peng Li, and Jie Zhou"
+    source_url: https://aclanthology.org/2022.emnlp-main.60/
+    source_image_url: https://aclanthology.org/2022.emnlp-main.60.pdf#page=2
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: b606eb0cc120740617797576555e57bc3b9ff9219c6f5356fffa8d480b13052f
+    source_pdf_sha256: f3b4379bfde7e9f7267a07403e6101e31ff43076f639e5e426aa2a414ccd7eca
+    source_page: 2
+    dimensions_px: [1680, 606]
+    crop_px: [1050, 360, 1680, 606]
+    bytes: 110031
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Panels (b) and (c) cropped from the official PDF at -scale-to 4350 with all original labels. Panel (a), surrounding prose, and original caption omitted."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03c Information extraction from documents.md
+  - id: curated-ning-temporal-axes-fig1-e40c9746b392
+    asset: 00 Учебник/Assets/Figures/curated/temporal-relations-2026-11-30/ning-temporal-axes-fig1.png
+    title: "Intention, opinion, and hypothetical temporal axes, Figure 1"
+    author: "Qiang Ning, Hao Wu, and Dan Roth"
+    source_url: https://aclanthology.org/P18-1122/
+    source_image_url: https://aclanthology.org/P18-1122.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: e40c9746b392879bc8e9558cbcb3ce7f2d0b8cb6007685be6393b17ab7f8273c
+    source_pdf_sha256: fa56ed09681290c322c8c79104fe6cadb8715e949f72118fcbadb47be1c104dd
+    source_page: 3
+    dimensions_px: [1317, 822]
+    crop_px: [1566, 1851, 1317, 822]
+    bytes: 87820
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Full diagram cropped from the official PDF at -scale-to 4350; original labels retained and adjacent text and caption omitted."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03c Information extraction from documents.md
+
   - id: curated-wadden-dygie-fig1-b52b7a3944f8
     asset: 00 Учебник/Assets/Figures/curated/information-extraction-2026-11-22/wadden-dygie-fig1.png
     title: "Shared span representations for information extraction, Figure 1"
@@ -1309,6 +1528,31 @@ assets:
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03a Named entity recognition.md
+  - id: curated-eisner-hmm-trellis-fig1-67b50e202187
+    asset: 00 Учебник/Assets/Figures/curated/hmm-training-2026-11-30/eisner-hmm-trellis-fig1.png
+    title: "Trellis of taggings for a three-word sentence, Figure 1"
+    author: Jason Eisner
+    source_url: https://aclanthology.org/W16-5901/
+    source_image_url: https://aclanthology.org/W16-5901.pdf#page=14
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 67b50e202187894fa795fbc221c3ee3924a9c9040cc9c9ef4ce89c31455c46eb
+    source_pdf_sha256: 55beea5e66fd3617caa24cad80efa94a6e5d23b7cdf0a79c7de6c3427975ba1e
+    source_page: 14
+    dimensions_px: [1245, 432]
+    crop_px: [402, 1635, 1245, 432]
+    bytes: 44203
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Full labeled trellis cropped from page 14 of the official PDF at -scale-to 4350; surrounding text and caption excluded."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей.md
+      - en/00 Textbook/02 Text representation and tokenization/03 Morphology and sequence labeling.md
+
   - id: curated-kamper-hmm-transitions-99eacc3f9d67
     asset: 00 Учебник/Assets/Figures/curated/pos-tagging-2026-11-22/kamper-hmm-transitions.png
     title: State diagram for part-of-speech tagging

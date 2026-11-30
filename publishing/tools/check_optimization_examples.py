@@ -51,6 +51,44 @@ np.testing.assert_allclose(optim['paths']['Momentum'],[1,.9,.72,.486],atol=1e-14
 np.testing.assert_allclose(optim['paths']['Adam'],[1,.9,.8004122277,.7015862723],atol=1e-8)
 np.testing.assert_allclose([optim['regularized']['Adam+L2'],optim['regularized']['AdamW']],[1.9,1.88],atol=1e-8)
 
+# Test the displayed increments with an identical supplied gradient history,
+# separately from trajectories that recompute the gradient at different weights.
+fixed_section = text.split('### Одинаковые входные градиенты', 1)[1].split(
+    '### Три шага на одной функции', 1)[0]
+fixed_rows = [line.split('|')[1:5] for line in fixed_section.splitlines()
+              if re.match(r'^\| \$-?\d+\$', line)]
+fixed_gradient = [float(row[0].strip().strip('$')) for row in fixed_rows]
+assert fixed_gradient == [4., 1., -1.]
+published_deltas = np.array([
+    [float(value.strip().replace('−', '-').replace(',', '.')) for value in row[1:]]
+    for row in fixed_rows
+])
+def frozen_gradient_deltas(final_lr):
+    columns = []
+    for cls, options in (
+        (torch.optim.SGD, {}),
+        (torch.optim.SGD, {'momentum': .5}),
+        (torch.optim.Adam, {'betas': (.9, .999), 'eps': 1e-8}),
+    ):
+        weight = torch.nn.Parameter(torch.zeros((), dtype=torch.float64))
+        optimizer = cls([weight], lr=.1, **options)
+        updates = []
+        for step, gradient in enumerate(fixed_gradient, 1):
+            weight.grad = weight.new_tensor(gradient)
+            if step == len(fixed_gradient):
+                optimizer.param_groups[0]['lr'] = final_lr
+            previous = weight.item()
+            optimizer.step()
+            updates.append(weight.item() - previous)
+        columns.append(updates)
+    return np.array(columns).T
+fixed_deltas = frozen_gradient_deltas(.1)
+np.testing.assert_array_equal(np.round(fixed_deltas, 5), published_deltas)
+assert fixed_deltas[2, 0] > 0 and (fixed_deltas[2, 1:] < 0).all()
+halved = frozen_gradient_deltas(.05)
+np.testing.assert_allclose(halved[:2], fixed_deltas[:2])
+np.testing.assert_allclose(halved[2], fixed_deltas[2] / 2)
+
 # Reconstruct the two-example MLP and apply each optimizer to the same gradient.
 x_mlp = torch.tensor([[1., 2.], [2., -1.]], dtype=torch.float64)
 w1_initial = x_mlp.new_tensor([[1., -1., 2.], [2., 1., -1.]])
@@ -210,6 +248,13 @@ assert old.item()==10
 np.testing.assert_allclose([p.grad.item(),q.grad.item()],[3,4],atol=5e-7)
 adam=torch.optim.Adam([p,q],lr=.1);adam.step()
 np.testing.assert_allclose([p.item(),q.item()],[-.1,-.1],atol=1e-9)
+for cls, max_update in ((torch.optim.SGD, .005), (torch.optim.Adam, .14)):
+    clipped_parameter = torch.nn.Parameter(torch.zeros(2, dtype=torch.float64))
+    clipped_parameter.grad = clipped_parameter.new_tensor([6., 8.])
+    torch.nn.utils.clip_grad_norm_([clipped_parameter], .05)
+    cls([clipped_parameter], lr=.1).step()
+    norm = clipped_parameter.norm().item()
+    assert norm <= max_update if cls is torch.optim.SGD else norm > max_update
 np.testing.assert_allclose(precision['restored'].item(),1.0011717677116394e-8,atol=1e-15)
 assert torch.finfo(torch.float8_e4m3fn).max==448
 assert torch.finfo(torch.float8_e5m2).max==57344

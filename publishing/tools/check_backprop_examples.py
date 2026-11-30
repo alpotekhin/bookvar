@@ -136,6 +136,10 @@ for actual, expected in (
     torch.testing.assert_close(actual, expected, atol=1e-14, rtol=0)
 assert round(mw1.grad[0, 0].item(), 6) == -.023841
 assert round(mw2.grad[0, 0].item(), 6) == -.298007
+# The third neuron of the first object receives a positive contribution,
+# which vanishes only after the local ReLU backward rule.
+torch.testing.assert_close(mh.grad[0, 2], mh.new_tensor(q / 4))
+assert z1[0, 2].item() == -1. and z1.grad[0, 2].item() == 0.
 
 # Unequal microbatches: weighted means match a five-example mean at fixed weights.
 q = torch.tensor(2., dtype=torch.float64, requires_grad=True)

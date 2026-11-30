@@ -125,6 +125,28 @@ assert not np.array_equal(pairs[0],pairs[1])
 counterexample=vectorizer(ngram_range=(1,2)).fit_transform(["a b a c a","a c a b a"]).toarray()
 np.testing.assert_array_equal(counterexample[0],counterexample[1])
 
+# The same document counts can give different probabilities for the next token.
+Counter = vocabulary["Counter"]
+def next_after_cat(documents):
+    continuations = Counter(
+        following
+        for doc in documents
+        for previous, following in zip(doc.split(), doc.split()[1:])
+        if previous == "кот"
+    )
+    total = sum(continuations.values())
+    return {token: count / total for token, count in continuations.items()}
+
+ordered = vocabulary["corpus"]
+shuffled = ["спит кот кот", *ordered[1:]]
+np.testing.assert_array_equal(
+    tfidf["vectorizer"].transform(ordered).toarray(),
+    tfidf["vectorizer"].transform(shuffled).toarray(),
+)
+assert next_after_cat(ordered) == {"кот": 1/3, "спит": 2/3}
+assert next_after_cat(shuffled) == {"кот": 1/2, "спит": 1/2}
+print("PASS next-token counts before and after a permutation with identical BoW")
+
 C=tfidf["counts"];dense=C.toarray()
 np.testing.assert_array_equal((dense>0).sum(0),[2,3,1,1])
 assert C.nnz==7 and (C.data.nbytes+C.indices.nbytes+C.indptr.nbytes)>dense.nbytes

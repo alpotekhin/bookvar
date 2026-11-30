@@ -39,7 +39,7 @@ describe.each(cases)('$route', ({route, output}) => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
-    expect(a).toHaveLength(2);
+    expect(a).toHaveLength(route.endsWith('/conversation-structure') ? 3 : 2);
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, ruAlt]] of a.entries()) {
       expect(b[i][1]).not.toBe(ruAlt);
@@ -49,6 +49,46 @@ describe.each(cases)('$route', ({route, output}) => {
       for (const chapter of [ru, en]) {
         expect(chapter).toContain(row.source_url);
         expect(chapter).toContain(row.source_image_url);
+      }
+    }
+  });
+});
+
+describe('Dialogue policy confirmation', () => {
+  it('chooses actions from the printed costs and a noisy confirmation channel', () => {
+    const route = 'textbook/agents/conversation-structure';
+    const edition = audit.added_sources.find((row: { route: string }) => row.route === route);
+    const bodies = [edition.canonical, edition.source].map(path => read(path).toString()
+      .split('id="dialogue-policy"')[1].split('id="dialogue-evaluation"')[0]);
+    const equations = (s: string) => [...s.matchAll(/^\$\$\n([\s\S]*?)^\$\$$/gm)].map(m => m[1]);
+    expect(equations(bodies[0])).toHaveLength(2);
+    expect(equations(bodies[0])).toEqual(equations(bodies[1]));
+    for (const text of bodies) {
+      const normalized = text.replace(/(\d)\{,\}(?=\d)/g, '$1.');
+      const m = normalized.match(/P\(\+\\mid\\mathrm\{Fri\}\)=(0\.\d+)[\s\S]*?P\(\+\\mid\\mathrm\{Thu\}\)=(0\.\d+)/)!;
+      const prior = Number(normalized.match(/\$p=(0\.\d+)\$/)![1]);
+      const [agreeIfFri, agreeIfThu] = m.slice(1).map(Number);
+      const cost = 6, ask = 1;
+      const search = (p: number) => cost * (1 - p);
+      const threshold = 1 - ask / cost;
+      expect(threshold).toBeCloseTo(5 / 6, 12);
+      expect(search(threshold)).toBeCloseTo(ask, 12);
+      expect(search(prior)).toBeCloseTo(1.8, 12);
+      expect(search(prior)).toBeGreaterThan(ask);
+      expect(search(0.95)).toBeLessThan(ask);
+      const yes = prior * agreeIfFri + (1 - prior) * agreeIfThu;
+      const friGivenYes = prior * agreeIfFri / yes;
+      const friGivenNo = prior * (1 - agreeIfFri) / (1 - yes);
+      expect(friGivenYes.toFixed(3)).toBe('0.957');
+      expect(friGivenNo.toFixed(3)).toBe('0.115');
+      const mistakes = (1 - prior) * agreeIfThu + prior * (1 - agreeIfFri);
+      expect(mistakes).toBeCloseTo(0.065, 12);
+      expect(ask + mistakes * cost).toBeCloseTo(1.39, 12);
+      expect(ask + mistakes * cost).toBeLessThan(search(prior));
+      expect(normalized).toContain('p\\ge 5/6');
+      expect(normalized).toContain('$1+6\\cdot0.065=1.39$');
+      for (const act of ['request(day)', 'confirm(day=Fri)', 'search(Perm, Kazan, Fri)', 'inform(station)']) {
+        expect(text).toContain('`' + act + '`');
       }
     }
   });

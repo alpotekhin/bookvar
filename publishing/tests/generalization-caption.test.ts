@@ -34,8 +34,8 @@ describe('generalization source-figure caption', () => {
     expect(programs[1]).toContain('np.linalg.lstsq');
     expect(images(captionRevision)).toEqual(images(prior));
     expect(images(current)).toHaveLength(10);
-    expect(images(current).filter(image => !image.includes('sklearn-tree-bagging-bias-variance.png')))
-      .toEqual(images(captionRevision).filter(image => !image.includes('cs229-bias-variance-decomposition.png')));
+    expect(images(current).filter(image => !image.includes('sklearn-tree-bagging-bias-variance.png')).sort())
+      .toEqual(images(captionRevision).filter(image => !image.includes('cs229-bias-variance-decomposition.png')).sort());
     expect(images(current).some(image => image.includes('cs229-bias-variance-decomposition.png'))).toBe(false);
     expect(current).toContain('https://cs229.stanford.edu/summer2023/BiasVarianceAnalysis.pdf#page=7');
     expect(current).toContain('В этой иллюстрации простая граница допускает меньше ошибок');

@@ -49,6 +49,11 @@ np.testing.assert_allclose(np.round(scope["ridge_errors"], 6), [
     [.086998, .050957, .050435],
 ])
 assert scope["best_index"] == 2
+ridge = np.asarray(scope["ridge_errors"])
+# The actual criterion changes the winner even with degree and data fixed.
+assert np.argmin(ridge[:, 0]) == 0
+assert np.argmin(ridge[:, 1]) == 2
+assert ridge[0, 0] < ridge[2, 0] and ridge[0, 1] > ridge[2, 1]
 
 # Six pairs of fitted models and independent future answers.
 answers = np.array([1., 3.])

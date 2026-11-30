@@ -1,16 +1,16 @@
 ---
 title: Information extraction from documents
-description: "Follow mentions through coreference, entity linking, relation extraction, event arguments, and time normalization."
+description: "Coreference, entity linking, event arguments, time normalization, and temporal ordering in one document."
 type: textbook-chapter
 status: canonical
 locale: en
 source_language: en
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md"
 translation_status: current
-canonical_revision: "1d71c10d4d96ceb4ba1365523749123d8ceec31cd5c73567964641cf5feecdc3"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "0abf5afc84d64dec37b90ebdb1dea9a1497754063f95fc551b3f4536ccb12c0a"
+translation_reviewed: "2026-11-30"
+last_updated: 2026-11-30
+last_verified: 2026-11-30
 reference_terms:
   - label: "Mention boundaries and entity IDs"
     anchor: ie-mentions
@@ -22,6 +22,10 @@ reference_terms:
     anchor: ie-relations
   - label: "Events and time normalization"
     anchor: ie-events
+  - label: "Temporal relations between events"
+    anchor: ie-temporal-relations
+  - label: "Consistent temporal relation decoding"
+    anchor: ie-temporal-consistency
   - label: "Evaluating information extraction"
     anchor: ie-evaluation
 primary_sources:
@@ -32,6 +36,10 @@ primary_sources:
   - https://aclanthology.org/P19-1074/
   - https://aclanthology.org/D19-1585/
   - https://aclanthology.org/L12-1122/
+  - https://aclanthology.org/P18-1122/
+  - https://aclanthology.org/2022.emnlp-main.60/
+  - https://aclanthology.org/D19-1642/
+  - https://aclanthology.org/S13-2001/
   - https://aclanthology.org/P14-2006/
 ---
 
@@ -251,6 +259,124 @@ within a sentence. Context from nearby sentences does not remove
 that output constraint. Catalog linking and calendar normalization
 are also outside the architecture shown.
 
+<a id="ie-temporal-relations"></a>
+
+## Putting events in time order
+
+Continue Levina's document:
+
+> (3) That same year, after her appointment, Levina opened a new lab.
+>
+> (4) Preparation for the lab began before her appointment and ended a week after it.
+>
+> (5) After the opening, Levina spoke at a seminar. The report also says that she gave an interview.
+>
+> (6) The institute plans to open a branch.
+
+In sentence 3, *her appointment* refers to the event in sentence 2,
+much as *she* referred to Levina. *That same year* inherits 2023
+as a calendar anchor. *After her appointment* gives a different
+constraint: the opening follows the appointment, even though
+both took place in 2023. Here the year is the interval from January
+1, 2023, up to January 1, 2024. It does not specify a day or make
+the two events simultaneous.
+
+Call the appointment `A`, the lab opening `L`, and the seminar
+talk `S`. *After the opening* connects `L` to `S`. If we mark the
+start of each event, the document gives `A BEFORE L` and
+`L BEFORE S`. That implies `A BEFORE S`, even though the text
+never mentions the appointment and the talk together. The
+reverse direction is `S AFTER A`.
+
+For the lab preparation, we need both a start and an end.
+Let `P` be the preparation interval and treat the appointment
+as a point. Sentence 4 gives
+$\operatorname{start}(P)<A<\operatorname{end}(P)$.
+Preparation started before the appointment and was still
+under way when the appointment happened. `P BEFORE A` is
+true if we compare starts. It is false if `BEFORE` means that
+the first interval must end before the second begins. The
+same label can mean different things in different data sets. We
+know when preparation ended relative to the appointment, but
+not on a calendar.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/temporal-relations-2026-11-30/maven-ere-timeline-fig1-bc.png|Left: the date contains the battle, and moving precedes attacking, which precedes lost. Right: the date and battle are intervals on the main timeline; maneuvering is on a separate one.]]
+
+*Xiaozhi Wang et al., [MAVEN-ERE, Figure 1, panels (b) and (c)](https://aclanthology.org/2022.emnlp-main.60.pdf#page=2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The graph is on the left and event boundaries on the right.
+The crop omits panel (a), which contains the source text.*
+
+In the MAVEN-ERE figure, *moving* and *attacking* fall within
+the battle. The battle itself falls within the calendar day
+February 13, 1812. The `BEFORE` arrow puts moving before
+attacking; `CONTAINS` places both inside the battle interval.
+TimeML annotates event mentions and time expressions separately
+(`EVENT` and `TIMEX3`). A `TLINK` can connect two events or an
+event and a time expression, or two time expressions.
+The document creation time (DCT)
+can serve as another anchor.
+
+The document gives no order for the interview and the seminar.
+They are comparable events, but we cannot tell which came first.
+The planned branch is different: the document reports an
+intention and does not establish that the branch opened. We
+cannot put its opening on the same timeline as the lab opening.
+In Ning et al., `VAGUE` marks a comparable pair whose start
+order cannot be determined. Noncomparable pairs are excluded
+before choosing a label. `VAGUE` does not mean `EQUAL`.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/temporal-relations-2026-11-30/ning-temporal-axes-fig1.png|Three diagrams put restore order, hardest hit, and rebuilding on separate intention, opinion, and hypothetical axes. Crossed-out links indicate omitted comparisons.]]
+
+*Qiang Ning, Hao Wu, and Dan Roth,
+[A Multi-Axis Annotation Scheme for Event Temporal Relations, Figure 1](https://aclanthology.org/P18-1122.pdf#page=3),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+All three original diagrams and labels are preserved in the crop.*
+
+For example, *tried* and *killed* are on the main axis,
+while *restore order* is on the intention axis. Reporting
+the attempt does not establish that order was restored.
+Even when a passage contains a word like *before* or *after*,
+the extractor still has to identify which event it modifies
+and which part of the sentence it belongs to.
+
+<a id="ie-temporal-consistency"></a>
+
+### Choosing a consistent set of relations
+
+Once the events are identified, a pairwise classifier can
+use contextual vectors of the triggers, cue words like
+*before* and *after*, grammatical tense, and nearby sentences.
+If it chooses the label for each pair independently, none of
+the choices constrains the others. Consider the three event
+starts below and illustrative scores for the two orders:
+
+| Pair | First before second | Second before first |
+| --- | ---: | ---: |
+| `A`, `L` | 0.85 | 0.15 |
+| `L`, `S` | 0.80 | 0.20 |
+| `A`, `S` | 0.45 | 0.55 |
+
+The local winners give `A → L → S → A`, a cycle that a strict
+order cannot contain. For three events we can compare all six
+possible orders. `A → L → S` scores $0.85\cdot0.80\cdot0.45=0.306$.
+Keeping `S → A` forces a change to at least one other pair.
+`S → A → L` scores 0.0935, `L → S → A` scores 0.066, and
+`S → L → A` scores 0.0165. The other two orders that keep
+`A → S` also lose to 0.306: each reverses one of the stronger
+pairwise choices. The consistent decoder changes only the
+label for `A` and `S`.
+
+Enumerating permutations is expensive for a large graph.
+Ning et al. use integer linear programming to select a label
+for each pair, maximize the joint score, and constrain the
+combinations of labels for triples. The enumeration above
+illustrates this idea for the strict order of three start times,
+not the full set of constraints from their model. Interval
+labels need their own rules: overlap, for example, is not
+transitive. Putting the other events in order does not give
+the interview a date.
+
 <a id="ie-evaluation"></a>
 
 ## Measuring errors at each stage
@@ -283,6 +409,18 @@ entity ID can turn a correct predicate into both a false positive
 and a missed gold triple. To separate the errors, compare results
 with gold entities and with predicted ones. For events, score the
 trigger, argument roles, and normalized time separately.
+
+Temporal links can be evaluated with gold events and times or
+end to end from the text. The first isolates relation errors.
+In the second, missing the appointment also loses a correct
+link from the appointment to the opening. The evaluator must
+also decide what to do with inferred links. If the gold graph
+contains only `A BEFORE L` and `L BEFORE S`, adding `A BEFORE S`
+would lower literal edge precision to $2/3$. TempEval-3 removes
+redundant links from each graph and checks the remaining links
+against the other graph's closure, the set of all relations it
+implies. The two graphs give the same order here, so the
+additional transitive link is not an error.
 
 <details>
 <summary>Verify the scores, clusters, and triples in Python</summary>
@@ -349,8 +487,8 @@ assert 3 not in verified_ids(pred_clusters)
 
 A model that generates the whole record can be evaluated with the same
 metrics. Its output can be valid YAML and still name the wrong person or
-year. The next chapter treats different NLP tasks as instances of one
-format: text in, text out.
+year. The next chapter turns to event roles: who acted and who or
+what the action affected.
 
 ## Sources
 
@@ -359,6 +497,9 @@ format: text in, text out.
 - Ledell Wu et al., [Scalable Zero-shot Entity Linking with Dense Entity Retrieval](https://aclanthology.org/2020.emnlp-main.519/), Sections 3–4: given mention spans, retrieval, and reranking.
 - Yuan Yao et al., [DocRED](https://aclanthology.org/P19-1074/), Section 3: entity clusters, relations, and supporting sentences.
 - David Wadden et al., [DyGIE++](https://aclanthology.org/D19-1585/), Section 2: task outputs and contextual span representations.
+- Xiaozhi Wang et al., [MAVEN-ERE](https://aclanthology.org/2022.emnlp-main.60/), Section 2 and Figure 1: mentions, intervals, and temporal annotation.
+- Qiang Ning, Hao Wu, and Dan Roth, [A Multi-Axis Annotation Scheme for Event Temporal Relations](https://aclanthology.org/P18-1122/), Sections 2–4: comparable events, start points, and vague order; Ning et al., [An Improved Neural Baseline for Temporal Relation Extraction](https://aclanthology.org/D19-1642/), Section 3: pairwise scores and global constraints.
+- Naushad UzZaman et al., [TempEval-3](https://aclanthology.org/S13-2001/), Sections 3.3 and 4.2: temporal links with given mentions or from raw text, and evaluation with closure.
 - Angel X. Chang and Christopher Manning, [SUTime](https://aclanthology.org/L12-1122/), Sections 2–3: rules and normalization; Sameer Pradhan et al., [Scoring Coreference Partitions of Predicted Mentions](https://aclanthology.org/P14-2006/), Section 2: evaluating gold and predicted mentions.
 
 **Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов|Document classification]] ·

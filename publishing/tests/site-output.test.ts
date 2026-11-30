@@ -273,16 +273,23 @@ describe('static handbook output', () => {
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/models/document-classification/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/models/semantic-role-labeling/" rel="next"');
-      for (const id of ['ie-mentions', 'ie-coreference', 'ie-linking', 'ie-relations', 'ie-events', 'ie-evaluation']) {
+      for (const id of ['ie-mentions', 'ie-coreference', 'ie-linking', 'ie-relations', 'ie-events',
+        'ie-temporal-relations', 'ie-temporal-consistency', 'ie-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ['lee-antecedents-fig2.png', 'wu-blink-fig1.png', 'wadden-dygie-fig1.png']) {
+      for (const file of ['lee-antecedents-fig2.png', 'wu-blink-fig1.png', 'wadden-dygie-fig1.png',
+        'maven-ere-timeline-fig1-bc.png', 'ning-temporal-axes-fig1.png']) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
       }
       expect(html).toContain('creativecommons.org/licenses/by/4.0/');
       expect(html).toContain('assume_directorship');
       expect(html).toContain('evidence_sentences');
+      expect(html).toContain('https://aclanthology.org/2022.emnlp-main.60.pdf#page=2');
+      expect(html).toContain('https://aclanthology.org/P18-1122.pdf#page=3');
+      expect(html).toContain('TempEval-3');
+      expect(html).toContain(locale ? '0.0935' : '0,0935');
+      expect(html.indexOf('id="ie-temporal-relations"')).toBeLessThan(html.indexOf('id="ie-evaluation"'));
     }
   });
   it('renders discourse coherence and conversation structure at their intended points in both editions', async () => {
@@ -294,8 +301,9 @@ describe('static handbook output', () => {
       },
       {
         route: 'textbook/agents/conversation-structure', prev: 'textbook/multimodal/unified-sequence-chameleon', next: 'textbook/agents/module-map',
-        anchors: ['dialogue-turns', 'dialogue-grounding', 'dialogue-state', 'dialogue-trippy', 'dialogue-evaluation'],
-        figures: ['cao-schema-dst-fig1.png', 'heck-trippy-fig2.png'],
+        anchors: ['dialogue-turns', 'dialogue-grounding', 'dialogue-state', 'dialogue-trippy',
+          'dialogue-policy', 'dialogue-confirmation', 'dialogue-evaluation'],
+        figures: ['cao-schema-dst-fig1.png', 'heck-trippy-fig2.png', 'peng-dialogue-manager-fig2.png'],
       },
     ];
     for (const locale of ['', 'en/']) {
@@ -315,6 +323,11 @@ describe('static handbook output', () => {
         }
         for (const file of chapter.figures) {
           expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
+        }
+        if (chapter.route.endsWith('/conversation-structure')) {
+          expect(html).toContain('https://aclanthology.org/P18-1203.pdf#page=3');
+          expect(html).toContain('class="katex-display"');
+          expect(html.indexOf('id="dialogue-policy"')).toBeLessThan(html.indexOf('id="dialogue-evaluation"'));
         }
       }
     }
@@ -455,12 +468,16 @@ describe('static handbook output', () => {
       const contents = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
       expect(contents).toContain('href="/' + locale + route + '/"');
       const subjectIndex = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
-      for (const id of ['morphology-tags', 'hmm-viterbi', 'linear-chain-crf', 'pos-evaluation']) {
+      for (const id of ['morphology-tags', 'hmm-viterbi', 'hmm-baum-welch', 'linear-chain-crf', 'pos-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(subjectIndex).toContain('href="/' + locale + route + '/#' + id + '"');
       }
       expect(html).toMatch(/<img[^>]*kamper-hmm-transitions\.png"[^>]*alt="[^"]+"/);
       expect(html).toMatch(/<img[^>]*kamper-viterbi-trellis\.png"[^>]*alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]*eisner-hmm-trellis-fig1\.png"[^>]*alt="[^"]+"/);
+      expect(html).toContain('https://aclanthology.org/W16-5901.pdf#page=14');
+      expect(html).toContain('href="/' + locale + 'textbook/text-representation/syntactic-parsing/#syntax-inside-outside"');
+      expect(html).toContain('875/20736');
       expect(html).toContain('creativecommons.org/licenses/by-sa/4.0/');
       expect(html).toContain(locale ? 'Evaluating morphological annotation' : 'Как измеряют ошибки разметки');
     }
@@ -475,7 +492,9 @@ describe('static handbook output', () => {
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/text-representation/morphology-pos/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/recurrent-networks/rnn-bptt/" rel="next"');
-      for (const id of ['syntax-two-trees', 'syntax-cky', 'syntax-pcfg', 'syntax-ud', 'syntax-arc-standard', 'syntax-graph', 'syntax-biaffine', 'syntax-evaluation']) {
+      for (const id of ['syntax-two-trees', 'syntax-cky', 'syntax-cnf', 'syntax-pcfg',
+        'syntax-inside-outside', 'syntax-lexicalized', 'syntax-ccg', 'syntax-ccg-composition',
+        'syntax-supertags', 'syntax-ud', 'syntax-arc-standard', 'syntax-graph', 'syntax-biaffine', 'syntax-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
@@ -488,6 +507,21 @@ describe('static handbook output', () => {
       expect(html).toContain(locale ? '0.0050625' : '0,0050625');
       expect(html).toContain(locale ? '0.0070875' : '0{,}0070875');
       expect(html).toContain('logsumexp');
+      expect(html).toMatch(/<img[^>]*drozdov-chart-passes-fig2\.png"[^>]*alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]*zhu-lexicalized-tree-fig1\.png"[^>]*alt="[^"]+"/);
+      expect(html).toContain('https://aclanthology.org/2020.emnlp-main.392.pdf#page=3');
+      expect(html).toContain('https://aclanthology.org/2020.tacl-1.42.pdf#page=2');
+      expect(html).toContain(locale ? '0.023625' : '0,023625');
+      expect(html).toContain('7/12');
+      expect(html.indexOf('id="syntax-cnf"')).toBeLessThan(html.indexOf('id="syntax-pcfg"'));
+      expect(html.indexOf('id="syntax-lexicalized"')).toBeLessThan(html.indexOf('id="syntax-ccg"'));
+      expect(html).toMatch(/<img[^>]*stanojevic-derivations-fig1\.png"[^>]*alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]*stanojevic-relative-fig2\.png"[^>]*alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]*lewis-supertags-fig1\.png"[^>]*alt="[^"]+"/);
+      expect(html).toContain('https://aclanthology.org/2021.cmcl-1.3.pdf#page=2');
+      expect(html).toContain('https://aclanthology.org/N16-1026.pdf#page=2');
+      expect(html).toContain('href="/' + locale + 'textbook/models/semantic-parsing-amr/#amr-composition"');
+      expect(html.indexOf('id="syntax-ccg"')).toBeLessThan(html.indexOf('id="syntax-ud"'));
       expect(html).toContain('7+17-9=15');
       expect(html).toContain('5+17-8=14');
       expect(html).toContain('90+120=210');
@@ -1929,6 +1963,13 @@ describe('static handbook output', () => {
       const core=html.indexOf('id="optimizer-checkpoint"');
       expect(core).toBeLessThan(html.indexOf('id="agc-unitwise"'));
       expect(core).toBeLessThan(html.indexOf('id="matrix-optimizers"'));
+      const fixed=html.slice(html.indexOf('id="одинаковые-входные-градиенты"'),
+        html.indexOf('id="три-шага-на-одной-функции"'));
+      for(const delta of ['+0,1','−0,05','−0,04732']) expect(fixed).toContain(delta);
+      const next=html.slice(html.indexOf('id="gradient-norm-clipping"'),
+        html.indexOf('<summary>Размер батча и масштаб активаций</summary>'));
+      expect(next).toContain('href="/'+locale+'textbook/neural-networks/initialization-normalization-residuals/"');
+      expect(html).toMatch(/<details>\s*<summary>Смешанная точность, контрольные точки и проверка запуска<\/summary>[\s\S]*?id="optimizer-checkpoint"[\s\S]*?<\/details>/);
       for (const anchor of ['agc-unitwise','autoclip'])
         expect(html).toContain('id="'+anchor+'"');
       for (const name of ['nfnet-agc-ablation.png','autoclip-mi.gif'])
@@ -2007,6 +2048,14 @@ describe('static handbook output', () => {
         'xiong-pre-post-norm.png','karpathy-activation-distribution.png','karpathy-gradient-distribution.png'])
         expect(html).toContain(figure);
       expect(html).toContain('/licenses/karpathy-nn-zero-to-hero-73c3fcc7-MIT.txt');
+      const temporal=html.slice(html.indexOf('id="normalization-causal-leakage"'),
+        html.indexOf('id="token-layernorm"'));
+      expect(temporal).toContain('по-прежнему берёт для первого токена');
+      expect(temporal).toContain('0{,}9806');
+      const mainSequence=html.slice(html.indexOf('id="pre-post-normalization"'),
+        html.indexOf('<summary>Производные нормализаций и масштаб остаточной суммы</summary>'));
+      expect(mainSequence).toContain('href="/'+locale+'textbook/neural-networks/dropout-regularization/"');
+      expect(html).toMatch(/<details>\s*<summary>Производные нормализаций и масштаб остаточной суммы<\/summary>[\s\S]*?id="normalization-backward"[\s\S]*?<\/details>/);
       expect(html).not.toContain('katex-error');
       if(locale)expectCanonicalEditionNotice(html);
     }
@@ -2522,9 +2571,19 @@ describe('static handbook output', () => {
       const limitsStart = html.indexOf('id="nlm-objective-limits"');
       expect(shiftStart).toBeLessThan(batchStart);
       expect(batchStart).toBeLessThan(limitsStart);
-      expect(html.slice(shiftStart, html.indexOf('id="nlm-causality"'))).toContain('<th>Цель</th>');
+      const shift = html.slice(shiftStart, html.indexOf('id="nlm-causality"'));
+      expect(shift).toContain('<th>Цель</th>');
+      expect(shift).toContain('<th>Окно</th>');
+      expect(shift).toContain('>BOS BOS</td>');
       expect(html.slice(batchStart, limitsStart)).toContain('11 строк по 8 логитов');
+      const mask = html.slice(html.indexOf('id="nlm-eos-pad-mask"'), batchStart);
+      expect(mask).toContain('7/(7+7)=1/2');
+      expect(mask).toContain('division-by-zero-in-autograd');
       const bengio = html.indexOf('id="nlm-bengio-architecture"');
+      expect(bengio).toBeGreaterThan(limitsStart);
+      const handoff = html.slice(limitsStart, bengio);
+      expect(handoff).toContain(`href="/${prefix}textbook/language-modeling/spelling-correction/"`);
+      expect(handoff).not.toContain('Capstone 1');
       expect(html.lastIndexOf('<details', bengio)).toBeGreaterThan(html.lastIndexOf('</details>', bengio));
       expect(html).toContain('/licenses/bengio03a-figure1-jmlr-policy.txt');
       expect(html).not.toContain('katex-error');
@@ -2556,11 +2615,19 @@ describe('static handbook output', () => {
       ]) expect(html).toContain(url);
       for(const phrase of ['Reading makemore','Row normalization','row_denominators','33,885','32,033'])
         expect(html).toContain(phrase);
-      const corpusExample = html.slice(html.indexOf('id="ngram-sequence-probability"'), html.indexOf('id="ngram-makemore-matrix"'));
+      const corpusExample = html.slice(html.indexOf('id="ngram-sequence-probability"'), html.indexOf('id="ngram-zero-events"'));
       expect(corpusExample).toContain('<th>Контекст</th>');
       expect(corpusExample).toContain('<th>Ответ</th>');
       expect(corpusExample).toContain('спит кот кот');
       expect(corpusExample).toContain('8/81');
+      const addK = html.indexOf('id="ngram-add-k"');
+      const interpolation = html.indexOf('id="ngram-interpolation"');
+      expect(html.slice(addK, interpolation)).toContain('2/189');
+      expect(html.slice(interpolation, html.indexOf('id="ngram-backoff"'))).toContain('6/55');
+      expect(html.lastIndexOf('<details', interpolation)).toBeLessThan(html.lastIndexOf('</details>', interpolation));
+      const handoff = html.slice(html.indexOf('id="ngram-neural-bridge"'), html.indexOf('id="ngram-makemore-matrix"'));
+      expect(handoff).toContain(`href="/${prefix}textbook/language-modeling/next-token-probability/"`);
+      expect(handoff).toContain('предсказании следующего токена');
       for (const anchor of ['ngram-mle-derivation', 'ngram-makemore-matrix', 'ngram-makemore-normalization', 'ngram-backoff', 'ngram-kn-discount']) {
         const position = html.indexOf('id="' + anchor + '"');
         expect(html.lastIndexOf('<details', position)).toBeGreaterThan(html.lastIndexOf('</details>', position));
@@ -2580,7 +2647,7 @@ describe('static handbook output', () => {
       'escnn-feature-fields.png', 'escnn-vectorfield.gif', 'escnn-conventional-cnn.gif',
       'harvard-window-rows.svg', 'dolz-workflow.png']) expect(html).toContain(name);
     for (const phrase of ['4,9152', '61706', 'F.unfold', 'make_resnet18',
-      'zero_gradient', 'не означает ошибку', 'не гарантирует', 'Height и width',
+      'zero_gradient', 'не означает ошибку', 'якобиан суммы равен нулю', 'Height и width',
       'код AlexNet в D2L задаёт', 'реальных пикселей в ней меньше']) expect(text).toContain(phrase);
     for (const id of ['двумерная-cross-correlation', 'padding-stride-и-размер-выхода',
       'receptive-field', 'lenet-5', 'alexnet-vgg-и-переход-к-глубине', 'resnet',
@@ -2608,6 +2675,16 @@ describe('static handbook output', () => {
         'id="cnn-lenet"','id="cnn-resnet"','id="cnn-causal"','id="cnn-c4"','id="cnn-winograd"']
         .map(id=>content.indexOf(id));
       expect(sequence).toEqual([...sequence].sort((a,b)=>a-b));
+      const im2col = content.indexOf('id="cnn-im2col"');
+      expect(content.lastIndexOf('<details', im2col))
+        .toBeGreaterThan(content.indexOf('id="cnn-receptive-field"'));
+      expect(content.indexOf('</details>', im2col)).toBeLessThan(content.indexOf('id="cnn-lenet"'));
+      const residual = content.slice(content.indexOf('id="cnn-residual-shapes"'), content.indexOf('id="cnn-residual-gradient"'));
+      expect(residual.replace(/\s+/g,'')).toMatch(/<td[^>]*>1<\/td><td[^>]*>1<\/td><td[^>]*>2<\/td>/);
+      expect(residual.replace(/\s+/g,'')).toMatch(/<td[^>]*>4<\/td><td[^>]*>0<\/td><td[^>]*>4<\/td>/);
+      const next = content.indexOf('представлении текста числами</a>', content.indexOf('id="cnn-causal"'));
+      expect(next).toBeGreaterThan(content.indexOf('id="cnn-causal"'));
+      expect(next).toBeLessThan(content.indexOf('id="cnn-c4"'));
       expect(html.match(/<pre data-language="python"/g)).toHaveLength(22);
       expect(html).toContain('causal_conv1d');
       expect(html).not.toContain('katex-error');
@@ -2664,6 +2741,14 @@ describe('static handbook output', () => {
       const ids=['dropout-objective','weight-decay','early-stopping','regularization-control','dropconnect','stochastic-depth'];
       for(let i=1;i<ids.length;i++)
         expect(html.indexOf('id="'+ids[i-1]+'"')).toBeLessThan(html.indexOf('id="'+ids[i]+'"'));
+      const example=html.slice(html.indexOf('id="dropout-forward-backward"'),
+        html.indexOf('id="dropout-nonlinearity"'));
+      expect(example).toContain('средняя');
+      expect(example).toContain('по маскам равна');
+      const mainSequence=html.slice(html.indexOf('id="regularization-diagnostics"'),
+        html.indexOf('<summary>Штраф на веса, ранняя остановка и сравнение методов</summary>'));
+      expect(mainSequence).toContain('href="/'+locale+'textbook/neural-networks/data-augmentation/"');
+      expect(html).toMatch(/<details>\s*<summary>Штраф на веса, ранняя остановка и сравнение методов<\/summary>[\s\S]*?id="early-stopping"[\s\S]*?id="regularization-control"[\s\S]*?<\/details>/);
       expect(html).toContain('data_augmentation.png');
       expect(html).toContain('dropconnect-original.png');
       expect(html).not.toContain('katex-error');
@@ -2683,6 +2768,12 @@ describe('static handbook output', () => {
         expect(html).toContain(figure);
       expect(html.indexOf('id="augmentation-composition"')).toBeLessThan(html.indexOf('id="autoaugment-controller"'));
       expect(html.indexOf('id="autoaugment-controller"')).toBeLessThan(html.indexOf('id="randaugment-n-m"'));
+      const comparison=html.slice(html.indexOf('id="cutmix"'),html.indexOf('id="cutmix-full-step"'));
+      for(const value of ['CutMix, centre','CutMix, corner','+0.05','−0.1375']) expect(comparison).toContain(value);
+      const mainSequence=html.slice(html.indexOf('id="augmentation-evaluation"'),
+        html.indexOf('<summary>AutoAugment and RandAugment</summary>'));
+      expect(mainSequence).toContain('href="/'+locale+'textbook/neural-networks/cnn-lenet-resnet/"');
+      expect(html).toMatch(/<details>\s*<summary>Test-time augmentation and how to compare policies<\/summary>[\s\S]*?id="tta-averaging"[\s\S]*?<\/details>/);
       expect(html.replace(/<[^>]+>/g,'')).toContain('Complete original eight-panel PyTorch output');
       expect(html).not.toContain('Canonical-language chapter.');
       expect(html).not.toContain('katex-error');
@@ -6761,6 +6852,11 @@ describe('static handbook output', () => {
     expect(html).toContain('Maxout: максимум между обучаемыми ветвями');
     expect(html).toContain('goodfellow13.pdf#page=2');
     expect(html).toContain('кусочно-линейных');
+    expect(html.indexOf('id="relu-inactive-leaky"')).toBeLessThan(html.indexOf('id="sigmoid-saturation"'));
+    const sequence = html.slice(html.indexOf('id="замена-relu-в-одном-нейроне-mlp"'),
+      html.indexOf('<summary>SwiGLU и активация в Transformer</summary>'));
+    expect(sequence).toContain('href="/textbook/neural-networks/backpropagation/"');
+    expect(html).toMatch(/<details>\s*<summary>SwiGLU и активация в Transformer<\/summary>[\s\S]*?id="swiglu-branch-gradients"[\s\S]*?<\/details>/);
     const anchors=["activation-chain-rule","sigmoid-saturation","sigmoid-bce-logits","tanh-centering","relu-inactive-leaky","elu-slopes","gelu-exact-approximation","silu-swish","swiglu-branch-gradients","maxout-affine-branches","activation-moments","activation-output-logits"];
     for(const anchor of anchors){
       expect(html).toContain('id="'+anchor+'"');
@@ -6803,7 +6899,7 @@ describe('static handbook output', () => {
       'mlp-внутри-transformer', 'краткие-итоги', 'источники'])
       expect(html.includes('id="' + anchor + '"'), 'missing stable MLP anchor: ' + anchor).toBe(true);
     for (const fact of ['0{,}126928', '0{,}098018', '-0{,}298007', 'optimizer.step',
-      '-0{,}023841', '1{,}002384', 'weight.copy_', 'Глубина одинакова', 'Positionwise Feed-Forward Networks',
+      '-0{,}023841', '1{,}002384', 'weight.copy_', 'Глубина одинакова', 'https://d2l.ai/chapter_transformers/transformer-block.html',
       'grad', 'hinge loss', 'MIT License'])
       expect(html.includes(fact), 'missing worked MLP explanation: ' + fact).toBe(true);
     for (const mechanism of ['model-state-parameters-buffers-and-submodules',
@@ -6814,6 +6910,12 @@ describe('static handbook output', () => {
       '/licenses/pytorch-v2.14.1-LICENSE.txt'])
       expect(html.replace(/\s+/g, ' ').includes(mechanism), 'missing module-state explanation: ' + mechanism).toBe(true);
     expect(html.includes('Слева показан нейрон как вычислительный узел')).toBe(false);
+    expect(html.indexOf('id="mlp-xor"')).toBeLessThan(html.indexOf('/moon-mlp.png'));
+    expect(html.indexOf('/moon-mlp.png')).toBeLessThan(html.indexOf('id="mlp-training-step"'));
+    const mainSequence = html.slice(html.indexOf('id="mlp-width-depth-parameters"'),
+      html.indexOf('<summary>Дополнение: MLP внутри Transformer</summary>'));
+    expect(mainSequence).toContain('href="/textbook/neural-networks/activation-functions/"');
+    expect(html).toMatch(/<details>\s*<summary>Дополнение: MLP внутри Transformer<\/summary>[\s\S]*?id="mlp-positionwise-ffn"[\s\S]*?<\/details>/);
     expect(html.indexOf('id="mlp-width-depth-parameters"')).toBeLessThan(html.indexOf('id="mlp-positionwise-ffn"'));
     expect(html.indexOf('id="mlp-positionwise-ffn"')).toBeLessThan(html.indexOf('id="pytorch-module-state"'));
     expect(html.match(/<pre data-language="python"/g)).toHaveLength(11);
@@ -7465,6 +7567,10 @@ describe('static handbook output', () => {
         expect(html).toContain(fact);
       expect(html).toMatch(/<details>\s*<summary>Открыть примеры JVP,[^<]+<\/summary>[\s\S]*?id="forward-jvp-dual"[\s\S]*?id="custom-forward-transform-rules"[\s\S]*?<\/details>/);
       expect(html.match(/<pre data-language="python"/g)).toHaveLength(20);
+      const mainSequence = html.slice(html.indexOf('id="gradient-accumulation-weighted"'),
+        html.indexOf('<summary>Векторный выход и VJP</summary>'));
+      expect(mainSequence).toContain('href="/'+prefix+'textbook/neural-networks/optimizers-schedules/"');
+      expect(html).toMatch(/<details>\s*<summary>Отладка обратного прохода и проверка градиентов<\/summary>[\s\S]*?id="finite-difference-gradcheck"[\s\S]*?<\/details>/);
       expect(html.indexOf('id="reverse-vjp"')).toBeLessThan(html.indexOf('id="autograd-gradient-stability"'));
       expect(html.indexOf('id="autograd-gradient-stability"')).toBeLessThan(html.indexOf('id="finite-difference-gradcheck"'));
       expect(html.indexOf('id="finite-difference-gradcheck"')).toBeLessThan(html.indexOf('id="forward-jvp-dual"'));
@@ -8419,6 +8525,24 @@ describe('static handbook output', () => {
     expect(html).not.toContain('<p>![');
   });
 
+  it('continues from core tensor operations to derivatives before optional implementation details', async () => {
+    const route = 'textbook/ml-foundations/tensors/index.html';
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, route), 'utf8');
+      const content = html.split('<div class="sl-markdown-content">')[1]!;
+      const marker = 'id="дополнения"';
+      const [core, supplements] = content.split(marker, 2);
+      expect(core).toContain('np_reshape.png');
+      expect(core.split('np_reshape.png').at(-1)).toMatch(
+        new RegExp('href="[^"]*/' + locale + 'textbook/ml-foundations/derivatives-gradients/"[^>]*>Производная и градиент</a>'));
+      for (const subsection of ['norm-properties', 'one-dimensional-operands-in-numpy',
+        'shape-strides-and-shared-storage', 'примеры-операций-в-numpy']) {
+        expect(core).not.toContain('id="' + subsection + '"');
+        expect(supplements).toContain('id="' + subsection + '"');
+      }
+    }
+  });
+
   it('renders the complete tensor storage figure and address walkthrough in root and explicit EN fallback', async () => {
     for (const prefix of ['', 'en/']) {
       const html = await readFile(join(distDir, prefix + 'textbook/ml-foundations/tensors/index.html'), 'utf8');
@@ -8475,6 +8599,24 @@ describe('static handbook output', () => {
     expect(html).not.toContain('<p>![');
   });
 
+  it('completes a matrix weight update before the transition to probability', async () => {
+    const route = 'textbook/ml-foundations/derivatives-gradients/index.html';
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, route), 'utf8');
+      const content = html.split('<div class="sl-markdown-content">')[1]!;
+      const [core, supplement] = content.split('id="дополнения"', 2);
+      const update = core.split('id="шаг-градиентного-спуска-по-весам"')[1];
+      expect(update).toContain('с 36 до 9');
+      expect(update).toMatch(new RegExp(
+        'href="[^"]*/' + locale + 'textbook/ml-foundations/probability-likelihood-logarithms/"[^>]*>Вероятность, правдоподобие и логарифм</a>'));
+      for (const anchor of ['differentiation-rules', 'several-paths-through-a-graph',
+        'якобиан-матричного-выхода', 'численная-проверка-производной']) {
+        expect(core).not.toContain('id="' + anchor + '"');
+        expect(supplement).toContain('id="' + anchor + '"');
+      }
+    }
+  });
+
   it('renders probability examples, original figures and the NLL bridge', async () => {
     const html = await readFile(join(distDir, 'textbook/ml-foundations/probability-likelihood-logarithms/index.html'), 'utf8');
     for (const figure of ['d2l-density-interval.svg', 'd2l-marginal.svg', 'd2l-likelihood-coin.svg',
@@ -8504,6 +8646,44 @@ describe('static handbook output', () => {
     expect(html).toContain('/textbook/ml-foundations/loss-functions/');
     expect(html).not.toContain('class="katex-error');
     expect(html).not.toContain('<p>![');
+  });
+
+  it('shows the observed prefix at each token before the transition to losses', async () => {
+    const route = 'textbook/ml-foundations/probability-likelihood-logarithms/index.html';
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, route), 'utf8');
+      const [core, supplements] = html.split('<div class="sl-markdown-content">')[1]!
+        .split('id="дополнения"', 2);
+      const example = core.split('id="вероятность-последовательности"')[1]!
+        .split('id="независимость-нельзя-предполагать-по-привычке"')[0];
+      expect(example.match(/<tr>/g)).toHaveLength(4);
+      expect(example).toMatch(/(?:&lt;|&#x3c;|&#60;)bos(?:>|&gt;) кот спит/i);
+      for (const part of ['0,50', '0,60', '0,25', 'teacher forcing', '7.pdf#page=25']) {
+        expect(example).toContain(part);
+      }
+      expect(core).toMatch(new RegExp(
+        'href="[^"]*/' + locale + 'textbook/ml-foundations/loss-functions/"[^>]*>главе о функциях потерь</a>'));
+      expect(supplements).toContain('id="непрерывные-распределения-и-правдоподобие"');
+      expect(supplements).toContain('id="среднее-ожидание-и-дисперсия"');
+    }
+  });
+
+  it('shows the masked token gradients before the handoff to data splits', async () => {
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, 'textbook/ml-foundations/loss-functions/index.html'), 'utf8');
+      const [core, supplements] = html.split('<div class="sl-markdown-content">')[1]!
+        .split('id="дополнения"', 2);
+      const example = core.split('id="градиент-с-маской-ответа"')[1]!
+        .split('id="loss-objective-и-метрика"')[0];
+      expect(example).toContain('\\begin{bmatrix}');
+      for (const piece of ['0{,}075', '-0{,}20', '-0{,}375', '-1/6', '7.pdf#page=26']) {
+        expect(example).toContain(piece);
+      }
+      expect(core).toMatch(new RegExp(
+        'href="[^"]*/' + locale + 'textbook/ml-foundations/train-validation-test/"[^>]*>Train, validation и test</a>'));
+      expect(supplements).toContain('id="квадратичная-и-абсолютная-ошибки"');
+      expect(supplements).toContain('/textbook/ml-foundations/probability-likelihood-logarithms/#maximum-likelihood-for-continuous-variables');
+    }
   });
 
   it('renders the worked loss derivations, masks and source figures', async () => {
@@ -8566,6 +8746,29 @@ describe('static handbook output', () => {
     expect(createHash('sha256').update(png).digest('hex')).toBe('7b0f01cc61b917b9c76a698af949c21acce117dad1d46247f1fe028555f3ad2c');
   });
 
+  it('shows threshold selection and the independent test before advanced split procedures', async () => {
+    for (const locale of ['', 'en/']) {
+      const folder = locale + 'textbook/ml-foundations/';
+      const html = await readFile(join(distDir, folder, 'train-validation-test/index.html'), 'utf8');
+      const [core, supplements] = html.split('<div class="sl-markdown-content">')[1]!
+        .split('id="дополнения"', 2);
+      const example = core.split('id="выбор-порога-и-итоговая-проверка"')[1]!
+        .split('id="как-можно-переобучиться-на-validation-без-градиентов"')[0];
+      for (const fact of ['1000-25-32', '0{,}943', '1 800 писем',
+        'classification_threshold.html#post-tuning-the-decision-threshold']) {
+        expect(example).toContain(fact);
+      }
+      expect(core).toContain('id="data-leakage"');
+      expect(core).toMatch(new RegExp(
+        'href="[^"]*/' + folder + 'generalization-regularization/"[^>]*>Переобучение, регуляризация и оценивание</a>'));
+      for (const anchor of ['кросс-валидация', 'вложенная-кросс-валидация',
+        'отбор-признаков-высокая-accuracy-на-случайных-метках']) {
+        expect(core).not.toContain('id="' + anchor + '"');
+        expect(supplements).toContain('id="' + anchor + '"');
+      }
+    }
+  });
+
   it('renders the reviewed data split chapter with original diagrams and preserved anchors', async () => {
     const html = await readFile(join(distDir, 'textbook/ml-foundations/train-validation-test/index.html'), 'utf8');
     for (const figure of ['train-validation-test.png', 'model-selection-loop.svg', 'google-hashing-split.gif',
@@ -8587,6 +8790,25 @@ describe('static handbook output', () => {
     expect(html).toContain('/textbook/ml-foundations/generalization-regularization/');
     expect(html).not.toContain('class="katex-error');
     expect(html).not.toContain('<p>![');
+  });
+
+  it('takes the reader from comparable errors and L2 through early stopping to MLP', async () => {
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, 'textbook/ml-foundations/generalization-regularization/index.html'), 'utf8');
+      const [core, supplements] = html.split('<div class="sl-markdown-content">')[1]!
+        .split('id="дополнения"', 2);
+      for (const fact of ['94,3%', '4,3', '1{,}110041', '0{,}006555', 'валидации, не по столбцу «Сетка»',
+        'id="ранняя-остановка"', 'generalization-deep.html#sec-early-stopping']) {
+        expect(core).toContain(fact);
+      }
+      expect(core).toMatch(new RegExp(
+        'href="[^"]*/' + locale + 'textbook/neural-networks/mlp/"[^>]*>Нейрон и многослойный перцептрон</a>'));
+      for (const section of ['смещение-и-дисперсия', 'почему-l2-в-adam-не-эквивалентна-adamw',
+        'парный-bootstrap', 'переобучение-и-проверка-llm']) {
+        expect(core).not.toContain('id="' + section + '"');
+        expect(supplements).toContain('id="' + section + '"');
+      }
+    }
   });
 
   it('renders the reviewed generalization chapter with derivations and complete source figures', async () => {
@@ -8983,6 +9205,19 @@ describe('static handbook output', () => {
       for (const text of ['[2, 2, 3]', '[3, 2, 2]', 'reordered_counts', 'UAX #15'])
         expect(html).toContain(text);
       expect(details).not.toContain('katex-error');
+      const body = html.slice(html.indexOf('class="sl-markdown-content'));
+      const lesson = [
+        'mdl-rnn-granularity-spectrum.svg', 'id="словарь-и-идентификаторы"',
+        'id="проверка-на-одном-пакете"', 'id="матрица-токены--признаки-не-является-контекстом"',
+        'id="bag-of-words-порядок-отброшен-намеренно"',
+        'id="что-мы-получили--и-чего-пока-нет"', 'id="text-edit-distance"',
+      ].map(marker => body.indexOf(marker));
+      expect(lesson.every(index => index >= 0)).toBe(true);
+      expect(lesson).toEqual([...lesson].sort((a,b) => a-b));
+      expect(body).toContain('https://d2l.ai/chapter_recurrent-neural-networks/text-sequence.html#fig-granularity-spectrum');
+      const handoff = body.slice(lesson.at(-2), body.indexOf('<details', lesson.at(-2)));
+      const prefix = locale ? '/en' : '';
+      expect(handoff).toContain(`href="${prefix}/textbook/language-modeling/ngram/"`);
     }
   });
 

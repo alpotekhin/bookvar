@@ -48,7 +48,20 @@ def main():
     guess = np.exp(log_softmax(scores))
     masked_gradient = (guess - np.eye(4)[y])/2
     masked_gradient[0] = 0
-    assert np.allclose(central_gradient(masked_loss, scores), masked_gradient, atol=1e-8)
+    numeric_masked = central_gradient(masked_loss, scores)
+    assert np.allclose(numeric_masked, masked_gradient, atol=1e-8)
+    section = text.split("### Градиент с маской ответа", 1)[1].split("## Дополнения", 1)[0]
+    matrix = re.search(r"\\begin\{bmatrix\}\n(.*?)\\end\{bmatrix\}", section, re.S)[1]
+    printed = [
+        [float(s.strip().replace("{,}", ".")) for s in row.split("&")]
+        for row in matrix.strip().split(r"\\")
+    ]
+    assert np.asarray(printed).shape == (3, 4)
+    assert np.allclose(printed, numeric_masked, rtol=0, atol=1e-8)
+    assert np.allclose(np.sum(printed, axis=1), 0)
+    full_loss = lambda z: -log_softmax(z)[np.arange(3), y].mean()
+    assert np.isclose(central_gradient(full_loss, scores)[0, 0], -1/6)
+    assert numeric_masked[0, 0] == 0
     z = np.array([3.2, 5.1, -1.7])
     p = np.exp(log_softmax(z))
     assert np.allclose(np.exp(z), [24.532530197, 164.0219073, .182683524])

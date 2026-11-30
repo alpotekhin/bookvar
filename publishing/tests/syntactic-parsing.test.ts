@@ -26,8 +26,9 @@ describe('Syntactic parsing', () => {
     });
     const code = (s: string) => [...s.matchAll(/^~~~python\n([\s\S]*?)^~~~$/gm)].map(m => m[1]);
     const equations = (s: string) => [...s.matchAll(/^\$\$\n([\s\S]*?)^\$\$$/gm)].map(m => m[1]);
-    expect(equations(ru)).toHaveLength(3);
-    expect(equations(ru).slice(1)).toEqual([
+    expect(equations(ru)).toHaveLength(6);
+    expect(equations(ru).slice(-3)).toEqual([
+      String.raw`\lambda x.\bigl(\mathrm{flower}(x)\land\mathrm{love}(u,x)\bigr),` + '\n',
       String.raw`s'(i\to C)=s(i\to j)+W_C-s(e_j),` + '\n',
       String.raw`s(i\to j)=u_i^\top U v_j+b^\top u_i .` + '\n',
     ]);
@@ -88,13 +89,64 @@ describe('Syntactic parsing', () => {
     }
   });
 
-  it('keeps four licensed originals and their localized descriptions', () => {
+  it('checks CCG application, composition, and the incompatible top tags', () => {
+    type Category = string | { result: Category; direction: '/' | '\\'; argument: Category };
+    const forward = (result: Category, argument: Category): Category => ({ result, direction: '/', argument });
+    const backward = (result: Category, argument: Category): Category => ({ result, direction: '\\', argument });
+    const same = (a: Category, b: Category) => JSON.stringify(a) === JSON.stringify(b);
+    const apply = (left: Category, right: Category): Category | undefined => {
+      if (typeof left !== 'string' && left.direction === '/' && same(left.argument, right)) return left.result;
+      if (typeof right !== 'string' && right.direction === '\\' && same(right.argument, left)) return right.result;
+    };
+    const compose = (left: Category, right: Category): Category | undefined => {
+      if (typeof left !== 'string' && typeof right !== 'string' &&
+          left.direction === '/' && right.direction === '/' && same(left.argument, right.result)) {
+        return forward(left.result, right.argument);
+      }
+    };
+    const s = 'S', np = 'NP', n = 'N';
+    const vp = backward(s, np);
+    const reads = forward(vp, np);
+    const raised = forward(s, vp);
+    const prefix = compose(raised, reads)!;
+    expect(prefix).toEqual(forward(s, np));
+    expect(apply(np, apply(reads, np)!)).toBe(s);
+    expect(apply(prefix, np)).toBe(s);
+    const predicate = (object: string) => (subject: string) => ['read', subject, object];
+    const mary = (verbPhrase: (subject: string) => string[]) => verbPhrase('m');
+    const maryReads = (object: string) => mary(predicate(object));
+    expect(maryReads('p')).toEqual(predicate('p')('m'));
+    const that = forward(backward(n, n), prefix);
+    expect(apply(forward(np, n), apply(n, apply(that, prefix)!)!)).toBe(np);
+    expect(apply(vp, apply(forward(backward(vp, vp), np), np)!)).toEqual(vp);
+    expect(apply(np, apply(forward(backward(np, np), np), np)!)).toBe(np);
+    const parses: number[] = [];
+    for (const [verb, v] of [[reads, 0.8], [vp, 0.2]] as const) {
+      for (const [object, o] of [[n, 0.6], [np, 0.4]] as const) {
+        const right = apply(verb, object), left = compose(raised, verb);
+        const completeRight = right && apply(np, right), completeLeft = left && apply(left, object);
+        if (completeRight === s || completeLeft === s) parses.push(v * o);
+      }
+    }
+    expect(parses).toHaveLength(1);
+    expect(parses[0]).toBeCloseTo(0.32);
+    expect(0.8 * Math.max(0.6, 0.4)).toBeCloseTo(0.48);
+    for (const text of [ru, en]) {
+      expect(text).toContain('`X/Y Y/Z → X/Z`');
+      expect(text).toContain(String.raw`$0.8\cdot0.6=0.48$`);
+      expect(text).toContain(String.raw`$0.8\cdot0.4=0.32$`);
+      expect(text.indexOf('id="syntax-ccg"')).toBeLessThan(text.indexOf('id="syntax-ud"'));
+    }
+  });
+
+  it('keeps nine licensed originals and their localized descriptions', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const images = figures(ru);
     const alternate = figures(en);
     expect(images.map(([path]) => path.split('/').at(-1))).toEqual([
-      'parallel-trees-fig1.png', 'stern-top-down-fig1.png',
+      'parallel-trees-fig1.png', 'drozdov-chart-passes-fig2.png', 'zhu-lexicalized-tree-fig1.png', 'stern-top-down-fig1.png',
+      'stanojevic-derivations-fig1.png', 'stanojevic-relative-fig2.png', 'lewis-supertags-fig1.png',
       'zmigrod-root-fig2.png', 'dozat-parser-fig1.png',
     ]);
     expect(alternate.map(([path]) => path)).toEqual(images.map(([path]) => path));
