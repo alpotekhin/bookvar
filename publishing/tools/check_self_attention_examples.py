@@ -12,6 +12,7 @@ from topic_consolidation_baseline import before_topic_consolidation
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT / "00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V.md"
+EN_CHAPTER = ROOT / "en/00 Textbook/05 Attention and Transformer/02 Self-Attention — Q, K, V.md"
 text = CHAPTER.read_text()
 blocks = re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60", text, re.S)
 assert len(blocks) == 4
@@ -22,12 +23,23 @@ for i, code in enumerate(blocks, 1):
     namespaces.append(ns)
     print("PASS standalone published block", i)
 
+english_blocks = re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60", EN_CHAPTER.read_text(), re.S)
+assert len(english_blocks) == 4
+assert english_blocks[2:] == blocks[2:]
+english_namespaces = []
+for i, code in enumerate(english_blocks, 1):
+    ns = {}
+    exec(compile(code, f"{EN_CHAPTER}:block{i}", "exec"), ns)
+    english_namespaces.append(ns)
+    print("PASS standalone published EN block", i)
+
 dtype = torch.float64
 u = namespaces[0]
 torch.testing.assert_close(u["out"], torch.tensor([
     [1.,0.], [.5,1.], [4/3,1.], [.75,1.5]
 ], dtype=dtype))
 assert torch.equal(u["A_mean"].triu(1), torch.zeros(4,4,dtype=dtype))
+torch.testing.assert_close(english_namespaces[0]["A_mean"], u["A_mean"])
 
 # An exact finite probability space, not a noisy variance simulation.
 d = 2
@@ -91,6 +103,28 @@ for query in Q:
     expected.append(sum((w*value for w,value in zip(weights.softmax(0),V)),torch.zeros(V.size(-1),dtype=dtype)))
 torch.testing.assert_close(Z, torch.stack(expected))
 torch.testing.assert_close(Z, F.scaled_dot_product_attention(Q[None],K[None],V[None],dropout_p=0)[0])
+english_output, english_weights = english_namespaces[1]["attention"](Q, K, V)
+torch.testing.assert_close(english_output, Z)
+torch.testing.assert_close(english_weights, A)
+
+# The cat row has two valid keys. Removing the future key from the
+# denominator is not equivalent to zeroing that weight after softmax.
+allowed = torch.ones(3, 3, dtype=torch.bool).tril()
+scores = Q @ K.T / math.sqrt(Q.size(-1))
+causal = scores.masked_fill(~allowed, -torch.inf).softmax(-1)
+torch.testing.assert_close(causal[1], torch.tensor([
+    .3302384506733431, .6697615493266569, 0.,
+], dtype=dtype))
+torch.testing.assert_close(causal[-1], A[-1])
+torch.testing.assert_close(causal.sum(-1), torch.ones(3, dtype=dtype))
+post_zeroed = A.masked_fill(~allowed, 0)
+assert math.isclose(post_zeroed[1].sum().item(), .5988879073202141)
+assert not torch.allclose(post_zeroed[1] @ V, causal[1] @ V)
+torch.testing.assert_close((causal @ V)[1],
+    torch.tensor([.3302384506733431, 1.3395230986533138], dtype=dtype))
+torch.testing.assert_close(causal @ V,
+    F.scaled_dot_product_attention(Q[None],K[None],V[None],is_causal=True,dropout_p=0)[0])
+print("PASS both editions and causal-mask denominator vs merely zeroing weights")
 
 torch.manual_seed(13)
 q = torch.randn(2,3,4,dtype=dtype)

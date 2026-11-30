@@ -114,7 +114,9 @@ describe('English Transformer and model-family full content parity', () => {
 
   it('keeps the specific distinctions recovered by full chapter reconciliation', () => {
     const chapter = (route: string) => read(journal.entries.find((e: any) => e.route.endsWith(route)).path);
-    expect(chapter('masking-heads-shapes')).toContain('In a full-sequence self-attention pass');
+    expect(chapter('masking-heads-shapes')).toMatch(
+      /Full-sequence self-attention usually\s+has \$T_q=T_k\$, but the lengths can differ in cross-attention and\s+cached decoding\./,
+    );
     expect(chapter('t5')).toContain('Changing the source also requires clearing decoder self-KV');
     expect(chapter('t5')).toContain('there may be no\nseparate closing sentinel afterward');
     expect(chapter('t5')).toContain('222,903,552');

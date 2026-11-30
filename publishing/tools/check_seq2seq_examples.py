@@ -14,25 +14,25 @@ text = CHAPTER.read_text()
 blocks = re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60", text, re.S)
 assert len(blocks) == 5, len(blocks)
 namespaces = []
-new_namespaces = {}
 for number, block in enumerate(blocks, 1):
     namespace = {}
     exec(compile(block, f"{CHAPTER}:block{number}", "exec"), namespace)
-    if "state_bridge" in namespace:
-        new_namespaces["bridge"] = namespace
-    elif "selected_parents" in namespace:
-        new_namespaces["parents"] = namespace
-    else:
-        namespaces.append(namespace)
+    namespaces.append(namespace)
     print("PASS standalone published block", number)
 
 baseline = before_topic_consolidation(text, str(CHAPTER.relative_to(ROOT)))
 assert hashlib.sha256(baseline.encode()).hexdigest() == "f8f44caa2a641441cedbc99c9419de2bbb2ce2567585e2ccde65e48c5f02535b"
 old_blocks = re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60", baseline, re.S)
-assert [b for b in blocks if not any(k in b for k in ("state_bridge", "selected_parents"))] == old_blocks
-assert len(namespaces) == 3 and len(new_namespaces) == 2
+assert sorted(b for b in blocks if not any(k in b for k in ("state_bridge", "selected_parents"))) == sorted(old_blocks)
 
-n = namespaces[0]
+def program(symbol):
+    matches = [namespace for namespace in namespaces if symbol in namespace]
+    assert len(matches) == 1, symbol
+    return matches[0]
+
+program("state_bridge")
+program("selected_parents")
+n = program("Seq2Seq")
 model, src, lengths = n["model"], n["src"], n["lengths"]
 inputs, targets, PAD = n["dec_input"], n["targets"], n["PAD"]
 assert n["after"] < .01 and n["after"] < n["before"] / 100
@@ -101,7 +101,7 @@ packed = fresh.encode(src, lengths)[0]
 assert (ordinary[:, 1] - packed[:, 1]).abs().max() > 1e-4
 print("PASS EOS/PAD, weighted loss, state shapes, packing, step equivalence, both encoder gradient paths", norms)
 
-b = namespaces[1]
+b = program("beam_search")
 answers = b["all_answers"]
 assert len(answers) == 6
 expected_probs = {
@@ -125,7 +125,7 @@ reversed_distances = [1, 3, 5]
 assert sum(normal_distances) == sum(reversed_distances)
 print("PASS exhaustive distribution, greedy/beam, EOS truncation, source examples, length normalization")
 
-a = namespaces[2]
+a = program("scores")
 torch.testing.assert_close(a["weights"], torch.tensor([.05,.85,.10,0.], dtype=torch.float64))
 torch.testing.assert_close(a["context"], torch.tensor([-.05,1.8], dtype=torch.float64))
 manual_grad = 2*a["weights"].detach()*(
@@ -136,6 +136,25 @@ torch.testing.assert_close(a["scores"].grad, manual_grad)
 second = torch.tensor([.05,.1,.85,0.], dtype=torch.float64) @ a["states"]
 torch.testing.assert_close(second, torch.tensor([-.8,1.05], dtype=torch.float64))
 print("PASS attention weighted contexts, padding and independent softmax backward")
+
+# Equal terminal representations give equal distributions on the same prefix.
+# The two sources remain distinguishable if the middle states are retained.
+cat = a["states"][:3]
+dog = cat.clone()
+dog[1, 1] = -2
+source_states = torch.stack((cat, dog))
+terminal = source_states[:, -1]
+prefix = torch.tensor([[.1, -.2], [.4, .3]], dtype=cat.dtype).expand(2, -1, -1)
+repeated = terminal[:, None, :].expand(-1, prefix.shape[1], -1)
+fixed_decoder = torch.nn.GRU(4, 2, batch_first=True, dtype=cat.dtype)
+fixed_out, _ = fixed_decoder(torch.cat([prefix, repeated], -1), terminal[None])
+head = torch.nn.Linear(2, 7, dtype=cat.dtype)
+probabilities = head(fixed_out).softmax(-1)
+torch.testing.assert_close(probabilities[0], probabilities[1])
+reads = torch.einsum("s,bsd->bd", a["weights"][:3], source_states)
+torch.testing.assert_close(reads, cat.new_tensor([[-.05, 1.80], [-.05, -1.60]]))
+torch.testing.assert_close(cat.new_tensor([.1, .2, .7]) @ cat, cat.new_tensor([-.6, 1.1]))
+print("PASS fixed-context collision and the two distinguishable attention reads")
 # A bridged packed batch must match separate unpadded encoder/decoder passes.
 torch.manual_seed(1104)
 dtype=torch.float64

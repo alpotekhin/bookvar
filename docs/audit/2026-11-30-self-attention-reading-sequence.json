@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-30",
+  "scope": "Twenty-seventh main-route chapter: self-attention in both native locales, from prefix averaging and learned projections to the softmax denominator, values, masking, shapes and backwards flow.",
+  "files": [
+    {
+      "source": "00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V.md",
+      "before_sha256": "75fd6a6a528fc69025b84f44acb10af1a6ed20d7ec1e271ab90f4b48fc73c02c",
+      "after_sha256": "65a2aafe06194533d6ef7a005524e46cc4cf74c2f3a13ef44f5cb4f1f45c2b95",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-11-30"
+        },
+        {
+          "old": "В предыдущей главе состояние декодера запрашивало представления\nисходного предложения. В self-attention каждая позиция самой\nпоследовательности получает свой запрос и читает представления\nразрешённых позиций. Обычно среди них есть и сама позиция. На выходе\nполучается последовательность той же длины.\n\nВ предложении «Кот, который весь день бегал, устал» представление\nсказуемого в энкодере можно вычислить с учётом подлежащего, хотя слова\nне соседствуют. В задаче предсказания следующего токена вход и цель\nсдвинуты: чтобы предсказать «устал», модель использует состояние\nпредыдущей позиции. Если разрешить ей читать само «устал», цель\nокажется доступна во входе.",
+          "new": "В [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/01 От Seq2Seq к Transformer|предыдущей главе]]\nзапрос строился из состояния декодера, а ключи и значения — из состояний\nэнкодера. В self-attention и запрос, и читаемые позиции берутся из\nодной последовательности. У каждой входной позиции свой запрос и\nодна строка выхода.\n\nВ предложении «Кот, который весь день бегал, устал» энкодер может\nдобавить сведения о подлежащем в представление токена «устал».\nПри предсказании следующего токена вход заканчивается перед «устал»,\nа выход последней известной позиции используется для его предсказания.\nЧитать сам целевой токен этой позиции нельзя."
+        },
+        {
+          "old": "Пока все входные $x_i$ известны, строки этого умножения вычисляются\nодновременно. Для вычисления $\\bar x_3$ не нужен результат $\\bar x_2$.\nЭто отличается от рекуррентного перехода, принимающего предыдущее\nскрытое состояние.",
+          "new": "В вычислении $\\bar x_3$ участвуют входы $x_1,x_2,x_3$, но не результат\n$\\bar x_2$. Если все входы известны, четыре строки можно вычислять\nпараллельно. У рекуррентной ячейки новый шаг ждёт предыдущее скрытое\nсостояние."
+        },
+        {
+          "old": "Сохраним схему взвешенной суммы. Для позиции $i$ нужно определить,\nпо каким признакам сравнивать её с позицией $j$ и какой вектор\nиз $j$ войдёт в сумму. Для этого из каждой входной строки $x_i$\nвычисляются три проекции:",
+          "new": "Сохраним взвешенную сумму, но вместо одинаковых весов\nбудем вычислять их из самих входов. Для каждой позиции нужны признаки,\nпо которым она запрашивает соседей, признаки, по которым её находят,\nи вектор, который она отдаёт в сумму. Их вычисляют тремя проекциями\nодной строки $x_i$:"
+        },
+        {
+          "old": "Оценка ключа $k_j$ для запроса $q_i$ равна скалярному произведению\n$s_{ij}=q_ik_j^\\top$. Запрос и ключ имеют одинаковое число координат",
+          "new": "До масштабирования оценка ключа $k_j$ для запроса $q_i$ равна\n$s_{ij}=q_ik_j^\\top$. Запрос и ключ имеют одинаковое число координат"
+        },
+        {
+          "old": "В строке `cat` на `sleeps` приходится вес $0.401112$. Для энкодера,\nкоторому дана вся фраза, такая связь допустима. Для модели, которая\nдолжна по `a cat` предсказать `sleeps`, это подсказка из будущего.\n[[00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров#Что видит второй токен в a cat sleeps|Пересчитаем ту же строку с причинной маской]].",
+          "new": "<a id=\"causal-mask-renormalization\"></a>\n\nВторая строка вычисляет выход позиции `cat`. Если модель должна\nпредсказать по нему `sleeps`, третий ключ нужно исключить. До softmax\nв строке стоят оценки $(0,1/\\sqrt2,1/\\sqrt2)$. Без маски в знаменателе\n$1+2e^{1/\\sqrt2}$; с заменой третьей оценки на $-\\infty$ остаётся\n$1+e^{1/\\sqrt2}$. Веса становятся $(0.330238,0.669762,0)$ вместо\n$(0.197776,0.401112,0.401112)$.\n\nЕсли занулить третий вес уже после softmax, оставшиеся веса сложатся\nлишь в $0.598888$: часть массы уже ушла на запрещённый ключ.\nПричинная маска должна исключить его из знаменателя. Последняя\nстрока, для `sleeps`, не изменится, поскольку за ней нет других\nключей. В [[00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров#Что видит второй токен в a cat sleeps|следующей главе]]\nпо этим строкам получим выходы и соберём маску для целого пакета."
+        },
+        {
+          "old": "Softmax применяют к каждой строке $S$ отдельно, по оси ключей, а не\nко всей матрице. Суммы столбцов $A$ не обязаны быть равны единице.\nУмножение $AV$ повторяет взвешенную сумму для каждой строки $A$.",
+          "new": "Softmax нормирует каждую строку $S$ отдельно. Поэтому, например, при\nмаскировании в строке `cat` меняется только её знаменатель.\nОдин ключ может получить ненулевой вес сразу в нескольких строках,\nтак что суммы столбцов $A$ не обязаны быть единицами. Умножение $AV$\nсобирает один результат на запрос."
+        },
+        {
+          "old": "по которым она запрашивает соседей, признаки, по которым её находят,\nи вектор, который она отдаёт в сумму. Их вычисляют тремя проекциями",
+          "new": "по которым она сравнивает доступные позиции, признаки, по которым\nдругие позиции сравнивают её, и вектор, который войдёт в сумму.\nИх вычисляют тремя проекциями"
+        },
+        {
+          "old": "*На рисунке Джея Аламмара запрос для `Thinking` сравнивается с ключами\n`Thinking` и `Machines`. В примере $d_k=64$, поэтому оценки делятся\nна 8. Вес 0,88 умножает первое значение, 0,12 — второе.",
+          "new": "*Запрос для `Thinking` даёт две оценки: 112 с ключом своей позиции и\n96 с ключом `Machines`. При $d_k=64$ деление на 8 даёт 14 и 12.\nПосле softmax первое значение умножается примерно на 0,88, второе на 0,12.\nВ нижней строке $z_1$ — сумма этих вкладов."
+        },
+        {
+          "old": "Softmax нормирует каждую строку $S$ отдельно. Поэтому, например, при\nмаскировании в строке `cat` меняется только её знаменатель.\nОдин ключ может получить ненулевой вес сразу в нескольких строках,",
+          "new": "Softmax нормирует каждую строку $S$ отдельно. Замена третьей оценки\nв строке `cat` не затрагивает знаменатели других строк.\nОдин ключ может получить ненулевой вес сразу в нескольких строках,"
+        },
+        {
+          "old": "[Dive into Deep Learning, §11.6.2](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html),",
+          "new": "[Dive into Deep Learning, рис. 11.6.1](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html#fig-cnn-rnn-self-attention),"
+        },
+        {
+          "old": "  - https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html",
+          "new": "  - https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html"
+        },
+        {
+          "old": "[D2L §11.6](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html):",
+          "new": "[D2L §11.6](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html):"
+        },
+        {
+          "old": "*Визуализация внимания к позиции `it`: линии соединяют её с позициями\nисточника, а их толщина показывает веса внимания. Это encoder self-attention,\nпоэтому доступны и правые соседи. Jay Alammar,",
+          "new": "*Справа выделен запрос `it`, слева — позиции, к которым он обращается.\nУ показанной головы линии к `The` и `animal` заметнее линии к самому\n`it`: оттенок показывает относительный вес. В режиме Input–Input\nэто немаскированное внимание энкодера; доступны и следующие токены.\nJay Alammar,"
+        },
+        {
+          "old": "По такой карте видно, с какими коэффициентами голова смешивает\nвекторы значений. Толстая линия сама по себе не доказывает, что\nудаление соответствующего токена изменит предсказание модели.\nДаже при неизменных значениях разные наборы коэффициентов могут\nдать один и тот же выход.",
+          "new": "Карта показывает, с какими коэффициентами смешиваются векторы значений.\nИз неё нельзя заключить, что удаление `animal` изменит ответ: это\nизменило бы и сами векторы, и оценки. Даже при фиксированных значениях\nодин выход можно получить с разными весами."
+        },
+        {
+          "old": "Содержимое представления одного и того же токена от этой перестановки\nне меняется, меняется только место его строки.\nТак нельзя различать роли в `Alice follows Bob` и `Bob follows Alice`,\nиспользуя порядок как признак.",
+          "new": "У каждого токена остаётся прежний выход, только в другой строке.\nВ `Alice follows Bob` и `Bob follows Alice` один и тот же вектор\n`Alice` даст один и тот же выход: само внимание здесь не учитывает,\nстоит ли имя до глагола или после него."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/05 Attention and Transformer/02 Self-Attention — Q, K, V.md",
+      "before_sha256": "6b27ed2ceb8cfada5d973eb4d74bbc65addf8d3af1e192b851e152fe5b8dae1b",
+      "after_sha256": "e4cc0e561b06ceded12466a33e77d0cf7b3c778fc799f4a6596fc01117703484",
+      "changes": [
+        {
+          "old": "canonical_revision: \"75fd6a6a528fc69025b84f44acb10af1a6ed20d7ec1e271ab90f4b48fc73c02c\"",
+          "new": "canonical_revision: \"65a2aafe06194533d6ef7a005524e46cc4cf74c2f3a13ef44f5cb4f1f45c2b95\""
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-21\"",
+          "new": "translation_reviewed: \"2026-11-30\""
+        },
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-11-30"
+        },
+        {
+          "old": "In the preceding chapter, the decoder read the source sentence. In\nself-attention, each query reads from the sequence that supplies it.\nAn encoder can use `cat` to represent `was tired` in “The cat that had been\nrunning all day was tired.” A model predicting the next token `tired` uses\nthe preceding position instead. Letting that position read `tired` would\ngive it the target.",
+          "new": "In the [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/01 От Seq2Seq к Transformer|previous chapter]],\nthe decoder state supplied the query, and the encoder supplied the keys and\nvalues. In self-attention, all three come from the same sequence. Each input\nposition has a query and a corresponding output row.\n\nIn “The cat that had been running all day was tired,” an encoder can use\n`cat` when building a representation of `tired`. To predict `tired`\nrather than represent it, the model uses the row for the preceding token\n`was`. That row must not read the target token."
+        },
+        {
+          "old": "The score $s_{ij}=q_i k_j^\\top$ compares query $i$ with key $j$.\nBoth vectors therefore need the same number of entries, $d_k$.",
+          "new": "Before scaling, the score $s_{ij}=q_i k_j^\\top$ compares query $i$ with\nkey $j$. The dot product requires both vectors to have $d_k$ entries."
+        },
+        {
+          "old": "*Alammar's example compares the query for `Thinking` with the keys for\n`Thinking` and `Machines`. The key width is 64, so the scores are\ndivided by 8. The resulting weights of 0.88 and 0.12 multiply the first\nand second values. Jay Alammar,",
+          "new": "*The query for `Thinking` scores 112 against its own key and 96\nagainst the key for `Machines`. The key width is 64, so dividing by\n8 gives 14 and 12. Softmax gives weights of about 0.88 and 0.12.\nThe output $z_1$ at the bottom is the sum of the two weighted values.\nJay Alammar,"
+        },
+        {
+          "old": "The query for `cat` assigns `sleeps` a weight of $0.401112$.\nAn encoder can use that position. A model predicting `sleeps`\nfrom `a cat` must [[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes#Causal masking and shifted targets|mask that key]].",
+          "new": "<a id=\"causal-mask-renormalization\"></a>\n\nThe second row computes the output at `cat`. If that output is used to\npredict `sleeps`, the third key must be excluded. The scaled scores are\n$(0,1/\\sqrt2,1/\\sqrt2)$. Before masking, the softmax denominator is\n$1+2e^{1/\\sqrt2}$. Replacing the third score with $-\\infty$ leaves\n$1+e^{1/\\sqrt2}$. The weights are then $(0.330238,0.669762,0)$ instead of\n$(0.197776,0.401112,0.401112)$.\n\nSimply zeroing the third weight after softmax leaves the first two\nsumming to $0.598888$. The third key must also be excluded from the\nnormalizer. The last row, for `sleeps`, is unchanged because it has no\nlater keys. The [[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes#The query for cat in a cat sleeps|next chapter]]\nuses these rows to compute the masked outputs and build a mask for a batch."
+        },
+        {
+          "old": "Each row is normalized independently. Column sums need not equal one, and\noutput row $i$ still belongs to input query $i$.",
+          "new": "Each row is normalized across keys. Masking the third key in the row\nfor `cat` does not change any other row's denominator. A single key\ncan contribute to several outputs, so column sums need not equal one."
+        },
+        {
+          "old": "*Zhang, Lipton, Li, and Smola, [Dive into Deep Learning, §11.6.2](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html),",
+          "new": "*Zhang, Lipton, Li, and Smola, [Dive into Deep Learning, Figure 11.6.1](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html#fig-cnn-rnn-self-attention),"
+        },
+        {
+          "old": "[Dive into Deep Learning, Self-Attention and Positional Encoding](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html)",
+          "new": "[Dive into Deep Learning, Self-Attention and Positional Encoding](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html)"
+        },
+        {
+          "old": "*Attention to the position `it`: lines connect it to source positions, with\nline width showing attention weights. This is encoder self-attention, so\npositions to the right are available too. Jay Alammar,",
+          "new": "*The selected query is `it` on the right, and the keys are on the\nleft. In the head shown, lines to `The` and `animal` stand out more\nthan the line to `it` itself; the shading indicates relative weight.\nThe Input–Input view shows unmasked encoder attention, so it includes\nlater tokens. Jay Alammar,"
+        },
+        {
+          "old": "The lines show the coefficients on the value vectors. A thick line\nalone does not establish that removing that token would change the\nmodel's prediction. Even for fixed values, different weights can\nproduce the same head output.",
+          "new": "The lines show the coefficients on the value vectors. They do not tell\nus what would happen if we removed `animal`: removing the token would\nalso change the vectors and scores. Even with the values fixed, two\ndifferent weight rows can produce the same output."
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": "Vaswani et al. §§3.2.1–3.2.3 and §4 for scoring, masks and parallelism; Karpathy lecture Head at commit 52201428 (independent projections, scaling, masking and dropout), Alammar's Self-Attention in Detail and Matrix Calculation diagrams plus the Input–Input view, D2L v2 §11.6 and Figure 11.6.1, 3Blue1Brown's motivating examples, and Brunner et al. §§3.1–3.2.",
+    "worked_example": "Use the same a/cat/sleeps projections throughout. Excluding the last key from the cat row changes that row's denominator; the valid weights become (0.330238,0.669762), whereas zeroing after softmax leaves total mass 0.598888. The last row has no future keys and is unchanged. The next chapter continues with the masked outputs and batch shapes.",
+    "preserved": "Both native editions retain all code blocks, display formulas, five original figure embeds and earlier explicit anchors. The original-language identifiability example is unchanged. Replaced the line-width claim with the actual shading in Alammar's visualization, annotated the numerical source figure and linked the exact archived D2L figure. English metadata pins the new Russian hash.",
+    "verification": "The CPU check ran four programs per locale and compared the masked result with PyTorch SDPA; also checked all projection gradients and their finite differences, row sums, the unchanged last row, permutation behavior and the identifiability counterexample. Build: 2137 pages, zero broken internal links, 448 passing scoped tests and the focused figure-provenance test. Chrome RU/EN at 390 and 1440 px: all five figures and 17 display equations per page fit the viewport, both chapter handoffs retained the selected language, and the next link opened the masked worked example. Inspected Alammar's diagram on mobile and zoomed to 2.5×."
+  }
+}

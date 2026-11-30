@@ -406,19 +406,19 @@
         "stopBefore": "2026-11-21-masking-heads-editorial-pass.json"
       },
       "00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров.md": {
-        "currentSha256": "f0e1d80899ff8f222437c78dc7d77d9ede4772c0af462027d84a8286b59ab116",
+        "currentSha256": "34d155bd06d3ccc66bfbc45b5fdc7bba929a3b9b72eac0a45c950af483bd8236",
         "stopBefore": "2026-11-21-self-attention-editorial-pass.json"
       },
       "00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V.md": {
-        "currentSha256": "75fd6a6a528fc69025b84f44acb10af1a6ed20d7ec1e271ab90f4b48fc73c02c",
+        "currentSha256": "65a2aafe06194533d6ef7a005524e46cc4cf74c2f3a13ef44f5cb4f1f45c2b95",
         "stopBefore": "2026-11-21-attention-translation-editorial-pass.json"
       },
       "00 Учебник/05 Attention и Transformer/01 От Seq2Seq к Transformer.md": {
-        "currentSha256": "c82c7bd854f54b45618c3c522e872d0667c688ca5e7129d653f09550e4983572",
+        "currentSha256": "5dd94da6306aafa8701eed0e39716cfd45a7be5526c18f46a5f1e89d0613edb4",
         "stopBefore": "2026-11-21-seq2seq-editorial-pass.json"
       },
       "00 Учебник/04 RNN, LSTM и Seq2Seq/03 Seq2Seq и bottleneck фиксированного вектора.md": {
-        "currentSha256": "a48b68217e4df4a1c0198e99085f18a9b6ca73ea8baac14c9f5161830b95c504",
+        "currentSha256": "b1d66f60c9b16aff041298a05f4312ae88fc26c75c72961138e14b7d9386272f",
         "stopBefore": "2026-11-21-lstm-gru-editorial-pass.json"
       },
       "00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU.md": {
@@ -8434,7 +8434,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first twenty-four chapters have hash-pinned sequence journals, ending with 2026-11-30-lstm-gru-reading-sequence.json. Next: Seq2Seq with a fixed context. The syntactic parsing, RNN and LSTM/GRU follow-ups are local."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first twenty-eight chapters have hash-pinned sequence journals, ending with 2026-11-30-masking-heads-reading-sequence.json. Next: Positional information."
     },
     {
       "id": "linked-figures",

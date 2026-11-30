@@ -6708,6 +6708,11 @@ describe('static handbook output', () => {
       expect(page).toContain('href="https://aclanthology.org/P19-1580.pdf#page=3"');
       expect(page).toContain('id="two-heads-trace"');
       expect(page).toContain('id="measuring-head-specialization"');
+      expect(page).toContain('id="broadcasting-batch-query-example"');
+      expect(page).toContain('causal-mask-renormalization');
+      expect(page).toContain('[1,1,2,3]');
+      expect(page).toContain('[2,1,1,3]');
+      expect(page).toContain('https://docs.pytorch.org/docs/2.14/notes/broadcasting.html');
       expect(page).toContain('causal=True');
       expect(page).not.toContain('katex-error');
       for (const number of ['0.330238', '0.669762', '1.339523']) expect(page).toContain(number);
@@ -6757,6 +6762,10 @@ describe('static handbook output', () => {
       const perturbation = page.slice(offsets[1], offsets[2]);
       expect(perturbation).toContain('1.006980');
       expect(perturbation).toContain('2.006980');
+      expect(perturbation).toContain('id="causal-mask-renormalization"');
+      for (const weight of ['0.330238', '0.669762', '0.598888'])
+        expect(perturbation).toContain(weight);
+      expect(page).toContain('self-attention-and-positional-encoding.html#fig-cnn-rnn-self-attention');
       for (const name of ['transformer_self_attention_vectors.png', 'self-attention-matrix-calculation-2.png',
         'self-attention-output.png', 'cnn-rnn-self-attention.svg', 'transformer_self-attention_visualization.png']) {
         const image = page.match(/<img\b[^>]+>/g)?.find(tag => tag.includes('/' + name + '"'));
@@ -6776,10 +6785,13 @@ describe('static handbook output', () => {
       '192', '768', 'detach()', 'EMNLP 2015',
       'AttentiveSeq2Seq', 'context_normalized', 'input feeding', 'CC BY-NC-SA 3.0',
       '<strong>0.726</strong>', '<strong>0.673</strong>', '#seq2seq-attention',
+      '0.969256', '0.999463', '0.999851', 'Веса и вероятности на одном шаге',
+      'attention-scoring-functions.html#fig-attention-output', 'D15-1166.pdf#page=5',
       'https://arxiv.org/html/1409.0473v7#S4.F3'])
       expect(html).toContain(fact);
     const order=['translation-two-reads','веса-для-кошка','веса-для-спит',
-      'мини-реализация-recurrent-attention','4-bahdanau-и-luong--похожий-принцип-разные-сборки',
+      'мини-реализация-recurrent-attention','веса-и-вероятности-на-одном-шаге','наблюдаемый-alignment',
+      '4-bahdanau-и-luong--похожий-принцип-разные-сборки',
       '6-почему-этого-всё-ещё-недостаточно'].map(id=>html.indexOf('id="'+id+'"'));
     expect(order.every((offset,i)=>offset>=0&&(i===0||offset>order[i-1]))).toBe(true);
     const trace=html.slice(order[0],order[1]);
@@ -6790,6 +6802,9 @@ describe('static handbook output', () => {
     const english=await readFile(join(distDir,'en/textbook/transformer/from-seq2seq-to-transformer/index.html'),'utf8');
     expect(english).toContain('Canonical-language chapter.');
     expect(english).toContain('<th>Токен на входе RNN</th>');
+    expect(english).toContain('0.999463');
+    expect(html).toContain('href="/textbook/transformer/self-attention/">главе о self-attention</a>');
+    expect(english).toContain('href="/en/textbook/transformer/self-attention/">главе о self-attention</a>');
     expect(html).not.toMatch(/<img[^>]+src="[^"]*\/(?:bottleneck-min|bahdanau_examples-min)\.png"/);
     for (const id of ['перевод-как-условная-языковая-модель',
       '1-до-attention-один-вектор-на-всё-предложение', '2-оставим-не-резюме-а-память',
@@ -6824,15 +6839,17 @@ describe('static handbook output', () => {
         expect(html).toContain(phrase);
       const routeOrder=['seq2seq-factorization','seq2seq-source-context','seq2seq-teacher-forcing',
         'seq2seq-generation','seq2seq-complete-model','seq2seq-state-shapes',
-        'seq2seq-bottleneck','seq2seq-attention'].map(id=>html.indexOf('id="'+id+'"'));
+        'seq2seq-bottleneck','seq2seq-attention','seq2seq-greedy','seq2seq-beam-search'].map(id=>html.indexOf('id="'+id+'"'));
       expect(routeOrder.every((offset,i)=>offset>=0&&(i===0||offset>routeOrder[i-1]))).toBe(true);
       const shapes=html.slice(routeOrder[5],routeOrder[6]);
       for(const shape of ['[2, 4, 16]','[4, 4, 24]','[1, 1, 24]','[4, 4, 7]'])
         expect(shapes).toContain(shape);
       for(const phrase of ['Seq2Seq с фиксированным контекстом','пропустить цвет',
-        '(-0.6,1.1)','Полный код обучения и пошагового перевода'])
+        '(-0.6,1.1)','(-0.05,-1.60)','Полный код обучения и пошагового перевода',
+        'Приложение: жадный поиск и beam search','seq2seq.html#fig-seq2seq-predict',
+        'bahdanau-attention.html#fig-s2s-attention-details'])
         expect(html).toContain(phrase);
-      for(const id of ['seq2seq-beam-states','seq2seq-state-bridge']){
+      for(const id of ['seq2seq-greedy','seq2seq-beam-states','seq2seq-state-bridge']){
         const offset=html.indexOf('id="'+id+'"');
         const tags=html.slice(html.indexOf('<main'),offset).match(/<\/?details\b[^>]*>/g)??[];
         expect(tags.reduce((depth,tag)=>depth+(tag.startsWith('</')?-1:1),0),id).toBeGreaterThan(0);

@@ -1,0 +1,174 @@
+{
+  "date": "2026-11-30",
+  "scope": "Twenty-eighth main-route chapter: both native editions of causal/padding masks, multi-head projections, axis layout, rectangle broadcasting and cached query positions.",
+  "files": [
+    {
+      "source": "00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров.md",
+      "before_sha256": "f0e1d80899ff8f222437c78dc7d77d9ede4772c0af462027d84a8286b59ab116",
+      "after_sha256": "34d155bd06d3ccc66bfbc45b5fdc7bba929a3b9b72eac0a45c950af483bd8236",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-11-30"
+        },
+        {
+          "old": "В предыдущей главе на ключ `sleeps` пришлось $0.401112$ веса запроса\nдля `cat`. Для энкодера, которому дана вся фраза, это допустимо. Если модель\nпредсказывает `sleeps` по `a cat`, этот ключ нужно исключить, хотя при\nобучении вся фраза уже загружена. Допустимые пары запросов и ключей\nзадаёт маска.",
+          "new": "В обучающей последовательности `a cat sleeps` последний токен играет\nдве роли. Он служит правильным ответом для запроса `cat` и входом\nдля своего запроса, который предсказывает EOS. Маска исключает связь\n`cat` → `sleeps`, не удаляя последний токен из последовательности.\nВ [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V#causal-mask-renormalization|предыдущей главе]]\nмы посчитали, как это меняет одну строку весов. Теперь проследим\nрезультат от маски до выхода слоя с несколькими головами."
+        },
+        {
+          "old": "Важно маскировать именно **ключевые** позиции. Запрос из padding-позиции тоже\nможно занулить позже, однако это другая операция: она не защищает настоящие\nтокены от чтения заполнителей.",
+          "new": "Маска ключей убирает столбцы, соответствующие заполнителям.\nМаска запросов, если она нужна, убирает целые строки для выходов\nиз заполнителей. Зануление такой строки не мешает другому запросу\nчитать её ключ, поэтому маску ключей оно не заменяет."
+        },
+        {
+          "old": "Из двух координат $z_2$ ещё нельзя выбрать слово. Для этого\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна#От выхода головы к логитам словаря|вернём результат в остаточную ветвь блока и получим оценки по словарю]].",
+          "new": "Вектор $z_2$ содержит две координаты выхода одной головы, а не\nоценки словаря. Как результат проходит через остаточную ветвь,\nпоследующие блоки и выходной слой, разобрано в\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна#От выхода головы к логитам словаря|главе об архитектурах Transformer]]."
+        },
+        {
+          "old": "Обозначим через $X_Q,X_K,X_V$ **входы до проекций**. В self-attention это один и тот же $X$, а в cross-attention $X_Q$ приходит из decoder, $X_K=X_V$ — из последнего выхода encoder. Уже спроецированные $Q,K,V$ ниже сохраняют смысл обозначений предыдущей главы.",
+          "new": "Обозначим входы до проекций через $X_Q,X_K,X_V$. В self-attention\nэто один и тот же $X$. В cross-attention переводчика $X_Q$ приходит\nиз декодера, а $X_K=X_V$ — с выхода энкодера. В обеих схемах\n$Q,K,V$ обозначают уже спроецированные тензоры."
+        },
+        {
+          "old": "Условия $D_{model}=H D_h$ и равенства соответствующих осей проверяются до\nматричного умножения. Broadcasting не создаёт новую семантику: ось размера 1\nможно повторить, но нельзя молча решить, является ли она batch, head или query.",
+          "new": "В дальнейшем используем $D_{model}=H D_h$: после проекции в каждой\nпозиции ровно $H$ групп по $D_h$ координат. Оси примера и головы\nпри умножении должны совпадать у запросов и ключей."
+        },
+        {
+          "old": "Например, позиция 3 второго примера может читать ключ 1, только если\nэто допускает причинное правило, ключ 1 настоящий и сам запрос\nне относится к padding. При обработке всей последовательности self-attention даёт одинаковые длины запросов и ключей. В cross-attention они могут различаться.",
+          "new": "<a id=\"broadcasting-batch-query-example\"></a>\n\nПусть в пакете два примера и в каждом по два запроса к трём\nключам: `B = Tq = 2`, `Tk = 3`. Причинной маски здесь нет.\nУ первого источника разрешены ключи `[1, 1, 0]`, у второго —\n`[1, 0, 0]`. Во втором примере значения равны $(10,30,90)$,\nпричём 30 и 90 принадлежат заполнителям. Оценки всех ключей\nпусть равны нулю.\n\nЕсли передать маску как `[2,3]`, PyTorch выровняет её справа:\nнеявная форма будет `[1,1,2,3]`. Оба размера совпадут, но первая\nстрока маски достанется **первому запросу каждого примера**.\nВо втором примере он прочитает 10 и 30 с равными весами; выход\nбудет $20$. При правильной форме `[2,1,1,3]` оба запроса второго\nпримера получают только значение 10. Число голов не влияет на эту\nошибку: одна и та же неверная маска распространится на каждую голову.\n\nЭто следствие [правила broadcasting в PyTorch](https://docs.pytorch.org/docs/2.14/notes/broadcasting.html):\nоси выравниваются с конца. В полном self-attention обычно $T_q=T_k$,\nа в cross-attention или при чтении кеша длины могут различаться.\nВ причинной модели разрешённую пару определяет пересечение масок:\nключ действителен, его позиция не позже запроса, а при маскировании\nзапросов действителен и сам запрос."
+        },
+        {
+          "old": "При left padding `[0,0,1,1]` первые два запроса могут не иметь\nни одного разрешённого ключа. Softmax строки из одних $-\\infty$\nне определён. Подстановка нуля вместо уже получившегося `NaN`\nне гарантирует корректный backward через предшествующий softmax.",
+          "new": "При левом заполнении `[0,0,1,1]` первый запрос по причинному правилу\nвидит только первый ключ, а второй — первые два. Все эти ключи\nзапрещены маской заполнителей. Для двух первых строк softmax\nполучит одни $-\\infty$ и вернёт `NaN`. Замена результата на ноль\nпосле вычисления не устраняет операцию с неопределённой производной."
+        },
+        {
+          "old": "В реализации из раскрывающегося блока пустым строкам перед softmax подставляются конечные\nвспомогательные оценки. После softmax их веса заменяются нулями.\nТак на выходе получается нулевой $AV$, а запрещённые пути не дают\nградиент. Для непустых строк softmax остаётся обычным masked softmax.",
+          "new": "В реализации ниже для пустой строки сначала используют конечные\nвспомогательные оценки. Softmax от них определён, но его результат\nне идёт в сумму: для пустой строки выходные веса заменяются нулями.\nПолучается нулевой $AV$ без градиента через эту строку. В непустой\nстроке обычный softmax по-прежнему исключает запрещённые ключи."
+        },
+        {
+          "old": "Первая ячейка верхней строки соответствует одной и той же голове\nна всех трёх панелях. В первом слое у неё самая высокая оценка LRP,\nно невысокий средний максимум веса. Метка `r` справа означает,\nчто эта голова обращает внимание на редкие токены. Во втором слое, напротив,\nдве головы с высокими оценками по обоим показателям чаще всего выбирают\nсоседние позиции. Авторы называли голову позиционной, если не менее\nчем в 90% случаев максимум приходился на один и тот же относительный\nсдвиг. Это результат измерения на обученной модели, а не правило\nназначения ролей при проектировании. По одному пику attention нельзя\nоценить вклад головы в прогноз.",
+          "new": "Первая ячейка первого слоя на всех панелях относится к одной голове.\nСлева у неё самая высокая оценка LRP в слое, в центре средний\nмаксимум заметно ниже, чем у выделенных голов второго слоя.\nСправа метка `r`: эта голова выбирает редкие токены. Во втором слое\nдве головы с высокими значениями по обеим шкалам обычно читают соседей.\nАвторы считали голову позиционной, если по крайней мере в 90% случаев\nмаксимум приходился на один и тот же относительный сдвиг.\n\nВысокий максимум показывает, что большинство веса сосредоточено\nна одном ключе. LRP оценивает другое: как выход головы участвует\nв вычислении логита. Рисунок измеряет свойства обученного переводчика;\nсхема Multi-Head Attention не предписывает головам этих функций."
+        },
+        {
+          "old": "При произвольных позициях доступ нужно определять по их значениям,\nа для padding и упакованных независимых текстов учитывать ещё\nдействительность токенов и принадлежность одному тексту.\nПодробности хранения KV-cache рассматриваются в разделе инференса.",
+          "new": "Сдвинутый треугольник здесь работает, потому что запросы относятся\nименно к двум последним ключам в их порядке. Если при тех же пяти\nключах запросы относятся к позициям 2 и 4, форма оценок всё ещё\n`[B,H,2,5]`. Первому запросу разрешены только позиции 0–2,\nи при тех же значениях его выход равен $2.0$, а не $2.5$.\nМаска с нижним правым выравниванием, рассчитанная только по форме,\nлишний раз разрешила бы позицию 3. Для произвольного набора запросов\nсравнивают позиции явно. Если в одном тензоре размещено несколько\nнезависимых текстов, сравнение позиций дополняют проверкой,\nчто запрос и ключ относятся к одному тексту. Подробности KV-кеша\nразобраны в разделе инференса."
+        },
+        {
+          "old": "- **Тихое неверное broadcasting.** Маска `[B,T]` выравнивается с последними двумя осями\n  `[B,H,T,T]`. При `B=T` это может пройти без ошибки, но означать не маску\n  ключей каждого примера. Для этого нужны `[B,1,1,T]`.",
+          "new": "- **Перепутаны оси маски.** Если `B = Tq`, маска `[B,Tk]` может\n  примениться как маска запросов, общая для всего пакета. В примере\n  выше это даёт 20 вместо 10. У маски ключей каждого примера\n  форма `[B,1,1,Tk]`."
+        },
+        {
+          "old": "Причинная маска отличает прошлые ключи от будущих, но не сообщает\nголове, на сколько токенов отстоит разрешённый ключ от запроса.",
+          "new": "В строке запроса на позиции 4 ключи 0 и 3 одинаково разрешены\nпричинной маской. Из самой маски нельзя узнать, что один ключ\nна четыре токена раньше запроса, а другой только на один."
+        },
+        {
+          "old": "  - https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html",
+          "new": "  - https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html"
+        },
+        {
+          "old": "\n[D2L](https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)\nи [Annotated Transformer]",
+          "new": "\n[D2L, Implementation](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html#implementation)\nи [Annotated Transformer]"
+        },
+        {
+          "old": "[Multi-Head Attention](https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)",
+          "new": "[Multi-Head Attention](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)"
+        },
+        {
+          "old": "Запрос второй позиции сравнивается с ключами первой и второй позиций; будущие ключи исключены",
+          "new": "Один запрос Q сравнивается с двумя доступными ключами; из значений этих позиций получается контекст"
+        },
+        {
+          "old": "*На схеме запрос второго токена (красный путь) сравнивается с ключами\nпервого и второго токенов. Будущие ключи в вычислении не участвуют.\nАвтор изображения — dvgodoy,",
+          "new": "*На схеме красная линия Q расходится к двум сравнениям, $s_1$ и $s_2$.\nК каждому сравнению подходит свой ключ K. В контекст входят значения V\nэтих двух позиций. Будущие ключи в эту схему не включены.\nАвтор изображения — dvgodoy,"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes.md",
+      "before_sha256": "3d0d3dc14e43d330906b558c9086a65176bc62e8f27771189ceeb0c5c92eb49d",
+      "after_sha256": "87d3a5f964a732209bc4e4cad297ccd8ad5cfc3a452f87313277413b4c890a1e",
+      "changes": [
+        {
+          "old": "canonical_revision: \"f0e1d80899ff8f222437c78dc7d77d9ede4772c0af462027d84a8286b59ab116\"",
+          "new": "canonical_revision: \"370c3d743752d975d0a94163025ca47baa77ebde694ce00a6bce47e12b691228\""
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-21\"",
+          "new": "translation_reviewed: \"2026-11-30\""
+        },
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-11-30"
+        },
+        {
+          "old": "In the preceding chapter, the query for `cat` gave `sleeps` a\nweight of $0.401112$. That is valid when the encoder already has the whole\nsentence. When the model predicts `sleeps` from `a cat`, the key for\n`sleeps` must be excluded, even if the training batch contains the whole\nsequence. A mask specifies which keys each query can use.",
+          "new": "The last token in the training sequence `a cat sleeps` serves two roles.\nIt is the target at `cat` and an input at its own position, where the model\npredicts EOS. The mask blocks `cat` from reading `sleeps` without\nremoving the token from the sequence. The [[en/00 Textbook/05 Attention and Transformer/02 Self-Attention — Q, K, V#causal-mask-renormalization|preceding chapter]]\ncomputed the change to one weight row. Here we follow the masked weights\nthrough a layer with multiple heads."
+        },
+        {
+          "old": "The key positions must be masked. An output from a padding query can also\nbe zeroed later, but that separate operation does not prevent real tokens\nfrom reading filler keys.",
+          "new": "A key mask removes columns for padding keys. A query mask, if used,\nremoves entire rows for outputs at padding positions. Zeroing one of\nthose output rows cannot stop another query from reading its key."
+        },
+        {
+          "old": "Check $D_{model}=HD_h$ and the lengths of matching axes before multiplication.\nBroadcasting can repeat a length-one axis, but it cannot determine whether\nan axis represents examples, heads, or queries.",
+          "new": "For the implementation below, $D_{model}=HD_h$. Each projected row\ncontains $H$ groups of $D_h$ coordinates. Match the batch and head axes\nof the queries and keys before multiplying."
+        },
+        {
+          "old": "For example, query position 3 of the second example may read key 1 only\nif the causal rule permits it, key 1 is real, and the query itself is\nnot padding. In a full-sequence self-attention pass, query and key lengths are equal;\ncross-attention requires them to be specified separately.",
+          "new": "<a id=\"broadcasting-batch-query-example\"></a>\n\nTake a batch of two examples, each with two queries and three keys:\n`B = Tq = 2`, `Tk = 3`. There is no causal mask here. The first\nsource allows `[1, 1, 0]`; the second allows `[1, 0, 0]`.\nIn the second example the values are $(10,30,90)$, with 30 and 90\nat padding positions. Let all scores be zero.\n\nPassing the mask as `[2,3]` makes PyTorch align it on the right:\nits effective shape is `[1,1,2,3]`. The sizes match, but the\nfirst mask row now applies to **the first query of both examples**.\nIn the second example that query reads 10 and 30 with equal weights\nand returns $20$. With shape `[2,1,1,3]`, both queries in the second\nexample return 10. The wrong mask is repeated across every head.\n\n[PyTorch broadcasting](https://docs.pytorch.org/docs/2.14/notes/broadcasting.html)\naligns axes from the right. Full-sequence self-attention usually\nhas $T_q=T_k$, but the lengths can differ in cross-attention and\ncached decoding. When combining causal and padding masks, a pair\nis allowed only if its key is valid and not after the query. A query\nmask, if present, must allow the query as well."
+        },
+        {
+          "old": "With left padding `[0,0,1,1]`, the first two queries may have no\nallowed keys. Softmax of a row containing only $-\\infty$ is undefined.\nReplacing a resulting `NaN` with zero does not guarantee a correct\nbackward pass through the preceding softmax.",
+          "new": "With left padding `[0,0,1,1]`, the causal mask would let the first\nquery read only the first key and the second query read the first two.\nThe padding mask blocks all of those keys. Softmax over these rows\nof $-\\infty$ returns `NaN`. Replacing the result with zero afterwards\ndoes not remove the operation with the undefined derivative."
+        },
+        {
+          "old": "The implementation in the disclosure uses finite placeholder scores for\nempty rows before softmax, then replaces their weights with zeros.\nThe resulting $AV$ is zero and forbidden paths carry no gradient.\nNonempty rows retain ordinary masked softmax.",
+          "new": "The implementation below substitutes finite scores for each empty\nrow before softmax. It then discards that row's softmax result and\nsets its weights to zero. This yields zero $AV$ and no gradient\nthrough the empty row. Nonempty rows use ordinary masked softmax."
+        },
+        {
+          "old": "The first cell in the top row represents the same head on all three panels.\nIt has the highest LRP score in layer 1 but a low mean maximum weight.\nIts label `r` marks attention to rare tokens. In layer 2, two heads score high on both\nmeasures and usually pick neighboring positions. The authors classified\na head as positional if its maximum fell at the same relative offset\nat least 90% of the time. These are measurements of a trained model,\nnot roles assigned in the architecture. A peak attention weight alone\ndoes not measure a head's contribution to a prediction.",
+          "new": "The first cell of layer 1 refers to the same head in all three panels.\nIt has the highest LRP score in that layer, but a much lower mean maximum\nthan the two standout heads in layer 2. Its label `r` means it attends\nto rare tokens. The two layer-2 heads rank high on both scales and\ntypically read adjacent positions. A head counted as positional if\nits largest weight fell at the same relative offset at least 90% of\nthe time.\n\nA large maximum tells us that one key gets most of the weight. LRP\nmeasures how the head output contributes to a logit instead. These\nare measurements of a trained translator; the architecture does not\nassign these roles to its heads."
+        },
+        {
+          "old": "For arbitrary positions, determine access from their actual values.\nPadding and packed independent texts also require token-validity and\nsame-document constraints. The inference section covers KV-cache storage.",
+          "new": "The offset triangle works because the queries are the final two keys\nin order. Suppose the queries are instead at positions 2 and 4, with\nthe same five keys. The score tensor still has shape `[B,H,2,5]`.\nThe first query may now read only positions 0–2, so the same values\ngive it $2.0$, not $2.5$. A lower-right mask derived only from the\nshape would admit position 3. For an arbitrary selection of queries,\ncompare positions explicitly. For packed independent texts, also\ncheck that the query and key belong to the same text. The inference\nsection covers KV-cache storage."
+        },
+        {
+          "old": "- **Incorrect broadcasting that succeeds.** A `[B,T]` mask aligns\n  with the final two axes of `[B,H,T,T]`. When $B=T$, this may run\n  without error but does not represent each example's key mask.\n  That requires `[B,1,1,T]`.",
+          "new": "- **Mask axes swapped.** When `B = Tq`, a `[B,Tk]` mask can\n  broadcast as a query-by-key mask shared by the batch. In the example\n  above this gives 20 instead of 10. A key mask per example has\n  shape `[B,1,1,Tk]`."
+        },
+        {
+          "old": "A causal mask separates past keys from future ones. It does not tell\na head how many tokens separate an allowed key from the query.",
+          "new": "For a query at position 4, the causal mask permits both keys 0 and 3.\nThe mask alone does not say that one is four tokens earlier and the\nother only one."
+        },
+        {
+          "old": "  - https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html",
+          "new": "  - https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html"
+        },
+        {
+          "old": "in [D2L](https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)",
+          "new": "in [D2L, Implementation](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html#implementation)"
+        },
+        {
+          "old": "[Multi-Head Attention](https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)",
+          "new": "[Multi-Head Attention](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)"
+        },
+        {
+          "old": "The query at the second position is compared with the keys of the first and second positions, not the future keys",
+          "new": "One query Q is compared with two available keys, and their values contribute to the context"
+        },
+        {
+          "old": "*The diagram follows the second token's query along the red path. It is\ncompared with the first and second keys; future keys do not participate.\nImage by dvgodoy,",
+          "new": "*The red Q line branches to two comparisons, $s_1$ and $s_2$. Each\ncomparison has its own key K. The corresponding values V contribute\nto the context. Future keys are not part of this diagram.\nImage by dvgodoy,"
+        },
+        {
+          "old": "canonical_revision: \"370c3d743752d975d0a94163025ca47baa77ebde694ce00a6bce47e12b691228\"",
+          "new": "canonical_revision: \"34d155bd06d3ccc66bfbc45b5fdc7bba929a3b9b72eac0a45c950af483bd8236\""
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": "Vaswani et al. §§3.2.1–3.2.3 and Figure 2, the original cited diagrams by dvgodoy and Alammar, CS336 Lecture 2 and einops API for axis semantics, D2L v2 Multi-Head Attention implementation, PyTorch 2.14 broadcasting/SDPA/MultiheadAttention/CausalBias contracts, and Voita et al. §§4–5 with Figure 1 (LRP versus mean maximum attention and measured roles).",
+    "worked_example": "A rectangular [B,H,Tq,Tk] tensor with B=Tq=2 makes the mistaken [B,Tk] mask run while applying its rows to queries; with zero scores the second example's first output is 20 instead of 10. For cached keys 0–4 and queries at positions 2 and 4, explicit positions give (2.0,3.0) whereas lower-right alignment gives (2.5,3.0). Both retain the same tensor shape.",
+    "preserved": "Both native editions keep all published code, display formulas, six original illustrations and previous explicit anchors. The a/cat/sleeps handoff leads from one normalized row to masked outputs, heads and tensor layout; the final paragraph compares how far two allowed keys are from the query before the positional-information chapter. English metadata pins the new Russian hash. The caption of the Wikimedia original describes Q branching to the two comparisons shown, without assigning an unsupported query index.",
+    "verification": "The CPU checker ran six programs per locale with PyTorch 2.14.1 and einops 0.8.1. Independent tests cover both new numeric cases, undefined empty-row gradients after naive nan_to_num, finite differences, MHA parity and 48 named-axis cases. All six figure digests and their registered source digests match. Final local build: 2137 pages, zero broken internal links and 448 passing scoped tests. Chrome at 390 and 1440 px in RU and EN: six original figures, ten display formulas without overflow, working deep link to the cache disclosure and both adjacent chapter transitions. Inspected the corrected causal diagram and the Voita chart at 3× with horizontal panning."
+  }
+}

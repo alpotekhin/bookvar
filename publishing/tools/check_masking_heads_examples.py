@@ -11,6 +11,7 @@ from einops import rearrange, einsum, reduce, EinopsError
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT / "00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров.md"
+EN_CHAPTER = ROOT / "en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes.md"
 text = CHAPTER.read_text()
 blocks = re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60",text,re.S)
 assert len(blocks) == 6
@@ -20,6 +21,15 @@ for i,code in enumerate(blocks,1):
     exec(compile(code,f"{CHAPTER}:block{i}","exec"),ns)
     spaces.append(ns)
     print("PASS standalone published block",i)
+
+english = []
+en_blocks = re.findall(r"\x60{3}python\n(.*?)\n\x60{3}", EN_CHAPTER.read_text(), re.S)
+assert len(en_blocks) == 6
+for i, code in enumerate(en_blocks, 1):
+    ns = {}
+    exec(compile(code, f"{EN_CHAPTER}:block{i}", "exec"), ns)
+    english.append(ns)
+    print("PASS standalone published EN block", i)
 
 dtype=torch.float64
 a=spaces[0]
@@ -99,6 +109,12 @@ right=F.scaled_dot_product_attention(
     d["q_block"],d["k_block"],d["v_block"],
     attn_mask=causal_lower_right(2,5),dropout_p=0.)
 torch.testing.assert_close(right,d["block_cached"])
+non_suffix_positions = torch.tensor([2,4])
+non_suffix = torch.arange(5)[None,:] <= non_suffix_positions[:,None]
+absolute = F.scaled_dot_product_attention(d["q_block"], d["k_block"], d["v_block"],
+                                          attn_mask=non_suffix, dropout_p=0.)
+torch.testing.assert_close(absolute.flatten(),torch.tensor([2.,3.],dtype=dtype))
+assert not torch.allclose(absolute, right)
 vblock=d["v_block"].clone().requires_grad_()
 first=F.scaled_dot_product_attention(
     d["q_block"],d["k_block"],vblock,
@@ -107,9 +123,15 @@ dv=torch.autograd.grad(first,vblock)[0].flatten()
 torch.testing.assert_close(dv,torch.tensor([.25,.25,.25,.25,0.],dtype=dtype))
 print("PASS masking normalization/underflow, head layout and absolute cache positions")
 print("PASS two-query cache block, lower-right equivalence and no future-value gradient")
+print("PASS same-shaped non-suffix queries require their actual positions")
 
 n=spaces[5]
 attention=n["masked_attention"]
+for actual, reference in [(english[5]["toy_out"], n["toy_out"]),
+                          (english[5]["out"], n["out"]),
+                          (english[5]["weights"], n["weights"]),
+                          (english[5]["x"].grad, n["x"].grad)]:
+    torch.testing.assert_close(actual, reference)
 torch.manual_seed(21)
 q=torch.randn(2,3,2,4,dtype=dtype,requires_grad=True)
 k=torch.randn(2,3,5,4,dtype=dtype,requires_grad=True)
@@ -151,6 +173,11 @@ kg=torch.randn(1,1,3,2,dtype=dtype,requires_grad=True)
 vg=torch.randn(1,1,3,1,dtype=dtype,requires_grad=True)
 mg=torch.tensor([[True,False,True],[False,False,False]])
 assert torch.autograd.gradcheck(lambda q,k,v:attention(q,k,v,mg)[0],(qg,kg,vg))
+all_inf = torch.full((2,), -torch.inf, dtype=dtype, requires_grad=True)
+naive = all_inf.softmax(-1)
+assert torch.isnan(naive).all()
+naive.nan_to_num().sum().backward()
+assert torch.isnan(all_inf.grad).all()
 print("PASS rectangular batched/head attention, empty-row policy, scalar loops, SDPA and finite differences")
 
 Cls=n["MultiHeadSelfAttention"]
@@ -240,5 +267,22 @@ correct=attention(q,k,v,mask[:,None,None,:])[0]
 wrong=attention(q,k,v,mask)[0]
 assert correct.shape==wrong.shape and not torch.allclose(correct,wrong)
 print("PASS same-shape broadcasting counterexample")
+
+# Exact rectangular example: [B,Tk] is mistakenly aligned as [Tq,Tk].
+q_rect = torch.zeros(2,2,2,1,dtype=dtype)
+k_rect = torch.zeros(2,2,3,1,dtype=dtype)
+v_rect = torch.tensor([[1.,3.,9.],[10.,30.,90.]],dtype=dtype)[:,None,:,None].expand_as(k_rect)
+valid_keys = torch.tensor([[True,True,False],[True,False,False]])
+batch_mask = valid_keys[:,None,None,:]
+expected, weights = attention(q_rect,k_rect,v_rect,batch_mask)
+misaligned, bad_weights = attention(q_rect,k_rect,v_rect,valid_keys)
+assert expected.shape == misaligned.shape == (2,2,2,1)
+torch.testing.assert_close(expected[1,:,0,0], torch.full((2,),10.,dtype=dtype))
+torch.testing.assert_close(misaligned[1,:,0,0], torch.full((2,),20.,dtype=dtype))
+assert torch.count_nonzero(weights[1,:,:,1:]) == 0
+assert torch.all(bad_weights[1,:,0,1] == .5)
+torch.testing.assert_close(expected,
+    F.scaled_dot_product_attention(q_rect,k_rect,v_rect,attn_mask=batch_mask,dropout_p=0.))
+print("PASS chapter example: direct [2,3] mask reads padding and returns 20 instead of 10")
 print("torch_version",torch.__version__)
 print("chapter_sha256",hashlib.sha256(CHAPTER.read_bytes()).hexdigest())

@@ -4,10 +4,10 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "75fd6a6a528fc69025b84f44acb10af1a6ed20d7ec1e271ab90f4b48fc73c02c"
-translation_reviewed: "2026-11-21"
+canonical_revision: "65a2aafe06194533d6ef7a005524e46cc4cf74c2f3a13ef44f5cb4f1f45c2b95"
+translation_reviewed: "2026-11-30"
 translation_of: "00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V.md"
-last_updated: 2026-11-21
+last_updated: 2026-11-30
 primary_sources:
   - https://arxiv.org/abs/1706.03762
 ---
@@ -26,12 +26,15 @@ tell the network where the token occurs, but not which meaning the sentence
 calls for. The example comes from [3Blue1Brown's lesson on attention](https://www.3blue1brown.com/lessons/attention/).
 A real tokenizer can also split a word into several tokens.
 
-In the preceding chapter, the decoder read the source sentence. In
-self-attention, each query reads from the sequence that supplies it.
-An encoder can use `cat` to represent `was tired` in “The cat that had been
-running all day was tired.” A model predicting the next token `tired` uses
-the preceding position instead. Letting that position read `tired` would
-give it the target.
+In the [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/01 От Seq2Seq к Transformer|previous chapter]],
+the decoder state supplied the query, and the encoder supplied the keys and
+values. In self-attention, all three come from the same sequence. Each input
+position has a query and a corresponding output row.
+
+In “The cat that had been running all day was tired,” an encoder can use
+`cat` when building a representation of `tired`. To predict `tired`
+rather than represent it, the model uses the row for the preceding token
+`was`. That row must not read the target token.
 
 <a id="1-the-simplest-channel-average-the-past"></a>
 
@@ -143,8 +146,8 @@ if $x_3=x_1+x_2$, linearity would force $v_3=v_1+v_2$.
 
 ### Comparing the query with the keys
 
-The score $s_{ij}=q_i k_j^\top$ compares query $i$ with key $j$.
-Both vectors therefore need the same number of entries, $d_k$.
+Before scaling, the score $s_{ij}=q_i k_j^\top$ compares query $i$ with
+key $j$. The dot product requires both vectors to have $d_k$ entries.
 For the third query:
 
 $$
@@ -206,10 +209,11 @@ this takes a change to just one entry of $W_V$.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/self-attention-2026-10-21/self-attention-output.png|Scores for Thinking and Machines are scaled and normalized, and the two resulting weights multiply their value vectors]]
 
-*Alammar's example compares the query for `Thinking` with the keys for
-`Thinking` and `Machines`. The key width is 64, so the scores are
-divided by 8. The resulting weights of 0.88 and 0.12 multiply the first
-and second values. Jay Alammar,
+*The query for `Thinking` scores 112 against its own key and 96
+against the key for `Machines`. The key width is 64, so dividing by
+8 gives 14 and 12. Softmax gives weights of about 0.88 and 0.12.
+The output $z_1$ at the bottom is the sum of the two weighted values.
+Jay Alammar,
 [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/#self-attention-in-detail),
 CC BY-NC-SA 4.0.*
 
@@ -233,9 +237,20 @@ Even with $Q=K$, $a_{13}=0.401112$ and $a_{31}=0.248255$ differ.
 Their raw scores are equal, but row 1 contains $(1,0,1)$ and row 3
 contains $(1,1,2)$. The softmax denominators differ.
 
-The query for `cat` assigns `sleeps` a weight of $0.401112$.
-An encoder can use that position. A model predicting `sleeps`
-from `a cat` must [[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes#Causal masking and shifted targets|mask that key]].
+<a id="causal-mask-renormalization"></a>
+
+The second row computes the output at `cat`. If that output is used to
+predict `sleeps`, the third key must be excluded. The scaled scores are
+$(0,1/\sqrt2,1/\sqrt2)$. Before masking, the softmax denominator is
+$1+2e^{1/\sqrt2}$. Replacing the third score with $-\infty$ leaves
+$1+e^{1/\sqrt2}$. The weights are then $(0.330238,0.669762,0)$ instead of
+$(0.197776,0.401112,0.401112)$.
+
+Simply zeroing the third weight after softmax leaves the first two
+summing to $0.598888$. The third key must also be excluded from the
+normalizer. The last row, for `sleeps`, is unchanged because it has no
+later keys. The [[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes#The query for cat in a cat sleeps|next chapter]]
+uses these rows to compute the masked outputs and build a mask for a batch.
 
 <a id="the-whole-computation-in-two-figures"></a>
 
@@ -272,8 +287,9 @@ For one sequence, the matrix shapes are:
 | $A=\operatorname{softmax}(S)$ | $[T,T]$ | weights normalized across keys |
 | $Z=AV$ | $[T,d_v]$ | result for one query |
 
-Each row is normalized independently. Column sums need not equal one, and
-output row $i$ still belongs to input query $i$.
+Each row is normalized across keys. Masking the third key in the row
+for `cat` does not change any other row's denominator. A single key
+can contribute to several outputs, so column sums need not equal one.
 
 <a id="5-why-divide-by-dksqrtd_kdk"></a>
 
@@ -454,7 +470,7 @@ projection back to the model width.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/self-attention-2026-10-21/cnn-rnn-self-attention.svg|Convolution reads nearby inputs; recurrence passes states along the sequence; full attention reads every input directly]]
 
-*Zhang, Lipton, Li, and Smola, [Dive into Deep Learning, §11.6.2](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html),
+*Zhang, Lipton, Li, and Smola, [Dive into Deep Learning, Figure 11.6.1](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html#fig-cnn-rnn-self-attention),
 CC BY-SA 4.0. RNN states depend on earlier states; self-attention output rows
 read input rows directly. The illustration compares connections, not measured
 GPU speed.*
@@ -494,16 +510,18 @@ information and masking are developed in the following chapters.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/attention-is-all-you-need/transformer_self-attention_visualization.png|Lines connect it to other positions in the encoder, including the animal]]
 
-*Attention to the position `it`: lines connect it to source positions, with
-line width showing attention weights. This is encoder self-attention, so
-positions to the right are available too. Jay Alammar,
+*The selected query is `it` on the right, and the keys are on the
+left. In the head shown, lines to `The` and `animal` stand out more
+than the line to `it` itself; the shading indicates relative weight.
+The Input–Input view shows unmasked encoder attention, so it includes
+later tokens. Jay Alammar,
 [The Illustrated Transformer, Self-Attention at a High Level](https://jalammar.github.io/illustrated-transformer/),
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).*
 
-The lines show the coefficients on the value vectors. A thick line
-alone does not establish that removing that token would change the
-model's prediction. Even for fixed values, different weights can
-produce the same head output.
+The lines show the coefficients on the value vectors. They do not tell
+us what would happen if we removed `animal`: removing the token would
+also change the vectors and scores. Even with the values fixed, two
+different weight rows can produce the same output.
 
 ### Different weights, the same output
 
@@ -598,7 +616,7 @@ shows these operations within a GPT-2 block.
 - [PyTorch, scaled dot-product attention](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention)
 - [3Blue1Brown, Attention in transformers](https://www.3blue1brown.com/lessons/attention)
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) — projection and matrix-operation diagrams, CC BY-NC-SA 4.0.
-- [Dive into Deep Learning, Self-Attention and Positional Encoding](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html) — computation paths and permutation equivariance, CC BY-SA 4.0.
+- [Dive into Deep Learning, Self-Attention and Positional Encoding](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html) — computation paths and permutation equivariance, CC BY-SA 4.0.
 - [Brunner et al., On Identifiability in Transformers](https://arxiv.org/html/1908.04211v3#S3) — limits of recovering attention weights from their outputs.
 - [Transformer Explainer](https://poloclub.github.io/transformer-explainer/)
 - [BertViz](https://github.com/jessevig/bertviz)

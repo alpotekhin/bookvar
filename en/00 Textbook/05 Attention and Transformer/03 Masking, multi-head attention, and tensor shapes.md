@@ -4,10 +4,10 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "f0e1d80899ff8f222437c78dc7d77d9ede4772c0af462027d84a8286b59ab116"
-translation_reviewed: "2026-11-21"
+canonical_revision: "34d155bd06d3ccc66bfbc45b5fdc7bba929a3b9b72eac0a45c950af483bd8236"
+translation_reviewed: "2026-11-30"
 translation_of: "00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров.md"
-last_updated: 2026-11-21
+last_updated: 2026-11-30
 source_unit_id:
   - lecture-02-einops-named-axes
   - assignment-01-task-scaled-dot-product-attention
@@ -18,18 +18,19 @@ primary_sources:
   - https://arxiv.org/abs/1706.03762
   - https://lena-voita.github.io/nlp_course/seq2seq_and_attention.html
   - https://jalammar.github.io/illustrated-transformer/
-  - https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html
+  - https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html
   - https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_02.py
   - https://github.com/stanford-cs336/assignment1-basics/blob/a158843b20107949f1a8d7df1b05cd33b9166712/cs336_assignment1_basics.pdf
 ---
 
 # Masks, multiple heads, and tensor shapes
 
-In the preceding chapter, the query for `cat` gave `sleeps` a
-weight of $0.401112$. That is valid when the encoder already has the whole
-sentence. When the model predicts `sleeps` from `a cat`, the key for
-`sleeps` must be excluded, even if the training batch contains the whole
-sequence. A mask specifies which keys each query can use.
+The last token in the training sequence `a cat sleeps` serves two roles.
+It is the target at `cat` and an input at its own position, where the model
+predicts EOS. The mask blocks `cat` from reading `sleeps` without
+removing the token from the sequence. The [[en/00 Textbook/05 Attention and Transformer/02 Self-Attention — Q, K, V#causal-mask-renormalization|preceding chapter]]
+computed the change to one weight row. Here we follow the masked weights
+through a layer with multiple heads.
 
 <a id="a-mask-changes-the-set-of-accessible-keys"></a>
 
@@ -105,10 +106,11 @@ M^{\text{causal}}_{ij}=
 \end{cases}
 $$
 
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-15-24/causal-mask-detailed.png|The query at the second position is compared with the keys of the first and second positions, not the future keys]]
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-15-24/causal-mask-detailed.png|One query Q is compared with two available keys, and their values contribute to the context]]
 
-*The diagram follows the second token's query along the red path. It is
-compared with the first and second keys; future keys do not participate.
+*The red Q line branches to two comparisons, $s_1$ and $s_2$. Each
+comparison has its own key K. The corresponding values V contribute
+to the context. Future keys are not part of this diagram.
 Image by dvgodoy, [original and CC BY 4.0 license](https://commons.wikimedia.org/wiki/File:Decoder_self-attention_with_causal_masking,_detailed_diagram.png).*
 
 Lena Voita shows the same operation in an
@@ -171,9 +173,9 @@ $$
 M_{b,i,j}=M^{\text{causal}}_{i,j}+M^{\text{padding}}_{b,j}.
 $$
 
-The key positions must be masked. An output from a padding query can also
-be zeroed later, but that separate operation does not prevent real tokens
-from reading filler keys.
+A key mask removes columns for padding keys. A query mask, if used,
+removes entire rows for outputs at padding positions. Zeroing one of
+those output rows cannot stop another query from reading its key.
 
 <a id="why-one-position-needs-multiple-heads"></a>
 
@@ -314,9 +316,9 @@ uses `rearrange` to split and merge heads and `einsum` for contractions
 over named axes. We first write the transformation with `reshape` and
 `transpose`, then compare it with the named-axis notation.
 
-Check $D_{model}=HD_h$ and the lengths of matching axes before multiplication.
-Broadcasting can repeat a length-one axis, but it cannot determine whether
-an axis represents examples, heads, or queries.
+For the implementation below, $D_{model}=HD_h$. Each projected row
+contains $H$ groups of $D_h$ coordinates. Match the batch and head axes
+of the queries and keys before multiplying.
 
 To compute all heads' queries in one multiplication, concatenate their
 $W_r^Q$ matrices along the output axis into $W^Q$. The result has shape
@@ -536,24 +538,42 @@ broadcast.
 | padding queries | `[B,1,Tq,1]` | heads, keys |
 | mask per example | `[B,1,Tq,Tk]` | heads |
 
-For example, query position 3 of the second example may read key 1 only
-if the causal rule permits it, key 1 is real, and the query itself is
-not padding. In a full-sequence self-attention pass, query and key lengths are equal;
-cross-attention requires them to be specified separately.
+<a id="broadcasting-batch-query-example"></a>
+
+Take a batch of two examples, each with two queries and three keys:
+`B = Tq = 2`, `Tk = 3`. There is no causal mask here. The first
+source allows `[1, 1, 0]`; the second allows `[1, 0, 0]`.
+In the second example the values are $(10,30,90)$, with 30 and 90
+at padding positions. Let all scores be zero.
+
+Passing the mask as `[2,3]` makes PyTorch align it on the right:
+its effective shape is `[1,1,2,3]`. The sizes match, but the
+first mask row now applies to **the first query of both examples**.
+In the second example that query reads 10 and 30 with equal weights
+and returns $20$. With shape `[2,1,1,3]`, both queries in the second
+example return 10. The wrong mask is repeated across every head.
+
+[PyTorch broadcasting](https://docs.pytorch.org/docs/2.14/notes/broadcasting.html)
+aligns axes from the right. Full-sequence self-attention usually
+has $T_q=T_k$, but the lengths can differ in cross-attention and
+cached decoding. When combining causal and padding masks, a pair
+is allowed only if its key is valid and not after the query. A query
+mask, if present, must allow the query as well.
 
 <a id="empty-rows-and-boolean-mask-polarity"></a>
 
 ### Empty rows and Boolean masks in PyTorch
 
-With left padding `[0,0,1,1]`, the first two queries may have no
-allowed keys. Softmax of a row containing only $-\infty$ is undefined.
-Replacing a resulting `NaN` with zero does not guarantee a correct
-backward pass through the preceding softmax.
+With left padding `[0,0,1,1]`, the causal mask would let the first
+query read only the first key and the second query read the first two.
+The padding mask blocks all of those keys. Softmax over these rows
+of $-\infty$ returns `NaN`. Replacing the result with zero afterwards
+does not remove the operation with the undefined derivative.
 
-The implementation in the disclosure uses finite placeholder scores for
-empty rows before softmax, then replaces their weights with zeros.
-The resulting $AV$ is zero and forbidden paths carry no gradient.
-Nonempty rows retain ordinary masked softmax. This assumes finite
+The implementation below substitutes finite scores for each empty
+row before softmax. It then discards that row's softmax result and
+sets its weights to zero. This yields zero $AV$ and no gradient
+through the empty row. Nonempty rows use ordinary masked softmax. This assumes finite
 Q/K/V inputs: a mask does not repair arbitrary `NaN` values inside V.
 
 For `[0,0,1,1]`, this procedure makes the row sums `[0,0,1,1]`. The first real token
@@ -598,14 +618,18 @@ and `r` marks attention to rare tokens. Voita, Talbot, Moiseev, Sennrich,
 and Titov, [Analyzing Multi-Head Self-Attention, Figure 1](https://aclanthology.org/P19-1580.pdf#page=3),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); all three panels cropped from the PDF, not redrawn.*
 
-The first cell in the top row represents the same head on all three panels.
-It has the highest LRP score in layer 1 but a low mean maximum weight.
-Its label `r` marks attention to rare tokens. In layer 2, two heads score high on both
-measures and usually pick neighboring positions. The authors classified
-a head as positional if its maximum fell at the same relative offset
-at least 90% of the time. These are measurements of a trained model,
-not roles assigned in the architecture. A peak attention weight alone
-does not measure a head's contribution to a prediction.
+The first cell of layer 1 refers to the same head in all three panels.
+It has the highest LRP score in that layer, but a much lower mean maximum
+than the two standout heads in layer 2. Its label `r` means it attends
+to rare tokens. The two layer-2 heads rank high on both scales and
+typically read adjacent positions. A head counted as positional if
+its largest weight fell at the same relative offset at least 90% of
+the time.
+
+A large maximum tells us that one key gets most of the weight. LRP
+measures how the head output contributes to a logit instead. These
+are measurements of a trained translator; the architecture does not
+assign these roles to its heads.
 
 <details>
 <summary>Cached positions and implementation checks</summary>
@@ -700,9 +724,15 @@ Here the queries occupy the final two positions of a contiguous set
 of keys. The mask can also be formed with a lower triangle offset
 by $T_k-T_q=3$, as provided by
 [causal_lower_right](https://docs.pytorch.org/docs/2.14/generated/torch.nn.attention.bias.causal_lower_right.html).
-For arbitrary positions, determine access from their actual values.
-Padding and packed independent texts also require token-validity and
-same-document constraints. The inference section covers KV-cache storage.
+The offset triangle works because the queries are the final two keys
+in order. Suppose the queries are instead at positions 2 and 4, with
+the same five keys. The score tensor still has shape `[B,H,2,5]`.
+The first query may now read only positions 0–2, so the same values
+give it $2.0$, not $2.5$. A lower-right mask derived only from the
+shape would admit position 3. For an arbitrary selection of queries,
+compare positions explicitly. For packed independent texts, also
+check that the query and key belong to the same text. The inference
+section covers KV-cache storage.
 
 SDPA applies dropout according to `dropout_p` even when the calling
 module is in `eval()` mode. Evaluation must explicitly pass zero.
@@ -716,10 +746,10 @@ All numerical checks below disable dropout.
   remaining weights are not renormalized.
 - **Confusing $T_q$ with $T_k$.** They may differ in cross-attention;
   scores always have shape `[B,H,Tq,Tk]`.
-- **Incorrect broadcasting that succeeds.** A `[B,T]` mask aligns
-  with the final two axes of `[B,H,T,T]`. When $B=T$, this may run
-  without error but does not represent each example's key mask.
-  That requires `[B,1,1,T]`.
+- **Mask axes swapped.** When `B = Tq`, a `[B,Tk]` mask can
+  broadcast as a query-by-key mask shared by the batch. In the example
+  above this gives 20 instead of 10. A key mask per example has
+  shape `[B,1,1,Tk]`.
 - **An entirely masked row.** Direct `torch.softmax` over only
   $-\infty$ produces `NaN`. Such rows require an explicit policy,
   particularly with left padding.
@@ -848,7 +878,7 @@ The module has no bias, dropout, RoPE, residual connections, or normalization.
 A padding query's zero $AV$ therefore remains zero after $W^O$.
 A complete Transformer must account for those other operations separately.
 The masked softmax, three projections, and merge follow the construction
-in [D2L](https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)
+in [D2L, Implementation](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html#implementation)
 and [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/);
 the empty-row policy is an explicit addition here.
 
@@ -872,8 +902,9 @@ Implementation continues in
 
 </details>
 
-A causal mask separates past keys from future ones. It does not tell
-a head how many tokens separate an allowed key from the query.
+For a query at position 4, the causal mask permits both keys 0 and 3.
+The mask alone does not say that one is four tokens earlier and the
+other only one.
 [[en/00 Textbook/05 Attention and Transformer/04 Positional information|Positional representations]]
 give the model features for order and distance.
 
@@ -886,7 +917,7 @@ give the model features for order and distance.
 - Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762), §§3.2.2–3.2.3: original multi-head and masked-attention definitions.
 - Lena Voita, [Seq2seq and Attention](https://lena-voita.github.io/nlp_course/seq2seq_and_attention.html): causal-mask and individual-head animations.
 - Jay Alammar, [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): visual split, concatenation, and $W^O$.
-- Dive into Deep Learning, [Multi-Head Attention](https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html): implementation with explicit shape transformations.
+- Dive into Deep Learning, [Multi-Head Attention](https://en-v2.d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html): implementation with explicit shape transformations.
 - Harvard NLP, [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/): subsequent-position masking and multi-head implementation alongside the equations.
 - PyTorch, [scaled_dot_product_attention](https://docs.pytorch.org/docs/2.14/generated/torch.nn.functional.scaled_dot_product_attention.html): versioned semantics of `attn_mask`, `is_causal`, and dropout.
 

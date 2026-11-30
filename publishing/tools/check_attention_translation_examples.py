@@ -24,7 +24,12 @@ for index, block in enumerate(blocks, 1):
     namespaces.append(namespace)
     print("PASS standalone published block", index)
 
-n = namespaces[0]
+def program(symbol):
+    matches = [namespace for namespace in namespaces if symbol in namespace]
+    assert len(matches) == 1, symbol
+    return matches[0]
+
+n = program("weights2")
 torch.testing.assert_close(n["weights"], torch.tensor([
     .07391845386546533, .7261415575430695, .19993998859146533
 ], dtype=torch.float64))
@@ -45,6 +50,8 @@ assert math.isclose(n["loss"].item(), .06841509841516732)
 assert abs(n["delta"].sum().item()) < 1e-14
 assert n["delta"][1] < 0 and n["delta"][0] > 0 and n["delta"][2] > 0
 torch.testing.assert_close(n["linear1"], n["linear2"])
+torch.testing.assert_close(n["linear1"],
+    torch.tensor([-1., 2., 2.], dtype=torch.float64).softmax(0))
 assert not torch.allclose(n["weights"], n["weights2"])
 # Context need not identify the weights.
 memory = torch.tensor([[1.,0.],[0.,1.],[.5,.5]], dtype=torch.float64)
@@ -58,7 +65,7 @@ for row in [[.05,.76,.12,.02,.01,.02,.02],
     assert math.isclose(sum(row), 1.)
 print("PASS all additive backward paths, query dependence, shift invariance, nonunique weights and example rows")
 
-l = namespaces[1]
+l = program("context_normalized")
 assert math.isclose(l["raw"].sum().item(), .42355685549107513)
 assert math.isclose(l["context_raw"].item(), 1.2706705664732254)
 assert math.isclose(l["context_normalized"].item(), 3.)
@@ -72,7 +79,7 @@ finite = (local_context(3+eps)-local_context(3-eps))/(2*eps)
 torch.testing.assert_close(finite, l["center"].grad, rtol=1e-8, atol=1e-9)
 print("PASS local Gaussian, both normalization conventions and fixed-window derivative")
 
-m = namespaces[2]
+m = program("AttentiveSeq2Seq")
 model, src, lengths = m["model"], m["src"], m["lengths"]
 PAD = m["PAD"]
 assert m["after"] < .01 and m["after"] < m["before"]/100
@@ -124,6 +131,32 @@ for bad in [torch.zeros_like(mask), mask.long(), mask[:,:2]]:
 # Trained exact output need not select the copied source position.
 _, _, first_alignment = model.greedy(src[:1], lengths[:1])
 assert first_alignment[0].argmax().item() == 1
+# Trace the actual generated token and compare both softmax axes independently.
+with torch.no_grad():
+    H0, state, valid0 = model.encode(src[:1], lengths[:1])
+    previous = torch.tensor([m["BOS"]])
+    trace_weights, trace_probs, trace_tokens = [], [], []
+    for _ in range(4):
+        step_logits, state, step_weights = model.step(previous, state, H0, valid0)
+        previous = step_logits.argmax(-1)
+        trace_tokens.append(previous.item())
+        trace_probs.append(step_logits.softmax(-1)[0, previous.item()])
+        trace_weights.append(step_weights[0])
+    assert trace_tokens == [5, 4, 3, m["EOS"]]
+    assert len(trace_weights) == first_alignment.shape[0]
+    torch.testing.assert_close(torch.stack(trace_weights), first_alignment)
+    torch.testing.assert_close(first_alignment, first_alignment.new_tensor([
+        [.030546, .969256, .000198], [.053483, .946388, .000129],
+        [.987070, .001519, .011411], [.997641, .002253, .000107],
+    ]), rtol=0, atol=6e-7)
+    torch.testing.assert_close(torch.stack(trace_probs), first_alignment.new_tensor([
+        .999463, .999314, .998991, .999851,
+    ]), rtol=0, atol=6e-7)
+    _, singleton_ended, singleton_weights = model.greedy(src[3:4], lengths[3:4])
+    assert singleton_ended
+    torch.testing.assert_close(singleton_weights,
+        singleton_weights.new_tensor([[1, 0, 0], [1, 0, 0]]))
+print("PASS generated four-step source-weight and token-probability trace including EOS")
 print("PASS trained reversal/EOS, masking, packed bidirectional states, manual CE and nonliteral alignment")
 
 # One shared memory projection has the same outputs and all gradient paths
