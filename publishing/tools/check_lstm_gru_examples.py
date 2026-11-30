@@ -33,10 +33,17 @@ assert len(namespaces)==5 and len(new_namespaces)==3
 baseline=before_topic_consolidation(text,str(CHAPTER.relative_to(ROOT)))
 assert hashlib.sha256(baseline.encode()).hexdigest()=="c0afc59f36af36d3616792c6dc8873cdee8ce419fa8cf0db000698f2393283f4"
 old_blocks=re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60",baseline,flags=re.S)
-assert [b for b in blocks if not any(k in b for k in
-    ("biased_gru","bidirectional_lstm","projected_lstm"))]==old_blocks
+legacy_blocks=[b for b in blocks if not any(k in b for k in
+    ("biased_gru","bidirectional_lstm","projected_lstm"))]
+assert sorted(legacy_blocks)==sorted(old_blocks)
 
-n=namespaces[0]
+def program(symbol):
+    matches=[namespace for namespace in namespaces if symbol in namespace]
+    assert len(matches)==1,(symbol,len(matches))
+    return matches[0]
+
+
+n=program("lam")
 assert isclose(n["c"].item(),1.7)
 assert isclose(n["h"].item(),.6547863494221693)
 assert isclose(n["lam"].item(),.0875069094434126)
@@ -67,6 +74,36 @@ assert isclose(h2.item(),.6532748416398817)
 _,without_memory=trace_cell(torch.ones_like(h0),(h1,torch.zeros_like(c1)))
 assert without_memory.abs().max().item()<1e-12
 print("PASS two-step LSTM with shared weights: small h, carried c, then restored readout")
+
+# Use the same cell and inputs to distinguish the three fragment boundaries
+# in the prose. Both detach variants keep the numerical data intact.
+def trace_boundary(mode):
+    start=torch.full((1,1),2.,dtype=dtype,requires_grad=True)
+    h,c=trace_cell(h0,(h0,start))
+    if mode=="h":
+        h=h.detach()
+    elif mode=="both":
+        h,c=h.detach(),c.detach()
+    elif mode=="reset":
+        h,c=torch.zeros_like(h),torch.zeros_like(c)
+    h,_=trace_cell(torch.ones_like(h0),(h,c))
+    derivative,=torch.autograd.grad(h.sum(),start,allow_unused=True)
+    return h.item(),derivative.item() if derivative is not None else None
+
+
+expected_boundary_grad=.9*.99*.7*(1-tanh(1.683)**2)
+full_value,full_grad=trace_boundary("full")
+h_only_value,h_only_grad=trace_boundary("h")
+both_value,both_grad=trace_boundary("both")
+reset_value,reset_grad=trace_boundary("reset")
+assert full_value==h_only_value==both_value
+assert isclose(full_value,.6532748416398817)
+assert isclose(full_grad,expected_boundary_grad)
+assert isclose(h_only_grad,expected_boundary_grad)
+assert f"{expected_boundary_grad:.6f}" in text
+assert both_grad is None and reset_grad is None
+assert abs(reset_value)<1e-12
+print("PASS printed scalar boundary: h-only detach, two-state detach, reset")
 assert isclose(.9*2+.1*(-.5),1.75)
 assert isclose(torch.sigmoid(torch.tensor(2.,dtype=torch.float64)).item(),.8807970779778823)
 assert isclose(torch.sigmoid(torch.tensor(-2.,dtype=torch.float64)).item(),.11920292202211755)
@@ -74,10 +111,12 @@ assert isclose(.9**100,2.6561398887587544e-5)
 assert isclose(.99**100,.3660323412732292)
 assert isclose(.999**100,.9047921471137089)
 assert isclose((1/(1+__import__("math").exp(-1)))**100,2.4843785557240134e-14)
-n=namespaces[1]
+n=program("full_derivative")
 assert isclose(n["full_derivative"].item(),.9035608015725995)
-assert n["full_derivative"].item()>n["f"].item()
-n=namespaces[2]
+extra=2*.9*.1*.4*.7*(1-tanh(2)**2)
+assert isclose(n["full_derivative"].item()-n["f"].item(),extra)
+assert f"{extra:.6f}" in text
+n=program("Cell")
 assert sum(p.numel() for p in n["cell"].parameters())==72
 assert sum(p.numel() for p in n["reference"].parameters())==84
 assert n["after"]<n["before"]
@@ -164,7 +203,7 @@ colah=(1-(1-z))*old+(1-z)*candidate
 torch.testing.assert_close(ours,colah)
 assert isclose(ours[0].item(),.4)
 # Complete GRU Jacobian includes paths through z and candidate, beyond diag(z).
-n=namespaces[3]
+n=program("candidate_before")
 cell=n["cell"]
 x=n["x"][0].detach()
 h=n["h_prev"][0].detach()

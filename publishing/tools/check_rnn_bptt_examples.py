@@ -21,13 +21,17 @@ for number, block in enumerate(blocks, 1):
     namespaces.append(namespace)
     print("PASS standalone published block", number)
 
-library_namespace = next(n for n in namespaces if "effective_after_two_biases" in n)
-packing_namespace = next(n for n in namespaces if "packed_output" in n)
-namespaces = [n for n in namespaces
-              if "effective_after_two_biases" not in n and "packed_output" not in n]
+def program(symbol):
+    """Find a program by its output or definition, independent of reading order."""
+    matches = [namespace for namespace in namespaces if symbol in namespace]
+    assert len(matches) == 1, (symbol, len(matches))
+    return matches[0]
+
+
+packing_namespace = program("packed_output")
 
 # Complete neural LM, independently count each matrix and the target multiplicities.
-n = namespaces[0]
+n = program("RNNLM")
 model, docs = n["model"], n["docs"]
 assert [p.numel() for p in model.parameters()] == [24, 12, 16, 4, 32, 8]
 assert n["N"] == 11
@@ -67,7 +71,7 @@ with torch.no_grad():
     assert not torch.allclose(before_pad, after_pad)
 print("PASS 96 parameters, 11 targets, full-prefix entropy bound, generation, causality, chunks, batches, PAD state")
 
-n = namespaces[1]
+n = program("manual_w")
 assert isclose(n["manual_w"], .2533642027283495)
 assert isclose(n["manual_v"], .5389161748923231)
 def scalar_loss(v, w, bias=0.):
@@ -85,6 +89,32 @@ for value, fn in [
     assert abs(finite-value) < 1e-9, (finite, value)
 assert n["after"] < n["before"]
 print("PASS scalar BPTT, all shared contributions, finite differences, SGD loss reduction")
+
+# Extend the printed three-state example with binary next-token logits (0, h_t)
+# and targets 0, 1, 0. Check the two paths into h2 separately against autograd.
+h1, h2_value, h3_value = n["hs"][1:]
+h2 = torch.tensor(h2_value, dtype=torch.float64, requires_grad=True)
+h3 = torch.tanh(.5 + .8 * h2)
+local_loss = F.softplus(-h2)  # gold 1 at step 2
+future_loss = F.softplus(h3)  # gold 0 at step 3
+local_grad, = torch.autograd.grad(local_loss, h2, retain_graph=True)
+future_grad, = torch.autograd.grad(future_loss, h2, retain_graph=True)
+total_grad, = torch.autograd.grad(local_loss + future_loss, h2)
+torch.testing.assert_close(local_grad, h2.sigmoid() - 1)
+torch.testing.assert_close(future_grad, .8 * h3.sigmoid() * (1 - h3.square()))
+torch.testing.assert_close(total_grad, local_grad + future_grad)
+j2 = .8 * (1 - h2_value**2)
+j3 = .8 * (1 - h3_value**2)
+def next_two_states(state):
+    return torch.tanh(.5 + .8 * torch.tanh(.8 * state))
+
+direct_j = torch.autograd.functional.jacobian(next_two_states, h2.new_tensor(h1))
+assert isclose(direct_j.item(), j2 * j3, abs_tol=1e-12)
+for value in [h2.sigmoid().item(), h3.sigmoid().item(),
+              (future_grad / .8).item(), local_grad.item(), future_grad.item(),
+              total_grad.item(), j2, j3, direct_j.item()]:
+    assert f"{value:.6f}" in text, value
+print("PASS printed binary CE paths and scalar Jacobian product")
 
 # Independently derive all gradients of a batched tanh RNN with CE at EVERY step.
 torch.manual_seed(123)
@@ -139,7 +169,7 @@ assert torch.count_nonzero(C@A) == 0
 assert isclose(1-tanh(3)**2,.0098660371654402)
 print("PASS all-step CE BPTT: every parameter/input/h0 gradient and ordered noncommuting Jacobians")
 
-n = namespaces[3]
+n = program("cut")
 assert isclose(n["full"][0],n["cut"][0])
 assert isclose(n["full"][1],n["cut"][1])
 assert n["cut"][2] < n["full"][2]
@@ -163,7 +193,7 @@ except RuntimeError:
     pass
 else:
     raise AssertionError("Nonfinite gradient must be rejected")
-n = namespaces[4]
+n = program("norm_before")
 assert n["start"] == 3 and n["target"].shape == (3,)
 assert all(torch.isfinite(p).all() for p in n["params"])
 assert len(n["optimizer"].param_groups[0]["params"]) == 2
@@ -193,7 +223,7 @@ assert hashlib.sha256(restored.encode()).hexdigest() == "d9cb27f7d76de93f41fe3f2
 
 # Compare the printed chunked recurrence with an independently written loop,
 # including incomplete final chunks, singleton axes and chunks longer than T.
-n = namespaces[5]
+n = program("recurrent")
 recurrent = n["recurrent"]
 cases = 0
 for B in (1, 2, 3):

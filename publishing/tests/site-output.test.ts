@@ -500,6 +500,11 @@ describe('static handbook output', () => {
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/text-representation/morphology-pos/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/recurrent-networks/rnn-bptt/" rel="next"');
+      expect(html).toContain('href="/' + locale + 'textbook/recurrent-networks/rnn-bptt/#rnn-state"');
+      expect(html).toContain('href="#syntax-ud"');
+      for (const id of ['syntax-cnf', 'syntax-inside-outside', 'syntax-ccg-composition']) {
+        expect(html).toMatch(new RegExp('<details>\\s*<summary>[^<]+</summary>\\s*<p><a id="' + id + '"'));
+      }
       for (const id of ['syntax-two-trees', 'syntax-cky', 'syntax-cnf', 'syntax-pcfg',
         'syntax-inside-outside', 'syntax-lexicalized', 'syntax-ccg', 'syntax-ccg-composition',
         'syntax-supertags', 'syntax-ud', 'syntax-arc-standard', 'syntax-graph', 'syntax-biaffine', 'syntax-evaluation']) {
@@ -2242,6 +2247,18 @@ describe('static handbook output', () => {
         'recurrent-parameter-counts','lstm-cell-weights','gru-conventions','gated-state-carry']
         .map(id=>html.indexOf('id="'+id+'"'));
       expect(positions.every((offset,i)=>offset>=0&&(i===0||offset>positions[i-1]))).toBe(true);
+      const gradient=html.slice(positions[1],positions[2]);
+      expect(gradient).toContain('0.003561');
+      expect(gradient).toContain('0.903561');
+      const boundary=html.slice(positions.at(-1)!);
+      expect(boundary).toContain('0.080485');
+      expect(boundary).toContain('0.653275');
+      expect(html).toContain('href="/'+locale+'textbook/recurrent-networks/rnn-bptt/#rnn-scalar-forward"');
+      expect(boundary).toContain('href="/'+locale+'textbook/recurrent-networks/rnn-bptt/#rnn-detach"');
+      expect(boundary).toContain('href="/'+locale+'textbook/recurrent-networks/seq2seq-bottleneck/#seq2seq-source-context"');
+      for(const path of ['lstm.html#fig-lstm-0','lstm.html#fig-lstm-1','lstm.html#fig-lstm-2','lstm.html#fig-lstm-3',
+        'gru.html#fig-gru-1','gru.html#fig-gru-2','gru.html#fig-gru-3','bi-rnn.html#fig-birnn'])
+        expect(html).toContain('href="https://en-v2.d2l.ai/chapter_recurrent-modern/'+path+'"');
       const comparison=html.slice(positions[4],positions[5]);
       expect(comparison).toMatch(/<th\b[^>]*>Результат<\/th>/);
       for(const phrase of ['0.891','<annotation encoding="application/x-tex">0.35</annotation>',
@@ -2279,6 +2296,15 @@ describe('static handbook output', () => {
         'rnn-library-contract','rnn-streaming-padding','rnn-limitations'];
       const positions=order.map(id=>html.indexOf('id="'+id+'"'));
       expect(positions.every((position,i)=>position>=0&&(i===0||position>positions[i-1]))).toBe(true);
+      const losses=html.slice(html.indexOf('id="rnn-ce-backward"'),html.indexOf('id="rnn-jacobians"'));
+      for(const value of ['0.587520','0.658004','0.376210','-0.111512'])
+        expect(losses).toContain(value);
+      expect(html).toContain('0.320132');
+      expect(html).toContain('href="/'+locale+'textbook/text-representation/syntactic-parsing/#syntax-biaffine"');
+      expect(html).toContain('href="/'+locale+'textbook/recurrent-networks/lstm-gru/#lstm-gradient-path"');
+      for(const fragment of ['rnn.html#fig-rnn-train','bptt.html#fig-rnn-bptt',
+        'bptt.html#fig-truncated-bptt','deep-rnn.html#fig-deep-rnn'])
+        expect(html).toMatch(new RegExp('https://en-v2\\.d2l\\.ai/[^"]+'+fragment.replace('.', '\\.')+'"'));
       const detach=html.slice(html.indexOf('id="rnn-detach"'),html.indexOf('id="rnn-truncation-horizon"'));
       expect(detach).toMatch(/<th\b[^>]*>Градиент по весу<\/th>/);
       for(const text of ['Полный граф','0.253364','0.132348','0.462117'])

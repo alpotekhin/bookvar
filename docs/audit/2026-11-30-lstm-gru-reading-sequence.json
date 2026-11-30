@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-30",
+  "scope": "Twenty-fourth main-route chapter: from the previous RNN recurrence to LSTM memory, direct versus total differentiation, fragment boundaries and encoder-to-decoder state transfer. Canonical Russian edition; original English material retained.",
+  "files": [
+    {
+      "source": "00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU.md",
+      "before_sha256": "0b011f7c8446ec3055cb31dbedd82d86a0a3b000b7027d2d5f2043c72a2842d6",
+      "after_sha256": "f64dc337e2088feb58f9e512066d85d26ba9ee9e44da41cabff2ee7011ff8eb5",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-11-30"
+        },
+        {
+          "old": "[[02 Areas/ML & DL/00 Учебник/04 RNN, LSTM и Seq2Seq/01 RNN и BPTT|Простая RNN]]\nиспользует одно скрытое состояние и для текущего предсказания, и для передачи\nинформации следующим шагам. Каждый шаг заново преобразует всё состояние\nчерез матрицу и нелинейность. При обучении производная проходит через цепочку\nэтих преобразований и может затухать.",
+          "new": "В [[00 Учебник/04 RNN, LSTM и Seq2Seq/01 RNN и BPTT#rnn-scalar-forward|примере из предыдущей главы]]\nпосле ненулевого состояния можно подавать одни нули, но сеть\nвсё равно пересчитывает память: $h_t=\\tanh(0.8h_{t-1})$.\nПо мере повторения перехода старое значение затухает.\nВ LSTM часть памяти проходит по отдельной ветви без ещё одной $\\tanh$."
+        },
+        {
+          "old": "https://en.d2l.ai/chapter_recurrent-modern/lstm.html#hidden-state",
+          "new": "https://en-v2.d2l.ai/chapter_recurrent-modern/lstm.html#fig-lstm-3"
+        },
+        {
+          "old": "Описываем обычную LSTM\nбез проекций и без прямых связей от $c$ к вентилям.\nУ каждой из четырёх обучаемых ветвей матрица имеет форму\n$m\\times(m+d)$, смещение имеет длину $m$.\nВсе три вентиля и кандидат вычисляются из одного $u_t$;\nдля их расчёта не нужно ждать результатов друг друга.",
+          "new": "Пока берём LSTM без проекции\nи без прямых связей от $c$ к вентилям. Три вентиля и кандидат\nполучают один и тот же $u_t$, но у каждой ветви своя матрица\nформы $m\\times(m+d)$ и свой вектор смещения длины $m$.\nЭти четыре преобразования можно выполнить параллельно."
+        },
+        {
+          "old": "https://en.d2l.ai/chapter_recurrent-modern/lstm.html#input-gate-forget-gate-and-output-gate",
+          "new": "https://en-v2.d2l.ai/chapter_recurrent-modern/lstm.html#fig-lstm-0"
+        },
+        {
+          "old": "https://en.d2l.ai/chapter_recurrent-modern/lstm.html#input-node",
+          "new": "https://en-v2.d2l.ai/chapter_recurrent-modern/lstm.html#fig-lstm-1"
+        },
+        {
+          "old": "На этом рисунке вентиль ещё не умножил кандидат. Исходный SVG;",
+          "new": "Умножение кандидата на $I_t$ показано на следующей схеме. Исходный SVG;"
+        },
+        {
+          "old": "https://en.d2l.ai/chapter_recurrent-modern/lstm.html#memory-cell-internal-state",
+          "new": "https://en-v2.d2l.ai/chapter_recurrent-modern/lstm.html#fig-lstm-2"
+        },
+        {
+          "old": "Второй выход снова заметно отличается от нуля. Он получился из\nсохранённого $c_t$, а не из почти закрытого $h_t$. Эти значения\nвентилей заданы для примера. В сети они могут различаться между\nшагами при тех же весах: меняются $x_t$ и предыдущее $h$.",
+          "new": "На втором шаге снова читаем сохранённую память: почти нулевой\n$h_t$ не помешал получить $h_{t+1}\\approx0.653275$.\nМы задали вентили на обоих шагах. В обученной ячейке они\nсами меняются с $x_t$ и $h_{t-1}$, даже если веса одинаковы."
+        },
+        {
+          "old": "Полная производная по более раннему состоянию включает и другие пути.\nНапример, если $h_{t-1}=0.7\\tanh(c_{t-1})$, а аргумент $f_t$\nсодержит $0.4h_{t-1}$, изменение прежнего $c$ изменит ещё и вентиль.\nПри $c_{t-1}=2$ и $f_t=0.9$ суммарная производная нового $c_t$\nв таком скалярном примере равна примерно 0.903561, а не ровно 0.9.\nПоэтому произведение вентилей описывает выделенную прямую ветвь,\nа не весь якобиан LSTM.\n\n```python",
+          "new": "Посмотрим, что добавляется к прямой производной, если вентиль\nсам зависит от прежней памяти. Оставим запись $i_tg_t=-0.1$\nпостоянной, но возьмём $h_{t-1}=0.7\\tanh(c_{t-1})$ и\n$f_t=\\sigma(0.4h_{t-1}+b)$. Смещение $b$ выберем так, чтобы\nпри $c_{t-1}=2$ получилось прежнее $f_t=0.9$.\nПри дифференцировании произведения $f_tc_{t-1}$ получаем два слагаемых:\n\n$$\n\\frac{dc_t}{dc_{t-1}}\n=f_t+c_{t-1}\\frac{df_t}{dc_{t-1}}.\n$$\n\nПервое равно $0.9$. Во втором слагаемом производная проходит\nчерез чтение $0.7\\tanh(c_{t-1})$, вес $0.4$ и сигмоиду с\nпроизводной $0.9\\cdot0.1$. Вклад этой ветви равен\n$2\\cdot0.9\\cdot0.1\\cdot0.4\\cdot0.7(1-\\tanh^2(2))\\approx0.003561$.\nИтого $0.903561$. Значения памяти в прямом проходе те же,\nно градиент теперь учитывает, что изменение прежней памяти\nменяет и вентиль. Произведение $f$ учитывало только прямую ветвь.\n\n<details>\n<summary>Проверка прямой и полной производных</summary>\n\n```python"
+        },
+        {
+          "old": "print(\"direct branch:\", f.item(), \"all paths:\", full_derivative.item())\n```\n\nВыходной слой тоже может уменьшить сигнал:",
+          "new": "print(\"direct branch:\", f.item(), \"all paths:\", full_derivative.item())\n```\n\n</details>\n\nЧтение памяти тоже может ослабить градиент:"
+        },
+        {
+          "old": "Сначала рассмотрим производные скрытого выхода $h_t$ в этом примере.\nПроизводная по новому состоянию ячейки равна",
+          "new": "Вернёмся к первому шагу с $c_t=1.7$ и открытым выходным\nвентилем $o_t=0.7$. Производная скрытого состояния $h_t$\nпо памяти ячейки равна"
+        },
+        {
+          "old": "GRU, gated recurrent unit, хранит один вектор $h_t$ и использует\nдва вентиля. Reset gate $r_t$ управляет участием прежнего состояния\nв кандидате, update gate $z_t$ — смешиванием прежнего состояния\nс кандидатом. Отдельного $c_t$ и отдельного выходного вентиля нет.\n\nЗапишем уравнения из [D2L, §10.2](https://d2l.ai/chapter_recurrent-modern/gru.html).",
+          "new": "GRU, gated recurrent unit, хранит один вектор $h_t$.\nВентиль сброса $r_t$ (reset gate) определяет, сколько прошлого\nучаствует в вычислении кандидата. Вентиль обновления $z_t$\n(update gate) смешивает кандидат с прежним состоянием. У GRU\nнет отдельной памяти $c_t$ и вентиля чтения.\n\nВозьмём обозначения из [архивного D2L, §10.2](https://en-v2.d2l.ai/chapter_recurrent-modern/gru.html)."
+        },
+        {
+          "old": "[D2L, §10.2.1](https://d2l.ai/chapter_recurrent-modern/gru.html)",
+          "new": "[D2L, рис. 10.2.1](https://en-v2.d2l.ai/chapter_recurrent-modern/gru.html#fig-gru-1)"
+        },
+        {
+          "old": "https://en.d2l.ai/chapter_recurrent-modern/gru.html#candidate-hidden-state",
+          "new": "https://en-v2.d2l.ai/chapter_recurrent-modern/gru.html#fig-gru-2"
+        },
+        {
+          "old": "Этот результат возможен и при $r_t=0$, если текущий вход и смещение\nдали кандидата $-0.2$. Reset gate исключил прежнее состояние\nиз расчёта кандидата, но update gate сохранил его вклад 0.45\nв итоговый результат. Поэтому reset gate нельзя отождествлять\nсо сбросом всего $h$ в ноль.",
+          "new": "Даже в пределе $r_t=0$ текущий вход и смещение могут дать кандидат\n$-0.2$. Прежнее состояние не участвовало в его расчёте, но слагаемое\n$0.75\\cdot0.6=0.45$ по-прежнему входит в $h_t$."
+        },
+        {
+          "old": "[D2L, §10.2.3](https://d2l.ai/chapter_recurrent-modern/gru.html)",
+          "new": "[D2L, рис. 10.2.3](https://en-v2.d2l.ai/chapter_recurrent-modern/gru.html#fig-gru-3)"
+        },
+        {
+          "old": "[D2L, Bidirectional Recurrent Neural Networks](https://d2l.ai/chapter_recurrent-modern/bi-rnn.html)",
+          "new": "[D2L, Bidirectional Recurrent Neural Networks](https://en-v2.d2l.ai/chapter_recurrent-modern/bi-rnn.html)"
+        },
+        {
+          "old": "https://d2l.ai/chapter_recurrent-modern/bi-rnn.html#fig-birnn",
+          "new": "https://en-v2.d2l.ai/chapter_recurrent-modern/bi-rnn.html#fig-birnn"
+        },
+        {
+          "old": "нулевых входа исключаются из рекуррентного расчёта.\n\n```python",
+          "new": "нулевых входа исключаются из рекуррентного расчёта.\n\n<details>\n<summary>Конечные состояния с упаковкой и без неё</summary>\n\n```python"
+        },
+        {
+          "old": "          \"padding difference:\", (h[:, 1]-plain_h[:, 1]).abs().max().item())\n```\n\n<a id=\"gated-state-carry\"></a>",
+          "new": "          \"padding difference:\", (h[:, 1]-plain_h[:, 1]).abs().max().item())\n```\n\n</details>\n\n<a id=\"gated-state-carry\"></a>"
+        },
+        {
+          "old": "Между независимыми текстами начальное состояние задаётся заново.\nПри продолжении одного потока передаётся конечное состояние:\nу LSTM нужно перенести оба вектора $(h,c)$.\nПри усечённом BPTT отсоединяются оба вектора, а не только $h$.\nЕсли отсоединить лишь $h$, путь через $c$ продолжит связывать\nфрагменты вычислительного графа. У GRU отсоединяется единственное $h$.\nСброс в ноль, перенос численного состояния и отсоединение графа\nрешают разные задачи.\n\nЧтобы перевести предложение, можно прочитать его одной рекуррентной\nсетью и передать её конечное состояние другой сети, которая будет\nписать перевод. В главе\n[[02 Areas/ML & DL/00 Учебник/04 RNN, LSTM и Seq2Seq/03 Seq2Seq и bottleneck фиксированного вектора|Seq2Seq]]\nразберём, что получает декодер и почему одного состояния фиксированного\nразмера может не хватить для длинной фразы.",
+          "new": "Начнём независимый текст с нового состояния. Если фрагменты\nпродолжают один поток, передадим значения обоих векторов $(h,c)$.\nПри [[00 Учебник/04 RNN, LSTM и Seq2Seq/01 RNN и BPTT#rnn-detach|усечённом BPTT]]\nнужно отсоединить от старого графа оба тензора. У GRU достаточно одного $h$.\n\nПроведём границу после первого шага нашего примера, где\n$h_t\\approx0.009354$ и $c_t=1.7$. Если отсоединить только $h_t$,\nграф всё ещё соединён через $c_t$. При заданных вентилях изменение\n$c_{t-1}$ доходит до $c_{t+1}$ с коэффициентом $0.891$.\nЧтение $h_{t+1}$ умножает его ещё на\n$0.7(1-\\tanh^2(1.683))$. Производная $h_{t+1}$ по $c_{t-1}$ остаётся\nпримерно $0.080485$.\n\nЕсли отсоединить оба тензора, $h_{t+1}$ по-прежнему равно примерно\n$0.653275$, но производная второго шага до первого фрагмента\nне дойдёт. Если же обнулить состояние, изменится и прямой расчёт:\nпри том же нулевом кандидате $c_{t+1}=0$ и $h_{t+1}=0$.\n\nВ переводе конечное состояние можно передать уже другой сети.\nЭнкодер читает исходную фразу, а декодер начинает перевод с\nполученного состояния. В [[00 Учебник/04 RNN, LSTM и Seq2Seq/03 Seq2Seq и bottleneck фиксированного вектора#seq2seq-source-context|следующей главе]]\nпроследим, как декодер получает это состояние и каких сведений\nему может не хватить при переводе длинной фразы."
+        },
+        {
+          "old": "[D2L, §10.4: Bidirectional Recurrent Neural Networks](https://d2l.ai/chapter_recurrent-modern/bi-rnn.html)",
+          "new": "[D2L, §10.4: Bidirectional Recurrent Neural Networks](https://en-v2.d2l.ai/chapter_recurrent-modern/bi-rnn.html)"
+        },
+        {
+          "old": "[D2L, §10.1: Long Short-Term Memory](https://d2l.ai/chapter_recurrent-modern/lstm.html)",
+          "new": "[D2L, §10.1: Long Short-Term Memory, архивное издание](https://en-v2.d2l.ai/chapter_recurrent-modern/lstm.html)"
+        },
+        {
+          "old": "[D2L, §10.2: Gated Recurrent Units](https://d2l.ai/chapter_recurrent-modern/gru.html)",
+          "new": "[D2L, §10.2: Gated Recurrent Units, архивное издание](https://en-v2.d2l.ai/chapter_recurrent-modern/gru.html)"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": "Archived D2L §§10.1–10.2 and 10.4: original gated-cell, candidate, state and bidirectionality figures; current D2L §§12.1.2–12.1.3: direct/indirect derivatives and GRU. Olah's original cell-state and gating explanation; Cho et al. §2.3 formulas (5)–(8) and Figure 2; PyTorch 2.14 LSTM, GRU and Tensor.detach contracts. Figure captions point to the matching archived D2L anchors instead of sections reorganized in the current edition.",
+    "worked_example": "With c_prev=2, f=0.9 and fixed write -0.1, the direct term is 0.9, and the route through h_prev and f adds 0.003560802. In the fixed-gate two-step example, detaching only h retains the memory derivative 0.080485279 into the old fragment. Detaching both keeps h_next=0.653274842 but cuts both routes; resetting reduces h_next to zero with the specified zero candidate. GRU still carries 0.45 from old h when the reset gate excludes it from the candidate.",
+    "preserved": "Nine original SVG/PNG figure embeds, 24 existing display equations, eight Python blocks, all explicit anchors, and the licensed English quotation remain unchanged. The English route explicitly shows the canonical text, not an independent translation.",
+    "verification": "The offline CPU check executed all eight published programs and checked the shared-weight scalar forward/detach/reset example, the indirect forget-gate term, full gradient comparisons and source asset bytes. Six targeted Vitest suites: 453 passing. Local build: 2137 pages and no broken links. In Chrome at 390 and 1440 pixels both routes showed nine figures and 25 display equations without overflow, opened four anchored disclosures, and could follow the RNN and Seq2Seq handoffs. Inspected the original cell at 2.5× on mobile. Changes are local."
+  }
+}

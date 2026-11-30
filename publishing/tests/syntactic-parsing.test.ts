@@ -50,6 +50,18 @@ describe('Syntactic parsing', () => {
     }
   });
 
+  it('pins the sequential revision and checks the dependency-to-RNN handoff', () => {
+    const revision = JSON.parse(read('docs/audit/2026-11-30-syntactic-parsing-reading-sequence.json').toString());
+    expect(revision.files.map((file: { source: string; after_sha256: string }) =>
+      [file.source, file.after_sha256])).toEqual([[ruPath, hash(ru)], [enPath, hash(en)]]);
+    for (const text of [ru, en]) {
+      expect(text).toContain('[[#syntax-ud|Universal Dependencies]]');
+      expect(text).toContain('`saw → telescope`');
+      expect(text).toContain('`man → telescope`');
+      expect(text).toContain('01 RNN и BPTT#rnn-state|');
+    }
+  });
+
   it('rejects the locally best cycle and enforces one root on the printed graph', () => {
     type Arc = [head: string, weight: number];
     const rooted = (parents: Map<string, string>) => {
@@ -83,6 +95,10 @@ describe('Syntactic parsing', () => {
         return out.sort((a, b) => b - a);
       };
       expect(scores(true)).toEqual([15, 14, 12]);
+      const telescope = new Map(candidates.get('telescope')!);
+      const loss = Math.log1p(Math.exp(telescope.get('man')! - telescope.get('saw')!));
+      expect(loss).toBeCloseTo(3.048587, 5);
+      expect(text).toContain(text === ru ? '\\approx3{,}05$' : '\\approx3.05$');
       candidates.get('man')!.push(['0', 8]);
       expect(scores(false)[0]).toBe(16);
       expect(scores(true)[0]).toBe(15);

@@ -94,7 +94,7 @@
       "stopBefore": "2026-11-30-amr-editorial-pass.json"
     },
     "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md": {
-      "currentSha256": "881472b8b6319ae1f40e9f5bbd01a3196b2ada42260636d5d2dd9cd410d7d9b7",
+      "currentSha256": "828538adbf468361ef4c5d63c017575cd95090cbb8da9ee6635d4e615af976d0",
       "stopBefore": "2026-11-30-grammatical-correction-editorial-pass.json"
     },
     "00 Учебник/01 Классическое машинное обучение/05 Оценивание, кросс-валидация и выбор порога.md": {
@@ -422,11 +422,11 @@
         "stopBefore": "2026-11-21-lstm-gru-editorial-pass.json"
       },
       "00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU.md": {
-        "currentSha256": "0b011f7c8446ec3055cb31dbedd82d86a0a3b000b7027d2d5f2043c72a2842d6",
+        "currentSha256": "f64dc337e2088feb58f9e512066d85d26ba9ee9e44da41cabff2ee7011ff8eb5",
         "stopBefore": "2026-11-21-rnn-bptt-editorial-pass.json"
       },
       "00 Учебник/04 RNN, LSTM и Seq2Seq/01 RNN и BPTT.md": {
-        "currentSha256": "d928304f137af59e00c8ebf0b3b96b9b5ece12c1c71131fd2873edb1644ecb8b",
+        "currentSha256": "b0a5e4dd7e3a98e3631d9c474324a09a97f4c70f89422ce6c962fdc417cc5a1f",
         "stopBefore": "2026-11-21-tokenization-editorial-pass.json"
       },
       "00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram.md": {
@@ -8434,7 +8434,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first twenty-one chapters have hash-pinned sequence journals, ending with 2026-11-30-morphology-reading-sequence.json. Next: syntactic parsing."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first twenty-four chapters have hash-pinned sequence journals, ending with 2026-11-30-lstm-gru-reading-sequence.json. Next: Seq2Seq with a fixed context. The syntactic parsing, RNN and LSTM/GRU follow-ups are local."
     },
     {
       "id": "linked-figures",

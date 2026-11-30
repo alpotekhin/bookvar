@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-30",
+  "scope": "Twenty-third main-route chapter: recurrent state, the two gradient paths into the same second state, ordered Jacobians, truncation and the transition to gated memory. Canonical Russian edition; original English supplements retained.",
+  "files": [
+    {
+      "source": "00 Учебник/04 RNN, LSTM и Seq2Seq/01 RNN и BPTT.md",
+      "before_sha256": "d928304f137af59e00c8ebf0b3b96b9b5ece12c1c71131fd2873edb1644ecb8b",
+      "after_sha256": "b0a5e4dd7e3a98e3631d9c474324a09a97f4c70f89422ce6c962fdc417cc5a1f",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-11-30"
+        },
+        {
+          "old": "перцептрон получает embeddings нескольких последних токенов. Если окно состоит\nиз двух слов, то после префиксов «кот кот спит» и «кот спит» на вход поступает\nодинаковая пара «кот спит». Модель обязана выдать одинаковое распределение\nследующего слова, хотя более ранняя история различается.\n\nРекуррентная нейронная сеть, RNN, читает по одному токену и после каждого шага\nобновляет вектор состояния. При предсказании следующего слова она использует\nэтот вектор как представление уже прочитанного текста. Во всех позициях\nработает одна и та же ячейка с общими весами. Размер состояния и число\nпараметров не зависят от длины текста.\nСохранится ли в состоянии нужная деталь из начала предложения, зависит от\nпараметров и обучения.",
+          "new": "перцептрон получает векторы нескольких последних токенов. При окне\nиз двух слов префиксы «кот кот спит» и «кот спит» дают один вход:\n«кот спит». Распределение следующего слова у них будет одинаковым.\n\nРекуррентная нейронная сеть, RNN, после каждого токена обновляет\nвектор состояния. Когда сеть читает второе «кот», она получает\nне только вектор этого слова, но и состояние после первого «кот».\nПоэтому два префикса могут дать разные состояния и разные предсказания.\nНа всех позициях работает одна и та же ячейка с общими весами:\nни размер состояния, ни число параметров не растут с длиной текста."
+        },
+        {
+          "old": "## Состояние вместо окна\n\nПусть сеть прочитала",
+          "new": "## Состояние вместо окна\n\nВ [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-biaffine|синтаксическом парсере]]\nсеть читала готовое предложение в обе стороны. При генерации\nпродолжения справа пока ничего нет: состояние строится только\nпо уже прочитанному префиксу.\n\nПусть сеть прочитала"
+        },
+        {
+          "old": "[Dive into Deep Learning, §9.4](https://d2l.ai/chapter_recurrent-neural-networks/rnn.html),\nCC BY-SA 4.0. Оригинальный SVG, без перерисовки.*",
+          "new": "[Dive into Deep Learning, оригинал развёртки](https://raw.githubusercontent.com/d2l-ai/d2l-en/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/unfolded-rnn.svg),\nCC BY-SA 4.0.*"
+        },
+        {
+          "old": "[D2L, §9.4.2](https://d2l.ai/chapter_recurrent-neural-networks/rnn.html),",
+          "new": "[D2L, рис. 9.4.1 в архивном издании](https://en-v2.d2l.ai/chapter_recurrent-neural-networks/rnn.html#fig-rnn),"
+        },
+        {
+          "old": "При обучении изменяют параметры;\nпри чтении текста с зафиксированной моделью изменяются только состояния.",
+          "new": "При обучении изменяют параметры.\nПри генерации веса фиксированы, а состояние пересчитывается\nпосле каждого токена."
+        },
+        {
+          "old": "В [SLP3, §14.2.3]",
+          "new": "<details>\n<summary>Когда вход и выход используют одну матрицу</summary>\n\nВ [SLP3, §14.2.3]"
+        },
+        {
+          "old": "представления слов больше нельзя было бы обучать независимо.\n\n<a id=\"rnn-teacher-forcing\"></a>",
+          "new": "представления слов больше нельзя было бы обучать независимо.\n\n</details>\n\n<a id=\"rnn-teacher-forcing\"></a>"
+        },
+        {
+          "old": "[D2L, §9.4.3](https://d2l.ai/chapter_recurrent-neural-networks/rnn.html),",
+          "new": "[D2L, рис. 9.4.2 в архивном издании](https://en-v2.d2l.ai/chapter_recurrent-neural-networks/rnn.html#fig-rnn-train),"
+        },
+        {
+          "old": "Подача правильной истории на каждом шаге называется teacher forcing.\nОна позволяет обучать модель, даже если её собственные предсказания пока\nплохие: не нужно строить обучающий префикс из этих предсказаний.\nПри генерации исходного продолжения уже нет. Выбранный моделью токен\nстановится входом следующего шага. Поэтому ошибка генерации изменяет\nдальнейшее состояние и последующие предсказания.\nПостановка с этим сдвигом разобрана также в",
+          "new": "Если после первого «кот» модель предсказала «пёс», на следующем\nшаге обучения она всё равно получает второй «кот». Такая подача\nтокенов из исходного текста называется teacher forcing.\nПри генерации исходного продолжения нет: выбранный моделью токен\nстановится входом следующего шага. Если сеть выбрала «пёс», её\nсостояние будет обновлено уже с вектором «пёс».\nСдвиг входов и целей также разобран в"
+        },
+        {
+          "old": "[D2L, §9.7.2](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html),",
+          "new": "[D2L, развёрнутый граф в архивном издании](https://en-v2.d2l.ai/chapter_recurrent-neural-networks/bptt.html#fig-rnn-bptt),"
+        },
+        {
+          "old": "Введём $e_t=p_t-\\operatorname{onehot}(y_t)$, производную суммы\ncross-entropy по логитам $o_t$. Если потери усредняются, здесь также\nнужно деление на число целей. Пусть $g_t=dL/dh_t$ и",
+          "new": "Обозначим через $e_t=p_t-\\operatorname{onehot}(y_t)$ производную\nсуммарной кросс-энтропии по логитам $o_t$. Если берём среднюю\nпотерю, делим $e_t$ на число целей. Пусть $g_t=dL/dh_t$ и"
+        },
+        {
+          "old": "только по второму пути.\n\nПосле обратной рекурсии градиенты параметров получаются суммированием:",
+          "new": "только по второму пути.\n\nПосчитаем оба вклада на тех же трёх состояниях. Пусть в словаре\nдва токена с входными векторами 0 и 1. В строке $1,0,1,0$\nпервые три токена идут на вход, цели равны $0,1,0$.\nВыходной слой выдаёт логиты $(0,h_t)$, так что вероятность\nтокена 1 равна $\\sigma(h_t)$.\n\nПосле второго входа цель равна 1, но модель даёт ей\nвероятность $\\sigma(h_2)\\approx0.587520$. Производная второй\nпотери по $h_2$ равна $0.587520-1=-0.412480$. После третьего\nвхода цель 0, а вероятность токена 1 равна $\\sigma(h_3)\\approx0.658004$.\nПоэтому $\\delta_3=\\sigma(h_3)(1-h_3^2)\\approx0.376210$.\nЭтот вклад доходит до $h_2$ через рекуррентный вес $0.8$:\n\n$$\ng_2\\approx-0.412480+0.300968=-0.111512.\n$$\n\nУ слагаемых разные знаки: рост $h_2$ уменьшает вторую потерю,\nно увеличивает третью. Если принять в расчёт только вторую,\nградиент по $h_2$ получится почти в четыре раза больше по модулю.\n\nПосле обратной рекурсии градиенты параметров получаются суммированием:"
+        },
+        {
+          "old": "не гарантируют нормальные производные.\n\n```python\nimport torch\n\nfor w in [.8, 1., 1.1]:",
+          "new": "не гарантируют нормальные производные.\n\n<details>\n<summary>Проверка производной через 100 шагов</summary>\n\n```python\nimport torch\n\nfor w in [.8, 1., 1.1]:"
+        },
+        {
+          "old": "    print(w, \"h100:\", h.item(), \"dh100/dh0:\", gradient.item())\n```\n\nВ многомерной сети локальная производная является матрицей Якоби:",
+          "new": "    print(w, \"h100:\", h.item(), \"dh100/dh0:\", gradient.item())\n```\n\n</details>\n\nВ многомерной сети локальная производная является матрицей Якоби:"
+        },
+        {
+          "old": "В обратном проходе используются транспонированные матрицы в обратном\nпорядке. По субмультипликативности операторной нормы",
+          "new": "Вклад потери на шаге $t$ в градиент по $h_k$ идёт по тем же\nпереходам в обратном направлении. К градиенту применяется сначала\n$J_t^\\top$, затем $J_{t-1}^\\top$ и так до $J_{k+1}^\\top$.\nВ скалярном примере от $h_1$ до $h_3$ два перехода:\n$J_2\\approx0.699904$ и $J_3\\approx0.457395$. Их произведение\nравно примерно $0.320132$: при малом увеличении $h_1$ на\n$\\Delta h_1$ состояние $h_3$ увеличится примерно на $0.32\\Delta h_1$.\n\nНорма произведения не превосходит произведения норм:"
+        },
+        {
+          "old": "| Сброс $h_2$ в ноль | 0.462117 | 0 |\n\n```python\nimport torch\n\ndef run(mode):",
+          "new": "| Сброс $h_2$ в ноль | 0.462117 | 0 |\n\n<details>\n<summary>Что вернёт autograd при отсоединении и сбросе</summary>\n\n```python\nimport torch\n\ndef run(mode):"
+        },
+        {
+          "old": "print(\"reset:\", reset)\n```\n\n`detach()` не запрещает обучение",
+          "new": "print(\"reset:\", reset)\n```\n\n</details>\n\n`detach()` не запрещает обучение"
+        },
+        {
+          "old": "[D2L, §9.7.1](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html),",
+          "new": "[D2L, сравнение способов усечения в архивном издании](https://en-v2.d2l.ai/chapter_recurrent-neural-networks/bptt.html#fig-truncated-bptt),"
+        },
+        {
+          "old": "[В D2L, §9.5.3](https://d2l.ai/chapter_recurrent-neural-networks/rnn-scratch.html#gradient-clipping)",
+          "new": "[В D2L, архивное издание](https://en-v2.d2l.ai/chapter_recurrent-neural-networks/rnn-scratch.html#gradient-clipping)"
+        },
+        {
+          "old": "[Dive into Deep Learning, §10.3: Deep Recurrent Neural Networks](https://d2l.ai/chapter_recurrent-modern/deep-rnn.html).",
+          "new": "[Dive into Deep Learning, §10.3: Deep Recurrent Neural Networks](https://en-v2.d2l.ai/chapter_recurrent-modern/deep-rnn.html)."
+        },
+        {
+          "old": "[D2L, Fig. 10.3.1](https://d2l.ai/chapter_recurrent-modern/deep-rnn.html#fig-deep-rnn).",
+          "new": "[D2L, Fig. 10.3.1](https://en-v2.d2l.ai/chapter_recurrent-modern/deep-rnn.html#fig-deep-rnn)."
+        },
+        {
+          "old": "## Память при чтении потока и заполнители",
+          "new": "<a id=\"память-при-чтении-потока-и-заполнители\"></a>\n\n## Состояние при генерации и токены PAD"
+        },
+        {
+          "old": "складываются сохранённая часть и новая запись. Через это сложение\nпроизводная может пройти иначе, чем через цепочку повторных $\\tanh$.\nШаги при этом по-прежнему зависят друг от друга.",
+          "new": "складываются сохранённая часть и новая запись. Если вентиль\nзабывания оставляет почти всю память, а запись мала, значение\nменяется слабо. В следующей главе [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU#lstm-gradient-path|проследим этот путь производной]]\nотдельно от вкладов самих вентилей. Шаги всё равно зависят друг от друга."
+        },
+        {
+          "old": "- Zhang, Lipton, Li, Smola, [D2L, §9.4: Recurrent Neural Networks](https://d2l.ai/chapter_recurrent-neural-networks/rnn.html) — скрытое состояние, общие веса, объединение входов и символьная языковая модель. Три рисунка этого раздела перенесены в оригинале, CC BY-SA 4.0.\n- Те же авторы, [§9.5: RNN Implementation from Scratch](https://d2l.ai/chapter_recurrent-neural-networks/rnn-scratch.html) — формы тензоров, последовательный прямой проход, общая норма градиента.\n- Те же авторы, [§9.7: Backpropagation Through Time](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html) — полный градиент, усечение и вычислительный граф. Оба рисунка перенесены в оригинале, CC BY-SA 4.0. В исходном подробном выводе ячейка линейная; в нашей обратной рекурсии сохранена производная $\\tanh$.",
+          "new": "- Zhang, Lipton, Li, Smola, [D2L, Recurrent Neural Networks](https://d2l.ai/chapter_recurrent-neural-networks/rnn.html) — состояние, общие веса и символьная модель. К рисункам в тексте даны ссылки на [архивное издание](https://en-v2.d2l.ai/chapter_recurrent-neural-networks/rnn.html) или на файл оригинала.\n- Те же авторы, [RNN Implementation from Scratch](https://en-v2.d2l.ai/chapter_recurrent-neural-networks/rnn-scratch.html) — формы тензоров, прямой проход и общая норма градиента.\n- Те же авторы, [Backpropagation Through Time, архивное издание](https://en-v2.d2l.ai/chapter_recurrent-neural-networks/bptt.html) — полный градиент, вычислительный граф и варианты усечения. В архивном выводе ячейка линейная; здесь учтена производная $\\tanh$. В [текущем издании](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html) этот вывод дан для нелинейной ячейки."
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": "Archived D2L §§9.4.2–9.4.3, 9.5.3, 9.7.1–9.7.2 and 10.3: recurrence, shifted labels, clipping, shared-weight graph, fixed/random truncation and stacked layers. The current D2L §§8.4–8.5 use different numbering; individual figure captions now point to the matching archived sections or the pinned unfolded SVG. SLP3 §14.2 and CS224N Notes 5 §2.3 checked for the language-model setup and the chain of state Jacobians.",
+    "worked_example": "Input states equal 0.462117, 0.353724 and 0.654413. Binary logits (0,h_t) for document 1,0,1,0 yield the direct derivative -0.412480 and future contribution +0.300968 into h2, giving -0.111512 in total. The same states give J3 J2=0.320132. The complete CPU checker locates programs by symbol so reordering examples in the reading route does not break its dispatch.",
+    "preserved": "All six original D2L figure embeds, 25 existing display equations, eight Python blocks and the licensed English excerpt are unchanged. The English route uses a visible canonical-language fallback, not an independent English translation.",
+    "verification": "The offline CPU checker ran eight standalone programs and independently checked both CE paths and the two-step Jacobian, alongside the prior examples. Vitest: 448 passing in five focused suites. Local build: 2137 pages and no broken links. Chrome at 390 and 1440 pixels on both routes: six SVGs, 26 display equations without overflow, three deep links to disclosures, the syntax and LSTM handoffs, and the 2.5× BPTT figure view on mobile. Main-route chapter remains local."
+  }
+}

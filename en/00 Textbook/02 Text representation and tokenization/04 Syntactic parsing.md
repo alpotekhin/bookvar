@@ -7,7 +7,7 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md"
 translation_status: current
-canonical_revision: "881472b8b6319ae1f40e9f5bbd01a3196b2ada42260636d5d2dd9cd410d7d9b7"
+canonical_revision: "828538adbf468361ef4c5d63c017575cd95090cbb8da9ee6635d4e615af976d0"
 translation_reviewed: "2026-11-30"
 last_updated: 2026-11-30
 last_verified: 2026-11-30
@@ -64,9 +64,9 @@ primary_sources:
 In *I saw a man with a telescope*, the observer may have used the
 telescope, or the man may have had it. On the first reading, *with a
 telescope* describes how the observer saw the man. On the second,
-it describes which man the observer saw. The words and part-of-speech
-tags are the same. The phrase attaches to a different part of the
-sentence.
+it describes which man the observer saw. The part-of-speech tags
+are the same on both readings. To tell them apart, we need to see
+where the phrase attaches.
 
 <a id="syntax-two-trees"></a>
 
@@ -104,6 +104,12 @@ the corresponding attachment is the `obl` arc from *cantata* to
 *Chiara Alzetta, Alessio Miaschi, Felice Dell’Orletta, Giulia Venturi, and Simonetta Montemagni,
 [Parallel Trees, Figure 1](https://link.springer.com/article/10.1007/s10579-025-09826-3#Fig1),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original figure, unchanged.*
+
+In [[#syntax-ud|Universal Dependencies]], *telescope* is the head of
+*with a telescope* on both readings. If the observer used it, the arc is
+`saw → telescope`. If the man had it, the arc is `man → telescope`.
+Moving the phrase in the constituency tree changes the incoming arc
+to *telescope* in the dependency tree.
 
 <a id="syntax-cky"></a>
 
@@ -152,21 +158,27 @@ to recover the tree without parsing those words again.
 | $[0,7)$ | `NP` *I* and `VP` with its two alternatives | `S` |
 
 At $k=2$ the prepositional phrase stays inside the longer `NP`.
-At $k=4$ it attaches to the shorter `VP`. Keeping just one backpointer
-for `VP` on $[1,7)$ would discard one reading. Keeping both lets
-us recover two trees from a single `S` entry.
+At $k=4$ it attaches to the shorter `VP`. The `S` entry on $[0,7)$
+points to one `VP` entry on $[1,7)$. That entry records two splits,
+so one root gives us two trees. If we keep only one split for `VP`,
+the other tree cannot be recovered.
 
 The Cocke–Kasami–Younger algorithm (CKY) reuses results for smaller
 spans, much as [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|Viterbi]]
 reuses results for prefixes. Here a state has two boundaries and a
-category, and each recurrence combines two children. Trying every split
-and binary rule takes $O(n^3|R_{\mathrm{bin}}|)$ time. A chart of
+category. Each step joins two neighboring spans rather than extending a
+tag sequence by one position. Trying every triple of boundaries $i,k,j$
+and every binary rule in $R_{\mathrm{bin}}$ takes
+$O(n^3|R_{\mathrm{bin}}|)$ time. A chart of
 Boolean entries or best scores uses $O(n^2|\mathcal N|)$ space,
 where $\mathcal N$ is the set of categories. Storing every split can
 take cubic space, and enumerating all the trees can take exponential
 time. Other grammars may have rules such as `NP → Pron` or rules with
 more than two children. Those rules need conversion or a parser that
 handles them directly.
+
+<details>
+<summary>Converting a grammar to Chomsky normal form</summary>
 
 <a id="syntax-cnf"></a>
 
@@ -238,6 +250,8 @@ language is insufficient for a probabilistic grammar. For simple
 binarization, for example, put the original rule's probability on
 the first step and give its private helper a single rule of
 probability 1.
+
+</details>
 
 <a id="syntax-scoring"></a>
 
@@ -318,8 +332,11 @@ Given the words, the verb attachment has probability
 $0.25C/(0.25C+0.10C)=5/7$. The other parse gets $2/7$.
 Without a labeled tree, we can add $5/7$ to the count of
 `VP → VP PP` and $2/7$ to the count of `NP → NP PP`.
-Those are the expected counts for this sentence. We can get them
-from the chart without enumerating complete trees.
+Those are the expected counts for this sentence. In general we
+can compute them from the chart without enumerating complete trees.
+
+<details>
+<summary>Learning a PCFG without labeled trees: inside–outside</summary>
 
 <a id="syntax-inside-outside"></a>
 
@@ -409,6 +426,8 @@ weights. Differentiating with respect to one child weight leaves
 the other two factors. Contributions from all parents are added.
 [Eisner, Sections 5–6](https://aclanthology.org/W16-5901.pdf#page=5)
 derives the algorithm this way.
+
+</details>
 
 <a id="syntax-lexicalized"></a>
 
@@ -514,6 +533,9 @@ Substituting $m$ for $y$ gives $\mathrm{read}(m,p)$. We use $p$
 for the whole object here without analyzing the semantics of the
 bare plural.
 
+<details>
+<summary>Parsing Mary reads before seeing the object</summary>
+
 <a id="syntax-ccg-composition"></a>
 
 ### Type raising and composition
@@ -578,6 +600,8 @@ where $u$ is the person addressed by *you*. *The* has category
 of *love*, with no extra word at the end of the clause. The
 [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-composition|semantic parsing chapter]]
 uses the same substitution of arguments to build a logical form.
+
+</details>
 
 <a id="syntax-supertags"></a>
 
@@ -645,13 +669,14 @@ the basic tree is reachable from the root, and there are no cycles.
 | 6 | a | `7, det` | `7, det` |
 | 7 | telescope | `2, obl` | `4, nmod` |
 
-Only the row for *telescope* changes. When the phrase describes the
-means of seeing, its head *telescope* depends on the verb *saw* with
-label `obl`. When it modifies *man*, the dependency is `nmod`.
-In both cases, *with* depends on *telescope* with label `case`.
-That is a UD convention; other annotation schemes can put a
-preposition elsewhere in the tree. CoNLL-U stores these arcs alongside
-the parts of speech and features introduced in the morphology chapter.
+The CKY span $[4,7)$ corresponds to words 5–7 here. The arcs
+inside the phrase are the same: `telescope → with` with label
+`case` and `telescope → a` with label `det`. The incoming arc to
+*telescope* changes. Its head is either the verb *saw*, with label
+`obl`, or the noun *man*, with label `nmod`. Other annotation
+schemes may choose the preposition as the head of the phrase.
+CoNLL-U stores the arcs in the same rows as the part-of-speech
+tags and morphological features.
 
 <a id="syntax-arc-standard"></a>
 
@@ -696,8 +721,11 @@ graph-based decoding.
 
 ## Finding a tree from arc scores
 
-Assign a score to each allowed arc $i\to j$, where $i$ is the head
-and $j$ is the dependent. The score of a parse is the sum of its arc
+After `RIGHT-ARC(obj)`, the stack parser can no longer choose
+`man → telescope`. A graph-based parser can compare that arc with
+`saw → telescope` without choosing a sequence of transitions.
+For each allowed arc $i\to j$, it scores how well $i$ serves as
+the head of $j$. The score of a parse is the sum of its arc
 scores. Each word other than `ROOT` must have one incoming arc, and
 following the arcs from `ROOT` must reach every word without a cycle.
 
@@ -806,9 +834,15 @@ such as a word heading itself. Softmax normalizes each column over
 the candidate heads. If only `man` and `saw` can head `telescope`,
 the probability of `man` is $1/(1+e^{-3})\approx0.953$. The head
 cross-entropy is the negative log probability of the gold head.
-High probabilities in individual columns can still yield a cycle.
-At test time a tree decoder can sum either the scores or the log
-probabilities: every tree uses one arc per dependent, so the same
+If the gold head is `saw`, its probability is $1/(1+e^3)$ and the
+loss at this position is $\log(1+e^3)\approx3.05$.
+
+Picking the most likely head in each column can still yield a cycle.
+A graph decoder such as the one above can use this score matrix.
+The CoNLL-2017 implementation tried candidate roots and repaired
+cycles; the authors proposed adding Chu–Liu/Edmonds later (footnote 4).
+A decoder can sum either scores or log probabilities: every tree
+uses one arc per dependent, so the same
 normalizing terms cancel when comparing any two trees. The same
 does not hold when summing the probabilities themselves.
 
@@ -924,8 +958,15 @@ assert sum(gold[i] == pred[i] for i in gold) == 6         # LAS numerator
 An application can use a parse to propose relations between words.
 For instance, the arc from *saw* to *telescope* suggests an instrument,
 while the arc from *man* to *telescope* suggests a modifier of the
-person. A sentence parser cannot determine the intended reading from
-this sentence alone when that reading depends on earlier context.
+person. If earlier sentences tell us who held the telescope, a parser
+that receives only this sentence does not have that information.
+
+Dozat and colleagues give their parser the whole sentence, so it
+can use context on both sides of a word. When a language model
+generates a continuation, it cannot read the words it has yet to
+produce. In the [[00 Учебник/04 RNN, LSTM и Seq2Seq/01 RNN и BPTT#rnn-state|next chapter]],
+a recurrent network reads in one direction, updates its state after
+each token, and uses that state to predict what comes next.
 
 ## Sources
 

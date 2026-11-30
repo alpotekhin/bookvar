@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-30",
+  "scope": "Twenty-second main-route chapter: follow the two attachments through spans, rule weights and dependency arcs, then use the arc scorer to introduce recurrent states. Both editions.",
+  "files": [
+    {
+      "source": "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md",
+      "before_sha256": "881472b8b6319ae1f40e9f5bbd01a3196b2ada42260636d5d2dd9cd410d7d9b7",
+      "after_sha256": "828538adbf468361ef4c5d63c017575cd95090cbb8da9ee6635d4e615af976d0",
+      "changes": [
+        {
+          "old": "увидел. Слова и их части речи в обоих прочтениях одинаковы. Меняется\nсинтаксический разбор: к какой части предложения относится оборот.",
+          "new": "увидел. Части речи у слов одинаковы. Чтобы различить эти прочтения,\nнужно определить, к чему относится оборот."
+        },
+        {
+          "old": "## Из чего состоят деревья",
+          "new": "<a id=\"из-чего-состоят-деревья\"></a>\n\n## Деревья составляющих и зависимостей"
+        },
+        {
+          "old": "<a id=\"syntax-cky\"></a>",
+          "new": "В разметке [[#syntax-ud|Universal Dependencies]] главное слово оборота\n*with a telescope* — *telescope*. Если телескопом воспользовались,\nполучаем `saw → telescope`. Если телескоп у мужчины, получаем\n`man → telescope`. Два места оборота в дереве составляющих дают\nдве разные входящие дуги для *telescope* в дереве зависимостей.\n\n<a id=\"syntax-cky\"></a>"
+        },
+        {
+          "old": "При $k=4$ он присоединяется к короткой `VP`. Если в ячейке $[1,7)$\nхранить только одну ссылку для `VP`, второй разбор исчезнет. Если хранить\nобе, из одной записи `S` можно восстановить два дерева.",
+          "new": "При $k=4$ он присоединяется к короткой `VP`. У записи `S`\nна $[0,7)$ одна ссылка на `VP` на $[1,7)$. У самой `VP`\nдве записи о разбиении, поэтому из одного корня можно восстановить\nоба дерева. Если оставить только одно разбиение `VP`, второе дерево\nне восстановится."
+        },
+        {
+          "old": "и категория, а рекурсия соединяет двух детей. При прямом переборе всех\nразбиений и бинарных правил время равно $O(n^3|R_{\\mathrm{bin}}|)$.",
+          "new": "и категория. Вместо перехода от предыдущего тега к следующему\nмы соединяем два соседних интервала. Прямой перебор границ $i,k,j$\nи множества бинарных правил $R_{\\mathrm{bin}}$ занимает\n$O(n^3|R_{\\mathrm{bin}}|)$."
+        },
+        {
+          "old": "<a id=\"syntax-cnf\"></a>",
+          "new": "<details>\n<summary>Преобразование в нормальную форму Хомского</summary>\n\n<a id=\"syntax-cnf\"></a>"
+        },
+        {
+          "old": "<a id=\"syntax-scoring\"></a>",
+          "new": "</details>\n\n<a id=\"syntax-scoring\"></a>"
+        },
+        {
+          "old": "применений правил для данного предложения. Посчитаем их через\nтаблицу, не выписывая полные деревья.",
+          "new": "применений правил для данного предложения. В общем случае их\nможно вычислить по таблице, не перечисляя все деревья."
+        },
+        {
+          "old": "<a id=\"syntax-inside-outside\"></a>",
+          "new": "<details>\n<summary>Обучение PCFG без размеченных деревьев: inside–outside</summary>\n\n<a id=\"syntax-inside-outside\"></a>"
+        },
+        {
+          "old": "<a id=\"syntax-lexicalized\"></a>",
+          "new": "</details>\n\n<a id=\"syntax-lexicalized\"></a>"
+        },
+        {
+          "old": "<a id=\"syntax-ccg-composition\"></a>",
+          "new": "<details>\n<summary>Как разобрать Mary reads до появления дополнения</summary>\n\n<a id=\"syntax-ccg-composition\"></a>"
+        },
+        {
+          "old": "<a id=\"syntax-supertags\"></a>",
+          "new": "</details>\n\n<a id=\"syntax-supertags\"></a>"
+        },
+        {
+          "old": "Меняется строка слова *telescope*. Если оборот описывает способ наблюдения,\nего главное слово *telescope* зависит от глагола *saw*, с меткой `obl`.\nЕсли оборот уточняет мужчину, *telescope* зависит от *man*, с меткой\n`nmod`. В обоих случаях предлог *with* зависит от существительного\n*telescope* с меткой `case`. Так устроена разметка UD; в другом наборе\nправил предлог может занимать другое место в дереве. Нумерация, части\nречи и признаки из главы о морфологии входят в тот же формат CoNLL-U.",
+          "new": "Интервал $[4,7)$ в таблице CKY здесь соответствует словам с номерами\n5–7. Дуги внутри оборота одинаковы: `telescope → with` с меткой\n`case` и `telescope → a` с меткой `det`. Меняется входящая дуга\nсамого *telescope*: от глагола *saw* с меткой `obl` или от\nсуществительного *man* с меткой `nmod`. В других схемах разметки\nглавным словом оборота может быть предлог. В CoNLL-U дуги записаны\nв тех же строках, что части речи и морфологические признаки."
+        },
+        {
+          "old": "Вместо последовательности переходов зададим оценку каждой допустимой\nдуги. Дуга $i\\to j$ означает, что у слова $j$ главное слово $i$.",
+          "new": "После `RIGHT-ARC(obj)` стековый парсер уже не рассматривает\n`man → telescope`. Графовый парсер может сравнить её с\n`saw → telescope`, не выбирая порядок переходов. Для каждой\nдопустимой дуги $i\\to j$ он оценивает, подходит ли $i$ в качестве\nглавного слова для $j$."
+        },
+        {
+          "old": "главного слова. Высокие вероятности в отдельных столбцах всё ещё\nмогут дать цикл, поэтому при выводе выбирают целое дерево. Можно\nсуммировать баллы или логарифмы вероятностей: у двух деревьев",
+          "new": "главного слова. Если в эталоне главное слово — `saw`, его\nвероятность равна $1/(1+e^3)$, а потеря в этой позиции —\n$\\log(1+e^3)\\approx3{,}05$.\n\nЕсли выбрать самое вероятное главное слово в каждом столбце,\nможет получиться цикл. К таблице баллов можно применить графовый декодер\nиз предыдущего раздела. В реализации CoNLL-2017 авторы перебирали\nварианты корня и исправляли циклы, а алгоритм Чу — Лю — Эдмондса\nпредлагали добавить позже (прим. 4 в статье). При сравнении деревьев\nможно суммировать баллы или логарифмы вероятностей: у двух деревьев"
+        },
+        {
+          "old": "дуга от *saw* к *telescope* помогает искать инструмент действия, а дуга\nот *man* к *telescope* — признак объекта. Простой парсер предложения не\nустановит, какое прочтение имел в виду автор, если для этого нужен контекст\nпредыдущих предложений.\n\n## Источники",
+          "new": "дуга от *saw* к *telescope* указывает на возможный инструмент действия,\nа дуга от *man* к *telescope* — на описание мужчины. Если контекст\nпредыдущих предложений решает, кто держал телескоп, парсеру одной фразы\nэтого контекста не хватит.\n\nПарсер Dozat и соавторов получает всё предложение и использует\nконтекст с обеих сторон слова. У языковой модели, которая пишет\nпродолжение, будущих слов ещё нет. В [[00 Учебник/04 RNN, LSTM и Seq2Seq/01 RNN и BPTT#rnn-state|следующей главе]]\nсеть читает текст в одном направлении: после каждого токена\nона обновляет состояние и по нему предсказывает следующий токен.\n\n## Источники"
+        },
+        {
+          "old": "- Там же, [приложение G]",
+          "new": "- Jurafsky и Martin, [приложение G]"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/02 Text representation and tokenization/04 Syntactic parsing.md",
+      "before_sha256": "677022da49bb658760a7112ffee9a7759640da16e1e10e6835b1e19450637751",
+      "after_sha256": "b6c589af3d11ddd6f43c99b3741c02426f369f6fae73f3292707dd19b08e657b",
+      "changes": [
+        {
+          "old": "canonical_revision: \"881472b8b6319ae1f40e9f5bbd01a3196b2ada42260636d5d2dd9cd410d7d9b7\"",
+          "new": "canonical_revision: \"828538adbf468361ef4c5d63c017575cd95090cbb8da9ee6635d4e615af976d0\""
+        },
+        {
+          "old": "it describes which man the observer saw. The words and part-of-speech\ntags are the same. The phrase attaches to a different part of the\nsentence.",
+          "new": "it describes which man the observer saw. The part-of-speech tags\nare the same on both readings. To tell them apart, we need to see\nwhere the phrase attaches."
+        },
+        {
+          "old": "<a id=\"syntax-cky\"></a>",
+          "new": "In [[#syntax-ud|Universal Dependencies]], *telescope* is the head of\n*with a telescope* on both readings. If the observer used it, the arc is\n`saw → telescope`. If the man had it, the arc is `man → telescope`.\nMoving the phrase in the constituency tree changes the incoming arc\nto *telescope* in the dependency tree.\n\n<a id=\"syntax-cky\"></a>"
+        },
+        {
+          "old": "At $k=4$ it attaches to the shorter `VP`. Keeping just one backpointer\nfor `VP` on $[1,7)$ would discard one reading. Keeping both lets\nus recover two trees from a single `S` entry.",
+          "new": "At $k=4$ it attaches to the shorter `VP`. The `S` entry on $[0,7)$\npoints to one `VP` entry on $[1,7)$. That entry records two splits,\nso one root gives us two trees. If we keep only one split for `VP`,\nthe other tree cannot be recovered."
+        },
+        {
+          "old": "category, and each recurrence combines two children. Trying every split\nand binary rule takes $O(n^3|R_{\\mathrm{bin}}|)$ time.",
+          "new": "category. Each step joins two neighboring spans rather than extending a\ntag sequence by one position. Trying every triple of boundaries $i,k,j$\nand every binary rule in $R_{\\mathrm{bin}}$ takes\n$O(n^3|R_{\\mathrm{bin}}|)$ time."
+        },
+        {
+          "old": "<a id=\"syntax-cnf\"></a>",
+          "new": "<details>\n<summary>Converting a grammar to Chomsky normal form</summary>\n\n<a id=\"syntax-cnf\"></a>"
+        },
+        {
+          "old": "<a id=\"syntax-scoring\"></a>",
+          "new": "</details>\n\n<a id=\"syntax-scoring\"></a>"
+        },
+        {
+          "old": "Those are the expected counts for this sentence. We can get them\nfrom the chart without enumerating complete trees.",
+          "new": "Those are the expected counts for this sentence. In general we\ncan compute them from the chart without enumerating complete trees."
+        },
+        {
+          "old": "<a id=\"syntax-inside-outside\"></a>",
+          "new": "<details>\n<summary>Learning a PCFG without labeled trees: inside–outside</summary>\n\n<a id=\"syntax-inside-outside\"></a>"
+        },
+        {
+          "old": "<a id=\"syntax-lexicalized\"></a>",
+          "new": "</details>\n\n<a id=\"syntax-lexicalized\"></a>"
+        },
+        {
+          "old": "<a id=\"syntax-ccg-composition\"></a>",
+          "new": "<details>\n<summary>Parsing Mary reads before seeing the object</summary>\n\n<a id=\"syntax-ccg-composition\"></a>"
+        },
+        {
+          "old": "<a id=\"syntax-supertags\"></a>",
+          "new": "</details>\n\n<a id=\"syntax-supertags\"></a>"
+        },
+        {
+          "old": "Only the row for *telescope* changes. When the phrase describes the\nmeans of seeing, its head *telescope* depends on the verb *saw* with\nlabel `obl`. When it modifies *man*, the dependency is `nmod`.\nIn both cases, *with* depends on *telescope* with label `case`.\nThat is a UD convention; other annotation schemes can put a\npreposition elsewhere in the tree. CoNLL-U stores these arcs alongside\nthe parts of speech and features introduced in the morphology chapter.",
+          "new": "The CKY span $[4,7)$ corresponds to words 5–7 here. The arcs\ninside the phrase are the same: `telescope → with` with label\n`case` and `telescope → a` with label `det`. The incoming arc to\n*telescope* changes. Its head is either the verb *saw*, with label\n`obl`, or the noun *man*, with label `nmod`. Other annotation\nschemes may choose the preposition as the head of the phrase.\nCoNLL-U stores the arcs in the same rows as the part-of-speech\ntags and morphological features."
+        },
+        {
+          "old": "Assign a score to each allowed arc $i\\to j$, where $i$ is the head\nand $j$ is the dependent. The score of a parse is the sum of its arc",
+          "new": "After `RIGHT-ARC(obj)`, the stack parser can no longer choose\n`man → telescope`. A graph-based parser can compare that arc with\n`saw → telescope` without choosing a sequence of transitions.\nFor each allowed arc $i\\to j$, it scores how well $i$ serves as\nthe head of $j$. The score of a parse is the sum of its arc"
+        },
+        {
+          "old": "cross-entropy is the negative log probability of the gold head.\nHigh probabilities in individual columns can still yield a cycle.\nAt test time a tree decoder can sum either the scores or the log\nprobabilities: every tree uses one arc per dependent, so the same",
+          "new": "cross-entropy is the negative log probability of the gold head.\nIf the gold head is `saw`, its probability is $1/(1+e^3)$ and the\nloss at this position is $\\log(1+e^3)\\approx3.05$.\n\nPicking the most likely head in each column can still yield a cycle.\nA graph decoder such as the one above can use this score matrix.\nThe CoNLL-2017 implementation tried candidate roots and repaired\ncycles; the authors proposed adding Chu–Liu/Edmonds later (footnote 4).\nA decoder can sum either scores or log probabilities: every tree\nuses one arc per dependent, so the same"
+        },
+        {
+          "old": "while the arc from *man* to *telescope* suggests a modifier of the\nperson. A sentence parser cannot determine the intended reading from\nthis sentence alone when that reading depends on earlier context.\n\n## Sources",
+          "new": "while the arc from *man* to *telescope* suggests a modifier of the\nperson. If earlier sentences tell us who held the telescope, a parser\nthat receives only this sentence does not have that information.\n\nDozat and colleagues give their parser the whole sentence, so it\ncan use context on both sides of a word. When a language model\ngenerates a continuation, it cannot read the words it has yet to\nproduce. In the [[00 Учебник/04 RNN, LSTM и Seq2Seq/01 RNN и BPTT#rnn-state|next chapter]],\na recurrent network reads in one direction, updates its state after\neach token, and uses that state to predict what comes next.\n\n## Sources"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": "Jurafsky and Martin §§19.5–19.7 and Appendix E §§E.1–E.4 for competing splits, backpointers, maximum versus sum and rule counts; §20.2 for irreversible popping on an arc-standard trace; UD obl/nmod/case guidelines for the attachment and the preposition's head; Dozat, Qi and Manning §2.1, Figure 1 and footnote 4 for separate arc/label scores, softmax training and their decoding implementation.",
+    "worked_example": "The CKY VP on [1,7) records k=2 and k=4 with one S above it. The UD readings differ only at word 7: saw (ID 2) with obl or man (ID 4) with nmod. Graph scores 9 and 8 give a cycle rather than a tree; the best valid score is 15. With head logits 5 and 8, the gold saw has probability 1/(1+exp(3)) and loss log(1+exp(3)) ≈ 3.04859. The published examples have toy parameters, not measured parser accuracy.",
+    "figures": "Nine pre-existing licensed figures and their localized captions remain byte-identical in the Markdown; registry provenance and all six display formulas remain. CNF, inside–outside and CCG composition keep their existing anchors in disclosures.",
+    "handoff": "Morphology supplies identical part-of-speech tags for the two readings. The dependency scorer uses a bidirectional encoder over an observed sentence, whereas the next chapter predicts a continuation using an RNN that has only seen the prefix.",
+    "visual_check": "Local Astro build, 2137 pages and no broken links. Chrome at 390 and 1440 px in both editions: all nine figures loaded within the content width, six display equations, no KaTeX errors, and each fragment opened its own closed disclosure. Followed the morphology cross-link into inside–outside and the body link into rnn-state. Inspected figures at both widths; dense graph labels on a phone require the figure viewer, where 3× zoom with horizontal panning and the original caption worked."
+  }
+}
