@@ -58,6 +58,12 @@ for pair, new_id in training_merges.items():
     ids = merge(ids, pair, new_id)
     lengths.append(len(ids))
 assert lengths == [18, 16, 14, 12]
+# The same three rules cannot cross the GPT-2-style pre-token boundary.
+whole = encode("the cat", training_merges)
+split = [i for chunk in ("the", " cat") for i in encode(chunk, training_merges)]
+assert whole == [258, 99, 97, 116]
+assert split == [257, 32, 99, 97, 116]
+assert decode(whole, training_vocab) == decode(split, training_vocab) == "the cat"
 assert "я".encode("utf-8") == bytes([0xD1, 0x8F])
 try:
     bytes([0xD1]).decode("utf-8")

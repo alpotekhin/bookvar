@@ -6,7 +6,7 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей.md"
-canonical_revision: "f9c6d80170922d3acab14531c19855b14002372acc7e39828ad9098f5c8a230b"
+canonical_revision: "37f606d6f058e3e695a8e54b751323ab8ed5db9af4e6b7a4189652ed3a4ec0cd"
 translation_reviewed: "2026-11-30"
 last_updated: 2026-11-30
 last_verified: 2026-11-30
@@ -34,9 +34,9 @@ primary_sources:
 In the Russian sentence «Мы стали работать» (we began to work), `стали`
 is a form of the verb `стать` (to become or begin). In «кусок стали»
 (a piece of steel), the same spelling is the genitive of the noun
-`сталь` (steel). A tagger that sees only `стали` has no evidence
-in the spelling alone to distinguish these occurrences. A tagger that sees the sentence
-can use both `мы` (we) and `работать` (to work).
+`сталь` (steel). The tagger needs the surrounding words to tell the two
+uses apart: `мы` (we) and `работать` (to work) in the first case,
+`кусок` (piece) in the second.
 
 <a id="morphology-tags"></a>
 
@@ -60,8 +60,8 @@ records these in separate fields. `FORM` retains the surface form,
 including capitalization, `LEMMA` holds the lemma, and `UPOS`
 gives the universal part of speech. The `FEATS` field for `книги`
 in «обложка книги» can include `Case=Gen|Gender=Fem|Number=Sing`.
-A vertical bar separates features; an underscore represents an
-empty list. `XPOS` is available for an additional language- or
+A vertical bar separates features; an underscore means no features
+are recorded. `XPOS` is available for an additional language- or
 corpus-specific tag. These sentences were written for this chapter.
 [SynTagRus](https://universaldependencies.org/treebanks/ru_syntagrus/index.html)
 shows how a Russian corpus represents the annotations.
@@ -151,6 +151,11 @@ After `работать`, both paths end in the same state, `VERB`, and
 the path that used a verb at the second position wins. The weaker
 path can now be discarded. Any continuation of two paths ending
 with the same tag at the same time multiplies them by the same factors.
+
+In [[00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram#8-unigram|Unigram tokenization]],
+one best path per character boundary was enough. Here each position can
+have several states. After `стали`, keep $0.048$ for `NOUN` and $0.030$
+for `VERB`: the next transition depends on which tag the path ends in.
 
 Let $d_t(v)$ be the score of the best prefix ending at tag $v$:
 
@@ -255,18 +260,22 @@ print(path, float(prob))
 
 </details>
 
+In untagged text, transitions between tags are unknown. Baum–Welch
+does not treat the Viterbi answer as gold: in our example the verb path
+contributes $5/7$ and the noun path $2/7$. These weights give expected
+counts for the transitions and emissions along each path.
+
+<details>
+<summary>Training an HMM without labels: the forward and backward passes</summary>
+
 <a id="hmm-baum-welch"></a>
 
 ### Training an HMM without labeled tags
 
-If we have only words, the transitions between tags are not
-observed. Instead of treating the Viterbi path as a gold sequence,
-give both paths weight: $5/7$ to the verb path and $2/7$ to the
-noun path. Two paths are easy to list; for longer sentences, two
-passes over the chart give the weights without listing every path.
-Keep the same restriction: one candidate tag at the first and last
-positions, and two at the second. These are allowed candidates,
-not annotated answers.
+The example has just two paths. For longer sentences, two passes over
+the chart sum their weights without listing each path. Keep the same
+restriction: one possible tag for the first and last words, and two
+for the middle word. These are limits on the search, not gold labels.
 
 The forward weight $\alpha_t(u)$ sums the weights of prefixes
 that have reached tag $u$ and emitted $x_t$. Use the same
@@ -364,13 +373,15 @@ the fit still depends on the initialization and the allowed states.
 The next chapter uses the same idea to compute expected counts
 over [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-inside-outside|parse trees]].
 
+</details>
+
 <a id="linear-chain-crf"></a>
 
 ## Linear-chain CRF: features of the full sentence
 
-An HMM can estimate its transitions and emissions from counts.
-But the tagger may want evidence from the next word itself,
-not only from its tag. The local score for `VERB` can use a
+In the HMM, `работать` changes the score of the full path, but it does
+not change the emission probability for `стали` itself. In a CRF,
+the local score for `VERB` can use a
 feature for “the next form is `работать`,” or consult a dictionary
 to see whether the next word has an infinitive analysis. A
 linear-chain conditional random field (CRF) models the probability
@@ -378,6 +389,14 @@ of the tags given the text. It does not model the probability of
 the text, so its features can depend on several observations at
 once. [Lafferty, McCallum, and Pereira, §§1–3](https://www.cs.columbia.edu/~jebara/6772/papers/crf.pdf#page=1)
 derive the model with vertex and edge features.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/crf-2026-11-30/barman-crf-figure4.png|The top row connects adjacent tags from y₁ to yₜ. The bottom row contains the observed words from x₁ to xₜ.]]
+
+*Utsab Barman, Joachim Wagner, and Jennifer Foster, [Part-of-speech Tagging of Code-mixed Social Media Content, Figure 4](https://aclanthology.org/W16-5804.pdf#page=6),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original
+diagram, cropped. Edges in the top row connect adjacent tags. The words
+below are given; in the calculation here, the local tag score can use
+the entire sentence.*
 
 One common parameterization uses $u_t(v;x)$ for the local score of
 tag $v$ at position $t$ and $m_{uv}$ for the score of adjacent tags.
@@ -395,9 +414,11 @@ $$
 At `стали`, suppose the local scores for `NOUN` and `VERB` are $1.1$
 and $0.8$, and the respective transition scores into the last
 `VERB` are $-0.8$ and $0.3$. With identical contributions from the
-other terms, the totals are $1.1-0.8=0.3$ and $0.8+0.3=1.1$. The noun
-wins locally; the verb wins on the full path. With only those two
-paths, the verb path has probability $e^{1.1}/(e^{0.3}+e^{1.1})\approx0.690$.
+other terms, the totals are $1.1-0.8=0.3$ and $0.8+0.3=1.1$.
+With only the local scores, `NOUN` wins: applying softmax to those two scores
+gives `VERB` just $0.426$. Once we include the transition scores, the
+verb path wins. With only those two paths its probability is
+$e^{1.1}/(e^{0.3}+e^{1.1})\approx0.690$.
 Transition scores can be negative and do not sum to one. They
 contribute to a path score rather than defining HMM transitions.
 
@@ -418,10 +439,10 @@ A contextual encoder can produce the $u_t$ scores. One decoder can
 choose the highest-scoring label at each word; another can add
 a CRF and score adjacent output tags explicitly. Even in the
 first decoder, the score for `стали` can depend on `работать` through
-the encoder. When the encoder uses subwords, align them with
-the labeled words. One option is to use the first subword's
-vector and compute the loss only at those positions; otherwise a
-word split into four pieces can get four loss terms in place of one.
+the encoder. If the encoder receives subwords, align its outputs with
+the labeled words. Say `стали` splits into `ста` and `ли`. One option
+is to use the state for `ста` to predict one tag for the word. Under
+this convention, `ли` gets no separate tag or loss term.
 
 <a id="pos-evaluation"></a>
 
@@ -459,6 +480,12 @@ A separate score for forms unseen during training exposes errors
 that frequent forms can hide. When comparing across genres,
 split documents rather than sharing fragments of a document
 between training and test sets.
+
+In *I saw a man with a telescope*, the parts of speech stay the same
+whether the observer or the man has the telescope. To distinguish the
+readings, we need to attach *with a telescope* to *saw* or to *a man*.
+This is the opening example in the
+[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор|chapter on parsing]].
 
 ## Sources
 

@@ -7,7 +7,7 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md"
 translation_status: current
-canonical_revision: "646df2feb8942f89977e52433a6aef46bb256026d93ccff53380ec2d551c1f67"
+canonical_revision: "5c1ae82d6935dea37ce57e8a8ceab7c9817ae7cfde9ccb0e8651d28a3219bb34"
 translation_reviewed: "2026-11-30"
 last_updated: 2026-11-30
 last_verified: 2026-11-30
@@ -33,8 +33,9 @@ next: "[[00 Учебник/02 Представление текста и ток�
 
 In *the actuall name*, one letter has been repeated: the intended word
 is *actual*. In *was actuall happy*, a letter is missing: the intended
-word is *actually*. Both corrections take one operation. A spellchecker
-that sees only `actuall` will choose the same word for both phrases.
+word is *actually*. Both corrections take one edit. A spellchecker that
+sees only `actuall` has no evidence for choosing differently in the two
+phrases.
 
 ![[00 Учебник/Assets/Figures/curated/spelling-correction-2026-11-30/huang-contextual-spelling-fig1-task5.png|The same typo appears in two lines. Before name, the correction is actual. Before happy, it is actually.]]
 
@@ -125,13 +126,13 @@ $$
 S(w)=P(x\mid w)\,P(w\mid u)\,P(v\mid w).
 $$
 
-The first term comes from the error model. To compare $P(w\mid c)$,
-we can compare the probabilities of the complete sentences instead.
-The denominator $P(c)$, the probability of seeing the other positions
-as given, is the same for every candidate. In the sentence probability,
-the transition to $w$ after $u$ and the transition to $v$ after $w$
-are the only factors that change. In a trigram model, $w$ is in the
-history of one more word to the right.
+The first factor comes from the error model. The other two come from
+the probability of the full sentence: $P(w\mid c)=P(w,c)/P(c)$, where
+$P(w,c)$ is the probability of the sentence with the candidate in place.
+Every candidate has the same denominator $P(c)$. In the bigram product,
+the transition from $u$ to $w$ and the transition from $w$ to $v$ are
+the only factors that change. In a trigram model, $w$ also affects
+the probability of the second word to its right, when there is one.
 
 Use the following illustrative probabilities, not corpus estimates:
 
@@ -143,8 +144,9 @@ Use the following illustrative probabilities, not corpus estimates:
 | $P(\text{happy}\mid w)$ | 0.001 | 0.03 |
 
 Before using the next word, `actual` scores twice as high:
-$0.02\cdot0.02$ against $0.005\cdot0.04$. Now multiply by the
-probability of the right neighbor. The table scales both scores by $10^6$.
+$0.02\cdot0.02$ against $0.005\cdot0.04$. Before `happy`, the score
+for `actually` becomes $0.005\cdot0.04\cdot0.03=0.000006$. The table
+scales all scores by $10^6$.
 
 | Right neighbor | `actual` | `actually` |
 |---|---:|---:|
@@ -152,14 +154,19 @@ probability of the right neighbor. The table scales both scores by $10^6$.
 | `happy` | 0.4 | 6 |
 
 `actual` wins before `proof`; `actually` wins before `happy`.
-Compare scores within a row. They are not posterior probabilities.
+Each row compares two candidates for the same phrase. The scores
+are unnormalized, so they do not give the probability of a correct edit.
 
 For longer sequences it is convenient to add log probabilities.
 With a [[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-sequence-nll|long-context autoregressive model]],
 compare the log probabilities of the complete versions of the sentence.
 The model scores the words to the right after each candidate has been
 inserted. Scoring only the candidate after the prefix would discard
-the right context again.
+the right context. The two bigrams were enough because each candidate
+occupied one word position. With a subword tokenizer, candidates may
+take different numbers of tokens. Use the same tokenizer for both
+versions and include the rest of the sentence and the end of the
+sequence in each probability.
 
 <a id="spelling-real-word"></a>
 
@@ -167,22 +174,36 @@ the right context again.
 
 In *I came form Kazan*, we want `from`. In *Fill in this form*,
 `form` is correct. In both sentences, consider leaving `form`
-unchanged as well as replacing it with `from`. The channel probability
-$P(\text{form}\mid\text{form})$ is usually much larger than
-$P(\text{form}\mid\text{from})$. Say they are 0.99 and 0.001.
+unchanged as well as replacing it with `from`. Keeping the input
+is also an option for a string outside the dictionary, for example
+when the spellchecker finds no suitable replacement.
+
+Say the channel probabilities $P(\text{form}\mid\text{form})$ and
+$P(\text{form}\mid\text{from})$ are 0.99 and 0.001, respectively.
 The language-model score of the sentence with `from` must be
 more than 990 times the score of the original just to make the edit
 the winning candidate.
 
-We can require a margin even when the replacement wins. Change $x$
-to $w$ only if $\log S(w)-\log S(x)>\theta$. At $\theta=0$, any
-increase suffices. At $\theta=\log 2$, the replacement needs more than
-twice the original score. In this example the required language-model
-ratio rises from 990 to 1,980. Choose the threshold on held-out text
-that includes mistakes and correctly spelled words. A rare string
-in a surname or a product code may be valid even if the language
-model gives a common word a higher score. For those fields, suggesting
-a spelling and overwriting the text are different decisions.
+Suppose the language model assigns *I came from Kazan* 1,500 times
+the probability of the original sentence. After including the chance of
+the typo, the score ratio is $S(\text{from})/S(\text{form})
+=1500\cdot0.001/0.99\approx1.52$. The replacement wins, but its
+score is less than twice the original score.
+
+For automatic replacement, require that the log-score difference
+$\log S(w)-\log S(x)$ exceed a threshold $\theta$. At $\theta=0$,
+`from` passes. At $\theta=\log 2$, the text stays as it was: the
+corrected sentence would need a language-model score more than
+1,980 times the original. If the language model already prefers
+`form` in *Fill in this form*, the channel reinforces that choice.
+
+Choose the threshold on held-out text with both errors and correctly
+spelled words. For fixed scores, raising the threshold never increases
+the number of edits. Some of the rejected edits may have been correct.
+
+A rare surname or product code can be valid even if the language
+model gives a common word a higher score. In those fields, suggest
+a correction without overwriting the input.
 
 <a id="spelling-evaluation"></a>
 
@@ -200,7 +221,7 @@ precision is $16/21\approx76.2\%$ and recall is $16/20=80\%$.
 For **correction**, both the position and the replacement have to
 be right: precision is $14/21\approx66.7\%$ and recall is $14/20=70\%$.
 Of the words that were correct, $5/980\approx0.51\%$ were corrupted.
-A test containing only typos cannot measure that rate.
+Scoring only the misspelled positions would hide that rate.
 
 Context can also enter a model without an explicit channel score.
 In [NeuSpell, § 2](https://aclanthology.org/2020.emnlp-demos.21.pdf#page=2),
@@ -220,11 +241,16 @@ from randomly dropped letters does not tell us how often the model
 fixes a naturally occurring word confusion or preserves an unusual
 but correctly spelled name.
 
+A bigram table keeps separate counts for `actual proof` and `actual evidence`.
+Seeing the first pair does not increment the count of the second.
+The [[00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings|chapter on Word2Vec and GloVe]]
+uses similar contexts to learn similar word vectors.
+
 ## Sources
 
 - Jurafsky and Martin, [Speech and Language Processing, Appendix D](https://web.stanford.edu/~jurafsky/slp3/D.pdf):
-  § D.1 on the noisy channel and the two bigram factors;
-  §§ D.2–D.3 on unchanged candidates, thresholds, and limitations.
+  § D.1 on candidate edits and the two bigram factors;
+  § D.2 on scoring sentences and keeping the original among the candidates (Figure D.6).
 - Kernighan, Church, and Gale (1990), [A Spelling Correction Program Based on a Noisy Channel Model](https://aclanthology.org/C90-2036/):
   estimating probabilities for character edits.
 - Huang et al. (2023), [Inducing Character-level Structure in Subword-based Language Models](https://aclanthology.org/2023.findings-acl.770/):

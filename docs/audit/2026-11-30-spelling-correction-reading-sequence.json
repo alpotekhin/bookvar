@@ -1,0 +1,113 @@
+{
+  "date": "2026-11-30",
+  "scope": "Eighteenth main-route chapter: follow one-edit candidates through contextual scoring, a margin against the unchanged word, and detection and correction evaluation in both locales.",
+  "files": [
+    {
+      "source": "00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md",
+      "before_sha256": "646df2feb8942f89977e52433a6aef46bb256026d93ccff53380ec2d551c1f67",
+      "after_sha256": "5c1ae82d6935dea37ce57e8a8ceab7c9817ae7cfde9ccb0e8651d28a3219bb34",
+      "changes": [
+        {
+          "old": "Оба исправления требуют одной операции. Если дать программе только\n`actuall`, для двух фраз она выберет одно и то же слово.",
+          "new": "Оба исправления требуют одной операции. По одному `actuall` нельзя\nопределить, какое из двух исправлений подходит к каждой фразе."
+        },
+        {
+          "old": "Первый множитель берём из модели ошибок. Для сравнения $P(w\\mid c)$\nможно использовать вероятность полного предложения: знаменатель\n$P(c)$ задан словами в остальных позициях и не зависит от кандидата.\nПри разложении вероятности предложения меняются переход к $w$ после $u$\nи переход к $v$ после $w$. Остальные множители одинаковы. В триграммной\nмодели $w$ входит в историю ещё одного слова справа.",
+          "new": "Первый множитель берём из модели ошибок. Два остальных получаются\nиз вероятности целого предложения: $P(w\\mid c)=P(w,c)/P(c)$, где\n$P(w,c)$ — вероятность предложения с подставленным словом. Знаменатель\n$P(c)$ общий для всех вариантов. В произведении биграммных вероятностей\nменяются переход от $u$ к $w$ и переход от $w$ к $v$; остальные множители\nтоже общие. В триграммной модели от $w$ зависит вероятность ещё одного\nслова справа, если оно есть."
+        },
+        {
+          "old": "против $0{,}005\\cdot0{,}04$. Подставим правого соседа. В таблице обе\nоценки умножены на $10^6$, чтобы не выписывать нули.",
+          "new": "против $0{,}005\\cdot0{,}04$. Перед `happy` оценка `actually` равна\n$0{,}005\\cdot0{,}04\\cdot0{,}03=0{,}000006$. В таблице все оценки\nумножены на $10^6$."
+        },
+        {
+          "old": "Числа нужно сравнивать внутри одной строки: это оценки для ранжирования,\nа не вероятности исправления.",
+          "new": "В каждой строке сравниваются варианты для одной фразы. Оценки не\nнормированы и не показывают вероятность того, что исправление верно."
+        },
+        {
+          "old": "Если подсчитать только вероятность самого кандидата после префикса,\nправый контекст снова пропадёт из оценки.",
+          "new": "Если подсчитать только вероятность самого кандидата после префикса,\nправый контекст пропадёт из оценки. Две биграммы были достаточны,\nпотому что модель считает каждый из кандидатов одним словом. При разбиении\nна субтокены число позиций может измениться: обе версии предложения\nнужно токенизировать одинаковым способом и считать вероятность вместе\nс оставшейся частью предложения и концом последовательности."
+        },
+        {
+          "old": "включаем `form` без изменений и `from` с одной перестановкой.\nДопустим, безошибочный ввод имеет вероятность",
+          "new": "включаем `form` без изменений и `from` с одной перестановкой.\nРешение оставить исходный текст стоит предусмотреть и для строки вне\nсловаря: например, если программа не нашла подходящей замены.\n\nДопустим, безошибочный ввод имеет вероятность"
+        },
+        {
+          "old": "Даже если исправление получило наибольшую оценку, можно потребовать\nзапас: заменить $x$ на $w$ только при\n$\\log S(w)-\\log S(x)>\\theta$. При $\\theta=0$ достаточно любого\nпревосходства. При $\\theta=\\log 2$ новая версия должна набрать\nбольше удвоенной оценки исходной. В нашем примере порог повысит\nтребуемое отношение оценок языковой модели с 990 до 1 980.\nПорог подбирают на отдельной выборке с ошибками и чистым текстом.",
+          "new": "Допустим, языковая модель оценила *I came from Kazan* в 1 500 раз выше\nисходного предложения. После учёта ошибки ввода отношение полных\nоценок равно $S(\\text{from})/S(\\text{form})=1500\\cdot0{,}001/0{,}99\n\\approx1{,}52$. Побеждает `from`, но отношение оценок меньше двух.\n\nДля автоматической замены можно потребовать, чтобы разность логарифмов\n$\\log S(w)-\\log S(x)$ превышала порог $\\theta$. При $\\theta=0$\n`from` пройдёт, а при $\\theta=\\log 2$ текст останется как есть:\nязыковой модели потребовалось бы оценить исправленную фразу более чем\nв 1 980 раз выше исходной. Если для *Fill in this form* языковая модель\nи сама предпочитает `form`, канал только укрепит этот выбор.\n\nПорог подбирают на отдельной выборке с ошибками и чистым текстом.\nЕсли поднять порог при тех же оценках, программа сделает меньше замен\nили столько же. Среди отменённых замен могут оказаться как ошибочные,\nтак и верные."
+        },
+        {
+          "old": "$5/980\\approx0{,}51\\%$. На тесте, где есть только опечатки,\nэту долю не измерить.",
+          "new": "$5/980\\approx0{,}51\\%$. Если проверять только позиции с опечатками,\nэту долю не измерить."
+        },
+        {
+          "old": "необычные, но правильные имена.\n\n## Источники",
+          "new": "необычные, но правильные имена.\n\nВ биграммной таблице `actual proof` и `actual evidence` считаются\nотдельно. Наблюдение первой пары не прибавит счётчик второй. В\n[[00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings|главе о Word2Vec и GloVe]]\nразберём, как по похожим окружениям получить близкие векторы слов.\n\n## Источники"
+        },
+        {
+          "old": "  § D.1, шумный канал и две биграммы; § D.2–D.3, неизменённый\n  кандидат, порог и ограничения.",
+          "new": "  § D.1, перебор правок и две биграммы; § D.2, оценка предложения\n  и исходная строка среди кандидатов (рис. D.6)."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/03 Language modeling/01a Contextual spelling correction.md",
+      "before_sha256": "bac3e52fc41f7d15fd39ac831ec2f4c47eb1dd871a2135a66c92117564a22b14",
+      "after_sha256": "5ac60ecc0ccdfbecc4fa04c4730e161cc312a69bbfe952416d7537d76d842cd6",
+      "changes": [
+        {
+          "old": "canonical_revision: \"646df2feb8942f89977e52433a6aef46bb256026d93ccff53380ec2d551c1f67\"",
+          "new": "canonical_revision: \"5c1ae82d6935dea37ce57e8a8ceab7c9817ae7cfde9ccb0e8651d28a3219bb34\""
+        },
+        {
+          "old": "word is *actually*. Both corrections take one operation. A spellchecker\nthat sees only `actuall` will choose the same word for both phrases.",
+          "new": "word is *actually*. Both corrections take one edit. A spellchecker that\nsees only `actuall` has no evidence for choosing differently in the two\nphrases."
+        },
+        {
+          "old": "The first term comes from the error model. To compare $P(w\\mid c)$,\nwe can compare the probabilities of the complete sentences instead.\nThe denominator $P(c)$, the probability of seeing the other positions\nas given, is the same for every candidate. In the sentence probability,\nthe transition to $w$ after $u$ and the transition to $v$ after $w$\nare the only factors that change. In a trigram model, $w$ is in the\nhistory of one more word to the right.",
+          "new": "The first factor comes from the error model. The other two come from\nthe probability of the full sentence: $P(w\\mid c)=P(w,c)/P(c)$, where\n$P(w,c)$ is the probability of the sentence with the candidate in place.\nEvery candidate has the same denominator $P(c)$. In the bigram product,\nthe transition from $u$ to $w$ and the transition from $w$ to $v$ are\nthe only factors that change. In a trigram model, $w$ also affects\nthe probability of the second word to its right, when there is one."
+        },
+        {
+          "old": "$0.02\\cdot0.02$ against $0.005\\cdot0.04$. Now multiply by the\nprobability of the right neighbor. The table scales both scores by $10^6$.",
+          "new": "$0.02\\cdot0.02$ against $0.005\\cdot0.04$. Before `happy`, the score\nfor `actually` becomes $0.005\\cdot0.04\\cdot0.03=0.000006$. The table\nscales all scores by $10^6$."
+        },
+        {
+          "old": "Compare scores within a row. They are not posterior probabilities.",
+          "new": "Each row compares two candidates for the same phrase. The scores\nare unnormalized, so they do not give the probability of a correct edit."
+        },
+        {
+          "old": "inserted. Scoring only the candidate after the prefix would discard\nthe right context again.",
+          "new": "inserted. Scoring only the candidate after the prefix would discard\nthe right context. The two bigrams were enough because each candidate\noccupied one word position. With a subword tokenizer, candidates may\ntake different numbers of tokens. Use the same tokenizer for both\nversions and include the rest of the sentence and the end of the\nsequence in each probability."
+        },
+        {
+          "old": "`form` is correct. In both sentences, consider leaving `form`\nunchanged as well as replacing it with `from`. The channel probability\n$P(\\text{form}\\mid\\text{form})$ is usually much larger than\n$P(\\text{form}\\mid\\text{from})$. Say they are 0.99 and 0.001.",
+          "new": "`form` is correct. In both sentences, consider leaving `form`\nunchanged as well as replacing it with `from`. Keeping the input\nis also an option for a string outside the dictionary, for example\nwhen the spellchecker finds no suitable replacement.\n\nSay the channel probabilities $P(\\text{form}\\mid\\text{form})$ and\n$P(\\text{form}\\mid\\text{from})$ are 0.99 and 0.001, respectively."
+        },
+        {
+          "old": "We can require a margin even when the replacement wins. Change $x$\nto $w$ only if $\\log S(w)-\\log S(x)>\\theta$. At $\\theta=0$, any\nincrease suffices. At $\\theta=\\log 2$, the replacement needs more than\ntwice the original score. In this example the required language-model\nratio rises from 990 to 1,980. Choose the threshold on held-out text\nthat includes mistakes and correctly spelled words. A rare string\nin a surname or a product code may be valid even if the language\nmodel gives a common word a higher score. For those fields, suggesting\na spelling and overwriting the text are different decisions.",
+          "new": "Suppose the language model assigns *I came from Kazan* 1,500 times\nthe probability of the original sentence. After including the chance of\nthe typo, the score ratio is $S(\\text{from})/S(\\text{form})\n=1500\\cdot0.001/0.99\\approx1.52$. The replacement wins, but its\nscore is less than twice the original score.\n\nFor automatic replacement, require that the log-score difference\n$\\log S(w)-\\log S(x)$ exceed a threshold $\\theta$. At $\\theta=0$,\n`from` passes. At $\\theta=\\log 2$, the text stays as it was: the\ncorrected sentence would need a language-model score more than\n1,980 times the original. If the language model already prefers\n`form` in *Fill in this form*, the channel reinforces that choice.\n\nChoose the threshold on held-out text with both errors and correctly\nspelled words. For fixed scores, raising the threshold never increases\nthe number of edits. Some of the rejected edits may have been correct.\n\nA rare surname or product code can be valid even if the language\nmodel gives a common word a higher score. In those fields, suggest\na correction without overwriting the input."
+        },
+        {
+          "old": "A test containing only typos cannot measure that rate.",
+          "new": "Scoring only the misspelled positions would hide that rate."
+        },
+        {
+          "old": "but correctly spelled name.\n\n## Sources",
+          "new": "but correctly spelled name.\n\nA bigram table keeps separate counts for `actual proof` and `actual evidence`.\nSeeing the first pair does not increment the count of the second.\nThe [[00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings|chapter on Word2Vec and GloVe]]\nuses similar contexts to learn similar word vectors.\n\n## Sources"
+        },
+        {
+          "old": "  § D.1 on the noisy channel and the two bigram factors;\n  §§ D.2–D.3 on unchanged candidates, thresholds, and limitations.",
+          "new": "  § D.1 on candidate edits and the two bigram factors;\n  § D.2 on scoring sentences and keeping the original among the candidates (Figure D.6)."
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "previous": "2026-11-30-spelling-correction-editorial-pass.json",
+    "read": "Both complete bodies read before and after revision. Preserved the opening contrast and all substantive mechanisms. Clarified why context factors cancel, when the two-bigram rule applies, and why rejecting an edit is a separate choice. Explicitly connects separate bigram counts to the next chapter’s opening on shared contexts.",
+    "sources": "Jurafsky and Martin Appendix D §D.1 through the actress/across bigram comparison, and §D.2 with Figure D.6 for the unchanged candidate; the added margin and numbers are an illustrative decision rule, not attributed to the book. Kernighan, Church and Gale §3 for del[x,y]/chars[x,y]. Huang et al. Figure 1 Task 5 and §3.5 for contextual alternatives. NeuSpell §§2–4 for sequence labels, synthetic noise, natural and ambiguous tests.",
+    "examples": "Enumerated one-character edits for actual/actually and form/from. Recomputed both locale tables from their printed probabilities (scaled scores 20 and 0.4 before proof, 0.4 and 6 before happy). With an LM ratio of 1,500, the combined ratio is 50/33; its log 0.415515 beats zero but not log 2, so the two thresholds give opposite decisions. Rechecked original metric denominators including 5/980 false edits.",
+    "preservation": "Both display equations, all semantic anchors, figure and attribution are unchanged. Figure SHA-256 matches the prior source-crop record. Both rewinds recover exact prior Markdown bytes; EN canonical_revision matches the new RU bytes.",
+    "reader": "Chromium at 360 and 1440 CSS pixels in RU and EN. Inspected the original figure at narrow and wide sizes; both lines are also transcribed in the opening. The new score ratio renders as KaTeX, with no error or page overflow. Followed both in-text links to the correct localized Word2Vec route.",
+    "build": "Local build: 2,137 pages, sitemap and Pagefind. No broken internal routes, fragments or files. All 442 tests passed in the site-output, reading-route-receipts, and English reconciliation suites. No commit, push or deployment for this revision."
+  }
+}

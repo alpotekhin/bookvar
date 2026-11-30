@@ -12262,6 +12262,25 @@ describe('publication asset registry', () => {
     }
   });
 
+  it('pins the original Kudo Unigram table and its crop', () => {
+    const registry = parse(readFileSync(resolve(root, '05 Источники/asset-registry.yml'), 'utf8'), { merge: true }) as {
+      assets: CuratedAsset[];
+    };
+    const rows = registry.assets.filter(entry => entry.asset === '00 Учебник/Assets/Figures/curated/unigram-2026-11-30/kudo-unigram-table1.png');
+    expect(rows).toHaveLength(1);
+    const [entry] = rows;
+    expect(entry).toMatchObject({
+      author: 'Taku Kudo', license: 'CC BY 4.0',
+      source_image_url: 'https://aclanthology.org/P18-1007.pdf#page=1',
+      source_page: 1, derivation: 'pdf-page-render-crop',
+      crop_box_px: [1536, 1105, 2630, 1508],
+      sha256: '095263013205749e0d91cf561668145a3228713e38821598abf435670bc5e75a',
+    });
+    expect(sha256(resolve(root, entry.asset))).toBe(entry.sha256);
+    expect(pngDimensions(resolve(root, entry.asset))).toEqual([1094, 403]);
+    if (existsSync(resolve(root, entry.source_asset!))) validateCuratedSourceAsset(entry);
+  });
+
   it('registers every tracked curated binary exactly once', () => {
     const registry = parse(readFileSync(resolve(root, '05 Источники/asset-registry.yml'), 'utf8'), { merge: true }) as {
       assets: CuratedAsset[];

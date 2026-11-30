@@ -5,6 +5,18 @@
     "00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md": "2026-11-22-agent-security-ru-revision.json"
   },
   "editorialRevisions": {
+    "00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram.md": {
+      "currentSha256": "1ff57a4ea7cb4017f43506715589d71afeb139ff275302be6e619fa2d24ce774",
+      "stopBefore": "2026-11-30-word2vec-reading-sequence.json"
+    },
+    "00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings.md": {
+      "currentSha256": "50e1d1ba9e0cf255a557e6996480e30b69de1db4a17858c3da1f00e0f58c9156",
+      "stopBefore": "2026-11-30-spelling-correction-editorial-pass.json"
+    },
+    "00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md": {
+      "currentSha256": "5c1ae82d6935dea37ce57e8a8ceab7c9817ae7cfde9ccb0e8651d28a3219bb34",
+      "stopBefore": "2026-11-30-spelling-correction-editorial-pass.json"
+    },
     "00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction.md": {
       "currentSha256": "43976cce49f5bcb8c791d3156a9f3d5d475a056e6c8c282271efd23d135d346c",
       "stopBefore": "2026-11-30-spelling-correction-editorial-pass.json"
@@ -150,7 +162,7 @@
       "stopBefore": "2026-11-22-document-classification-editorial-pass.json"
     },
     "00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей.md": {
-      "currentSha256": "f9c6d80170922d3acab14531c19855b14002372acc7e39828ad9098f5c8a230b",
+      "currentSha256": "37f606d6f058e3e695a8e54b751323ab8ed5db9af4e6b7a4189652ed3a4ec0cd",
       "stopBefore": "2026-11-22-morphology-pos-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей.md": {
@@ -8422,7 +8434,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first seventeen chapters have hash-pinned local sequence journals, ending with 2026-11-30-next-token-reading-sequence.json. Next: contextual spelling correction. Later local changes are outside the previously authorized dev snapshot."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first twenty-one chapters have hash-pinned sequence journals, ending with 2026-11-30-morphology-reading-sequence.json. Next: syntactic parsing."
     },
     {
       "id": "linked-figures",

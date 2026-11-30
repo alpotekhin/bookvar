@@ -63,6 +63,23 @@ g = probs.clone(); g[2] -= 1
 torch.testing.assert_close(du, g[:, None]*v.detach()[None])
 torch.testing.assert_close(dv, probs @ u.detach()-u.detach()[2])
 assert torch.autograd.gradcheck(lambda x, y: F.cross_entropy((y @ x)[None], torch.tensor([2])), (v, u))
+# One pair from the shared window кот спит бежит: спит → кот.
+# Vocabulary order: кот, пёс, спит, бежит. All four enter the softmax.
+v = torch.tensor([1., 0.], dtype=torch.float64, requires_grad=True)
+u = torch.tensor([[0., 1.], [0., 0.], [0., -1.], [0., 0.]],
+                 dtype=torch.float64, requires_grad=True)
+logits = u @ v
+torch.testing.assert_close(logits, torch.zeros_like(logits))
+target = torch.tensor([0])
+loss = F.cross_entropy(logits[None], target)
+assert isclose(loss.item(), log(4))
+dv, du = torch.autograd.grad(loss, (v, u))
+torch.testing.assert_close(dv, v.new_tensor([0., -1.]))
+torch.testing.assert_close(du, u.new_tensor([[-.75, 0.], [.25, 0.], [.25, 0.], [.25, 0.]]))
+after_v, after_u = v.detach() - .1 * dv, u.detach() - .1 * du
+torch.testing.assert_close(after_v, v.new_tensor([1., .1]))
+torch.testing.assert_close(after_u, u.new_tensor([[.075, 1.], [-.025, 0.], [-.025, -1.], [-.025, 0.]]))
+assert F.cross_entropy((after_u @ after_v)[None], target) < loss
 # CBOW uses the mean, not a position-dependent feature or an unscaled sum.
 n = namespaces[1]
 torch.testing.assert_close(n["logits"].detach(), torch.tensor([0., .5, 1., -.5], dtype=torch.float64))

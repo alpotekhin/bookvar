@@ -1,0 +1,130 @@
+{
+  "date": "2026-11-30",
+  "scope": "Twenty-first main-route chapter: from morphological features to decoding and estimating a chain; compare local versus chain scores and hand off to syntax.",
+  "files": [
+    {
+      "source": "00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей.md",
+      "before_sha256": "f9c6d80170922d3acab14531c19855b14002372acc7e39828ad9098f5c8a230b",
+      "after_sha256": "37f606d6f058e3e695a8e54b751323ab8ed5db9af4e6b7a4189652ed3a4ec0cd",
+      "changes": [
+        {
+          "old": "В предложении «Мы стали работать» слово «стали» является формой глагола\n«стать». В сочетании «кусок стали» та же последовательность букв\nобозначает существительное «сталь» в родительном падеже. Если разметчик\nполучает на вход только слово, по написанию он не отличит эти два употребления. Если\nон видит предложение целиком, то может использовать и «мы», и\n«работать».",
+          "new": "В предложении «Мы стали работать» слово «стали» — форма глагола\n«стать». В сочетании «кусок стали» это родительный падеж существительного\n«сталь». Написание совпадает. Разметчику приходится опираться на соседние\nслова: «мы» и «работать» в первом случае, «кусок» во втором."
+        },
+        {
+          "old": "`Case=Gen|Gender=Fem|Number=Sing`. Черта разделяет признаки, подчёркивание\nобозначает пустой набор. Поле `XPOS` оставлено для дополнительной",
+          "new": "`Case=Gen|Gender=Fem|Number=Sing`. Черта разделяет признаки, подчёркивание\nозначает, что признаки не указаны. Поле `XPOS` оставлено для дополнительной"
+        },
+        {
+          "old": "суффикс умножит оценки на одинаковые множители.\n\nОбозначим лучшую оценку префикса с последней меткой $v$ через",
+          "new": "суффикс умножит оценки на одинаковые множители.\n\nВ [[00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram#8-unigram|Unigram]]\nдля каждой границы символов хватало одного лучшего пути. Здесь у одной\nпозиции несколько состояний. После «стали» нужно сохранить отдельно\n$0{,}048$ для `NOUN` и $0{,}030$ для `VERB`: от последней метки\nзависит вероятность следующего перехода.\n\nОбозначим лучшую оценку префикса с последней меткой $v$ через"
+        },
+        {
+          "old": "<a id=\"hmm-baum-welch\"></a>\n\n### Как обучать HMM без размеченных тегов\n\nЕсли в корпусе есть только слова, счётчиков переходов между\nметками не видно. Вместо того чтобы принять лучший путь Витерби\nза разметку, можно учитывать оба пути: глагольный с весом $5/7$\nи именной с весом $2/7$. На одном предложении их можно перебрать.\nВ длинном предложении эти веса получают двумя проходами по\nтаблице. Оставим прежнее ограничение: на первой и третьей\nпозициях в таблице по одной метке, на второй есть две.\nЭто заданные кандидаты, не размеченный ответ.",
+          "new": "Если в корпусе есть только слова, переходы между метками приходится\nоценивать. Алгоритм Баума — Уэлча не принимает ответ Витерби за разметку:\nв нашем примере он учитывает глагольный путь с весом $5/7$ и именной с\nвесом $2/7$. Из таких долей получают ожидаемые счётчики переходов и эмиссий.\n\n<details>\n<summary>Обучение HMM без разметки: прямой и обратный проходы</summary>\n\n<a id=\"hmm-baum-welch\"></a>\n\n### Как обучать HMM без размеченных тегов\n\nДва пути в примере можно перебрать. Для длинного предложения их веса\nсуммируют двумя проходами по таблице. Оставим прежнее ограничение:\nпо одной допустимой метке на первом и третьем слове, две на втором.\nЭто ограничения на поиск, а не разметка корпуса."
+        },
+        {
+          "old": "[[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-inside-outside|к деревьям разбора]].\n\n<a id=\"linear-chain-crf\"></a>",
+          "new": "[[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-inside-outside|к деревьям разбора]].\n\n</details>\n\n<a id=\"linear-chain-crf\"></a>"
+        },
+        {
+          "old": "HMM удобна, если переходы и эмиссии можно оценить по счётчикам. Но\nдля «стали» полезно учитывать само следующее слово, а не только его\nчасть речи. Локальная оценка для метки `VERB` может использовать",
+          "new": "В HMM слово «работать» меняет оценку всей цепочки, но не эмиссию\nсамого «стали». В CRF локальная оценка метки `VERB` может использовать"
+        },
+        {
+          "old": "выводят эту модель через признаки на вершинах и рёбрах цепочки.\n\nВ распространённой параметризации $u_t(v;x)$ оценивает метку $v$",
+          "new": "выводят эту модель через признаки на вершинах и рёбрах цепочки.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/crf-2026-11-30/barman-crf-figure4.png|Верхний ряд соединяет соседние метки от y₁ до yₜ. Нижний ряд показывает известные слова от x₁ до xₜ.]]\n\n*Utsab Barman, Joachim Wagner и Jennifer Foster, [Part-of-speech Tagging of Code-mixed Social Media Content, рис. 4](https://aclanthology.org/W16-5804.pdf#page=6),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Исходная схема без полей.\nРёбра в верхней строке соединяют соседние метки. Слова внизу известны;\nв расчёте ниже локальная оценка метки может использовать всю входную фразу.*\n\nВ распространённой параметризации $u_t(v;x)$ оценивает метку $v$"
+        },
+        {
+          "old": "По самой позиции выиграло бы существительное; по всей цепочке\nвыигрывает глагол. Если разрешены только эти два пути, вероятность\nглагольного равна $e^{1{,}1}/(e^{0{,}3}+e^{1{,}1})\\approx0{,}690$.",
+          "new": "Если выбирать только по локальным оценкам, победит `NOUN`:\nsoftmax по этим двум оценкам даёт `VERB` вероятность $0{,}426$. После учёта\nпереходов выигрывает цепочка с `VERB`. Если разрешены только эти\nдва пути, вероятность глагольной цепочки равна\n$e^{1{,}1}/(e^{0{,}3}+e^{1{,}1})\\approx0{,}690$."
+        },
+        {
+          "old": "Если энкодер работает с субтокенами, нужно сперва сопоставить их словам,\nнапример взять вектор первого субтокена каждого слова и начислять\nпотерю только на этих позициях. Иначе длинное слово, разбитое на\nчетыре части, может получить четыре вклада вместо одного.",
+          "new": "Если энкодер получает субтокены, его выходы нужно сопоставить словам.\nДопустим, «стали» разделилось на `ста` и `ли`. Можно взять состояние\n`ста` и выдать одну метку для слова «стали». При обучении с таким выбором\n`ли` не получает отдельной метки и отдельного слагаемого потери."
+        },
+        {
+          "old": "должны попадать и в обучение, и в тест.\n\n## Источники",
+          "new": "должны попадать и в обучение, и в тест.\n\nВ *I saw a man with a telescope* части речи одинаковы в обоих прочтениях:\nтелескоп может быть у наблюдателя или у мужчины. Чтобы различить их,\nнужно указать, к чему относится *with a telescope*:\nк *saw* или к *a man*. С этого примера начинается\n[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор|глава о синтаксическом разборе]].\n\n## Источники"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/02 Text representation and tokenization/03 Morphology and sequence labeling.md",
+      "before_sha256": "1d4c83b08f05d696be5871c1608a9bc12c126ac03d5b6c9c5d7365d1eb02dc7f",
+      "after_sha256": "f5d75bdbfea5f32ed88aa461177fcb21399880d588b3d6f06684bdbf81bd9818",
+      "changes": [
+        {
+          "old": "canonical_revision: \"f9c6d80170922d3acab14531c19855b14002372acc7e39828ad9098f5c8a230b\"",
+          "new": "canonical_revision: \"37f606d6f058e3e695a8e54b751323ab8ed5db9af4e6b7a4189652ed3a4ec0cd\""
+        },
+        {
+          "old": "(a piece of steel), the same spelling is the genitive of the noun\n`сталь` (steel). A tagger that sees only `стали` has no evidence\nin the spelling alone to distinguish these occurrences. A tagger that sees the sentence\ncan use both `мы` (we) and `работать` (to work).",
+          "new": "(a piece of steel), the same spelling is the genitive of the noun\n`сталь` (steel). The tagger needs the surrounding words to tell the two\nuses apart: `мы` (we) and `работать` (to work) in the first case,\n`кусок` (piece) in the second."
+        },
+        {
+          "old": "A vertical bar separates features; an underscore represents an\nempty list. `XPOS` is available for an additional language- or",
+          "new": "A vertical bar separates features; an underscore means no features\nare recorded. `XPOS` is available for an additional language- or"
+        },
+        {
+          "old": "with the same tag at the same time multiplies them by the same factors.\n\nLet $d_t(v)$ be the score of the best prefix ending at tag $v$:",
+          "new": "with the same tag at the same time multiplies them by the same factors.\n\nIn [[00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram#8-unigram|Unigram tokenization]],\none best path per character boundary was enough. Here each position can\nhave several states. After `стали`, keep $0.048$ for `NOUN` and $0.030$\nfor `VERB`: the next transition depends on which tag the path ends in.\n\nLet $d_t(v)$ be the score of the best prefix ending at tag $v$:"
+        },
+        {
+          "old": "<a id=\"hmm-baum-welch\"></a>\n\n### Training an HMM without labeled tags\n\nIf we have only words, the transitions between tags are not\nobserved. Instead of treating the Viterbi path as a gold sequence,\ngive both paths weight: $5/7$ to the verb path and $2/7$ to the\nnoun path. Two paths are easy to list; for longer sentences, two\npasses over the chart give the weights without listing every path.\nKeep the same restriction: one candidate tag at the first and last\npositions, and two at the second. These are allowed candidates,\nnot annotated answers.",
+          "new": "In untagged text, transitions between tags are unknown. Baum–Welch\ndoes not treat the Viterbi answer as gold: in our example the verb path\ncontributes $5/7$ and the noun path $2/7$. These weights give expected\ncounts for the transitions and emissions along each path.\n\n<details>\n<summary>Training an HMM without labels: the forward and backward passes</summary>\n\n<a id=\"hmm-baum-welch\"></a>\n\n### Training an HMM without labeled tags\n\nThe example has just two paths. For longer sentences, two passes over\nthe chart sum their weights without listing each path. Keep the same\nrestriction: one possible tag for the first and last words, and two\nfor the middle word. These are limits on the search, not gold labels."
+        },
+        {
+          "old": "over [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-inside-outside|parse trees]].\n\n<a id=\"linear-chain-crf\"></a>",
+          "new": "over [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-inside-outside|parse trees]].\n\n</details>\n\n<a id=\"linear-chain-crf\"></a>"
+        },
+        {
+          "old": "An HMM can estimate its transitions and emissions from counts.\nBut the tagger may want evidence from the next word itself,\nnot only from its tag. The local score for `VERB` can use a",
+          "new": "In the HMM, `работать` changes the score of the full path, but it does\nnot change the emission probability for `стали` itself. In a CRF,\nthe local score for `VERB` can use a"
+        },
+        {
+          "old": "derive the model with vertex and edge features.\n\nOne common parameterization uses $u_t(v;x)$ for the local score of",
+          "new": "derive the model with vertex and edge features.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/crf-2026-11-30/barman-crf-figure4.png|The top row connects adjacent tags from y₁ to yₜ. The bottom row contains the observed words from x₁ to xₜ.]]\n\n*Utsab Barman, Joachim Wagner, and Jennifer Foster, [Part-of-speech Tagging of Code-mixed Social Media Content, Figure 4](https://aclanthology.org/W16-5804.pdf#page=6),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original\ndiagram, cropped. Edges in the top row connect adjacent tags. The words\nbelow are given; in the calculation here, the local tag score can use\nthe entire sentence.*\n\nOne common parameterization uses $u_t(v;x)$ for the local score of"
+        },
+        {
+          "old": "other terms, the totals are $1.1-0.8=0.3$ and $0.8+0.3=1.1$. The noun\nwins locally; the verb wins on the full path. With only those two\npaths, the verb path has probability $e^{1.1}/(e^{0.3}+e^{1.1})\\approx0.690$.",
+          "new": "other terms, the totals are $1.1-0.8=0.3$ and $0.8+0.3=1.1$.\nWith only the local scores, `NOUN` wins: applying softmax to those two scores\ngives `VERB` just $0.426$. Once we include the transition scores, the\nverb path wins. With only those two paths its probability is\n$e^{1.1}/(e^{0.3}+e^{1.1})\\approx0.690$."
+        },
+        {
+          "old": "the encoder. When the encoder uses subwords, align them with\nthe labeled words. One option is to use the first subword's\nvector and compute the loss only at those positions; otherwise a\nword split into four pieces can get four loss terms in place of one.",
+          "new": "the encoder. If the encoder receives subwords, align its outputs with\nthe labeled words. Say `стали` splits into `ста` and `ли`. One option\nis to use the state for `ста` to predict one tag for the word. Under\nthis convention, `ли` gets no separate tag or loss term."
+        },
+        {
+          "old": "between training and test sets.\n\n## Sources",
+          "new": "between training and test sets.\n\nIn *I saw a man with a telescope*, the parts of speech stay the same\nwhether the observer or the man has the telescope. To distinguish the\nreadings, we need to attach *with a telescope* to *saw* or to *a man*.\nThis is the opening example in the\n[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор|chapter on parsing]].\n\n## Sources"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "932f769f115f2f4af882516c34994014d8765bc8bba063cfbb215793ba6b5830",
+      "after_sha256": "3b4d4f099c33972640365dc2802c1c29a842217648d4b67b50d8651743f8dad1",
+      "changes": [
+        {
+          "old": "  - id: curated-eisner-hmm-trellis-fig1-67b50e202187",
+          "new": "  - {\"id\":\"curated-barman-crf-figure4-3d90ab54bbe0\",\"asset\":\"00 Учебник/Assets/Figures/curated/crf-2026-11-30/barman-crf-figure4.png\",\"author\":\"Utsab Barman, Joachim Wagner, and Jennifer Foster\",\"title\":\"Part-of-speech Tagging of Code-mixed Social Media Content: Pipeline, Stacking and Joint Modelling, Figure 4\",\"source_url\":\"https://aclanthology.org/W16-5804/\",\"source_image_url\":\"https://aclanthology.org/W16-5804.pdf#page=6\",\"source_asset\":\"05 Источники/Originals/crf-2026-11-30/barman-w16-5804.pdf\",\"source_asset_sha256\":\"54673321d835826a2bd3d89d01401af25f712af375deecdaddd57ec1f4aea7fe\",\"sha256\":\"3d90ab54bbe09ef24b53faf311df57e5b8a58f5a6621d9461d8362f31bef48eb\",\"bytes\":19543,\"dimensions_px\":[624,402],\"license\":\"CC BY 4.0\",\"license_url\":\"https://creativecommons.org/licenses/by/4.0/\",\"license_evidence_url\":\"https://aclanthology.org/faq/copyright/\",\"license_evidence\":\"05 Источники/Originals/architecture-patterns-2026-10-21/acl-copyright.html\",\"license_evidence_sha256\":\"88d644d2e21542ef1cc6c304c264ce7543d81e87c9599aff7e1c68e7a6df9558\",\"derivation\":\"pdf-page-render-crop\",\"source_page\":6,\"source_printed_page\":35,\"render_dpi\":360,\"render_page_size_px\":[3060,3960],\"crop_box_px\":[606,978,1230,1380],\"modifications\":\"Original Figure 4 cropped at 360 dpi without its caption and nearby figures; no redraw, relabeling or scaling.\",\"metadata_status\":\"verified\",\"rights_status\":\"source-license-verified\",\"provenance_confirmation\":\"source-license-verified\",\"last_verified\":\"2026-11-30\",\"used_in\":[\"00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей.md\",\"en/00 Textbook/02 Text representation and tokenization/03 Morphology and sequence labeling.md\"]}\n  - id: curated-eisner-hmm-trellis-fig1-67b50e202187"
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/Assets/Figures/curated/crf-2026-11-30/barman-crf-figure4.png",
+      "created": true,
+      "after_sha256": "3d90ab54bbe09ef24b53faf311df57e5b8a58f5a6621d9461d8362f31bef48eb"
+    }
+  ],
+  "evidence": {
+    "previous": "2026-11-30-hmm-training-additions.json",
+    "read": "Read the full 487-line RU and 474-line EN preceding bodies. Linked the per-tag Viterbi state to the per-boundary Unigram recurrence; placed the complete Baum–Welch calculation in a disclosure after the expected-count intuition. Compared local and full-chain scores on the same form, gave a first-subword alignment example, and linked the actual opening of the next chapter.",
+    "sources": "CoNLL-U field semantics and word alignment; Kamper pp. 5, 12–14 for observations, states and backpointers; Jurafsky and Martin App. A.3/A.5 and Eisner W16-5901 §8.1 and App. B for expected counts; Lafferty, McCallum, and Pereira §§1–4 for conditional features and chain normalization; Barman, Wagner, and Foster §4.4 and Figure 4 for the illustrated linear-chain structure.",
+    "preservation": "Identical four formulas and runnable Python listing in each locale, plus all old anchors and three HMM images. Exact reverse patches restore both prior texts and the prior registry; EN canonical_revision matches the new RU hash.",
+    "figure": "Original Barman et al. Figure 4 (printed p. 35) cropped at 360 dpi; repeated render matches byte-for-byte. The archived publisher PDF, crop, attribution, and ACL's CC BY 4.0 policy are pinned in the registry. Caption distinguishes the figure's observed inputs from the whole-sentence dependency in u_t.",
+    "examples": "Executed the original exact-fraction listing and verified the 0.0018 Viterbi path. Checked the full forward and backward calculation, the 5/7 and 2/7 path weights, the Baum–Welch re-estimation, the local CRF probability 0.426 versus 0.690 for the verb path, the CRF gradient, and the feature metrics.",
+    "reader": "Chromium at 360 and 1440 CSS pixels in RU and EN. All four figures decode within the viewport, the new value appears in KaTeX, and the Baum–Welch disclosure opens from its fragment. Followed both in-text links to syntax. The initial wide EN decode timed out; the targeted test scrolling each image into view passed. Inspected the original CRF crop and the Viterbi table.",
+    "build": "2,137 local pages, sitemap and Pagefind; zero broken internal routes, fragments or files. All 445 output, morphology, English reconciliation and reading receipt tests passed. No push or deployment."
+  }
+}

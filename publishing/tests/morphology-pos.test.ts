@@ -38,20 +38,22 @@ describe('Morphology and sequence labeling', () => {
     expect(formulae(ru)).toHaveLength(4);
     expect(formulae(en)).toEqual(formulae(ru));
     const images = figures(ru);
-    expect(images).toHaveLength(3);
+    expect(images).toHaveLength(4);
     expect(figures(en).map(([path]) => path)).toEqual(images.map(([path]) => path));
     for (const [i, [path, alt]] of images.entries()) {
       expect(alt).not.toBe(figures(en)[i][1]);
       const row = registry.assets.find((item: {asset: string}) => item.asset === path);
       expect(row).toMatchObject({
-        source_page: [5, 14, 14][i],
-        author: i === 2 ? 'Jason Eisner' : 'Herman Kamper',
-        license: i === 2 ? 'CC BY 4.0' : 'CC BY-SA 4.0',
+        source_page: [5, 14, 14, 6][i],
+        author: ['Herman Kamper', 'Herman Kamper', 'Jason Eisner',
+          'Utsab Barman, Joachim Wagner, and Jennifer Foster'][i],
+        license: i >= 2 ? 'CC BY 4.0' : 'CC BY-SA 4.0',
         sha256: sha(readFileSync(resolve(root, path))),
         used_in: [ruPath, enPath],
       });
-      expect(ru).toContain(row.source_url);
-      expect(en).toContain(row.source_url);
+      const citation = i === 3 ? row.source_image_url : row.source_url;
+      expect(ru).toContain(citation);
+      expect(en).toContain(citation);
     }
     expect(execFileSync('python3', ['-c', examples(ru)[0]], {encoding: 'utf8'}).trim())
       .toBe("('PRON', 'VERB', 'VERB') 0.0018");
@@ -146,6 +148,10 @@ describe('Morphology and sequence labeling', () => {
     expect(best).toBeCloseTo(0.008064, 10);
 
     const noun = 1.1 - 0.8, verb = 0.8 + 0.3;
+    const localVerb = Math.exp(0.8) / (Math.exp(1.1) + Math.exp(0.8));
+    expect(localVerb.toFixed(3)).toBe('0.426');
+    expect(ru).toContain('$0{,}426$');
+    expect(en).toContain('$0.426$');
     const p = Math.exp(verb) / (Math.exp(noun) + Math.exp(verb));
     expect(p.toFixed(3)).toBe('0.690');
     expect((-Math.log(p)).toFixed(3)).toBe('0.371');

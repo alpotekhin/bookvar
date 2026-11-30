@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-30",
+  "scope": "Nineteenth main-route chapter: one window connects predictive word vectors, negative sampling, weighted counts, and the transition from word vectors to token positions.",
+  "files": [
+    {
+      "source": "00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings.md",
+      "before_sha256": "121c0aa8770e829c59f68465a9d2105f8ddf58798b640bbee953790e234701c7",
+      "after_sha256": "50e1d1ba9e0cf255a557e6996480e30b69de1db4a17858c3da1f00e0f58c9156",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-10",
+          "new": "last_updated: 2026-11-30"
+        },
+        {
+          "old": "его соседей и сравнить полученные строки. Word2Vec учит векторы\nпредсказывать соседей или центральное слово. GloVe подбирает\nвекторы по накопленным счётчикам пар.",
+          "new": "его соседей и сравнить строки. В Skip-gram, одном из вариантов Word2Vec,\nоба слова учатся предсказывать общего соседа. GloVe сначала суммирует\nнаблюдения, а затем подбирает векторы по счётчикам."
+        },
+        {
+          "old": "В предыдущей\n[[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction|нейронной языковой модели]]\nтаким сигналом было предсказание следующего токена.\nWord2Vec использует другую задачу: предсказание слов локального окружения,\nв том числе справа от центра.",
+          "new": "В [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-head|нейронной языковой модели]]\nстроки обновлялись при предсказании следующего токена. Здесь пары\nстроятся в обе стороны: сосед может стоять слева от центрального слова."
+        },
+        {
+          "old": "<a id=\"emb-pmi\"></a>",
+          "new": "<details>\n<summary>Как поправить счётчики на частоту и сократить число координат: PMI, PPMI и SVD</summary>\n\n<a id=\"emb-pmi\"></a>"
+        },
+        {
+          "old": "при заданном ранге; это иной критерий, чем качество поиска или классификации.\n\n<a id=\"4-word2vec-выучим-векторы-через-простую-задачу\"></a>",
+          "new": "при заданном ранге; это иной критерий, чем качество поиска или классификации.\n\n</details>\n\n<a id=\"4-word2vec-выучим-векторы-через-простую-задачу\"></a>"
+        },
+        {
+          "old": "Добавим к четырём строкам `кот спит бежит` из предыдущей главы.\nВозьмём только окно с центром `спит` и радиусом 1.\nУ этого окна два соседа: слева `кот`, справа `бежит`.",
+          "new": "Добавим пятую строку: `кот спит бежит`. Возьмём из неё окно с центром\n`спит`. При радиусе 1 в него входят `кот` слева и `бежит` справа."
+        },
+        {
+          "old": "Подсчёт PMI и разложение выше относятся к исходным четырём строкам.\nДополнительное окно позволяет сравнить методы, когда у центра\nбольше одного соседа.",
+          "new": "Дополнительное окно будем использовать для сравнения методов.\nСаму матрицу $X$ пока оставим прежней: в ней только четыре строки корпуса."
+        },
+        {
+          "old": "Для пары\n\n$$",
+          "new": "Для пары $(w,c)$ оценка, вероятность и потеря имеют вид\n\n$$"
+        },
+        {
+          "old": "Вывод через логиты приведён в предыдущей главе.\nИз входной таблицы используется только строка центра;\nиз выходной нужны все строки.\nСледующий пример может сделать то же слово центром,\nи тогда обновится уже его входная строка.\n\nДля пары `спит → кот` производная по логиту `кот` равна\n$p(\\text{кот}\\mid\\text{спит})-1$. Для пары `спит → бежит`\nединицу вычитают уже из вероятности `бежит`. В обоих случаях\nградиент по входу прибавляется к одной строке `спит`;\nсколько раз учесть каждую пару, определяет её счётчик.",
+          "new": "Градиент по логитам здесь тот же, что при\n[[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-vocabulary-gradient|предсказании следующего токена]]:\nиз вероятности цели вычитаем единицу. Для `спит → кот` цель берём\nиз левой части окна, для `спит → бежит` — из правой. В обоих случаях\nградиент по входу прибавится к строке центра `спит`.\n\nПосчитаем обновление только для `спит → кот`. Пусть\n$v_{\\text{спит}}=(1,0)$, $u_{\\text{кот}}=(0,1)$,\n$u_{\\text{спит}}=(0,-1)$, а выходные векторы `пёс` и `бежит` нулевые.\nВсе четыре логита равны нулю, поэтому $p(\\text{кот}\\mid\\text{спит})=1/4$\nи потеря равна $\\log 4$.\n\n| Выходное слово | Градиент по логиту | Градиент по вектору $u_a$ |\n|---|---:|---|\n| `кот` | $-3/4$ | $(-3/4,0)$ |\n| `пёс`, `спит`, `бежит` | $1/4$ у каждого | $(1/4,0)$ у каждого |\n\nСредний выходной вектор здесь равен нулю, поэтому градиент по входу\nравен $-u_{\\text{кот}}=(0,-1)$. При шаге SGD $0{,}1$ входной вектор\n`спит` станет $(1;\\,0{,}1)$, а выходной вектор `кот` — $(0{,}075;\\,1)$.\nУ трёх остальных выходных векторов первая координата уменьшится\nна $0{,}025$. Даже у `пёс`, которого в окне нет: он входит\nв знаменатель softmax. Во входной таблице изменится только строка `спит`."
+        },
+        {
+          "old": "Возьмём один положительный и один отрицательный контекст\nс одномерными векторами:\n$v=1$, $u_+=0$, $u_-=1$.\nОценки равны 0 и 1, потеря",
+          "new": "Возьмём ту же пару `спит → кот` как положительную. Пусть из шума\nвыпало слово `пёс`: в этом окне его нет, хотя рядом со `спит`\nоно встречается в других строках корпуса. Для расчёта возьмём\nодномерные векторы: $v=1$ для `спит`, $u_+=0$ для `кот`,\n$u_-=1$ для `пёс`. Оценки равны 0 и 1, потеря"
+        },
+        {
+          "old": "В статье наблюдение на расстоянии $r$ добавляет $1/r$, а не всегда 1.\nПри радиусе 1 это даёт ту же матрицу. Если расширить окно\nв строке `кот спит бежит`, пара `кот → бежит` добавит $1/2$.",
+          "new": "В [экспериментах GloVe, §4.2](https://aclanthology.org/D14-1162.pdf#page=7)\nвклад пары в счётчик равен $1/r$, где $r$ — расстояние между словами.\nПри радиусе 1 все вклады всё ещё равны 1. Если расширить окно\nв строке `кот спит бежит`, пара `кот → бежит` добавит $1/2$.\nЭто вес при сборе счётчиков; ниже функция $f(X_{ic})$ будет\nвзвешивать уже ошибку обучения по целому счётчику."
+        },
+        {
+          "old": "Символьные n-граммы fastText не равны BPE-токенам.\nУ fastText фрагменты перекрываются:\n`whe` и `her` используют общие буквы.\nТокенизатор BPE разбивает вход на последовательность частей,\nкоторая становится входом языковой модели.\nЭтот следующий шаг разобран в\n[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|следующей главе]].",
+          "new": "Фрагменты `whe` и `her` перекрываются и участвуют в одном векторе\nслова `where`. В [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|главе о токенизации]]\nна рисунке `Stanford` разделено на `Stan` и `ford`. Вход языковой модели\nсодержит две позиции с разными ID. Токенизатор сохраняет их порядок\nи не собирает из них один вектор слова."
+        },
+        {
+          "old": "У всех статических вариантов представление заданного слова\nне меняется от предложения к предложению.\nСледующая глава разбирает построение словаря токенов;\nдальнейшие RNN и Transformer будут вычислять контекстные состояния.\n\n## Источники",
+          "new": "## Источники"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "previous": "2026-11-30-spelling-correction-editorial-pass.json",
+    "read": "Read the 1,514-line preceding chapter in full. Retained the counts table as a starting point and put the optional PMI/PPMI/SVD derivation together under one disclosure. Removed false immediate-predecessor references to next-token prediction and linked the exact gradient derivation. Compare full softmax and SGNS with the same positive pair and indicate which tables and rows change; connect the GloVe weight on each observation to the separate weight on the accumulated count. FastText now hands off to the next chapter’s Stanford/Stan+ford example.",
+    "sources": "Voita, Word Embeddings: Distributional Semantics, Count-Based Methods and Skip-gram vs. CBOW; the D2L Word Embeddings source’s two prediction directions and preserved figures; Mikolov et al. 1310.4546 §2.2–2.3 and Alammar’s not/thou/aaron/taco lookup; Levy and Goldberg §2–3.1; GloVe §3 and §4.2 (including observed weights 1/r); Bojanowski et al. §3.2 and pinned fastText v0.9.2; the actual next chapter’s CS336 opening figure.",
+    "examples": "Ran all seven code blocks and independent cases in check_word_embeddings_examples.py with PyTorch 2.14.1 on CPU. For спит→кот, all four logits start at zero, loss is log 4, the selected output logit derivative is −3/4, the other three are +1/4, and the input derivative is (0,−1). One simultaneous SGD step reproduces all four updated rows. SGNS loss 2.006409→1.882515, GloVe residual/step, all prior SVD, CBOW, batching, geometry, fastText and tying checks passed.",
+    "preservation": "Reversal reproduces the exact preceding Markdown hash. The 22 existing display equations, all 40 explicit anchors, seven Python examples and nine original figure embeds are byte-preserved. The EN route remains a visibly marked canonical-language edition, not a translation.",
+    "reader": "Chromium at 360 and 1440 CSS pixels on RU and EN routes: all nine figures loaded within the viewport; the new table and math render without page overflow or KaTeX errors. The PMI/SVD disclosure is closed by default and opens on the direct SVD fragment. Inspected the new table and original GloVe, Alammar and SVD figures. Followed the text link from fastText to the tokenization chapter in each locale.",
+    "build": "2,137 local pages, sitemap and Pagefind; zero broken internal routes, fragments or files. 398 output tests and 44 reading-receipt and English reconciliation tests passed. No push or deployment for this revision."
+  }
+}

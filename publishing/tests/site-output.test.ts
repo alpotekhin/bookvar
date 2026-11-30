@@ -383,7 +383,7 @@ describe('static handbook output', () => {
       }
     }
   });
-  it('renders spelling correction as one bilingual chapter with a source figure and two worked scores', async () => {
+  it('renders bilingual spelling correction with a source figure, edit threshold, and in-text handoff', async () => {
     const route = 'textbook/language-modeling/spelling-correction';
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
@@ -398,6 +398,9 @@ describe('static handbook output', () => {
       expect(html).toMatch(/<img[^>]+src="[^"]*\/huang-contextual-spelling-fig1-task5\.png"[^>]+alt="[^"]+"/);
       expect(html).toMatch(locale ? /<td[^>]*>20<\/td><td[^>]*>0\.4<\/td>/ : /<td[^>]*>20<\/td><td[^>]*>0,4<\/td>/);
       expect(html).toMatch(locale ? /<td[^>]*>0\.4<\/td><td[^>]*>6<\/td>/ : /<td[^>]*>0,4<\/td><td[^>]*>6<\/td>/);
+      expect(html).toContain(locale ? '1,980 times the original' : 'в 1 980 раз выше исходной');
+      expect(html).toContain('href="/' + locale + 'textbook/text-representation/word2vec-glove/">' +
+        (locale ? 'chapter on Word2Vec and GloVe' : 'главе о Word2Vec и GloVe') + '</a>');
       for (const id of ['spelling-candidates', 'spelling-noisy-channel', 'spelling-context', 'spelling-real-word', 'spelling-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
@@ -475,6 +478,11 @@ describe('static handbook output', () => {
       expect(html).toMatch(/<img[^>]*kamper-hmm-transitions\.png"[^>]*alt="[^"]+"/);
       expect(html).toMatch(/<img[^>]*kamper-viterbi-trellis\.png"[^>]*alt="[^"]+"/);
       expect(html).toMatch(/<img[^>]*eisner-hmm-trellis-fig1\.png"[^>]*alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]*barman-crf-figure4\.png"[^>]*alt="[^"]+"/);
+      expect(html).toContain('https://aclanthology.org/W16-5804.pdf#page=6');
+      expect(html).toContain('href="/' + locale + prev + '/#8-unigram"');
+      expect(html).toContain('href="/' + locale + next + '/">' +
+        (locale ? 'chapter on parsing' : 'глава о синтаксическом разборе') + '</a>');
       expect(html).toContain('https://aclanthology.org/W16-5901.pdf#page=14');
       expect(html).toContain('href="/' + locale + 'textbook/text-representation/syntactic-parsing/#syntax-inside-outside"');
       expect(html).toContain('875/20736');
@@ -9068,7 +9076,7 @@ describe('static handbook output', () => {
   it('renders executable tokenization examples and the limits of reversibility', async () => {
     const html = await readFile(join(distDir, 'textbook/text-representation/tokenization/index.html'), 'utf8');
     for (const figure of ['tokenized-example.png', 'hf-tokenization-pipeline.svg',
-      'zouhar-bpe-figure1.png', 'tokenizer-choice-figure1.png'])
+      'zouhar-bpe-figure1.png', 'tokenizer-choice-figure1.png', 'kudo-unigram-table1.png'])
       expect(html, figure).toContain(figure);
     for (const mechanism of ['train_bpe', 'unicodedata', 'byte_fallback', '109/53', '48/109',
       'e5c5054474f583d6d9499624649353995d63c70a', 'Как Unigram обучает вероятности'])
@@ -9082,6 +9090,9 @@ describe('static handbook output', () => {
       '524 288 000', '750 MiB', '9 437 184', 'weight tying'])
       expect(html, example).toContain(example);
     expect(html).toContain('<th>Токены</th>');
+    expect(html).toMatch(/<code\b[^>]*>the · ␠ · c · a · t<\/code>/);
+    expect(html).toContain('https://aclanthology.org/P18-1007.pdf#page=1');
+    expect(html).toContain('href="/textbook/text-representation/morphology-pos/">главе о морфологии</a>');
     expect(html).not.toContain('class="katex-error');
     expect(html).not.toContain('<p>![');
   });
@@ -9101,7 +9112,9 @@ describe('static handbook output', () => {
       expect(html).toContain('<th>Обработка одного окна</th>');
       for (const phrase of ['спит → кот', 'спит → бежит', 'кот, бежит → спит', 'они станут 3 и 1'])
         expect(html).toContain(phrase);
-      for (const anchor of ['emb-dynamic-window', 'emb-filtered-noise', 'emb-batch-masks', 'emb-contextual', 'emb-tying-gradient']) {
+      expect(html).toMatch(/<th\b[^>]*>Градиент по логиту<\/th>/);
+      expect(html).toContain('href="/' + locale + 'textbook/text-representation/tokenization/">главе о токенизации</a>');
+      for (const anchor of ['emb-pmi', 'emb-svd', 'emb-dynamic-window', 'emb-filtered-noise', 'emb-batch-masks', 'emb-contextual', 'emb-tying-gradient']) {
         const position = html.indexOf('id="' + anchor + '"');
         expect(html.lastIndexOf('<details', position)).toBeGreaterThan(html.lastIndexOf('</details>', position));
       }
