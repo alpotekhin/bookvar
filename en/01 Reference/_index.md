@@ -440,6 +440,8 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-fasttext|fastText: averaging feature vectors]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-bert|BERT: document classification with CLS]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-evaluation|Evaluating a text classifier and choosing a threshold]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-nli|Textual entailment: premise, hypothesis, and three labels]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-nli-diagnostics|Annotation artifacts in NLI and the HANS test]]
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение|GPT-1: generative pre-training]] · **EN**
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык|GPT-2: tasks as text continuations]] · **EN**
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык#gpt2-gpt3-lambada|LAMBADA — the last word and GPT-2's filter]]
@@ -478,11 +480,18 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-metrics|Exact Match and token F1 for question answering]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-generation|Generative question answering and Fusion-in-Decoder]]
 - [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|Self-attention: Q, K, and V]] · **EN**
+- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]] · **EN**
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-graph|Meaning graphs and AMR]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-negation|Negation scope in AMR]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-linearization|AMR parsing as sequence prediction]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-smatch|Smatch: comparing graphs by triples]]
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-frames|PropBank and FrameNet: predicates, senses, and roles]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-bio|BIO tags for a given predicate]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-spans|Scoring and selecting argument spans]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-evaluation|Evaluation of semantic role labeling]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-connotation-frames|Verb connotations: attitudes toward event participants]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-power-agency|Connotations of power and agency]]
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: the text-to-text Transformer]] · **EN**
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-task|Text summarization tasks]]

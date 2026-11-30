@@ -7,7 +7,7 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md"
 translation_status: current
-canonical_revision: "34200e113d01c27b9ecffe1499013c48df7c6b09ce5b559dfcef710a8efe9300"
+canonical_revision: "25f45a09558785e71868f422ebff77980b48657a18f546bad8c9fa4a5143c5ff"
 translation_reviewed: "2026-11-22"
 last_updated: 2026-11-22
 last_verified: 2026-11-22
@@ -29,7 +29,7 @@ primary_sources:
   - https://aclanthology.org/D19-1355/
   - https://aclanthology.org/2020.acl-main.95/
 previous: "[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]"
-next: "[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer]]"
+next: "[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR]]"
 ---
 
 In *The plant grew new roots*, `plant` means a living thing.
@@ -254,9 +254,9 @@ print("gloss overlap: 2/0, 0/2, 1/2; plant loss: 0.598; accuracy: 90% vs 92%")
 
 A translator can choose the intended sense without printing a
 WordNet identifier. The output is a sentence in another language,
-and we check the choice by looking at the translation. In the
-next chapter, T5 uses the same output format for both translations
-and classification labels: a string produced by the decoder.
+and we check the choice by looking at the translation. A parser
+can instead put the selected sense in a graph along with its
+relations. The next chapter looks at that kind of output.
 
 ## Sources
 
@@ -267,4 +267,4 @@ and classification labels: a string produced by the decoder.
 - [Blevins and Zettlemoyer, BEM](https://aclanthology.org/2020.acl-main.95/), §§ 3, 5, and 6.3: two encoders, results by sense group, and the projections for *plant*.
 
 **Previous:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]].
-**Next:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 and text-to-text tasks]].
+**Next:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]].

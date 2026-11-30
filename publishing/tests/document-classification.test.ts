@@ -14,6 +14,7 @@ const ruPath = '00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b К�
 const enPath = 'en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03b Document classification.md';
 const ru = read(ruPath).toString(), en = read(enPath).toString();
 const receipt = JSON.parse(read('docs/audit/2026-11-22-document-classification-editorial-pass.json').toString());
+const nli = JSON.parse(read('docs/audit/2026-11-30-nli-evaluation-additions.json').toString());
 
 describe('Document classification', () => {
   it('retains the same worked example, equations and original figures in both editions', () => {
@@ -35,11 +36,11 @@ describe('Document classification', () => {
     expect(execFileSync('python3', ['-c', code(ru)[0]], {encoding: 'utf8'}).trim())
       .toBe('Bigrams: p(positive) = 0.688, 0.356');
     const r = images(ru), e = images(en);
-    expect(r).toHaveLength(2);
+    expect(r).toHaveLength(4);
     expect(e.map(([file]) => file)).toEqual(r.map(([file]) => file));
     const registry = YAML.parse(read('05 Источники/asset-registry.yml').toString());
     for (const [i, [file, alt]] of r.entries()) {
-      const figure = receipt.figures[i];
+      const figure = [...receipt.figures, ...nli.figures][i];
       expect(registry.assets.find((row: {asset: string}) => row.asset === file)).toMatchObject({
         sha256: sha(read(file)), source_url: figure.source, license: figure.license,
         used_in: [ruPath, enPath],
@@ -76,5 +77,23 @@ describe('Document classification', () => {
     }
     expect(ru).toContain('| `awful screen great battery` | 1,100 | 0,2732 |');
     expect(en).toContain('| `awful screen great battery` | 1.100 | 0.2732 |');
+  });
+
+  it('compares the same NLI pairs and preserves the distinction between the three-way and HANS labels', () => {
+    const hypotheses = (s: string) => [...s.split('<a id="doccls-nli"></a>')[1]
+      .matchAll(/^\| \*([^*]+)\* \| /gm)].map(m => m[1]);
+    expect(hypotheses(ru)).toEqual([
+      'A laptop was plugged in during the test.',
+      'The blue laptop was never plugged in during that test.',
+      'The blue laptop’s screen was cracked.',
+    ]);
+    expect(hypotheses(en)).toEqual(hypotheses(ru));
+    for (const [chapter, scores] of [[ru, ['67,0%', '53,9%', '52,3%', '34,3%']], [en, ['67.0%', '53.9%', '52.3%', '34.3%']]] as const) {
+      const diagnostic = chapter.split('<a id="doccls-nli-diagnostics"></a>')[1];
+      for (const score of scores) expect(diagnostic).toContain(score);
+      expect(diagnostic).toMatch(/`neutral`\s+(?:и|and)\s+`contradiction`[\s\S]{0,14}`non-entailment`/);
+      expect(diagnostic).toContain('100%');
+      expect(diagnostic).toContain('50%');
+    }
   });
 });

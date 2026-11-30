@@ -1,0 +1,230 @@
+{
+  "date": "2026-11-30",
+  "scope": "Add sentence-level semantic parsing as one chapter in the main route between word senses and T5. No practice or independent sidebar path.",
+  "read_scope": "full-body",
+  "sources": [
+    {
+      "url": "https://aclanthology.org/W13-2322/",
+      "sections": "§§ 2–3 and Figure 1",
+      "use": "Roles as graph edges, variable reuse, and polarity on a selected predicate. The two readings of negation in the chapter are an authored scope comparison."
+    },
+    {
+      "url": "https://ojs.aaai.org/index.php/AAAI/article/view/17489",
+      "sections": "§§ 3.1–3.3 and Figure 1",
+      "use": "Graph-isomorphic DFS with node tokens, extension to the BART vocabulary, and postprocessing. Source illustration linked, not copied."
+    },
+    {
+      "url": "https://aclanthology.org/P13-2131/",
+      "sections": "§§ 2–3",
+      "use": "One-to-one mapping, graph triples and local search. The version of the reference implementation used for the example includes a TOP attribute."
+    },
+    {
+      "url": "https://aclanthology.org/2023.emnlp-main.662/",
+      "sections": "Figure 1, §§ 3 and 5, Appendix B.2",
+      "use": "Trace mechanic and centrifuge reentrancies separately and motivate a targeted edge check."
+    },
+    {
+      "url": "https://web.stanford.edu/~jurafsky/slp3/H.pdf",
+      "sections": "§ H.1",
+      "use": "Distinguish a general meaning graph from representations tied to an application."
+    }
+  ],
+  "figures": [
+    {
+      "asset": "00 Учебник/Assets/Figures/curated/amr-2026-11-30/grapes-amr-fig1.png",
+      "url": "https://aclanthology.org/2023.emnlp-main.662.pdf#page=1",
+      "license": "CC BY 4.0",
+      "source_pdf_sha256": "15eb79c2770b7bf4aed39071a1d6fbc1752fff939f323b3f59e29606c1e1a6ec",
+      "sha256": "2acaddd073d1dc8f307da250da77e503d6d6ee5c0062ca471cfde500aa1f48d3",
+      "crop_px": [
+        1518,
+        1011,
+        927,
+        331
+      ]
+    }
+  ],
+  "rights_evidence": "https://aclanthology.org/faq/copyright/",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md",
+      "created": true,
+      "after_sha256": "cf80a660cb7fda6fe2d5c55789c8a7c9ce55c5f727325f8cf27b0af2a7e642b8",
+      "changes": []
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md",
+      "created": true,
+      "after_sha256": "3447a3daac9986f5922a9fdbd0d7ab012a6ced806a8282f0d0994445a068133f",
+      "changes": []
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md",
+      "before_sha256": "34200e113d01c27b9ecffe1499013c48df7c6b09ce5b559dfcef710a8efe9300",
+      "after_sha256": "25f45a09558785e71868f422ebff77980b48657a18f546bad8c9fa4a5143c5ff",
+      "changes": [
+        {
+          "old": "  - https://aclanthology.org/D19-1355/\n  - https://aclanthology.org/2020.acl-main.95/\nprevious: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]\"\nnext: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer]]\"\n---\n\nВ предложении *The plant grew new roots* слово *plant* означает",
+          "new": "  - https://aclanthology.org/D19-1355/\n  - https://aclanthology.org/2020.acl-main.95/\nprevious: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]\"\nnext: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR]]\"\n---\n\nВ предложении *The plant grew new roots* слово *plant* означает"
+        },
+        {
+          "old": "В машинном переводе можно выбрать *растение* или *завод*\nбез явного предсказания идентификатора WordNet. Выходом тогда\nбудет строка на другом языке, а подходящее значение придётся\nпроверять по выбранному слову в переводе. Следующая глава\nразбирает T5, где и метку, и перевод декодер представляет\nкак выходную строку.\n\n## Источники\n",
+          "new": "В машинном переводе можно выбрать *растение* или *завод*\nбез явного предсказания идентификатора WordNet. Выходом тогда\nбудет строка на другом языке, а подходящее значение придётся\nпроверять по выбранному слову в переводе. Другой вариант —\nзаписать выбранное значение в графе вместе со связями этого\nслова. Так устроен семантический разбор в следующей главе.\n\n## Источники\n"
+        },
+        {
+          "old": "- [Blevins и Zettlemoyer, BEM](https://aclanthology.org/2020.acl-main.95/), §§ 3, 5 и 6.3: два энкодера, оценки по группам и проекция векторов *plant*.\n\n**Назад:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]].\n**Далее:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 и текстовые задачи в одном формате]].",
+          "new": "- [Blevins и Zettlemoyer, BEM](https://aclanthology.org/2020.acl-main.95/), §§ 3, 5 и 6.3: два энкодера, оценки по группам и проекция векторов *plant*.\n\n**Назад:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]].\n**Далее:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Семантический разбор и AMR]]."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md",
+      "before_sha256": "4d7a39eed2256b89a72aa2befe7348285fe9d37e3c97a79f9180c77e9fac9d1b",
+      "after_sha256": "ab024342ce42514f183a8b85b1a851c8776c3c8579912fb5897e3a58a0f17d50",
+      "changes": [
+        {
+          "old": "source_language: en\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md\"\ntranslation_status: current\ncanonical_revision: \"34200e113d01c27b9ecffe1499013c48df7c6b09ce5b559dfcef710a8efe9300\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22",
+          "new": "source_language: en\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md\"\ntranslation_status: current\ncanonical_revision: \"25f45a09558785e71868f422ebff77980b48657a18f546bad8c9fa4a5143c5ff\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22"
+        },
+        {
+          "old": "  - https://aclanthology.org/D19-1355/\n  - https://aclanthology.org/2020.acl-main.95/\nprevious: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]\"\nnext: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer]]\"\n---\n\nIn *The plant grew new roots*, `plant` means a living thing.",
+          "new": "  - https://aclanthology.org/D19-1355/\n  - https://aclanthology.org/2020.acl-main.95/\nprevious: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]\"\nnext: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR]]\"\n---\n\nIn *The plant grew new roots*, `plant` means a living thing."
+        },
+        {
+          "old": "\nA translator can choose the intended sense without printing a\nWordNet identifier. The output is a sentence in another language,\nand we check the choice by looking at the translation. In the\nnext chapter, T5 uses the same output format for both translations\nand classification labels: a string produced by the decoder.\n\n## Sources\n",
+          "new": "\nA translator can choose the intended sense without printing a\nWordNet identifier. The output is a sentence in another language,\nand we check the choice by looking at the translation. A parser\ncan instead put the selected sense in a graph along with its\nrelations. The next chapter looks at that kind of output.\n\n## Sources\n"
+        },
+        {
+          "old": "- [Blevins and Zettlemoyer, BEM](https://aclanthology.org/2020.acl-main.95/), §§ 3, 5, and 6.3: two encoders, results by sense group, and the projections for *plant*.\n\n**Previous:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]].\n**Next:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 and text-to-text tasks]].",
+          "new": "- [Blevins and Zettlemoyer, BEM](https://aclanthology.org/2020.acl-main.95/), §§ 3, 5, and 6.3: two encoders, results by sense group, and the projections for *plant*.\n\n**Previous:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]].\n**Next:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]]."
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+      "before_sha256": "0db0fc5b877acf0da29b7be95b65a78700d2f7f7375ba109f00ae31eb8a5a154",
+      "after_sha256": "7d9d8427dd62fa5ed2b534e107ec8e233465ce946c3afbfc152c34428ee8bfd9",
+      "changes": [
+        {
+          "old": "type: textbook-chapter\nstatus: canonical\nlast_updated: 2026-11-21\nprevious: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод]]\"\nprimary_sources:\n  - https://jmlr.org/papers/v21/20-074.html",
+          "new": "type: textbook-chapter\nstatus: canonical\nlast_updated: 2026-11-21\nprevious: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод]]\"\nprimary_sources:\n  - https://jmlr.org/papers/v21/20-074.html"
+        },
+        {
+          "old": "- [[02 Areas/ML & DL/02 Атлас моделей/Семейства/T5|Семейство T5]].\n- [[02 Areas/ML & DL/Papers/T5|Подробная заметка о статье и протоколах сравнения]].\n\n**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]].\n**Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Машинный перевод]].",
+          "new": "- [[02 Areas/ML & DL/02 Атлас моделей/Семейства/T5|Семейство T5]].\n- [[02 Areas/ML & DL/Papers/T5|Подробная заметка о статье и протоколах сравнения]].\n\n**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Семантический разбор и AMR]].\n**Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Машинный перевод]]."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+      "before_sha256": "62712cbea0c5494be3feb4213de60b2c0d7271f0bb325c9ad78cc82b67adb386",
+      "after_sha256": "fa3d160c19af1af09a7c7a33757385ff89ab92fde9596bd2bd350b14b83d0a98",
+      "changes": [
+        {
+          "old": "status: canonical\nlocale: en\ntranslation_status: current\ncanonical_revision: \"0db0fc5b877acf0da29b7be95b65a78700d2f7f7375ba109f00ae31eb8a5a154\"\ntranslation_reviewed: \"2026-11-21\"\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md\"\nlast_updated: 2026-11-21",
+          "new": "status: canonical\nlocale: en\ntranslation_status: current\ncanonical_revision: \"7d9d8427dd62fa5ed2b534e107ec8e233465ce946c3afbfc152c34428ee8bfd9\"\ntranslation_reviewed: \"2026-11-21\"\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md\"\nlast_updated: 2026-11-21"
+        },
+        {
+          "old": "  - https://jmlr.org/papers/v21/20-074.html\n  - https://github.com/google-research/text-to-text-transfer-transformer/tree/42909aa15d1fbd16c69333aa474a00ae8ed9fde4\n  - https://github.com/huggingface/transformers/tree/753d61104116eefc8ffc977327b441ee0c8d599f/src/transformers/models/t5\nprevious: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод]]\"\n---\n",
+          "new": "  - https://jmlr.org/papers/v21/20-074.html\n  - https://github.com/google-research/text-to-text-transfer-transformer/tree/42909aa15d1fbd16c69333aa474a00ae8ed9fde4\n  - https://github.com/huggingface/transformers/tree/753d61104116eefc8ffc977327b441ee0c8d599f/src/transformers/models/t5\nprevious: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод]]\"\n---\n"
+        },
+        {
+          "old": "- [[02 Areas/ML & DL/02 Атлас моделей/Семейства/T5|T5 family]].\n- [[02 Areas/ML & DL/Papers/T5|Detailed paper and comparison-protocol note]].\n\n**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]].\n**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]].",
+          "new": "- [[02 Areas/ML & DL/02 Атлас моделей/Семейства/T5|T5 family]].\n- [[02 Areas/ML & DL/Papers/T5|Detailed paper and comparison-protocol note]].\n\n**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]].\n**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]]."
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/_index.md",
+      "before_sha256": "07c0256bcc9a9188e06c22269f59028eead78e7dd07cf0d2ca16e3dd9d58b21f",
+      "after_sha256": "35609a6fa820fa78f20631cbb07e6637303d505f9ccc26a140f015124d059800",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Извлечение информации из документов]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 — text-to-text Transformer]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Машинный перевод]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Извлечение информации из документов]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Семантический разбор и AMR]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 — text-to-text Transformer]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Машинный перевод]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/_index.md",
+      "before_sha256": "0308d25ad42c3b0c7b195be69eeb52bcdbac99d380b38b9da2f81ed768f5f5bf",
+      "after_sha256": "8936460699957010f7e8c1573fd6556f76eb16444d8d333da1bdf2e7e9c238c0",
+      "changes": [
+        {
+          "old": "status: active\nlocale: en\ntranslation_status: current\ncanonical_revision: \"07c0256bcc9a9188e06c22269f59028eead78e7dd07cf0d2ca16e3dd9d58b21f\"\ntranslation_reviewed: \"2026-11-14\"\ntranslation_of: \"00 Учебник/_index.md\"\nlast_updated: 2026-11-14",
+          "new": "status: active\nlocale: en\ntranslation_status: current\ncanonical_revision: \"35609a6fa820fa78f20631cbb07e6637303d505f9ccc26a140f015124d059800\"\ntranslation_reviewed: \"2026-11-14\"\ntranslation_of: \"00 Учебник/_index.md\"\nlast_updated: 2026-11-14"
+        },
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: the text-to-text Transformer]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: the text-to-text Transformer]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**"
+        }
+      ]
+    },
+    {
+      "source": "01 Справочник/_index.md",
+      "before_sha256": "fe07a1b03ab8b88993ad0bd58c9028f10c467364e93ffd195ad472fb9e8fe82d",
+      "after_sha256": "fd6ffd8b2458cbc4416b0cca1f85905fe55796da3933eff2d12d86d231993e25",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-rst|Дерево RST: сегменты, ядро и сателлит]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-grid|Таблица сущностей и переходы между предложениями]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-evaluation|Оценивание связности текста]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-task|Постановка задачи суммаризации]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-extractive|Извлекающая суммаризация и BERTSum]]",
+          "new": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-rst|Дерево RST: сегменты, ядро и сателлит]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-grid|Таблица сущностей и переходы между предложениями]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-evaluation|Оценивание связности текста]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Семантический разбор и AMR]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-graph|Граф смысла и AMR]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-negation|Область отрицания в графе AMR]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-linearization|Разбор AMR как предсказание последовательности]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-smatch|Smatch: сравнение графов по тройкам]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-task|Постановка задачи суммаризации]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-extractive|Извлекающая суммаризация и BERTSum]]"
+        }
+      ]
+    },
+    {
+      "source": "en/01 Reference/_index.md",
+      "before_sha256": "9fb22271b000e1b8b83c402961b4fd6d4c74e288b05501138866b4362bdaaeec",
+      "after_sha256": "20b798e417724a06be8da8d412615c6e656f91a561ae34a6926934743f2ab148",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-metrics|Exact Match and token F1 for question answering]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-generation|Generative question answering and Fusion-in-Decoder]]\n- [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|Self-attention: Q, K, and V]] · **EN**\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-frames|PropBank and FrameNet: predicates, senses, and roles]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-bio|BIO tags for a given predicate]]",
+          "new": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-metrics|Exact Match and token F1 for question answering]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-generation|Generative question answering and Fusion-in-Decoder]]\n- [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|Self-attention: Q, K, and V]] · **EN**\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-graph|Meaning graphs and AMR]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-negation|Negation scope in AMR]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-linearization|AMR parsing as sequence prediction]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-smatch|Smatch: comparing graphs by triples]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-frames|PropBank and FrameNet: predicates, senses, and roles]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-bio|BIO tags for a given predicate]]"
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "b92a6ba9c0532b99d7de48983a79cd10bbe763ad2c86b97ee0a540795b8ba164",
+      "after_sha256": "26150365ce790621b798804177513cbce5c4d3d9eb656eb5b58b1ae62af39edc",
+      "changes": [
+        {
+          "old": "      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md\n        route: textbook/models/word-senses\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/07 T5 — text-to-text Transformer.md\n        route: textbook/models/t5",
+          "new": "      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md\n        route: textbook/models/word-senses\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md\n        route: textbook/models/semantic-parsing-amr\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/07 T5 — text-to-text Transformer.md\n        route: textbook/models/t5"
+        },
+        {
+          "old": "              - label: Значения слов в контексте\n                label_en: Word senses in context\n                route: textbook/models/word-senses\n              - label: T5 — text-to-text Transformer\n                route: textbook/models/t5\n              - label: Машинный перевод",
+          "new": "              - label: Значения слов в контексте\n                label_en: Word senses in context\n                route: textbook/models/word-senses\n              - label: Семантический разбор и AMR\n                label_en: Semantic parsing and AMR\n                route: textbook/models/semantic-parsing-amr\n              - label: T5 — text-to-text Transformer\n                route: textbook/models/t5\n              - label: Машинный перевод"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "fa16e29e5132e5e0ed2e21da8833751a56cdf2e7fbe8e4991e0e20a0167ee6a0",
+      "after_sha256": "a8099c03dd7a4dc9f2871b5f72b5aa0d01dc240fea79542515c98f29a051f2e3",
+      "changes": [
+        {
+          "old": "    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-popov-grad-tts-fig2-94b099cc9d87\n    asset: 00 Учебник/Assets/Figures/curated/speech-synthesis-2026-11-22/popov-grad-tts-fig2.png\n    title: \"Grad-TTS inference, Figure 2\"",
+          "new": "    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-grapes-amr-fig1-2acaddd073d1\n    asset: 00 Учебник/Assets/Figures/curated/amr-2026-11-30/grapes-amr-fig1.png\n    title: \"AMR graph for the mechanic and the centrifuge, Figure 1\"\n    author: \"Jonas Groschwitz, Shay B. Cohen, Lucia Donatelli, and Meaghan Fowlie\"\n    source_url: https://aclanthology.org/2023.emnlp-main.662/\n    source_image_url: https://aclanthology.org/2023.emnlp-main.662.pdf#page=1\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 2acaddd073d1dc8f307da250da77e503d6d6ee5c0062ca471cfde500aa1f48d3\n    source_pdf_sha256: 15eb79c2770b7bf4aed39071a1d6fbc1752fff939f323b3f59e29606c1e1a6ec\n    source_page: 1\n    dimensions_px: [927, 331]\n    crop_px: [1518, 1011, 927, 331]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"The complete labeled graph is cropped from the official PDF at -scale-to 4000.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-30\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md\n  - id: curated-popov-grad-tts-fig2-94b099cc9d87\n    asset: 00 Учебник/Assets/Figures/curated/speech-synthesis-2026-11-22/popov-grad-tts-fig2.png\n    title: \"Grad-TTS inference, Figure 2\""
+        }
+      ]
+    }
+  ],
+  "added_sources": [
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md",
+      "sha256": "3447a3daac9986f5922a9fdbd0d7ab012a6ced806a8282f0d0994445a068133f",
+      "canonical": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md",
+      "route": "textbook/models/semantic-parsing-amr",
+      "status": "current",
+      "en_body_read": true,
+      "outstanding_expansions": []
+    }
+  ],
+  "verification": {
+    "computational_example": "Cai and Knight reference implementation at c01a838f39f25e7a424a65337dbd5f7540cc20f8 matched 7/8 triples for the two serialized scope variants, P=R=F1=0.875. Control preserving polarity and renaming variables matched 8/8.",
+    "edit_preservation": "Neighbor equations, example code, and figure embeds are byte-identical. Neighbor changes affect reading transitions and metadata only; previous bytes can be recovered from the journal.",
+    "limits": "AMR introduces a formal sentence graph and a representative parser. It does not replace a full treatment of executable semantic parsing or establish acceptance of the rest of the book.",
+    "rendered": "Both editions checked at 390 and 1440 CSS pixels. The original 927×331 graph retained its aspect ratio and all labels; the mobile viewer opened the original raster, enlarged to 2×, retained the source link, and closed. All three PENMAN blocks and both KaTeX expressions rendered.",
+    "checks": "881 publication tests passed (13 archive-dependent skips), 2133 pages built, 390 rendered-output tests passed, and 0 broken links. The main course adds exactly one chapter; both contents and sidebars match its order, and both previous/next directions pass on all 169 chapter routes."
+  }
+}

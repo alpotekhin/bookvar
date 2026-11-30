@@ -35,7 +35,7 @@ describe('Semantic role labeling', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const r = figures(ru), e = figures(en);
-    expect(r).toHaveLength(2);
+    expect(r).toHaveLength(4);
     expect(e.map(([path]) => path)).toEqual(r.map(([path]) => path));
     for (const [i, [path, alt]] of r.entries()) {
       expect(e[i][1]).not.toBe(alt);
@@ -46,6 +46,18 @@ describe('Semantic role labeling', () => {
         expect(chapter).toContain(row.source_url);
         expect(chapter).toContain(row.source_image_url);
       }
+    }
+  });
+
+  it('retains the original arrows, annotation example, and attribution caveat in both editions', () => {
+    for (const [chapter, mean] of [[ru, '$-0{,}8$'], [en, '$-0.8$']]) {
+      const section = chapter.split('<a id="srl-connotation-frames"></a>')[1]?.split('\n## ')[1] ?? '';
+      expect(section).toContain('doccls-sentiment-lexicons');
+      expect(section).toContain(mean);
+      expect(section).toMatch(/оценку журналисту|judgment to the\s+journalist/);
+      expect(section).toContain('srl-power-agency');
+      expect(section).toContain('rashkin-violate-fig1.png');
+      expect(section).toContain('sap-power-agency-fig2.png');
     }
   });
 });

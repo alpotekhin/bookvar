@@ -30,7 +30,7 @@
       "stopBefore": "2026-11-22-gpt-comparison-atlas-move.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md": {
-      "currentSha256": "fc09e8bf14280a707b3f8a6d8e024f9e0b283121bf0cb459d81e55a941dbf1ee",
+      "currentSha256": "7a798043f1d97cc38c6238c51a2654e83d3dff7570924dfaf97c4cd506e08ac0",
       "stopBefore": "2026-11-22-interpretability-editorial-pass.json"
     },
     "00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация.md": {
@@ -46,8 +46,12 @@
       "stopBefore": "2026-11-22-speech-synthesis-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md": {
-      "currentSha256": "0db0fc5b877acf0da29b7be95b65a78700d2f7f7375ba109f00ae31eb8a5a154",
+      "currentSha256": "7d9d8427dd62fa5ed2b534e107ec8e233465ce946c3afbfc152c34428ee8bfd9",
       "stopBefore": "2026-11-22-speech-synthesis-editorial-pass.json"
+    },
+    "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md": {
+      "currentSha256": "25f45a09558785e71868f422ebff77980b48657a18f546bad8c9fa4a5143c5ff",
+      "stopBefore": "2026-11-22-word-senses-editorial-pass.json"
     },
     "00 Учебник/16 Multimodal Models/64ea Распознавание речи.md": {
       "currentSha256": "61d7736f676c43ae95a160986ba1a35157a2ab6be0dc4a10c13439b39789fdfb",
@@ -62,7 +66,7 @@
       "stopBefore": "2026-11-22-machine-translation-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md": {
-      "currentSha256": "78445c89da268747ae910a360079cf16125d97cd814bccba11ab6cb801043f5b",
+      "currentSha256": "725bc4162bf36b27bbc31732b08d55609c1ed41d40d8a329cf98156899e9b9cf",
       "stopBefore": "2026-11-22-document-classification-editorial-pass.json"
     },
     "00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей.md": {
@@ -3624,7 +3628,7 @@
       "exit": 0
     },
     "readReceipt": {
-      "currentHashMatches": 168,
+      "currentHashMatches": 169,
       "outsideTextbookManifest": 0,
       "unreadOwnersInRoutePass": 0
     },
@@ -3757,6 +3761,15 @@
   "scope": "Conceptual and editorial reading-route review, separate from the completed 31-note archive reconciliation.",
   "goalTurnClassification": "progress: the preceding turn completed the English GPT-to-LLaMA reader route. This turn resolved the linked-only sequential DeepSeek-V3 MTP figure using the author repository PDF and MIT notice, integrated it with the CS336 topic and numerical/source-verified chapter explanation, and verified the final root and /bookvar artifacts. See 2026-11-09-deepseek-mtp-original-additions.json. The remaining inherited illustrations, whole-book source completeness and authorized release remain open; no commit, push or deployment.",
   "fullReads": [
+    {
+      "path": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md",
+      "route": "textbook/models/semantic-parsing-amr",
+      "sha256": "cf80a660cb7fda6fe2d5c55789c8a7c9ce55c5f727325f8cf27b0af2a7e642b8",
+      "lines": 220,
+      "read": "Both editions explain a shared node, negation scope, sequence prediction, and triple matching on the same example.",
+      "sourceComparisonEvidence": "docs/audit/2026-11-30-amr-editorial-pass.json",
+      "reviewStage": "New curriculum chapter with a verified numerical example and an original figure."
+    },
     {
       "path": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md",
       "route": "textbook/models/word-senses",
@@ -8190,7 +8203,7 @@
       "reviewStage": "Whole-owner reading and scoped source, CPU and reader evidence; no new online effect claim."
     }
   ],
-  "reviewLimits": "154 complete canonical-owner reads in this selected route pass and 14 reused earlier whole-owner reads with exact current hashes or separately reviewed bounded deltas. Also 28 complete atlas documents and nine English editions in the original pass, with later English editions documented separately. Not a fresh whole-book reread or explanation/source-completeness acceptance of all 168 owners. CPU/source checks, prose review, factual corrections, material permissions and selected visual checks remain distinct; no GPU benchmark or deployment inferred.",
+  "reviewLimits": "155 complete canonical-owner reads in this selected route pass and 14 reused earlier whole-owner reads with exact current hashes or separately reviewed bounded deltas. Also 28 complete atlas documents and nine English editions in the original pass, with later English editions documented separately. Not a fresh whole-book reread or explanation/source-completeness acceptance of all 169 owners. CPU/source checks, prose review, factual corrections, material permissions and selected visual checks remain distinct; no GPU benchmark or deployment inferred.",
   "acceptedRouteObservations": [
     "Lookup, sequence axes, shared parameter gradients and masked pooling are established before attention.",
     "Tokenization explains train/apply/decode and algorithm-specific choices rather than assuming BPE is longest-match search.",

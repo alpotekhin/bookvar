@@ -1,12 +1,12 @@
 ---
 title: Document classification
-description: "One review classification task, from sentiment lexicons and TF-IDF to fastText and BERT."
+description: "Sentiment and text classification, from TF-IDF and fastText to BERT, textual entailment, and error analysis."
 type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md"
-canonical_revision: "78445c89da268747ae910a360079cf16125d97cd814bccba11ab6cb801043f5b"
+canonical_revision: "725bc4162bf36b27bbc31732b08d55609c1ed41d40d8a329cf98156899e9b9cf"
 translation_reviewed: "2026-11-30"
 last_updated: 2026-11-30
 last_verified: 2026-11-30
@@ -23,8 +23,13 @@ reference_terms:
     anchor: doccls-bert
   - label: "Evaluating a text classifier and choosing a threshold"
     anchor: doccls-evaluation
+  - label: "Textual entailment: premise, hypothesis, and three labels"
+    anchor: doccls-nli
+  - label: "Annotation artifacts in NLI and the HANS test"
+    anchor: doccls-nli-diagnostics
 primary_sources:
   - https://web.stanford.edu/~jurafsky/slp3/4.pdf
+  - https://web.stanford.edu/~jurafsky/slp3/B.pdf
   - https://web.stanford.edu/~jurafsky/slp3/23.pdf
   - https://ojs.aaai.org/index.php/ICWSM/article/view/14550
   - https://github.com/cjhutto/vaderSentiment
@@ -33,6 +38,10 @@ primary_sources:
   - https://aclanthology.org/E17-2068/
   - https://aclanthology.org/N19-1423/
   - https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#fig-bert-one-seq
+  - https://aclanthology.org/D15-1075/
+  - https://aclanthology.org/N18-1101/
+  - https://aclanthology.org/N18-2017/
+  - https://aclanthology.org/P19-1334/
 previous: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей]]"
 next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов]]"
 ---
@@ -204,7 +213,7 @@ makes no difference to the comparison. Add the contributions
 over the words, counting repeats. The model treats word occurrences
 as independent draws conditional on the class. It also gives the
 same scores to the first two reviews because their bags are
-identical. [Jurafsky and Martin, Chapter 4](https://web.stanford.edu/~jurafsky/slp3/4.pdf)
+identical. [Jurafsky and Martin, Appendix B](https://web.stanford.edu/~jurafsky/slp3/B.pdf)
 derive the model and discuss its assumptions.
 
 <details>
@@ -373,9 +382,115 @@ with conflicting screen and battery sentiment, long reviews, and
 unseen devices. One aggregate score cannot tell which of those
 cases the model stops distinguishing.
 
+<a id="doccls-nli"></a>
+
+## Textual entailment
+
+Suppose a report says: *The blue laptop was plugged in throughout
+the test.* Take that sentence as the premise. Given another
+sentence, the hypothesis, classify how it relates to the premise.
+This task is called *natural language inference* (NLI), or
+recognizing textual entailment.
+
+| Hypothesis | Label and reason |
+| --- | --- |
+| *A laptop was plugged in during the test.* | Entailment: at least one laptop was plugged in. |
+| *The blue laptop was never plugged in during that test.* | Contradiction: “never” is incompatible with “throughout the test.” |
+| *The blue laptop’s screen was cracked.* | Neutral: the premise says nothing about cracks. |
+
+Reverse the first pair and the more general statement no longer
+specifies the color or how long the laptop was plugged in. The
+label belongs to an ordered pair. We take the premise as given:
+entailment does not verify the report.
+
+BERT can read both texts as one sequence:
+`[CLS] premise [SEP] hypothesis [SEP]`. The original model
+uses distinct segment embeddings for the two sentences.
+With bidirectional attention, tokens from both can interact
+before the classifier reads the state at `[CLS]`. The head
+returns three logits and the label supplies the cross-entropy
+target. In the [[en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/04 GPT-1 — generative pre-training#Textual entailment|GPT-1 example]],
+the classifier instead reads the final state. That position
+sees both sentences under a causal mask.
+
+<a id="doccls-nli-diagnostics"></a>
+
+### Does the model use both sentences?
+
+In [SNLI](https://aclanthology.org/D15-1075/), annotators saw
+a photo caption but not the photo. Given one caption, they
+wrote a hypothesis for each label. [MultiNLI](https://aclanthology.org/N18-1101/)
+draws premises from ten genres, five of which occur in training.
+The `matched` test uses new examples from familiar genres;
+`mismatched` uses genres held out of training.
+
+An annotator might add a purpose clause for a plausible neutral
+hypothesis or insert a negation for a contradiction. The
+collection procedure leaves clues in the hypotheses. In
+Gururangan et al.'s plot, the horizontal axis counts hypothesis
+tokens; the vertical axis gives the proportion with that length
+within each class. The entailment curve peaks at seven tokens,
+while the neutral distribution extends toward longer sentences.
+Length alone cannot establish whether a particular hypothesis
+follows from its premise.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/nli-2026-11-30/gururangan-snli-length-fig1.png|Hypothesis lengths in SNLI. The solid entailment line peaks at seven tokens. The dotted neutral line has more mass at longer lengths.]]
+
+*Suchin Gururangan et al., [Annotation Artifacts in Natural Language Inference Data](https://aclanthology.org/N18-2017/), [Figure 1](https://aclanthology.org/N18-2017.pdf#page=3), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Complete plot extracted from the paper.*
+
+To measure how much these clues help, the authors trained
+fastText to predict the label **from the hypothesis alone**.
+In [Table 2](https://aclanthology.org/N18-2017.pdf#page=2)
+it scored 67.0% on SNLI, 53.9% on MultiNLI matched, and 52.3%
+on mismatched. The SNLI majority-class baseline was 34.3%.
+Now keep the hypothesis that the laptop was never plugged in
+fixed. If the second premise says the laptop was unplugged
+throughout the test, the label changes from contradiction to
+entailment. A hypothesis-only model receives the same input
+both times. Neither *never* nor sentence length helps on
+this pair of examples.
+
+A model can read both sentences and still rely on word overlap.
+Take *The electrician was thanked by the mechanic*. It entails
+*The mechanic thanked the electrician*. The hypothesis
+*The electrician thanked the mechanic* uses the same words but
+reverses the roles. They could both have thanked each other;
+the premise does not establish that they did.
+
+In [HANS](https://aclanthology.org/P19-1334/), McCoy et al.
+include such pairs alongside cases in which overlap does point
+to the correct label. Two other groups test whether models
+assume that any contiguous subsequence is entailed, or make
+the narrower assumption for syntactic constituents. In *The
+mechanic next to the electrician fell*, the words *the
+electrician fell* are adjacent, but it was the mechanic who fell.
+And in *If the mechanic called, the electrician answered*,
+the call is a complete clause, but it is only the condition;
+we do not know whether the mechanic called. HANS has two labels.
+The authors first took the highest-scoring label among the three
+model outputs, then mapped `neutral` and `contradiction` to
+`non-entailment`.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/nli-2026-11-30/mccoy-hans-accuracy-fig1.png|MultiNLI accuracy on the left. On the right, HANS results for three heuristics, split by gold label. Every bar in the bottom row is below the 50% chance line.]]
+
+*R. Thomas McCoy, Ellie Pavlick, and Tal Linzen, [Right for the Wrong Reasons](https://aclanthology.org/P19-1334/), [Figure 1](https://aclanthology.org/P19-1334.pdf#page=5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both panels are preserved.*
+
+On the left all four models score well above chance on MultiNLI.
+On the right the same models score high on entailments and far
+lower on non-entailments. That is what we would see if they
+almost always predicted entailment. On a balanced binary test,
+always choosing that label gives 50% overall, 100% on entailments
+and 0% otherwise. Breaking the score down by label exposes that
+pattern. It shows where the system failed; it does not prove
+that BERT implements a literal word-overlap rule.
+
 ## Sources
 
-- Dan Jurafsky and James H. Martin, [Speech and Language Processing, Chapter 4](https://web.stanford.edu/~jurafsky/slp3/4.pdf): multinomial naive Bayes, text classification, and metrics.
+- Samuel R. Bowman et al., [SNLI](https://aclanthology.org/D15-1075/), Section 2; Adina Williams, Nikita Nangia, and Samuel R. Bowman, [MultiNLI](https://aclanthology.org/N18-1101/), Sections 1–2: collecting pairs and splitting by genre.
+- Suchin Gururangan et al., [Annotation Artifacts in Natural Language Inference Data](https://aclanthology.org/N18-2017/), Sections 2–4: hypothesis-only classification and collection artifacts.
+- R. Thomas McCoy, Ellie Pavlick, and Tal Linzen, [Right for the Wrong Reasons](https://aclanthology.org/P19-1334/), Sections 2–5: testing syntactic heuristics in HANS.
+
+- Dan Jurafsky and James H. Martin, [Speech and Language Processing, Chapter 4](https://web.stanford.edu/~jurafsky/slp3/4.pdf): logistic regression and classification metrics; [Appendix B](https://web.stanford.edu/~jurafsky/slp3/B.pdf): multinomial naive Bayes.
 - Dan Jurafsky and James H. Martin, [Speech and Language Processing, Chapter 23](https://web.stanford.edu/~jurafsky/slp3/23.pdf): lexicons for sentiment, emotion, and connotation; C. J. Hutto and Eric Gilbert, [VADER](https://ojs.aaai.org/index.php/ICWSM/article/view/14550): word weights and composition rules.
 - scikit-learn, [TF-IDF weighting](https://scikit-learn.org/1.9/modules/feature_extraction.html#tfidf-term-weighting) and [diagnosing a sparse text classifier](https://scikit-learn.org/stable/auto_examples/text/plot_document_classification_20newsgroups.html).
 - Armand Joulin et al., [Bag of Tricks for Efficient Text Classification](https://aclanthology.org/E17-2068/), §§2–2.2: averaged vectors, n-grams, and the output matrix.

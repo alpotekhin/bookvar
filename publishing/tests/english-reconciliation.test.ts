@@ -50,6 +50,7 @@ const laterEditions = [
   { journal: '2026-11-22-speech-synthesis-editorial-pass.json', figureCount: 3 },
   { journal: '2026-11-22-semantic-roles-editorial-pass.json', figureCount: 2 },
   { journal: '2026-11-22-word-senses-editorial-pass.json', figureCount: 2 },
+  { journal: '2026-11-30-amr-editorial-pass.json', figureCount: 1 },
   { journal: '2026-11-22-interpretability-editorial-pass.json', figureCount: 4 },
   { journal: '2026-11-22-discourse-dialogue-editorial-pass.json', figureCount: 2 },
 ].flatMap(({ journal, figureCount }) => {
@@ -234,7 +235,7 @@ describe('existing English textbook reconciliation', () => {
     });
     const figures = (text: string) => [...text.matchAll(/^!\[\[(?:02 Areas\/ML & DL\/)?([^\]|]+)/gm)]
       .map(match => match[1]);
-    expect(figures(english)).toHaveLength(edition.figureCount);
+    expect(figures(atReview(english, edition.source))).toHaveLength(edition.figureCount);
     expect(figures(english)).toEqual(figures(canonical));
     for (const figure of figures(english)) expect(existsSync(resolve(root, figure))).toBe(true);
   });

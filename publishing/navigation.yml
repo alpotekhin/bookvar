@@ -120,6 +120,9 @@ sections:
       - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md
         source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md
         route: textbook/models/word-senses
+      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md
+        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md
+        route: textbook/models/semantic-parsing-amr
       - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md
         source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/07 T5 — text-to-text Transformer.md
         route: textbook/models/t5
@@ -502,6 +505,9 @@ sections:
               - label: Значения слов в контексте
                 label_en: Word senses in context
                 route: textbook/models/word-senses
+              - label: Семантический разбор и AMR
+                label_en: Semantic parsing and AMR
+                route: textbook/models/semantic-parsing-amr
               - label: T5 — text-to-text Transformer
                 route: textbook/models/t5
               - label: Машинный перевод

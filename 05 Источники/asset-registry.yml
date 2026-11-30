@@ -421,6 +421,121 @@ assets:
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
+  - id: curated-rashkin-violate-fig1-907d9a759cc3
+    asset: 00 Учебник/Assets/Figures/curated/connotation-frames-2026-11-30/rashkin-violate-fig1.png
+    title: "Connotation frame for violate, Figure 1"
+    author: "Hannah Rashkin, Sameer Singh, and Yejin Choi"
+    source_url: https://aclanthology.org/P16-1030/
+    source_image_url: https://aclanthology.org/P16-1030.pdf#page=1
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 907d9a759cc395879f86092e45f524f85e25a07444ba80e158c93678b2fee260
+    source_pdf_sha256: 23942b8ab1818b2ae5376e7528626e9af7d6c45ac0cf270237049e15440f4928
+    source_page: 1
+    dimensions_px: [1046, 1175]
+    crop_px: [1448, 1048, 1046, 1175]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
+  - id: curated-sap-power-agency-fig2-e8814f5275f6
+    asset: 00 Учебник/Assets/Figures/curated/connotation-frames-2026-11-30/sap-power-agency-fig2.png
+    title: "Examples of implied power and agency, Figure 2"
+    author: "Maarten Sap, Marcella Cindy Prasettio, Ari Holtzman, Hannah Rashkin, and Yejin Choi"
+    source_url: https://aclanthology.org/D17-1247/
+    source_image_url: https://aclanthology.org/D17-1247.pdf#page=2
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: e8814f5275f6debd4c21a9063cac8e1e4e190d3cfeaad05c82a566e662a0bc66
+    source_pdf_sha256: d308669197e446f1a561c19186c0e24cee155edef463db3abc3d57e8c7e5eb0e
+    source_page: 2
+    dimensions_px: [849, 695]
+    crop_px: [439, 300, 849, 695]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
+  - id: curated-grapes-amr-fig1-2acaddd073d1
+    asset: 00 Учебник/Assets/Figures/curated/amr-2026-11-30/grapes-amr-fig1.png
+    title: "AMR graph for the mechanic and the centrifuge, Figure 1"
+    author: "Jonas Groschwitz, Shay B. Cohen, Lucia Donatelli, and Meaghan Fowlie"
+    source_url: https://aclanthology.org/2023.emnlp-main.662/
+    source_image_url: https://aclanthology.org/2023.emnlp-main.662.pdf#page=1
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 2acaddd073d1dc8f307da250da77e503d6d6ee5c0062ca471cfde500aa1f48d3
+    source_pdf_sha256: 15eb79c2770b7bf4aed39071a1d6fbc1752fff939f323b3f59e29606c1e1a6ec
+    source_page: 1
+    dimensions_px: [927, 331]
+    crop_px: [1518, 1011, 927, 331]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "The complete labeled graph is cropped from the official PDF at -scale-to 4000."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md
+  - id: curated-gururangan-snli-length-fig1-5484eaa4923d
+    asset: 00 Учебник/Assets/Figures/curated/nli-2026-11-30/gururangan-snli-length-fig1.png
+    title: "SNLI hypothesis length by label, Figure 1"
+    author: "Suchin Gururangan, Swabha Swayamdipta, Omer Levy, Roy Schwartz, Samuel R. Bowman, and Noah A. Smith"
+    source_url: https://aclanthology.org/N18-2017/
+    source_image_url: https://aclanthology.org/N18-2017.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 5484eaa4923d22ad7f2588b455d6c4d0dc5c67cb90b0f96c054b0c835efd6227
+    source_pdf_sha256: a165cbab4147dca7b898293cf5c62c4fec0cff1e57fa1361de99bb9d605fd4b4
+    source_page: 3
+    dimensions_px: [1080, 700]
+    crop_px: [1440, 897, 1080, 700]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Complete figure cropped from the official PDF at -scale-to 4000; all panels and labels preserved."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03b Document classification.md
+  - id: curated-mccoy-hans-accuracy-fig1-3662275174b2
+    asset: 00 Учебник/Assets/Figures/curated/nli-2026-11-30/mccoy-hans-accuracy-fig1.png
+    title: "MNLI and HANS accuracy by heuristic and label, Figure 1"
+    author: "R. Thomas McCoy, Ellie Pavlick, and Tal Linzen"
+    source_url: https://aclanthology.org/P19-1334/
+    source_image_url: https://aclanthology.org/P19-1334.pdf#page=5
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 3662275174b2457b6819a5d4295187e3e75881cada72837b381096eefd07964e
+    source_pdf_sha256: c9c106161f40b6dc76ae5b6e50e0df6f4a8428498285e9ca9e88a960ffc2d0a6
+    source_page: 5
+    dimensions_px: [1870, 720]
+    crop_px: [435, 285, 1870, 720]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Complete figure cropped from the official PDF at -scale-to 4000; all panels and labels preserved."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03b Document classification.md
   - id: curated-popov-grad-tts-fig2-94b099cc9d87
     asset: 00 Учебник/Assets/Figures/curated/speech-synthesis-2026-11-22/popov-grad-tts-fig2.png
     title: "Grad-TTS inference, Figure 2"

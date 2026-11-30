@@ -205,7 +205,7 @@ describe('static handbook output', () => {
       const contents = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
       expect(contents).toContain('href="/' + locale + route + '/"');
       const index = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
-      const order = ['doccls-tfidf', 'doccls-sentiment-lexicons', 'doccls-linear', 'doccls-fasttext', 'doccls-bert', 'doccls-evaluation'];
+      const order = ['doccls-tfidf', 'doccls-sentiment-lexicons', 'doccls-linear', 'doccls-fasttext', 'doccls-bert', 'doccls-evaluation', 'doccls-nli', 'doccls-nli-diagnostics'];
       let prev = -1;
       for (const id of order) {
         const at = html.indexOf('id="' + id + '"');
@@ -215,6 +215,13 @@ describe('static handbook output', () => {
       }
       expect(html).toMatch(/<img[^>]+joulin-fasttext-figure1\.png"[^>]+alt="[^"]+"/);
       expect(html).toMatch(/<img[^>]+d2l-bert-one-seq\.svg"[^>]+alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]+gururangan-snli-length-fig1\.png"[^>]+alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]+mccoy-hans-accuracy-fig1\.png"[^>]+alt="[^"]+"/);
+      expect(html).toContain('https://aclanthology.org/N18-2017.pdf#page=3');
+      expect(html).toContain('https://aclanthology.org/P19-1334.pdf#page=5');
+      expect(html).toContain('The blue laptop was never plugged in during that test.');
+      expect(html).toContain('non-entailment');
+      if (locale) expect(html).toContain('href="/en/textbook/models/gpt-1/#textual-entailment"');
       expect(html).toContain('great screen awful battery');
       expect(html).toContain(locale ? '0.688' : '0,688');
       expect(html).toContain(locale ? '0.2732' : '0,2732');
@@ -286,13 +293,13 @@ describe('static handbook output', () => {
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
       const index = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
-      const next = await readFile(join(distDir, locale, 'textbook/models/t5/index.html'), 'utf8');
+      const next = await readFile(join(distDir, locale, 'textbook/models/semantic-parsing-amr/index.html'), 'utf8');
       expect(html).not.toContain('aria-label="English edition status"');
       expect(html).not.toContain('katex-error');
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('gloss overlap: 2/0, 0/2, 1/2; plant loss: 0.598; accuracy: 90% vs 92%');
       expect(html).toContain('href="/' + locale + 'textbook/models/semantic-role-labeling/" rel="prev"');
-      expect(html).toContain('href="/' + locale + 'textbook/models/t5/" rel="next"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/semantic-parsing-amr/" rel="next"');
       expect(next).toContain('href="/' + locale + route + '/" rel="prev"');
       for (const id of ["wsd-inventory","wsd-baselines","wsd-context","wsd-gloss","wsd-eval"]) {
         expect(html).toContain('id="' + id + '"');
@@ -300,6 +307,31 @@ describe('static handbook output', () => {
       }
       for (const file of ["blevins-zettlemoyer-bi-encoder-fig1.png","blevins-zettlemoyer-plant-tsne-fig2.png"])
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
+    }
+  });
+  it('renders the same AMR graphs, source figure and Smatch calculation in both routes', async () => {
+    const route = 'textbook/models/semantic-parsing-amr';
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
+      const index = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      expect(html).not.toContain('aria-label="English edition status"');
+      expect(html).not.toContain('katex-error');
+      expect(html).toContain('href="/' + locale + 'textbook/models/word-senses/" rel="prev"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/t5/" rel="next"');
+      expect(html).toContain('https://aclanthology.org/2023.emnlp-main.662.pdf#page=1');
+      expect(html).toMatch(/<img[^>]+src="[^"]*\/grapes-amr-fig1\.png"[^>]+alt="[^"]+"/);
+      expect(html).toContain('https://creativecommons.org/licenses/by/4.0/');
+      expect(html).toContain('>7/8</annotation>');
+      expect(html).toContain(locale ? '>0.875</annotation>' : '>0{,}875</annotation>');
+      const graphs = [...html.matchAll(/<pre\b[^>]*>[\s\S]*?<\/pre>/g)]
+        .map(match => match[0].replace(/<[^>]+>/g, ''));
+      expect(graphs).toHaveLength(3);
+      expect(graphs[1]).toMatch(/:ARG0 b\)\s+:polarity -\)/);
+      expect(graphs[2]).toMatch(/:ARG0 y\s+:polarity -\)\)/);
+      for (const id of ['amr-graph', 'amr-negation', 'amr-linearization', 'amr-smatch']) {
+        expect(html).toContain('id="' + id + '"');
+        expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
+      }
     }
   });
   it('publishes both semantic-role chapters with the same source figures and subject anchors', async () => {
@@ -313,15 +345,18 @@ describe('static handbook output', () => {
       expect(html).toContain('href="/' + locale + 'textbook/models/information-extraction/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/models/word-senses/" rel="next"');
       expect(html).toContain('href="/' + locale + 'textbook/models/information-extraction/#ie-coreference"');
-      for (const id of ['srl-frames', 'srl-bio', 'srl-spans', 'srl-evaluation']) {
+      for (const id of ['srl-frames', 'srl-bio', 'srl-spans', 'srl-evaluation', 'srl-connotation-frames', 'srl-power-agency']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ['he-span-graph-fig1.png', 'ouchi-span-scores-fig1.png']) {
+      for (const file of ['he-span-graph-fig1.png', 'ouchi-span-scores-fig1.png', 'rashkin-violate-fig1.png', 'sap-power-agency-fig2.png']) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
       }
       expect(html).toContain('https://aclanthology.org/P18-2058.pdf#page=1');
       expect(html).toContain('https://aclanthology.org/D18-1191.pdf#page=3');
+      expect(html).toContain('https://aclanthology.org/P16-1030.pdf#page=1');
+      expect(html).toContain('https://aclanthology.org/D17-1247.pdf#page=2');
+      expect(html).toContain('href="/' + locale + 'textbook/models/document-classification/#doccls-sentiment-lexicons"');
     }
   });
   it('renders the NER chapter between BERT and document classification in both languages', async () => {
@@ -2294,7 +2329,7 @@ describe('static handbook output', () => {
       }
       checked++;
     }
-    expect(checked).toBe(336);
+    expect(checked).toBe(2 * (book.pages.length - 2)); // Excludes contents and the guide.
   });
   it('shows the same linear core course in its contents, sidebar and reader entry', async () => {
     const book = loadManifest(join(rootDir, 'publishing/navigation.yml')).sections.find(s => s.id === 'textbook')!;
@@ -4938,7 +4973,7 @@ describe('static handbook output', () => {
     for(const prefix of ['','en/']){
       const comparisonPage=await readFile(join(distDir,prefix,llama.slice(1),'index.html'),'utf8');
       const gpt3Page=await readFile(join(distDir,prefix,paths[2].slice(1),'index.html'),'utf8');
-      const steps=['/textbook/models/bert-roberta-deberta/','/textbook/models/named-entity-recognition/','/textbook/models/document-classification/','/textbook/models/information-extraction/','/textbook/models/semantic-role-labeling/','/textbook/models/word-senses/','/textbook/models/t5/','/textbook/models/machine-translation/','/textbook/models/summarization/','/textbook/models/discourse-coherence/','/textbook/models/question-answering/',...paths,llama];
+      const steps=['/textbook/models/bert-roberta-deberta/','/textbook/models/named-entity-recognition/','/textbook/models/document-classification/','/textbook/models/information-extraction/','/textbook/models/semantic-role-labeling/','/textbook/models/word-senses/','/textbook/models/semantic-parsing-amr/','/textbook/models/t5/','/textbook/models/machine-translation/','/textbook/models/summarization/','/textbook/models/discourse-coherence/','/textbook/models/question-answering/',...paths,llama];
       const localized=steps.map(path=>'/'+prefix+path.slice(1));
       const contents=await readFile(join(distDir,prefix,'textbook/index.html'),'utf8');
       const curriculum=contents.match(/<h2\b[^>]*id="(?:основной-курс|core-course)"[^>]*>[\s\S]*/)?.[0] ?? '';
@@ -6000,7 +6035,7 @@ describe('static handbook output', () => {
     expect(text).not.toContain('[14, 9, 12, 1, -100');
     expect(html).toContain('href="/sources/papers/t5/"');
     expect(html).not.toContain('katex-error');
-    expect(html).toMatch(/<strong>Назад:<\/strong>[\s\S]{0,300}href="\/textbook\/models\/word-senses\/"/);
+    expect(html).toMatch(/<strong>Назад:<\/strong>[\s\S]{0,300}href="\/textbook\/models\/semantic-parsing-amr\/"/);
     expect(html).toMatch(/<strong>Далее:<\/strong>[\s\S]{0,300}href="\/textbook\/models\/machine-translation\/"/);
   });
   it('follows original T5 span targets through the shift, batch loss and fine-tuning in both locales',async()=>{

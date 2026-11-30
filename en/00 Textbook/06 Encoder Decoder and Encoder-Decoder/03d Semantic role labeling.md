@@ -1,16 +1,16 @@
 ---
 title: Semantic role labeling
-description: "Predicate arguments, PropBank and FrameNet, BIO and span selection, and exact-match evaluation."
+description: "Predicate arguments, PropBank and FrameNet, BIO and span selection, exact-match evaluation, and connotation frames."
 type: textbook-chapter
 status: canonical
 locale: en
 source_language: en
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md"
 translation_status: current
-canonical_revision: "fc09e8bf14280a707b3f8a6d8e024f9e0b283121bf0cb459d81e55a941dbf1ee"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "7a798043f1d97cc38c6238c51a2654e83d3dff7570924dfaf97c4cd506e08ac0"
+translation_reviewed: "2026-11-30"
+last_updated: 2026-11-30
+last_verified: 2026-11-30
 reference_terms:
   - label: "PropBank and FrameNet: predicates, senses, and roles"
     anchor: srl-frames
@@ -20,12 +20,18 @@ reference_terms:
     anchor: srl-spans
   - label: "Evaluation of semantic role labeling"
     anchor: srl-evaluation
+  - label: "Verb connotations: attitudes toward event participants"
+    anchor: srl-connotation-frames
+  - label: "Connotations of power and agency"
+    anchor: srl-power-agency
 primary_sources:
   - https://web.stanford.edu/~jurafsky/slp3/22.pdf
   - https://github.com/propbank/propbank-frames/blob/c66e0ccf28b53f00051b187db83e937b5bee2e32/frames/give.xml
   - https://aclanthology.org/P18-2058/
   - https://aclanthology.org/D18-1191/
   - https://aclanthology.org/2020.lrec-1.734/
+  - https://aclanthology.org/P16-1030/
+  - https://aclanthology.org/D17-1247/
 previous: "[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов]]"
 next: "[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте]]"
 ---
@@ -207,6 +213,83 @@ not establish that the transfer took place. And if the text
 says *he* instead of *the editor*, identifying the giver
 also involves [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-coreference|coreference resolution]].
 
+<a id="srl-connotation-frames"></a>
+
+## Connotations of event participants
+
+*The company honored the agreement* and *The company violated the
+agreement* name the same two participants. In the second, the choice
+of verb casts the company's action in a negative light. As in
+[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-sentiment-lexicons|lexicon-based sentiment analysis]],
+a negative sentence need not express a negative view of everyone or
+everything in it. The violated agreement is presented as an obligation
+that was worth respecting.
+
+Rashkin et al.'s *connotation frame* records these judgments one at a
+time. In the figure for *violate*, the minus on the arrow from the
+writer to the agent means disapproval; the plus on the arrow to the
+theme means sympathy or support. The arrow between the participants
+asks what attitude the interaction implies. The violator can be
+antagonistic toward the affected party even though the writer casts
+that party sympathetically.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/connotation-frames-2026-11-30/rashkin-violate-fig1.png|The frame for violate. The writer's perspective is negative toward the agent and positive toward the theme. Value, effect, and mental state are shown separately below for each.]]
+
+*Hannah Rashkin, Sameer Singh, and Yejin Choi, [Connotation Frames: A Data-Driven Investigation](https://aclanthology.org/P16-1030/), [Figure 1](https://aclanthology.org/P16-1030.pdf#page=1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Complete figure extracted without relabeling.*
+
+Three lines below each participant describe its value, what happened
+to it, and how it might feel afterward. An agreement can be valuable
+or undermined; it cannot be upset. In *The union alleged that the
+company violated the agreement*, the verb occurs inside the union's
+claim. More context is needed to attribute that judgment to the
+journalist.
+
+To build the lexicon, Rashkin et al. used five short sentences
+with typical subjects and objects for each English verb. Three
+annotators answered questions about each sentence. The researchers
+averaged the answers separately for each relation. Suppose an arrow
+from writer to agent receives twelve negative answers scored as $-1$
+and three neutral answers scored as $0$. Its mean would be $-0.8$.
+That is negative under the paper's thresholds: means from $-0.25$ to
+$0.25$, inclusive, are neutral. These numbers illustrate the procedure;
+they are not reported annotations for *violate*.
+
+For verbs outside the lexicon, the authors trained classifiers on
+word embeddings. One classifier predicts the writer's attitude toward
+the subject, another toward the object, and so on for nine labels:
+three directed attitudes and three attributes of each participant.
+The figure has arrows in both directions between the participants.
+For training, the authors treat the two attitudes as reciprocal and
+predict one label. This is a simplifying assumption: an employee
+can fear a manager who is indifferent to them. The joint model can
+also learn that some labels tend to agree. An
+event that harms someone, for example, may leave them feeling worse.
+That association can influence the prediction without forcing both
+labels to match. The authors held out entire verbs to test whether
+the model could extend the lexicon.
+
+<a id="srl-power-agency"></a>
+
+### Who can influence the outcome
+
+In Sap et al.'s example, a person implores a tribunal to show mercy.
+Change *implores* to *demands* and keep the same person, tribunal, and
+request. *Implores* casts the tribunal as the side that gets to decide.
+*Demands* presents the speaker as asserting the right to tell the
+tribunal what to do. It does not establish that the tribunal will
+comply. The authors call that implied difference in authority
+*power*.
+
+*Agency* describes how much the actor drives events through the action.
+The bottom half of the figure shows a princess waiting for a prince.
+The authors give *wait* low agency without saying who has more authority
+in the relationship. Conversely, a person can act decisively when
+dealing with someone who holds more power.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/connotation-frames-2026-11-30/sap-power-agency-fig2.png|Top: implore puts the petitioner below the tribunal in power. Bottom: wait gives the actor low agency without comparing the participants' power.]]
+
+*Maarten Sap et al., [Connotation Frames of Power and Agency in Modern Films](https://aclanthology.org/D17-1247/), [Figure 2](https://aclanthology.org/D17-1247.pdf#page=2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both panels extracted without relabeling.*
+
 ## Sources
 
 - Daniel Jurafsky and James H. Martin, [Semantic Role Labeling and Argument Structure](https://web.stanford.edu/~jurafsky/slp3/22.pdf), Sections 22.1–22.6: roles, PropBank and FrameNet, constituent and neural labeling, evaluation.
@@ -214,6 +297,9 @@ also involves [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c И�
 - Luheng He et al., [Jointly Predicting Predicates and Arguments in Neural Semantic Role Labeling](https://aclanthology.org/P18-2058/), Sections 2–4: pair scoring, pruning, and results with and without gold predicates.
 - Hiroki Ouchi et al., [A Span Selection Model for Semantic Role Labeling](https://aclanthology.org/D18-1191/), Sections 2–3 and Appendix A: span scores, the null choice, and decoder constraints.
 - [The Russian PropBank](https://aclanthology.org/2020.lrec-1.734/) and [Expanding Russian PropBank](https://aclanthology.org/2024.dmr-1.4/): Russian frames and annotation decisions.
+- Hannah Rashkin, Sameer Singh, and Yejin Choi, [Connotation Frames: A Data-Driven Investigation](https://aclanthology.org/P16-1030/), Sections 2–4.2: directed relations, joint modeling, annotations, and evaluation on held-out verbs.
+- Maarten Sap et al., [Connotation Frames of Power and Agency in Modern Films](https://aclanthology.org/D17-1247/), Section 2: relative power and agency.
+- Daniel Jurafsky and James H. Martin, [Lexicons for Sentiment, Affect, and Connotation](https://web.stanford.edu/~jurafsky/slp3/23.pdf#page=18), Section 23.9: connotation frames in sentiment analysis.
 
 **Previous:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]].
 **Next:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]]. In PropBank, choosing a predicate sense gives us a set of roles. The next chapter treats sense selection as a task of its own.

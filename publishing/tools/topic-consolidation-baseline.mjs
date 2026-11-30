@@ -5,6 +5,9 @@ import { resolve } from 'node:path';
 const defaultRoot = resolve(import.meta.dirname, '../..');
 const hash = text => createHash('sha256').update(text).digest('hex');
 const journals = [
+  '2026-11-30-nli-evaluation-additions.json',
+  '2026-11-30-amr-editorial-pass.json',
+  '2026-11-30-connotation-frames-additions.json',
   '2026-11-30-sentiment-lexicons-additions.json',
   '2026-11-30-classical-ml-evaluation-editorial-pass.json',
   '2026-11-30-ensembles-editorial-pass.json',
