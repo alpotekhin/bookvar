@@ -1471,7 +1471,7 @@ assets:
     asset: 00 Учебник/Assets/Figures/curated/document-classification-2026-11-22/d2l-bert-one-seq.svg
     title: "BERT for single text classification, Figure 16.6.1"
     author: "Aston Zhang, Zachary C. Lipton, Mu Li, and Alexander J. Smola"
-    source_url: https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#fig-bert-one-seq
+    source_url: https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68
     source_image_url: https://raw.githubusercontent.com/d2l-ai/d2l-en/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/bert-one-seq.svg
     rights_evidence: https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/LICENSE
     sha256: efe3c77a65cd1e4f03909e39b19ff8338e018c53889ebf13d78af8389745834c

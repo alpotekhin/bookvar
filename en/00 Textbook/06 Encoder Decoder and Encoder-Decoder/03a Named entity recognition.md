@@ -6,10 +6,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей.md"
-canonical_revision: "774771c0d0ccd8543f4cb482872d8bc2508a14231f89501d5cbead0f841e2e1c"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "adb3eb8f84a475e55101eff379b231f7194b657879e49c92039cccbb68a9853c"
+translation_reviewed: "2026-12-01"
+last_updated: 2026-12-01
+last_verified: 2026-12-01
 reference_terms:
   - label: "BIO (IOB2): named entity boundaries and types"
     anchor: ner-bio
@@ -24,6 +24,7 @@ reference_terms:
 primary_sources:
   - https://aclanthology.org/W03-0419/
   - https://aclanthology.org/N19-1423/
+  - https://aclanthology.org/N16-1030/
   - https://huggingface.co/learn/llm-course/chapter7/2
   - https://doi.org/10.1186/s12859-021-04248-8
   - https://doi.org/10.3390/app14209302
@@ -31,12 +32,15 @@ previous: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-D
 next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов]]"
 ---
 
-In “Maya Chen joined Hugging Face in New York last spring,” we want the
-person `Maya Chen`, the organization `Hugging Face`, and the location
-`New York`. Returning only `New` as a location gets the type right
-and the boundary wrong. Named entity recognition (NER) returns a
-type and a span for each mention. Picking a catalogue entry for
-one of several places called New York is a separate task, entity linking.
+“Maya Chen joined Hugging Face in New York last spring.” contains
+three named entities: `Maya Chen` (person), `Hugging Face`
+(organization), and `New York` (location). If a model returns
+`New` alone as `LOC`, it gets the type right but the end
+boundary wrong. Named entity recognition (NER) finds both ends
+of each mention and assigns it a type. Choosing the knowledge
+base entry for `New York` is a separate task, entity linking.
+For flat annotations, BERT tags individual words and the
+decoder joins those tags into whole mentions.
 
 <a id="ner-bio"></a>
 
@@ -64,7 +68,7 @@ our example leaves `last spring` outside because dates are not in
 the inventory. CoNLL-2003 used `PER`, `ORG`, `LOC`, and `MISC`.
 Other tasks may choose a different inventory.
 
-Check what a dataset means by “BIO.” In
+Here an initial `I` is invalid. Other datasets can use different rules. In
 [the original CoNLL-2003, §2.3](https://aclanthology.org/W03-0419.pdf#page=2),
 a location could start with `I-LOC`; `B-LOC` separated adjacent
 mentions of the same type. That is IOB1. The
@@ -89,27 +93,28 @@ when given the annotated words as pretokenized input.
 
 *Kwangmin Kim and Doheon Lee, [Context-aware multi-token concept recognition, Figure 3](https://link.springer.com/article/10.1186/s12859-021-04248-8/figures/3), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original figure, unmodified.*
 
-The encoder reads both `mit` and `##otic`. The diagram places
-`I` over the first piece and uses `x` for a continuation without
-a target tag. The [BERT paper, §5.3](https://aclanthology.org/N19-1423.pdf#page=9)
-likewise takes the first subword's representation for NER.
+The encoder reads both `mit` and `##otic`. The diagram places `I` over
+`mit` and a separate `x` over its continuation `##otic`. The diagram
+does not specify the loss. [BERT, §5.3](https://aclanthology.org/N19-1423.pdf#page=9)
+takes the first subword's representation as input to the classifier.
+Here we compare that choice with labeling every piece.
 
-| Position | Subword | Word ID | First piece only | All pieces |
-| --- | --- | ---: | --- | --- |
-| 0 | `[CLS]` | — | `-100` | `-100` |
-| 1–3 | `Maya Chen joined` | 0–2 | `B-PER I-PER O` | `B-PER I-PER O` |
-| 4 | `Hu` | 3 | `B-ORG` | `B-ORG` |
-| 5 | `##gging` | 3 | `-100` | `I-ORG` |
-| 6 | `Face` | 4 | `I-ORG` | `I-ORG` |
-| 7–12 | `in New York last spring .` | 5–10 | `O B-LOC I-LOC O O O` | `O B-LOC I-LOC O O O` |
-| 13 | `[SEP]` | — | `-100` | `-100` |
+| Subwords and word IDs | Target tags |
+| --- | --- |
+| `[CLS]` and `[SEP]`: positions 0 and 13, no word | `-100` in both schemes |
+| `Maya Chen joined`: positions 1–3, words 0–2 | `B-PER I-PER O` |
+| `Hu`: position 4, word 3 | `B-ORG` |
+| `##gging`: position 5, same word 3 | `-100` with first-piece labeling; `I-ORG` with all pieces labeled |
+| `Face`: position 6, word 4 | `I-ORG` |
+| `in New York last spring .`: positions 7–12, words 5–10 | `O B-LOC I-LOC O O O` |
 
 In the all-pieces variant, `##gging` gets `I-ORG` because it
 continues the entity. A word that already has `I-ORG` gets
 `I-ORG` on all its pieces; an outside word gets `O` on all of them.
-Averaging the loss over active positions gives words split into more
-pieces greater weight. To compare models on the same words, reduce
-piece predictions to word predictions by a fixed rule. With first-piece
+With first-piece labels, `Hugging` and `Face` contribute one loss
+term each. Labeling all pieces gives `Hugging` two of the 12 terms;
+`Face` still contributes one. To compare models on the same words,
+reduce piece predictions to word predictions by a fixed rule. With first-piece
 training, read the first piece. With all-pieces training, the same rule
 is an option, or you can evaluate a different aggregation separately.
 
@@ -137,27 +142,59 @@ even though it has no target.
 
 ## Decoding a valid sequence
 
-An independent maximum at each word can return `O I-ORG`
-for `Hugging Face`. In IOB2, `I-ORG` must follow either `B-ORG`
-or `I-ORG`. One repair turns the `I-ORG` into `B-ORG` and returns
-only `Face` as an organization. A decoder can instead search for
-the highest-scoring legal path. The two rules can give different
-boundaries.
+In IOB2, `I-ORG` cannot follow `O` because there is no organization
+mention to continue. Suppose the classifier gives `Hugging Face`
+these scores:
 
 | Word | `O` | `B-ORG` | `I-ORG` |
 | --- | ---: | ---: | ---: |
 | Hugging | 3 | 2 | — |
 | Face | 1 | 0.9 | 4 |
 
-These toy logits cover two words after an `O`; other tags are
-excluded. The path `O I-ORG` would win with $3+4=7$, but its
-transition is illegal. The legal path `B-ORG I-ORG` scores
-$2+4=6$, the path `O O` scores $4$, and `O B-ORG` scores $3.9$.
-Choosing `B-ORG` at the first word pays off at the second.
-The [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|Viterbi algorithm]]
-finds this path without enumerating all paths. Set prohibited edges
-to $-\infty$ and allowed edges to zero. A learned CRF can also score
-compatibility among legal transitions; a fixed constraint mask
+The tag before `Hugging` is `O`. Taking each word's largest
+logit yields `O I-ORG` with a score of $3+4=7$, but the
+transition is illegal. Changing `I-ORG` to `B-ORG` would return
+only `Face`. To find the best legal path, keep the best score
+that can reach each possible final tag.
+
+<a id="ner-viterbi-scores"></a>
+
+Let $D_i(t)$ be the highest sum of logits on the first $i$ words
+among paths ending in tag $t$, and $z_i(t)$ the logit for that tag
+at word $i$. Consider only legal predecessors $s$:
+
+$$
+D_i(t)=z_i(t)+\max_{s\to t}D_{i-1}(s).
+$$
+
+Before the two words, $D_0(O)=0$ and all other scores are $-\infty$.
+At `Hugging`, $D_1(O)=3$ and $D_1(B\text{-ORG})=2$. No legal path
+ends in `I-ORG` there. Now score all three possible endings at `Face`:
+
+| Final tag | Best predecessor and total |
+| --- | --- |
+| `O` | `O`: $1+3=4$ |
+| `B-ORG` | `O`: $0.9+3=3.9$ |
+| `I-ORG` | `B-ORG`: $4+2=6$ |
+
+`I-ORG` wins at `Face`. Its stored predecessor is `B-ORG` at
+`Hugging`. The
+[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|Viterbi algorithm]]
+recovers the rest of the path in the same way. For $T$ words and
+$K$ tags, it checks at most $K^2$ pairs per word, for a running
+time of $O(TK^2)$.
+
+So far, transitions have been either allowed or forbidden.
+The conditional random field (CRF) of
+[Lample et al., §§2.2–2.3](https://aclanthology.org/N16-1030.pdf#page=3)
+adds a learned score for each pair of tags. The gold path's
+probability is the exponential of its score divided by the sum of
+exponentials over all paths. The original model includes paths that
+violate IOB in this sum. If we keep our fixed IOB2 mask and give
+legal edges zero weight, our two words have five legal paths.
+Their scores are $6$, $4$,
+$3.9$, $3$, and $2.9$. The path `B-ORG I-ORG` accounts for about
+$74\%$ of the sum of exponentials. A fixed mask at decoding time
 does not require CRF training.
 
 Convert a legal sequence to spans by opening a span on `B`,
@@ -169,15 +206,32 @@ and last **words** in the mention. If the mention were just one
 word, `Hugging`, it would still end after `gging`, even if its
 tag came from the representation of `Hu`.
 
-Offsets must refer to the same string. With pretokenized input, offsets
-can be relative to individual words; map them through each word's
-position to return absolute boundaries. For non-ASCII strings,
-specify whether the coordinates count Unicode code points,
-UTF-8 bytes, or UTF-16 code units. A window over a long document
-can cut through a mention. With overlapping windows, reconcile
-scores or predictions at the same document position before joining
-tags, or deduplicate complete spans by their offsets. An `I` at
-a truncated boundary does not establish that the mention ends there.
+Count offsets from the original string. With pretokenized input,
+the tokenizer may return offsets within each individual word;
+add the word's position in the original string. Specify the units
+as well. In `🙂 New York`, `New York` occupies `[2, 10)` in Unicode
+code points, `[5, 13)` in UTF-8 bytes, and `[3, 11)` in UTF-16 code
+units. The same emoji and space precede `New` each time, but the
+emoji takes one code point, four bytes, or two code units.
+
+<a id="ner-window-merge"></a>
+
+### A mention across two windows
+
+A window over a long document can cut a mention in two. Use
+zero-based word windows `words[0:4]` and `words[3:7]`. The first
+ends at `Hugging`. The second begins with that word and contains
+`Face`. The first window cannot see the organization's end.
+
+Suppose the first window scores `Hugging` as `(O, B-ORG) = (4, 1)`
+and the second gives `(2, 3)`. Match the shared word by its document
+position and average the scores: the result is `(3, 2)`, as above.
+Use the second window's scores for `Face`. If the preceding tag
+is `O`, decoding this part of the document once yields `B-ORG I-ORG`
+and `[17, 29)`. Decoding the first window on its own could return
+only `Hugging`. Deduplicating equal spans does not join incomplete
+ones. Averaging is one way to combine scores; evaluate the choice on
+mentions near window boundaries.
 
 <a id="ner-span-metrics"></a>
 
@@ -188,13 +242,13 @@ credits exact matches. Compare triples of start, end, and type.
 If a prediction gives just the first word of a longer mention,
 it adds one extra predicted span and misses the gold span.
 
-| Type | Gold | Predicted | Match |
-| --- | --- | --- | --- |
-| PER | Maya Chen `[0, 9)` | Maya `[0, 4)` | no |
-| ORG | Hugging Face `[17, 29)` | Hugging `[17, 24)` | no |
-| LOC | New York `[33, 41)` | New `[33, 36)` | no |
+| Gold | Prediction of the same type |
+| --- | --- |
+| Maya Chen `[0, 9)` (PER) | Maya `[0, 4)` |
+| Hugging Face `[17, 29)` (ORG) | Hugging `[17, 24)` |
+| New York `[33, 41)` (LOC) | New `[33, 36)` |
 
-Only `Chen`, `Face`, and `York` have the wrong tag, so word
+Only `Chen`, `Face`, and `York` switched from `I` to `O`. Word
 accuracy is $8/11$. Add 89 correctly classified `O` positions
 and accuracy rises to $97/100$. Exact-span scores do not change:
 $\mathrm{TP}=0$, $\mathrm{FP}=3$, and $\mathrm{FN}=3$.
@@ -209,16 +263,24 @@ F_1&=\frac{2\mathrm{TP}}{2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}.
 \end{aligned}
 $$
 
-For micro-F1, sum the true positives, false positives, and false
-negatives over documents and types before taking the ratio. An `O`
-does not form an entity and adds nothing to those counts. Break
-scores down by type and span length to diagnose errors. For
-example, if performance only drops on multiword names, inspect
-the boundaries. With a tool such as
-[`seqeval`](https://github.com/chakki-works/seqeval#usage), state
-the scheme and mode: a permissive decoder for malformed `I` tags
-does not implement strict IOB2. Use the same handling of invalid
-transitions on validation and test.
+For micro-F1, sum true positives, false positives, and false
+negatives over documents and types before taking the ratio.
+An `O` tag on its own adds nothing to those counts. For macro-F1,
+calculate $F_1$ for each type first, then average the scores.
+
+Suppose a model finds all nine person mentions, adds one false person
+mention, and misses the only location. Across the two types, micro-F1
+is $18/20=0.9$. But $F_1$ is $18/19$ for `PER` and zero for `LOC`,
+so macro-F1 is $9/19\approx0.474$. Report the score and the number of
+gold mentions for each type when scores differ like this. A breakdown
+by span length can reveal a different problem. If one-word names
+score well but two-word names do not, inspect their end boundaries.
+
+With [`seqeval`](https://github.com/chakki-works/seqeval#usage), state
+the scheme and mode. In strict IOB2, the last tag in `O I-ORG`
+does not start an entity. A mode that repairs `I` to `B` will
+score a separate mention there. Use the same rule for invalid
+sequences on validation and test.
 
 <details>
 <summary>Check the BIO tags, spans, and counts in Python</summary>
@@ -226,6 +288,7 @@ transitions on validation and test.
 ~~~python
 import re
 from itertools import product
+from math import exp
 
 text = "Maya Chen joined Hugging Face in New York last spring."
 words = list(re.finditer(r"[A-Za-z]+|\.", text))
@@ -244,6 +307,7 @@ for i, w in enumerate(word_ids):
 assert first_labels[4:7] == ["B-ORG", -100, "I-ORG"]
 assert all_labels[4:7] == ["B-ORG", "I-ORG", "I-ORG"]
 assert sum(label != -100 for label in first_labels) == 11
+assert sum(label != -100 for label in all_labels) == 12
 
 def spans(tags):
     active, result = None, set()
@@ -266,20 +330,61 @@ tp, fp, fn = len(g & p), len(p - g), len(g - p)
 assert (tp, fp, fn) == (0, 3, 3)
 assert sum(a == b for a, b in zip(gold, pred)) == 8
 
+def allowed(previous, tag):
+    return not tag.startswith("I-") or previous in ("B-" + tag[2:], tag)
+
 def valid(tags):
-    prev = "O"
+    previous = "O"
     for tag in tags:
-        if tag.startswith("I-") and prev not in ("B-" + tag[2:], tag):
+        if not allowed(previous, tag):
             return False
-        prev = tag
+        previous = tag
     return True
+
+def viterbi(rows):
+    prev, back = {"O": 0.0}, []
+    for row in rows:
+        cur, parent = {}, {}
+        for tag, logit in row.items():
+            prior = [p for p in prev if allowed(p, tag)]
+            if prior:
+                p = max(prior, key=prev.get)
+                cur[tag] = prev[p] + logit
+                parent[tag] = p
+        if not cur:
+            raise ValueError("No legal tag path")
+        prev = cur
+        back.append(parent)
+    tag = max(prev, key=prev.get)
+    score, path = prev[tag], []
+    for parent in reversed(back):
+        path.append(tag)
+        tag = parent[tag]
+    return tuple(reversed(path)), score
 
 scores = ({"O": 3, "B-ORG": 2}, {"I-ORG": 4, "B-ORG": 0.9, "O": 1})
 free = tuple(max(row, key=row.get) for row in scores)
-legal = [tags for tags in product(*scores) if valid(tags)]
-best = max(legal, key=lambda tags: sum(row[tag] for row, tag in zip(scores, tags)))
 assert free == ("O", "I-ORG") and not valid(free)
-assert best == ("B-ORG", "I-ORG")
+path, best_score = viterbi(scores)
+assert (path, best_score) == (("B-ORG", "I-ORG"), 6)
+
+legal = [tags for tags in product(*scores) if valid(tags)]
+legal_scores = sorted(sum(row[tag] for row, tag in zip(scores, tags)) for tags in legal)
+assert legal_scores == [2.9, 3, 3.9, 4, 6]
+probability = exp(best_score) / sum(exp(score) for score in legal_scores)
+assert round(probability, 2) == 0.74
+
+window1, window2 = (4, 1), (2, 3)
+merged = dict(zip(("O", "B-ORG"), ((a + b) / 2 for a, b in zip(window1, window2))))
+assert viterbi((merged, scores[1])) == (path, best_score)
+assert spans(("O", "O", "O", *path, *("O",) * 6)) == {(17, 29, "ORG")}
+
+s = "🙂 New York"
+i, j = s.index("New"), len(s)
+assert (i, j) == (2, 10)
+assert tuple(len(s[:k].encode("utf-8")) for k in (i, j)) == (5, 13)
+assert tuple(len(s[:k].encode("utf-16-le")) // 2 for k in (i, j)) == (3, 11)
+
 print(f"{tp=} {fp=} {fn=}; F1={2 * tp / (2 * tp + fp + fn):.1f}")
 ~~~
 
@@ -293,30 +398,41 @@ A single BIO sequence cannot put two tags on the same word.
 Suppose the annotation guidelines mark `New York` as a location
 and `New York University` as an organization. Both start at `New`.
 The answer in word coordinates is `{(0, 2, LOC), (0, 3, ORG)}`.
-One tag at word 0 must lose one of these spans.
+One tag at word 0 can encode only one of these spans.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/ner-2026-11-22/park-flat-nested.png|Panel b shows separate boxes for flat entities. Panel c adds boxes inside some of those entities.]]
 
 *Yesol Park, Gyujin Son, and Mina Rho, [Biomedical Flat and Nested Named Entity Recognition, Figure 1](https://www.mdpi.com/2076-3417/14/20/9302#fig_body_display_applsci-14-09302-f001), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original figure, unmodified.*
 
-In panel (c), an inner box starts at the same position as its
-outer box and ends earlier. The flat annotation in panel (b)
-retains only the outer interval. One way to predict both is to
-classify individual pairs of boundaries. For `New York University`,
-there are six contiguous candidates: three one-word spans, two
-two-word spans, and one three-word span. The encoder reads the text
-once; a classifier can score each pair using the representations
-of its endpoints. Classifying `[0, 2)` as `LOC` need not rule out
-classifying `[0, 3)` as `ORG`. For $T$ words there are $O(T^2)$
-contiguous candidates. A maximum span length reduces that count
-but rules out any longer mentions. Discontinuous mentions need a
-different representation, since an interval includes everything
-between its boundaries.
+In panel (b), `Clostridium perfringens` has one box. Panel (c)
+adds a second box that ends just after `Clostridium`; the outer
+box still covers both words. One `B` tag at the first word cannot
+return both endpoints.
+
+In [Figure 3b of Park et al.](https://www.mdpi.com/2076-3417/14/20/9302#fig_body_display_applsci-14-09302-f003),
+the classifier reads a separate representation for each span.
+`New York University` has six candidates: three one-word spans,
+two two-word spans, and one three-word span. The encoder reads the
+text once. For each candidate, the classifier can use the vectors
+at its two endpoints and choose an entity type or `NONE`. It can
+assign `LOC` to `[0, 2)`, `ORG` to `[0, 3)`, and `NONE` to the
+four other spans. Decisions for different intervals are independent,
+so one mention can contain another.
+
+For $T$ words there are $T(T+1)/2$ contiguous candidates. With a
+limit of two words, `New York` is still a candidate, but
+`New York University` is gone before classification. Discontinuous
+mentions need another representation: one pair of boundaries would
+also include the words in the gap.
+
+The next chapter asks for one prediction for a whole document.
+There are no word or mention boundaries to recover.
 
 ## Sources
 
 - Erik F. Tjong Kim Sang and Fien De Meulder, [CoNLL-2003, §§2.3–2.4](https://aclanthology.org/W03-0419/): original tags and evaluation.
 - Jacob Devlin et al., [BERT, §5.3 and Figure 4d](https://aclanthology.org/N19-1423/): classifying the first wordpiece.
+- Guillaume Lample et al., [Neural Architectures for Named Entity Recognition, §§2.2–2.3](https://aclanthology.org/N16-1030.pdf#page=3): CRF training and sequence decoding.
 - Hugging Face, [Token classification](https://huggingface.co/learn/llm-course/chapter7/2): `word_ids()`, label alignment, and evaluation.
 - Kwangmin Kim and Doheon Lee, [Context-aware multi-token concept recognition](https://doi.org/10.1186/s12859-021-04248-8), Figure 3.
 - Yesol Park, Gyujin Son, and Mina Rho, [Biomedical Flat and Nested Named Entity Recognition](https://doi.org/10.3390/app14209302), §§2.1–2.3 and 4.2: BIO, nested annotations, and span classification.

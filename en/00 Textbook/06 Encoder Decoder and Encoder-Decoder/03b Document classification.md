@@ -6,10 +6,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md"
-canonical_revision: "725bc4162bf36b27bbc31732b08d55609c1ed41d40d8a329cf98156899e9b9cf"
-translation_reviewed: "2026-11-30"
-last_updated: 2026-11-30
-last_verified: 2026-11-30
+canonical_revision: "ef61c222c6683c1054de2b4bfd4393eed58f864438ddec6e8d596bef57696224"
+translation_reviewed: "2026-12-01"
+last_updated: 2026-12-01
+last_verified: 2026-12-01
 reference_terms:
   - label: "TF-IDF and bigrams for text classification"
     anchor: doccls-tfidf
@@ -37,7 +37,9 @@ primary_sources:
   - https://scikit-learn.org/1.9/modules/feature_extraction.html#tfidf-term-weighting
   - https://aclanthology.org/E17-2068/
   - https://aclanthology.org/N19-1423/
-  - https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#fig-bert-one-seq
+  - https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68
+  - https://scikit-learn.org/1.9/modules/classification_threshold.html
+  - https://scikit-learn.org/1.9/modules/calibration.html
   - https://aclanthology.org/D15-1075/
   - https://aclanthology.org/N18-1101/
   - https://aclanthology.org/N18-2017/
@@ -47,14 +49,12 @@ next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decod
 ---
 
 “Great screen, awful battery” and “Awful screen, great battery” contain
-the same words. If the task is to classify sentiment about the
-screen, the correct labels are positive and negative, respectively.
-A bag of words gives both reviews the same features. A classifier
-cannot distinguish them by changing its weights alone. In the
-previous chapter, labels belonged to words and spans. Here each
-review gets one label, and the annotation instructions give it
-a particular meaning: sentiment about the screen, not about the
-device as a whole.
+the same words. But if we want sentiment about the screen, the first
+review is positive and the second negative. A bag-of-words classifier
+sees identical features and will give the same answer for any choice
+of weights. Unlike entity tagging, this task gives the whole text
+one label. The annotation instructions specify what it means: sentiment
+about the screen, even if the writer also discusses the battery.
 
 <a id="doccls-tfidf"></a>
 
@@ -110,8 +110,8 @@ the latter distinguish known phrases. Bigrams do not connect distant
 words. `the screen was far from great` has neither `great screen`
 nor `awful screen`.
 
-Fit the vocabulary and IDF on the training documents, then freeze
-them. An unseen bigram does not add a coordinate at prediction time.
+Fit the vocabulary and IDF on training documents. Keep them fixed
+when evaluating the model. An unseen bigram does not add a coordinate at prediction time.
 If no features survive, the vector is zero and a linear model scores
 the input using only its intercept. In cross-validation, fit the
 vectorizer inside each training fold so that the held-out documents
@@ -207,14 +207,21 @@ never appears there, but smoothing keeps its probability above zero.
 There are eight tokens per class, nine words in the vocabulary,
 and two reviews per class, so the class priors are equal.
 
-In a comparison of log likelihoods, `bright` adds $\log2$ in favor
-of the positive class. `screen` occurs twice in each class and
-makes no difference to the comparison. Add the contributions
-over the words, counting repeats. The model treats word occurrences
-as independent draws conditional on the class. It also gives the
-same scores to the first two reviews because their bags are
-identical. [Jurafsky and Martin, Appendix B](https://web.stanford.edu/~jurafsky/slp3/B.pdf)
-derive the model and discuss its assumptions.
+Compare class scores for the third review (`bright screen weak speakers`).
+The class priors are equal. `screen` and `speakers` give the same
+factors in each class. `bright` and `weak` are each twice as likely
+in the positive class. The likelihood ratio is $2\cdot2=4$, and
+the difference of the log scores is $\log 4$. Normalizing the ratio
+$4:1$ gives $4/5=0.8$ for the positive class. The model was trained
+on this review, so assess accuracy and calibration on other reviews.
+
+The model multiplies word probabilities as if the occurrences
+were independent given the class. A repeated word contributes
+another factor, but changing the order changes nothing. The first
+two reviews therefore get identical scores, as they do under
+unigram logistic regression. [Jurafsky and Martin, §B.2](https://web.stanford.edu/~jurafsky/slp3/B.pdf)
+derive smoothing and show how it lets other words contribute
+when one word never appeared in a class.
 
 <details>
 <summary>Check the feature vectors, probabilities, and gradients in Python</summary>
@@ -268,6 +275,14 @@ def nb_prob(term, k):
 assert isclose(log(nb_prob("bright", 1) / nb_prob("bright", 0)), log(2))
 assert nb_prob("screen", 1) == nb_prob("screen", 0)
 
+def log_odds(text):
+    return sum(log(nb_prob(term, 1) / nb_prob(term, 0))
+               for term in terms(text, 1) if term in idf1)
+
+assert isclose(log_odds(docs[0]), log_odds(docs[1]))
+assert isclose(log_odds(docs[2]), log(4))
+assert isclose(sigmoid(log_odds(docs[2])), 0.8)
+
 print("Bigrams: p(positive) = " + ", ".join(f"{sigmoid(score(v)):.3f}" for v in (v1, v2)))
 ~~~
 
@@ -277,10 +292,9 @@ print("Bigrams: p(positive) = " + ", ".join(f"{sigmoid(score(v)):.3f}" for v in 
 
 ## fastText: averaging learned features
 
-The fastText classifier learns a vector for each feature,
-such as a word or an n-gram. Instead of multiplying a sparse
-feature row by one class matrix, it looks up the active vectors,
-averages them, and feeds the average to the output layer.
+The fastText classifier learns a vector for each word or n-gram
+feature. It looks up vectors for the features that occur in a
+review and feeds their average to the output layer.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/document-classification-2026-11-22/joulin-fasttext-figure1.png|The n-gram features x1, x2, and the remaining inputs feed one common hidden representation, which feeds the output.]]
 
@@ -294,8 +308,10 @@ maps the pooled representation to class logits. With a normalized
 bag of features $x$, the computation is $B(Ax)$. The product
 has rank at most the hidden dimension. Token vectors do not
 depend on their neighbors; local order comes in through inputs
-such as `great screen`. The original [§2.2](https://aclanthology.org/E17-2068.pdf#page=2)
-explains the addition and hashing of n-gram features.
+such as `great screen`. In the [original model, §2.2](https://aclanthology.org/E17-2068.pdf#page=2),
+hashing n-grams limits the size of the table.
+Two bigrams that land in the same bucket share a vector. Other
+features can still distinguish the reviews.
 
 <a id="doccls-bert"></a>
 
@@ -310,9 +326,9 @@ same bag of words but different token sequences, so their
 `[CLS]` states can differ. Preserving order does not guarantee
 that a classifier learns to focus on the screen.
 
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/document-classification-2026-11-22/d2l-bert-one-seq.svg|Six tokens plus CLS and SEP enter BERT. Only the CLS output feeds the classification head and the class probability distribution.]]
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/document-classification-2026-11-22/d2l-bert-one-seq.svg|Six tokens plus CLS and SEP enter BERT. Only the CLS representation feeds the Dense layer, which outputs a label.]]
 
-*Aston Zhang, Zachary C. Lipton, Mu Li, and Alexander J. Smola, [Dive into Deep Learning, Figure 16.6.1](https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#fig-bert-one-seq), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Original SVG, unmodified.*
+*Aston Zhang, Zachary C. Lipton, Mu Li, and Alexander J. Smola, [Dive into Deep Learning, Figure 16.6.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Original SVG, unmodified.*
 
 The diagram has an output at every position, but the arrow to
 the classifier comes from `[CLS]`. With two classes, use two logits
@@ -334,13 +350,30 @@ only the head. Compare the two on the same split. See
 [BERT, §3 and Figure 4b](https://aclanthology.org/N19-1423/) for
 the sequence classification setup.
 
-Truncation can remove the sentence that describes the screen.
-One way to retain it is to encode windows and train a classifier on
-a pooled document representation. Simply copying the document
-label onto every window may label “awful battery” as negative
-screen sentiment even though the screen is not mentioned. Check
-long documents separately on validation data, especially those
-whose relevant phrase lies outside the first window.
+<a id="doccls-window-pooling"></a>
+
+### Classifying a long review
+
+Suppose the praise for the screen appears in the final window and
+the first window discusses only the battery. Copying the review's
+label onto every window teaches the model to predict positive
+screen sentiment from `awful battery`, which says nothing about
+the screen. Instead, encode each window, combine their
+representations, and calculate one loss for the whole review.
+
+Use the two illustrative vectors above. The screen window's logit
+is $1$ and the battery window's is $-0.6$. Averaging the vectors
+and applying the same linear head also averages the logits:
+$(1-0.6)/2=0.2$. Since $\sigma(0.2)\approx0.550$, a threshold
+of $0.5$ gives a positive label.
+
+Now keep the same screen window and add two more battery-only
+windows with the same vector. The mean logit is
+$(1-3\cdot0.6)/4=-0.2$, so the decision flips. Check reviews where
+the relevant sentence accounts for little of the text. If other
+windows should not change the answer, one option is to teach
+the model to select passages about the screen. Adding more
+windows by itself does not teach that selection.
 
 <a id="doccls-evaluation"></a>
 
@@ -364,23 +397,58 @@ threads. A review template or product ID could play the same
 role here. Inspect where a feature comes from before dropping it.
 A large coefficient is not proof of causation.
 
-Suppose a team wants to flag the 50 negative reviews among
-1,000 for manual review. Flagging none gives 95% accuracy
-and zero recall on negatives. In this hypothetical example,
-changing the negative-class threshold gives:
+The validation set contains 1,000 reviews, 50 of which are negative
+about the screen. Flagging none for manual review gives 95% accuracy
+but zero recall on negatives.
 
-| Threshold | Correct flags | False flags | Missed | Precision | Recall |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 0.5 | 40 | 60 | 10 | 0.40 | 0.80 |
-| 0.8 | 30 | 10 | 20 | 0.75 | 0.60 |
+Earlier, $y=1$ meant a positive review. To find negatives, compute
+$p_-=1-p(y=1\mid x)$ for this binary classifier and compare it with
+the threshold. A review with $p(y=1\mid x)=0.354$ gets $p_-=0.646$.
+A threshold of $0.5$ flags it; a threshold of $0.8$ does not.
 
-The higher threshold sends 40 reviews instead of 100 to the team,
-but misses ten additional negatives. Choose the threshold by how
-many negatives may be missed and how many documents the team can
-inspect. Once it is fixed, report test errors separately for reviews
-with conflicting screen and battery sentiment, long reviews, and
-unseen devices. One aggregate score cannot tell which of those
-cases the model stops distinguishing.
+| Result | Threshold 0.5 | Threshold 0.8 |
+| --- | ---: | ---: |
+| Negative reviews found | 40 | 30 |
+| Other reviews flagged | 60 | 10 |
+| Negative reviews missed | 10 | 20 |
+| Total for manual review | 100 | 40 |
+| Precision | 0.40 | 0.75 |
+| Recall | 0.80 | 0.60 |
+
+Precision is the fraction of flagged reviews that are actually
+negative. At $0.8$, it is $30/40$. Recall is the fraction of all
+negative reviews that we found: $30/50$. If the team can inspect
+at most 50 reviews, $0.8$ is the only one of these two thresholds
+that fits. An intermediate threshold might stay within budget
+and find more negatives. The
+[scikit-learn guide](https://scikit-learn.org/1.9/modules/classification_threshold.html)
+shows how to tune the threshold separately from fitting the model.
+
+<a id="doccls-calibration"></a>
+
+### What a score of 0.8 means
+
+On a separate labeled set, take 100 reviews whose negative-class
+scores are near $0.8$. If 60 are negative, the observed frequency
+of $0.60$ falls below the scores. For a well-calibrated classifier,
+the frequency would be closer to $0.8$ on a large sample. A
+[calibration curve](https://scikit-learn.org/1.9/modules/calibration.html#calibration-curves)
+plots each group's observed fraction against its mean score.
+Report the group size too; a fraction estimated from very few
+reviews is noisy.
+
+The ranking can stay fixed while the scores change. Replacing
+each score $p_-$ with $p_-^2$ preserves the order and moves the
+old threshold of $0.8$ to $0.64$. This flags exactly the same
+reviews but changes their scores. Squaring the scores alone
+does not establish that the probabilities have improved.
+
+To adjust the probabilities, fit a calibrator on pairs of scores
+and gold labels from data that the classifier did not train on.
+Choose the threshold for the adjusted scores. Keep the test reviews
+out of both decisions. On the test set, report errors separately for reviews with
+conflicting screen and battery sentiment, long reviews, and
+devices absent from training.
 
 <a id="doccls-nli"></a>
 
@@ -469,7 +537,12 @@ the call is a complete clause, but it is only the condition;
 we do not know whether the mechanic called. HANS has two labels.
 The authors first took the highest-scoring label among the three
 model outputs, then mapped `neutral` and `contradiction` to
-`non-entailment`.
+`non-entailment`. For entailment, neutral, and contradiction
+scores of 0.40, 0.30, and 0.30, this rule picks `entailment`.
+If those scores are probabilities and we add the latter two first,
+we get 0.60 for `non-entailment`. The figure uses the first rule.
+The authors also tried the second. It made little difference on their
+examples because one class almost always got more than 50% probability.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/nli-2026-11-30/mccoy-hans-accuracy-fig1.png|MultiNLI accuracy on the left. On the right, HANS results for three heuristics, split by gold label. Every bar in the bottom row is below the 50% chance line.]]
 
@@ -484,6 +557,10 @@ and 0% otherwise. Breaking the score down by label exposes that
 pattern. It shows where the system failed; it does not prove
 that BERT implements a literal word-overlap rule.
 
+In the next chapter, one label for the whole text will not be
+sufficient. From a message that a shop accepted a laptop for
+repair, we will extract its participants and link them to the event.
+
 ## Sources
 
 - Samuel R. Bowman et al., [SNLI](https://aclanthology.org/D15-1075/), Section 2; Adina Williams, Nikita Nangia, and Samuel R. Bowman, [MultiNLI](https://aclanthology.org/N18-1101/), Sections 1–2: collecting pairs and splitting by genre.
@@ -493,8 +570,9 @@ that BERT implements a literal word-overlap rule.
 - Dan Jurafsky and James H. Martin, [Speech and Language Processing, Chapter 4](https://web.stanford.edu/~jurafsky/slp3/4.pdf): logistic regression and classification metrics; [Appendix B](https://web.stanford.edu/~jurafsky/slp3/B.pdf): multinomial naive Bayes.
 - Dan Jurafsky and James H. Martin, [Speech and Language Processing, Chapter 23](https://web.stanford.edu/~jurafsky/slp3/23.pdf): lexicons for sentiment, emotion, and connotation; C. J. Hutto and Eric Gilbert, [VADER](https://ojs.aaai.org/index.php/ICWSM/article/view/14550): word weights and composition rules.
 - scikit-learn, [TF-IDF weighting](https://scikit-learn.org/1.9/modules/feature_extraction.html#tfidf-term-weighting) and [diagnosing a sparse text classifier](https://scikit-learn.org/stable/auto_examples/text/plot_document_classification_20newsgroups.html).
+- scikit-learn, [decision thresholds](https://scikit-learn.org/1.9/modules/classification_threshold.html) and [calibration curves](https://scikit-learn.org/1.9/modules/calibration.html#calibration-curves).
 - Armand Joulin et al., [Bag of Tricks for Efficient Text Classification](https://aclanthology.org/E17-2068/), §§2–2.2: averaged vectors, n-grams, and the output matrix.
-- Jacob Devlin et al., [BERT](https://aclanthology.org/N19-1423/), §3 and Figure 4b; [D2L, §16.6.1](https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#single-text-classification): one label per input sequence.
+- Jacob Devlin et al., [BERT](https://aclanthology.org/N19-1423/), §3 and Figure 4b; [D2L, §16.6.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68): one label per input sequence.
 - In this textbook: [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 Представление текста числами|word counts and TF-IDF]] and the [[02 Areas/ML & DL/00 Учебник/01 Классическое машинное обучение/02 Линейная регрессия и классификация|derivation of logistic regression]].
 
 **Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|Named entity recognition]] ·

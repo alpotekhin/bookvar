@@ -248,6 +248,11 @@ describe('static handbook output', () => {
       expect(html).toMatch(/<img[^>]+d2l-bert-one-seq\.svg"[^>]+alt="[^"]+"/);
       expect(html).toMatch(/<img[^>]+gururangan-snli-length-fig1\.png"[^>]+alt="[^"]+"/);
       expect(html).toMatch(/<img[^>]+mccoy-hans-accuracy-fig1\.png"[^>]+alt="[^"]+"/);
+      expect(html).toContain('https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68');
+      expect(html).toContain('https://scikit-learn.org/1.9/modules/calibration.html#calibration-curves');
+      const extended = ['doccls-bert', 'doccls-window-pooling', 'doccls-evaluation', 'doccls-calibration', 'doccls-nli'];
+      const positions = extended.map(anchor => html.indexOf('id="' + anchor + '"'));
+      expect(positions.every((p, i) => p >= 0 && (i === 0 || p > positions[i - 1]))).toBe(true);
       expect(html).toContain('https://aclanthology.org/N18-2017.pdf#page=3');
       expect(html).toContain('https://aclanthology.org/P19-1334.pdf#page=5');
       expect(html).toContain('The blue laptop was never plugged in during that test.');
@@ -289,6 +294,11 @@ describe('static handbook output', () => {
       expect(html).toContain('https://aclanthology.org/P18-1122.pdf#page=3');
       expect(html).toContain('TempEval-3');
       expect(html).toContain(locale ? '0.0935' : '0,0935');
+      expect(html).toContain('https://aclanthology.org/D17-1018.pdf#page=4');
+      expect(html).toContain('https://aclanthology.org/P19-1074.pdf#page=8');
+      const steps = ['ie-coreference', 'ie-coref-training', 'ie-linking', 'ie-evaluation', 'ie-evidence-scoring']
+        .map(id => html.indexOf('id="' + id + '"'));
+      expect(steps.every((p, i) => p >= 0 && (i === 0 || p > steps[i - 1]))).toBe(true);
       expect(html.indexOf('id="ie-temporal-relations"')).toBeLessThan(html.indexOf('id="ie-evaluation"'));
     }
   });
@@ -455,6 +465,11 @@ describe('static handbook output', () => {
       expect(html).toContain('creativecommons.org/licenses/by/4.0/');
       expect(html).toContain('##gging');
       expect(html).toContain('[17, 29)');
+      const sequence = ['ner-viterbi-scores', 'ner-window-merge', 'ner-span-metrics'];
+      const positions = sequence.map(anchor => html.indexOf('id="' + anchor + '"'));
+      expect(positions.every((p, i) => p >= 0 && (i === 0 || p > positions[i - 1]))).toBe(true);
+      expect(html).toContain('https://aclanthology.org/N16-1030.pdf#page=3');
+      expect(html).toContain('[5, 13)');
     }
   });
   it('connects morphology to tokenization and syntax in both editions', async () => {

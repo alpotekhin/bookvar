@@ -134,7 +134,7 @@
       "stopBefore": "2026-11-22-semantic-roles-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md": {
-      "currentSha256": "0abf5afc84d64dec37b90ebdb1dea9a1497754063f95fc551b3f4536ccb12c0a",
+      "currentSha256": "63c7b66dd5ef557b42a2dee3187bd83a1ef821424aff5d2436d7615b036d45fd",
       "stopBefore": "2026-11-22-speech-synthesis-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md": {
@@ -158,7 +158,7 @@
       "stopBefore": "2026-11-22-machine-translation-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md": {
-      "currentSha256": "725bc4162bf36b27bbc31732b08d55609c1ed41d40d8a329cf98156899e9b9cf",
+      "currentSha256": "ef61c222c6683c1054de2b4bfd4393eed58f864438ddec6e8d596bef57696224",
       "stopBefore": "2026-11-22-document-classification-editorial-pass.json"
     },
     "00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей.md": {
@@ -166,7 +166,7 @@
       "stopBefore": "2026-11-22-morphology-pos-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей.md": {
-      "currentSha256": "774771c0d0ccd8543f4cb482872d8bc2508a14231f89501d5cbead0f841e2e1c",
+      "currentSha256": "adb3eb8f84a475e55101eff379b231f7194b657879e49c92039cccbb68a9853c",
       "stopBefore": "2026-11-22-ner-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md": {
@@ -8434,7 +8434,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first thirty-two chapters have hash-pinned sequence journals, ending with 2026-12-01-bert-family-reading-sequence.json. Next: Named entity recognition."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first thirty-five chapters have hash-pinned sequence journals, ending with 2026-12-01-information-extraction-reading-sequence.json. Next: Semantic role labeling."
     },
     {
       "id": "linked-figures",

@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-01",
+  "scope": "Thirty-fifth main-route chapter: bilingual full reading of information extraction from a document, including mention groups, antecedent marginalization, catalog ranking, relation evidence, event time and temporal consistency.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md",
+      "before_sha256": "0abf5afc84d64dec37b90ebdb1dea9a1497754063f95fc551b3f4536ccb12c0a",
+      "after_sha256": "63c7b66dd5ef557b42a2dee3187bd83a1ef821424aff5d2436d7615b036d45fd",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-30",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "Два предложения сообщают разные факты об одном человеке и одной\nорганизации: Левина начала работать в институте и позже\nстала его руководителем. Чтобы записать второй факт, нужны оба\nпредложения. Во втором нет ни имени Левиной, ни названия института,\nни календарного года.\n\n",
+          "new": "Представим, что из текста надо заполнить запись о назначении:\nкто стал директором, какой организации и в каком году. Во втором\nпредложении есть само событие, но вместо имени там «она», вместо\nназвания — «институт», а вместо года — «через два года». Все три\nполя надо восстановить по первому предложению.\n\n"
+        },
+        {
+          "old": "| Упоминание | Фрагмент | Предложение | Объект в документе |\n| --- | --- | ---: | --- |\n| $m_1$ | Анна Левина | 1 | `person:1` |\n| $m_2$ | Институт Севера | 1 | `org:1` |\n| $m_3$ | она | 2 | `person:1` |\n| $m_4$ | институт | 2 | `org:1` |\n\n",
+          "new": "Номер предложения указан в скобках.\n\n| Упоминание | Локальный объект |\n| --- | --- |\n| $m_1$: Анна Левина (1) | `person:1` |\n| $m_2$: Институт Севера (1) | `org:1` |\n| $m_3$: она (2) | `person:1` |\n| $m_4$: институт (2) | `org:1` |\n\n"
+        },
+        {
+          "old": "Оценка\n$s_m(i)$ показывает, насколько фрагмент похож на упоминание.\nФрагменты с низкими оценками отбрасываются до сравнения пар:\nпри $n$ токенах и максимальной длине $L$ уже на первом шаге\nкандидатов порядка $nL$, если $L\\le n$.",
+          "new": "По оценке $s_m(i)$ модель отбирает наиболее вероятные упоминания\nдо сравнения пар. Даже у восьми токенов при максимальной длине три\nесть $8+7+6=21$ фрагмент. В общем случае при $n$ токенах и ограничении\n$L\\le n$ первичных кандидатов порядка $nL$. Если отсеять настоящее\nупоминание на этом шаге, оно уже не попадёт в список антецедентов."
+        },
+        {
+          "old": "На рисунке эту же роль играет *the company*. Два пути снизу\nприбавляют баллы пары и её фрагментов, третий подаёт фиксированный\nноль. Пустой антецедент нужен, в частности, для первого упоминания\nнового объекта. При обучении не обязательно объявлять единственно\nправильным ближайшее упоминание: если объект уже упоминался\nнесколько раз, Lee и соавторы суммируют вероятности всех его\nдопустимых предшественников и увеличивают эту суммарную вероятность.\nПри предсказании выбранные связи образуют группы: если $m_5$ ссылается\nна $m_3$, а $m_3$ на $m_1$, все три входят в одну группу.\n\n",
+          "new": "На рисунке *the company* играет роль `она` из примера. Два пути\nсходятся к оценкам пар, а третий подаёт фиксированный ноль.\nПустой антецедент нужен, например, для первого упоминания нового объекта.\n\n<a id=\"ie-coref-training\"></a>\n\n### Когда подходят два предшественника\n\nДобавим начало следующего предложения: «В тот же год, после\nназначения, Левина открыла новую лабораторию». Для новой `Левина`\n($m_5$) совпадут и имя ($m_1$), и местоимение `она` ($m_3$).\nВ разметке видна их общая группа, но не сказано, к какому\nупоминанию должна вести единственная стрелка из $m_5$.\nВ [обучении Lee et al., §6](https://aclanthology.org/D17-1018.pdf#page=4)\nсуммируют вероятности всех правильных антецедентов, оставшихся\nсреди кандидатов. Пусть $G_i$ — это множество, а $p_i(j)$ —\nвероятность кандидата $j$ после softmax для упоминания $i$:\n\n$$\n\\ell_i=-\\log\\sum_{j\\in G_i}p_i(j).\n$$\n\nПусть логиты для $m_1$, $m_3$, $m_2$ и пустого антецедента\nравны $1{,}4$, $0{,}9$, $-0{,}6$ и $0$. На имя и местоимение\nвместе приходится около $0{,}808$ вероятности, потеря равна\nпримерно $0{,}213$. Если считать верным только имя, в сумму\nпопадёт лишь $0{,}503$, а потеря вырастет примерно до $0{,}687$.\nКогда после отсечения не осталось ни одного верного\nпредшественника, в этой модели учебной целью становится\nпустой антецедент. Это правило обучения при данном списке\nкандидатов; оно не означает, что объект действительно новый.\n\nНа выдаче можно выбрать одного предшественника. Если $m_5$\nссылается на $m_3$, а $m_3$ на $m_1$, все три упоминания\nпопадают в одну группу без отдельной связи между $m_5$ и $m_1$.\n\n"
+        },
+        {
+          "old": "[DocRED](https://aclanthology.org/P19-1074/)\nразметка различает тройки и предложения, которые их подтверждают.\nПрисутствие двух имён в предложении ещё не делает его доказательством\nконкретного отношения.",
+          "new": "[DocRED, §3.1](https://aclanthology.org/P19-1074.pdf#page=3)\nразметчики выбирают предложения, подтверждающие каждую тройку.\nСамо соседство двух имён не подтверждает конкретное отношение."
+        },
+        {
+          "old": "В системе с неполным каталогом\nдля такого случая нужен результат `NIL` или решение отдать запись\nна проверку.",
+          "new": "Если нужной карточки нет, можно вернуть `NIL` или отправить\nзапись на проверку."
+        },
+        {
+          "old": "Место интервью относительно семинара не задано. Эти события\nсопоставимы, но из текста нельзя сказать, которое было раньше.\nНамерение открыть филиал устроено иначе: документ сообщает о\nплане, а не о состоявшемся открытии. Такое открытие нельзя\nпоставить на одну шкалу с открытием лаборатории. У Ning и\nсоавторов `VAGUE` означает, что порядок начал сопоставимой пары\nне определён; несопоставимые события отсеиваются ещё до\nвыбора метки. `VAGUE` не означает `EQUAL`.\n\n",
+          "new": "Интервью и семинар можно сравнивать, но в тексте не сказано,\nчто было раньше. У [Ning et al., §§2–4](https://aclanthology.org/P18-1122.pdf#page=3)\nдля такой пары подходит `VAGUE`: порядок начал не восстановлен.\nЭто не `EQUAL`. Для намерения открыть филиал вопрос другой:\nиз текста неизвестно, состоится ли открытие вообще. В этой\nразметке предполагаемое открытие попадает на отдельную шкалу\nнамерения, и такой паре не назначают `VAGUE`. Будущее само по\nсебе не исключает событие с основной шкалы: авторы допускают\nна ней будущие события, привязанные к основной хронологии.\n\n"
+        },
+        {
+          "old": "Три локальных максимума дают `A → L → S → A`. Транзитивность\nстрогого порядка запрещает цикл. Для этих трёх событий можно\nсравнить шесть допустимых перестановок. Порядок `A → L → S`\nдаёт произведение $0{,}85\\cdot0{,}80\\cdot0{,}45=0{,}306$.\nЕсли сохранить `S → A`, то придётся изменить хотя бы одну\nиз двух других пар. `S → A → L` даёт 0,0935,\n`L → S → A` — 0,066, а `S → L → A` — 0,0165.\nОставшиеся два порядка с `A → S` тоже уступают 0,306:\nв каждом меняется одна из двух более уверенных пар. Поэтому\nсогласованный выбор меняет метку только для `A` и `S`.\n\nВ большом графе перебирать перестановки дорого. Ning и\nсоавторы используют целочисленную оптимизацию: выбирают по\nодной метке на пару, максимизируют общую оценку и задают\nдопустимые сочетания меток для троек. Перебор выше — тот же\nпринцип для строгого порядка трёх начал, не полный набор\nограничений их модели. Интервальные метки требуют своих\nправил: например, пересечение интервалов не транзитивно.\nУ интервью не появится дата лишь потому, что другие события\nобразовали согласованную цепочку.\n\n",
+          "new": "Если брать максимум отдельно для каждой пары, получается цикл\n`A → L → S → A`. Строгий порядок его запрещает. Для трёх событий\nможно перебрать все перестановки. Например, порядок `A → L → S`\nполучает $0{,}85\\cdot0{,}80\\cdot0{,}45=0{,}306$; последний\nмножитель берём из столбца «Первое раньше» для пары `A` и `S`.\n\n| Порядок | Произведение оценок |\n| --- | ---: |\n| `A → L → S` | 0,3060 |\n| `S → A → L` | 0,0935 |\n| `A → S → L` | 0,0765 |\n| `L → S → A` | 0,0660 |\n| `L → A → S` | 0,0540 |\n| `S → L → A` | 0,0165 |\n\nПри выборе первой строки сохраняются два более уверенных\nрешения, `A BEFORE L` и `L BEFORE S`, а направление связи `A`\nи `S` меняется. Перестановка, которая оставляет `S BEFORE A`,\nдолжна пожертвовать хотя бы одним из этих двух решений.\n\nВместо перебора в большом графе [Ning et al., §3.3](https://aclanthology.org/D19-1642.pdf#page=3)\nиспользуют целочисленную оптимизацию: одна метка на пару,\nобщая оценка и ограничения на сочетания меток в тройках.\nВ учебном примере мы ограничились строгим порядком начал;\nпроизведение трёх положительных оценок можно заменить суммой\nих логарифмов. Пересечение интервалов не подчиняется этому\nже правилу. Например, `[0, 2)` пересекается с `[1, 3)`, тот с\n`[2, 4)`, а крайние два не пересекаются. Даже согласованный\nпорядок назначения, открытия и семинара ничего не говорит\nо дате интервью.\n\n"
+        },
+        {
+          "old": "протокол, а не один этот показатель.\n\nДля связывания",
+          "new": "протокол, а не один этот показатель.\n\nЕсли, наоборот, слить все четыре упоминания, каждый эталонный\nкластер целиком попадёт в предсказанный. Полнота станет 1,\nа точность упадёт до $2/4=1/2$ для каждого упоминания: половина\nего новой группы относится к другому объекту.\n\nДля связывания"
+        },
+        {
+          "old": "В показателе для всей системы ошибочный ID может превратить\nверное отношение в лишнюю тройку и одновременно в пропуск.\nПоэтому полезно сравнить прогон с эталонными сущностями и прогон\nс предсказанными. Для событий можно раздельно проверять триггер,\nроли участников и нормализованное время.\n\n",
+          "new": "В показателе для всей системы правильный предикат с неверным\nID не засчитывается. Если поиск оставил `P54` вместо `P17`,\nто тройка `heads(P54, O01)` будет ложным срабатыванием, а\nэталонная `heads(P17, O01)` останется пропущенной. Прогон с\nэталонными сущностями измеряет качество предикатов без этой ошибки.\n\n<a id=\"ie-evidence-scoring\"></a>\n\n### Верная тройка с неполным доказательством\n\nПусть система вернула `heads(P17, O01)`, но сослалась только\nна предложение 2. В нём сказано о назначении, однако слова\n«она» и «институт» не называют участников. Для нашего примера\nэталонные предложения — 1 и 2. По отдельной метрике\nпредложений-доказательств точность будет $1/1=1$, полнота\n$1/2$, а $F_1=2/3$. По самой тройке всё верно. Если сохранить\nтолько тройку без ссылок, эту разницу уже не измерить. В\n[DocRED, §5.4](https://aclanthology.org/P19-1074.pdf#page=8)\nотдельно проверяют, какие предложения система выбрала в\nподтверждение извлечённого отношения.\n\nДля событий можно раздельно проверить триггер, роли и время.\nНапример, «возглавила» и `P17` совпадут с эталоном даже\nпри ошибочном 2021 годе. В записи целиком ошибка сохранится:\n2021 — год начала работы, а назначение произошло через два года.\n\n"
+        },
+        {
+          "old": "[DocRED, §5.4](https://aclanthology.org/P19-1074.pdf#page=8)",
+          "new": "[DocRED, Supporting Evidence Prediction](https://aclanthology.org/P19-1074.pdf#page=8)"
+        },
+        {
+          "old": "[Ning et al., §3.3](https://aclanthology.org/D19-1642.pdf#page=3)",
+          "new": "[Ning et al., §3](https://aclanthology.org/D19-1642.pdf#page=2)"
+        },
+        {
+          "old": "from math import exp, isclose",
+          "new": "from math import exp, isclose, log"
+        },
+        {
+          "old": "assert round(p[0], 3) == 0.838",
+          "new": "assert round(p[0], 3) == 0.838\n\n# m5 can point to either m1 or m3 under the gold clustering.\np5 = softmax([1.4, 0.9, -0.6, 0.0])\ngold_mass = sum(p5[:2])\nassert round(gold_mass, 3) == 0.808 and round(-log(gold_mass), 3) == 0.213\nassert round(p5[0], 3) == 0.503 and round(-log(p5[0]), 3) == 0.687"
+        },
+        {
+          "old": "assert 3 not in verified_ids(pred_clusters)",
+          "new": "assert 3 not in verified_ids(pred_clusters)\n\nrelation = (\"P17\", \"heads\", \"O01\")\nwrong_id = (\"P54\", \"heads\", \"O01\")\nassert {wrong_id} - {relation} == {wrong_id}\nassert {relation} - {wrong_id} == {relation}\ngold_evidence, found_evidence = {1, 2}, {2}\nmatched = len(gold_evidence & found_evidence)\np_e = matched / len(found_evidence)\nr_e = matched / len(gold_evidence)\nassert p_e == 1 and r_e == 0.5 and isclose(f1(p_e, r_e), 2 / 3)"
+        },
+        {
+          "old": "кто стал директором, какой организации и в каком году.",
+          "new": "кто, в какой организации и в каком году стал директором."
+        },
+        {
+          "old": "границ, взвешенной суммы слов внутри и признака длины. По оценке $s_m(i)$ модель отбирает наиболее вероятные упоминания\nдо сравнения пар.",
+          "new": "границ, взвешенной суммы векторов токенов внутри и признака длины.\nПо оценке $s_m(i)$ модель отбирает наиболее вероятные упоминания\nдо сравнения пар."
+        },
+        {
+          "old": "назначения, Левина открыла новую лабораторию». Для новой `Левина`\n($m_5$) совпадут и имя ($m_1$), и местоимение `она` ($m_3$).",
+          "new": "назначения, Левина открыла новую лабораторию». У нового упоминания\n`Левина` ($m_5$) два верных предшественника: имя ($m_1$) и `она` ($m_3$)."
+        },
+        {
+          "old": "В [обучении Lee et al., §6]",
+          "new": "При обучении [модели Lee et al., §6]"
+        },
+        {
+          "old": "разд. 2–4: фрагменты, антецеденты и алгоритм обучения.",
+          "new": "разд. 2–6: фрагменты, антецеденты и алгоритм обучения."
+        },
+        {
+          "old": "общая оценка и ограничения на сочетания меток в тройках.\nВ учебном примере",
+          "new": "общая оценка и ограничения на сочетания меток в тройках.\nПусть $y_{ij}=1$, если $i$ раньше $j$, и 0 иначе. Один из\nзапретов для нашей тройки можно записать как\n$y_{AL}+y_{LS}+y_{SA}\\le 2$: нельзя выбрать сразу все три\nребра цикла. Общая формулировка для наборов меток дана у\n[Ning, Feng и Roth, §3.1](https://aclanthology.org/D17-1108.pdf#page=4).\n\nВ учебном примере"
+        },
+        {
+          "old": "  - https://aclanthology.org/D19-1642/\n",
+          "new": "  - https://aclanthology.org/D19-1642/\n  - https://aclanthology.org/D17-1108/\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03c Information extraction from documents.md",
+      "before_sha256": "332960477c7a1dfa0c351d2bc3585ed7c2926c3e74dd31c1d8553886688af296",
+      "after_sha256": "bb5b2689715552ff4e3a8a37a79fbc862a743949c508ec726edeb45321e5ffac",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-30",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-30\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "The two sentences report different facts about the same person and\norganization. Levina first joined the institute and later became its\ndirector. The second sentence gives no personal name, organization\nname, or calendar year. Recording the appointment\nrequires information from both sentences.\n\n",
+          "new": "Suppose we need to record the appointment: who became director,\nof which organization, and in what year. The second sentence\nreports the event but gives us “she,” “the institute,” and\n“two years later.” We need the first sentence to fill all three\nfields.\n\n"
+        },
+        {
+          "old": "| Mention | Text span | Sentence | Document entity |\n| --- | --- | ---: | --- |\n| $m_1$ | Anna Levina | 1 | `person:1` |\n| $m_2$ | North Institute | 1 | `org:1` |\n| $m_3$ | she | 2 | `person:1` |\n| $m_4$ | the institute | 2 | `org:1` |\n\n",
+          "new": "Sentence numbers appear in parentheses.\n\n| Mention | Document entity |\n| --- | --- |\n| $m_1$: Anna Levina (1) | `person:1` |\n| $m_2$: North Institute (1) | `org:1` |\n| $m_3$: she (2) | `person:1` |\n| $m_4$: the institute (2) | `org:1` |\n\n"
+        },
+        {
+          "old": "A score $s_m(i)$\nestimates how likely a span is to be a mention. The model discards\nlow-scoring spans before comparing pairs: a document of $n$ tokens\nalready has on the order of $nL$ candidates with maximum width $L$,\nwhen $L\\le n$.",
+          "new": "The model uses a score $s_m(i)$ to keep likely mentions before\ncomparing pairs. Even eight tokens give $8+7+6=21$ spans of at\nmost three tokens. With $n$ tokens and maximum length $L\\le n$,\nthe initial count is on the order of $nL$. A real mention\npruned at this step cannot be an antecedent later."
+        },
+        {
+          "old": "In the figure, *the company* plays the role of *she*. Two paths\ncombine pair and mention scores; the third contributes zero.\nA dummy antecedent is needed, for instance, for the first mention\nof a new entity. Training need not pick the closest earlier mention\nas the only correct answer. If there are several matching gold\nantecedents, Lee et al. train the model to raise their total\nprobability. At inference, the chosen links form clusters: if $m_5$\nlinks to $m_3$ and $m_3$ links to $m_1$, all three belong to one\ncluster.\n\n",
+          "new": "In the figure, *the company* plays the role of *she*.\nTwo paths combine pair and mention scores. The third contributes\na fixed zero. A dummy antecedent is needed, for example, at\nthe first mention of a new entity.\n\n<a id=\"ie-coref-training\"></a>\n\n### When two antecedents fit\n\nAdd the start of the next sentence: “That same year, after her\nappointment, Levina opened a new lab.” The new mention *Levina*\n($m_5$) can refer back to either the name ($m_1$) or *she* ($m_3$).\nThe annotation puts all three in one cluster. It does not choose\none arrow out of $m_5$. In\n[Lee et al.'s training objective, §6](https://aclanthology.org/D17-1018.pdf#page=4),\nsum the probabilities of all correct antecedents that remain\nin the candidate set. Let $G_i$ be that set and $p_i(j)$ be\ncandidate $j$'s probability after softmax for mention $i$:\n\n$$\n\\ell_i=-\\log\\sum_{j\\in G_i}p_i(j).\n$$\n\nSuppose the logits for $m_1$, $m_3$, $m_2$, and the dummy\nantecedent are $1.4$, $0.9$, $-0.6$, and $0$. The name and\npronoun together receive about $0.808$ of the probability, for\na loss of about $0.213$. Counting only the name would put\njust $0.503$ into the sum and raise the loss to about $0.687$.\nIf pruning removes every correct antecedent, the model trains\non the dummy antecedent for this mention. That is a rule for\nthe surviving candidates, not evidence that the entity is new.\n\nAt inference, we can pick one antecedent. If $m_5$ links to $m_3$\nand $m_3$ to $m_1$, all three join the same cluster without a\nseparate link from $m_5$ to $m_1$.\n\n"
+        },
+        {
+          "old": "The\n[DocRED annotations](https://aclanthology.org/P19-1074/) distinguish\nrelation triples from the sentences that support them. Seeing two\nnames together does not establish a specific relation.",
+          "new": "In\n[DocRED, §3.1](https://aclanthology.org/P19-1074.pdf#page=3),\nannotators select sentences that support each triple. Seeing two\nnames together does not establish a specific relation."
+        },
+        {
+          "old": "A system with an incomplete catalog needs a `NIL` outcome or a\nreview path.",
+          "new": "If the catalog has no matching record, the system can return `NIL`\nor send the match for review."
+        },
+        {
+          "old": "The document gives no order for the interview and the seminar.\nThey are comparable events, but we cannot tell which came first.\nThe planned branch is different: the document reports an\nintention and does not establish that the branch opened. We\ncannot put its opening on the same timeline as the lab opening.\nIn Ning et al., `VAGUE` marks a comparable pair whose start\norder cannot be determined. Noncomparable pairs are excluded\nbefore choosing a label. `VAGUE` does not mean `EQUAL`.\n\n",
+          "new": "The interview and seminar are comparable, but the passage does\nnot tell us which started first. In\n[Ning et al., Sections 2–4](https://aclanthology.org/P18-1122.pdf#page=3),\nthat pair can take the label `VAGUE`, meaning that the start\norder is unresolved. It does not mean `EQUAL`. The proposed\nbranch is different: we do not know whether it will open at all.\nThis annotation puts the intended opening on a separate axis;\nit does not assign `VAGUE` to that pair. A future event can\nstill be on the main axis if it anchors to the main chronology.\n\n"
+        },
+        {
+          "old": "The local winners give `A → L → S → A`, a cycle that a strict\norder cannot contain. For three events we can compare all six\npossible orders. `A → L → S` scores $0.85\\cdot0.80\\cdot0.45=0.306$.\nKeeping `S → A` forces a change to at least one other pair.\n`S → A → L` scores 0.0935, `L → S → A` scores 0.066, and\n`S → L → A` scores 0.0165. The other two orders that keep\n`A → S` also lose to 0.306: each reverses one of the stronger\npairwise choices. The consistent decoder changes only the\nlabel for `A` and `S`.\n\nEnumerating permutations is expensive for a large graph.\nNing et al. use integer linear programming to select a label\nfor each pair, maximize the joint score, and constrain the\ncombinations of labels for triples. The enumeration above\nillustrates this idea for the strict order of three start times,\nnot the full set of constraints from their model. Interval\nlabels need their own rules: overlap, for example, is not\ntransitive. Putting the other events in order does not give\nthe interview a date.\n\n",
+          "new": "Taking the winner for each pair independently gives the cycle\n`A → L → S → A`. A strict order cannot contain it. For three\nevents we can try every permutation. For example, `A → L → S`\nscores $0.85\\cdot0.80\\cdot0.45=0.306$; the last factor comes\nfrom the “First before second” column for `A` and `S`.\n\n| Order | Product of scores |\n| --- | ---: |\n| `A → L → S` | 0.3060 |\n| `S → A → L` | 0.0935 |\n| `A → S → L` | 0.0765 |\n| `L → S → A` | 0.0660 |\n| `L → A → S` | 0.0540 |\n| `S → L → A` | 0.0165 |\n\nThe first row keeps the two higher-confidence decisions,\n`A BEFORE L` and `L BEFORE S`, and reverses the order of `A`\nand `S`. Keeping `S BEFORE A` would require changing at least\none of those two decisions.\n\nInstead of enumerating permutations in a large graph,\n[Ning et al., Section 3.3](https://aclanthology.org/D19-1642.pdf#page=3)\nuse integer linear programming with one label per pair, a joint\nscore, and constraints on sets of labels for triples. The toy\nexample only orders start times; summing log scores would give\nthe same ordering as multiplying the positive scores. Interval\noverlap follows different rules: `[0, 2)` overlaps `[1, 3)`,\nwhich overlaps `[2, 4)`, but the first and last do not overlap.\nPutting the appointment, opening, and seminar in order still\ndoes not give the interview a date.\n\n"
+        },
+        {
+          "old": "the full CoNLL score.\n\nFor linking",
+          "new": "the full CoNLL score.\n\nMerging all four mentions has the opposite effect. Each predicted\ncluster contains the entire gold cluster, so recall is 1. But\nprecision is $2/4=1/2$ for every mention: half of its predicted\ncluster refers to another entity.\n\nFor linking"
+        },
+        {
+          "old": "In the full system, a wrong\nentity ID can turn a correct predicate into both a false positive\nand a missed gold triple. To separate the errors, compare results\nwith gold entities and with predicted ones. For events, score the\ntrigger, argument roles, and normalized time separately.\n\n",
+          "new": "In end-to-end scoring, a correct predicate with the wrong entity\nID does not count. If retrieval kept `P54` instead of `P17`,\n`heads(P54, O01)` is a false positive, while `heads(P17, O01)`\nis missed. A run with gold entities isolates predicate errors.\n\n<a id=\"ie-evidence-scoring\"></a>\n\n### A correct triple with incomplete evidence\n\nSuppose the system returns `heads(P17, O01)` but cites only\nsentence 2. That sentence reports the appointment, but “she”\nand “the institute” do not name the participants. For this\nexample, the gold evidence is sentences 1 and 2. Scoring the\nsentence IDs separately gives precision $1/1=1$, recall $1/2$,\nand $F_1=2/3$. The triple itself is correct. If we store only\nthe triple, we cannot measure that difference.\n[DocRED, Section 5.4](https://aclanthology.org/P19-1074.pdf#page=8)\nevaluates which sentences the system selects to support the\nrelation it returns.\n\nFor events, evaluate the trigger, participant roles, and time\nseparately. For instance, *took over* and `P17` can match the\ngold record even with the wrong year, 2021. The full record is\nstill wrong: 2021 is when she joined; she became director two\nyears later.\n\n"
+        },
+        {
+          "old": "[DocRED, Section 5.4](https://aclanthology.org/P19-1074.pdf#page=8)",
+          "new": "[DocRED, Supporting Evidence Prediction](https://aclanthology.org/P19-1074.pdf#page=8)"
+        },
+        {
+          "old": "[Ning et al., Section 3.3](https://aclanthology.org/D19-1642.pdf#page=3)",
+          "new": "[Ning et al., Section 3](https://aclanthology.org/D19-1642.pdf#page=2)"
+        },
+        {
+          "old": "from math import exp, isclose",
+          "new": "from math import exp, isclose, log"
+        },
+        {
+          "old": "assert round(p[0], 3) == 0.838",
+          "new": "assert round(p[0], 3) == 0.838\n\n# m5 can point to either m1 or m3 under the gold clustering.\np5 = softmax([1.4, 0.9, -0.6, 0.0])\ngold_mass = sum(p5[:2])\nassert round(gold_mass, 3) == 0.808 and round(-log(gold_mass), 3) == 0.213\nassert round(p5[0], 3) == 0.503 and round(-log(p5[0]), 3) == 0.687"
+        },
+        {
+          "old": "assert 3 not in verified_ids(pred_clusters)",
+          "new": "assert 3 not in verified_ids(pred_clusters)\n\nrelation = (\"P17\", \"heads\", \"O01\")\nwrong_id = (\"P54\", \"heads\", \"O01\")\nassert {wrong_id} - {relation} == {wrong_id}\nassert {relation} - {wrong_id} == {relation}\ngold_evidence, found_evidence = {1, 2}, {2}\nmatched = len(gold_evidence & found_evidence)\np_e = matched / len(found_evidence)\nr_e = matched / len(gold_evidence)\nassert p_e == 1 and r_e == 0.5 and isclose(f1(p_e, r_e), 2 / 3)"
+        },
+        {
+          "old": "canonical_revision: \"0abf5afc84d64dec37b90ebdb1dea9a1497754063f95fc551b3f4536ccb12c0a\"",
+          "new": "canonical_revision: \"7f7d790ea70c6af58e48a16bb6bd816d85271a15f79e53d9fa78599f43365df4\""
+        },
+        {
+          "old": "sum of the vectors inside it, and a width feature. The model uses a score $s_m(i)$ to keep likely mentions before\ncomparing pairs.",
+          "new": "sum of the vectors inside it, and a width feature. The model uses\n$s_m(i)$ to keep likely mentions before comparing pairs."
+        },
+        {
+          "old": "Sections 2–4: spans, antecedent scores, and training.",
+          "new": "Sections 2–6: spans, antecedent scores, and training."
+        },
+        {
+          "old": "score, and constraints on sets of labels for triples. The toy\nexample only orders start times; summing log scores would give",
+          "new": "score, and constraints on sets of labels for triples. Let $y_{ij}$\nbe 1 if $i$ comes before $j$ and 0 otherwise. One constraint for\nour three events is $y_{AL}+y_{LS}+y_{SA}\\le 2$: it forbids the\nthree edges of the cycle from being chosen together. See\n[Ning, Feng, and Roth, Section 3.1](https://aclanthology.org/D17-1108.pdf#page=4)\nfor the formulation over sets of labels.\n\nThe toy example only orders start times; summing log scores would give"
+        },
+        {
+          "old": "  - https://aclanthology.org/D19-1642/\n",
+          "new": "  - https://aclanthology.org/D19-1642/\n  - https://aclanthology.org/D17-1108/\n"
+        },
+        {
+          "old": "canonical_revision: \"7f7d790ea70c6af58e48a16bb6bd816d85271a15f79e53d9fa78599f43365df4\"",
+          "new": "canonical_revision: \"63c7b66dd5ef557b42a2dee3187bd83a1ef821424aff5d2436d7615b036d45fd\""
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Jurafsky and Martin, Speech and Language Processing, draft 2026-08-19, Chapters 21 and 24: distinguish the mention span, discourse entity, external entity, predicate, argument, event trigger and time expression.",
+      "Lee et al. §§2–6, Figure 2 and §6 learning: use a mention score to prune and rank candidate spans, add the pair score to both mention scores, keep the dummy antecedent at zero, and train on the total mass of gold antecedents in the surviving list. When all are pruned the dummy becomes the target. The two-antecedent example uses the chapter's own document and scores.",
+      "Wu et al. §§3–4, Figure 1 and Table 3: bi-encoder retrieves, cross-encoder reranks, and normalized accuracy is conditional on retrieval success. The probability of a sole returned candidate does not check catalog completeness.",
+      "Yao et al., DocRED §3.1 Stage 4 and §5 Supporting Evidence Prediction/Table 7: relation labels are distinct from their supporting sentence IDs; example evidence scoring uses a single chapter-authored triple. Wadden et al., DyGIE++ §§2.1–2.2 and Figure 1: nearby context can affect a span even when the relation head evaluates pairs within the same sentence.",
+      "Chang and Manning, SUTime §§2–3: detecting a temporal expression and normalizing it with a reference time are different steps. Wang et al., MAVEN-ERE Figure 1 panels b–c and §2: temporal arrows and the two axes in the original illustration. Ning, Wu, and Roth §§2–4: incomparable axes differ from VAGUE start order, and future and main-axis are not mutually exclusive. Ning, Subramanian, and Roth §3: temporal consistency by global integer programming, not a claim that the chapter's product is the full paper objective. Ning et al. (2017), §3.1, equations 2–3: binary restrictions on sets of labels across triples; the chapter writes an explicit no-cycle restriction for this simplified BEFORE-only case.",
+      "Pradhan et al. §§2–4: B-cubed and historical mention-alignment decisions. UzZaman et al. §§3.3, 4.2 (official PDF, extracted text): given vs end-to-end annotation, reduced graph on one side and temporal closure on the other."
+    ],
+    "worked_example": "For the same fictional document, m5 accepts m1 and m3: 0.808 total mass and loss 0.213, versus 0.687 if only the name counts. Reranking finds P17 at K=2; a K=1 miss can produce the wrong-ID heads(P54,O01) even with a confident sole candidate. The correct triple with only sentence 2 has evidence P=1, R=1/2 and F1=2/3. The four-mention B-cubed contrast separates fragmentation (P=1,R=3/4) from over-merging (P=1/2,R=1). The YAML preserves the 2023 event, joint evidence {1,2}, and direction of role arguments. The six complete start orders are checked against the three pairwise scores. A partial interval overlap is non-transitive; adding an already inferred BEFORE edge is not an error under the TempEval-3 comparison. The chapter also writes the cycle bound y_AL + y_LS + y_SA ≤ 2 for the three directed edges.",
+    "preserved": "All eight indexed anchors and neighboring routes, five original CC BY figures and captions, the sole structured YAML example, and the original coreference equation. Two additional formulas (marginal loss and the no-cycle bound) and shared executable assertions; no standalone practice. The wide mentions table now separates the mention plus sentence from the document ID.",
+    "verification": "Read both editions in full. Independently checked the antecedent mass and losses, evidence precision/recall/F1 and wrong-ID case, and the six temporal permutations against the example scores. The isolated candidate passed 899 publication tests (13 skipped), built 2137 pages, passed 398 HTML output tests, and had no broken internal routes, fragments, or files. Chrome in Russian and English at 390 and 1440 px rendered five original figures, two display equations, all four tables without overflow, and both neighboring chapter links. The original MAVEN-ERE figure enlarged to 3× and retained the source link; the English page used the current edition without fallback."
+  }
+}

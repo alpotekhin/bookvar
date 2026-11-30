@@ -41,13 +41,17 @@ describe('Document classification', () => {
     const registry = YAML.parse(read('05 Источники/asset-registry.yml').toString());
     for (const [i, [file, alt]] of r.entries()) {
       const figure = [...receipt.figures, ...nli.figures][i];
+      // D2L redirects the old chapter URL to a page without this figure.
+      const source = file.endsWith('/d2l-bert-one-seq.svg')
+        ? 'https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68'
+        : figure.source;
       expect(registry.assets.find((row: {asset: string}) => row.asset === file)).toMatchObject({
-        sha256: sha(read(file)), source_url: figure.source, license: figure.license,
+        sha256: sha(read(file)), source_url: source, license: figure.license,
         used_in: [ruPath, enPath],
       });
       expect(sha(read(file))).toBe(figure.sha256);
-      expect(ru).toContain(figure.source);
-      expect(en).toContain(figure.source);
+      expect(ru).toContain(source);
+      expect(en).toContain(source);
       expect(e[i][1]).not.toBe(alt);
     }
   });
@@ -62,8 +66,38 @@ describe('Document classification', () => {
     const result = (tp: number, fp: number, fn: number) => [tp + fp, tp/(tp+fp), tp/(tp+fn)];
     expect(result(40, 60, 10)).toEqual([100, 0.40, 0.80]);
     expect(result(30, 10, 20)).toEqual([40, 0.75, 0.60]);
-    expect(ru).toContain('0,75 | 0,60');
-    expect(en).toContain('0.75 | 0.60');
+    expect(ru).toContain('| Точность отбора (precision) | 0,40 | 0,75 |');
+    expect(ru).toContain('| Полнота (recall) | 0,80 | 0,60 |');
+    expect(en).toContain('| Precision | 0.40 | 0.75 |');
+    expect(en).toContain('| Recall | 0.80 | 0.60 |');
+  });
+
+  it('distinguishes pooled document logits, threshold choices, and calibration', () => {
+    const screen = [0.6, -0.2], battery = [-0.2, 0.6];
+    const pooledLogit = (windows: number[][]) => {
+      const mean = screen.map((_, j) => windows.reduce((s, row) => s + row[j], 0) / windows.length);
+      return mean[0] - mean[1] + 0.2;
+    };
+    expect(pooledLogit([screen, battery])).toBeCloseTo(0.2, 12);
+    expect(pooledLogit([screen, battery, battery, battery])).toBeCloseTo(-0.2, 12);
+    expect((1 / (1 + Math.exp(-pooledLogit([screen, battery])))).toFixed(3)).toBe('0.550');
+    expect((1 - 0.354).toFixed(3)).toBe('0.646');
+
+    const groups = [[30, 0.90, true], [10, 0.90, false], [10, 0.65, true],
+      [50, 0.65, false], [10, 0.40, true], [890, 0.40, false]] as const;
+    const reviews = groups.flatMap(([n, score, bad]) => Array.from({length: n}, () => ({score, bad})));
+    const flag = (threshold: number) => reviews.filter(x => x.score >= threshold);
+    expect(reviews.length).toBe(1000);
+    expect(reviews.filter(x => x.bad).length).toBe(50);
+    expect(flag(0.5).map(x => x.bad).filter(Boolean).length).toBe(40);
+    expect(flag(0.8).map(x => x.bad).filter(Boolean).length).toBe(30);
+    expect([flag(0.5).length, flag(0.8).length]).toEqual([100, 40]);
+    expect(reviews.filter(x => x.score ** 2 >= 0.8 ** 2)).toEqual(flag(0.8));
+    for (const chapter of [ru, en]) {
+      expect(chapter).toContain('id="doccls-window-pooling"');
+      expect(chapter).toContain('id="doccls-calibration"');
+      expect(chapter).toContain('https://scikit-learn.org/1.9/modules/calibration.html#calibration-curves');
+    }
   });
 
   it('checks the worked lexicon weights and both locale explanations', () => {
@@ -88,6 +122,9 @@ describe('Document classification', () => {
       'The blue laptop’s screen was cracked.',
     ]);
     expect(hypotheses(en)).toEqual(hypotheses(ru));
+    const [entailment, neutral, contradiction] = [0.40, 0.30, 0.30];
+    expect(entailment).toBeGreaterThan(Math.max(neutral, contradiction));
+    expect(neutral + contradiction).toBeGreaterThan(entailment);
     for (const [chapter, scores] of [[ru, ['67,0%', '53,9%', '52,3%', '34,3%']], [en, ['67.0%', '53.9%', '52.3%', '34.3%']]] as const) {
       const diagnostic = chapter.split('<a id="doccls-nli-diagnostics"></a>')[1];
       for (const score of scores) expect(diagnostic).toContain(score);

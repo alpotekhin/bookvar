@@ -7,10 +7,10 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md"
 translation_status: current
-canonical_revision: "0abf5afc84d64dec37b90ebdb1dea9a1497754063f95fc551b3f4536ccb12c0a"
-translation_reviewed: "2026-11-30"
-last_updated: 2026-11-30
-last_verified: 2026-11-30
+canonical_revision: "63c7b66dd5ef557b42a2dee3187bd83a1ef821424aff5d2436d7615b036d45fd"
+translation_reviewed: "2026-12-01"
+last_updated: 2026-12-01
+last_verified: 2026-12-01
 reference_terms:
   - label: "Mention boundaries and entity IDs"
     anchor: ie-mentions
@@ -39,6 +39,7 @@ primary_sources:
   - https://aclanthology.org/P18-1122/
   - https://aclanthology.org/2022.emnlp-main.60/
   - https://aclanthology.org/D19-1642/
+  - https://aclanthology.org/D17-1108/
   - https://aclanthology.org/S13-2001/
   - https://aclanthology.org/P14-2006/
 ---
@@ -46,11 +47,11 @@ primary_sources:
 In 2021, biologist Anna Levina went to work at the North Institute.
 Two years later, she took over as director of the institute.
 
-The two sentences report different facts about the same person and
-organization. Levina first joined the institute and later became its
-director. The second sentence gives no personal name, organization
-name, or calendar year. Recording the appointment
-requires information from both sentences.
+Suppose we need to record the appointment: who became director,
+of which organization, and in what year. The second sentence
+reports the event but gives us “she,” “the institute,” and
+“two years later.” We need the first sentence to fill all three
+fields.
 
 <a id="ie-mentions"></a>
 
@@ -61,12 +62,14 @@ as a person's name and *North Institute* as an organization. Coreference
 also needs *she* and *the institute* in sentence 2. Those are mentions too:
 they occur at different positions but refer to the entities already named.
 
-| Mention | Text span | Sentence | Document entity |
-| --- | --- | ---: | --- |
-| $m_1$ | Anna Levina | 1 | `person:1` |
-| $m_2$ | North Institute | 1 | `org:1` |
-| $m_3$ | she | 2 | `person:1` |
-| $m_4$ | the institute | 2 | `org:1` |
+Sentence numbers appear in parentheses.
+
+| Mention | Document entity |
+| --- | --- |
+| $m_1$: Anna Levina (1) | `person:1` |
+| $m_2$: North Institute (1) | `org:1` |
+| $m_3$: she (2) | `person:1` |
+| $m_4$: the institute (2) | `org:1` |
 
 In a data set, each mention also has boundaries in the original
 document, such as character offsets. Identical strings at different
@@ -87,11 +90,11 @@ and $\{m_2,m_4\}$.
 The model of Lee et al. takes a document rather than a list of names.
 It enumerates spans up to a length limit and represents each span
 using the contextual vectors at its ends, an attention-weighted
-sum of the vectors inside it, and a width feature. A score $s_m(i)$
-estimates how likely a span is to be a mention. The model discards
-low-scoring spans before comparing pairs: a document of $n$ tokens
-already has on the order of $nL$ candidates with maximum width $L$,
-when $L\le n$.
+sum of the vectors inside it, and a width feature. The model uses
+$s_m(i)$ to keep likely mentions before comparing pairs. Even eight tokens give $8+7+6=21$ spans of at
+most three tokens. With $n$ tokens and maximum length $L\le n$,
+the initial count is on the order of $nL$. A real mention
+pruned at this step cannot be an antecedent later.
 
 For a surviving pair $(i,j)$ with $j$ earlier than $i$, the model
 scores the compatibility $s_a(i,j)$. It adds both mention scores:
@@ -115,15 +118,41 @@ the scores depend on context, distance, and learned parameters.
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Figure cropped from the surrounding PDF page.*
 
-In the figure, *the company* plays the role of *she*. Two paths
-combine pair and mention scores; the third contributes zero.
-A dummy antecedent is needed, for instance, for the first mention
-of a new entity. Training need not pick the closest earlier mention
-as the only correct answer. If there are several matching gold
-antecedents, Lee et al. train the model to raise their total
-probability. At inference, the chosen links form clusters: if $m_5$
-links to $m_3$ and $m_3$ links to $m_1$, all three belong to one
-cluster.
+In the figure, *the company* plays the role of *she*.
+Two paths combine pair and mention scores. The third contributes
+a fixed zero. A dummy antecedent is needed, for example, at
+the first mention of a new entity.
+
+<a id="ie-coref-training"></a>
+
+### When two antecedents fit
+
+Add the start of the next sentence: “That same year, after her
+appointment, Levina opened a new lab.” The new mention *Levina*
+($m_5$) can refer back to either the name ($m_1$) or *she* ($m_3$).
+The annotation puts all three in one cluster. It does not choose
+one arrow out of $m_5$. In
+[Lee et al.'s training objective, §6](https://aclanthology.org/D17-1018.pdf#page=4),
+sum the probabilities of all correct antecedents that remain
+in the candidate set. Let $G_i$ be that set and $p_i(j)$ be
+candidate $j$'s probability after softmax for mention $i$:
+
+$$
+\ell_i=-\log\sum_{j\in G_i}p_i(j).
+$$
+
+Suppose the logits for $m_1$, $m_3$, $m_2$, and the dummy
+antecedent are $1.4$, $0.9$, $-0.6$, and $0$. The name and
+pronoun together receive about $0.808$ of the probability, for
+a loss of about $0.213$. Counting only the name would put
+just $0.503$ into the sum and raise the loss to about $0.687$.
+If pruning removes every correct antecedent, the model trains
+on the dummy antecedent for this mention. That is a rule for
+the surviving candidates, not evidence that the entity is new.
+
+At inference, we can pick one antecedent. If $m_5$ links to $m_3$
+and $m_3$ to $m_1$, all three join the same cluster without a
+separate link from $m_5$ to $m_1$.
 
 Annotation guidelines determine what counts as one entity.
 *The institute* refers to the organization, but *its lab* may
@@ -174,8 +203,8 @@ and the cross-encoder prefers the roller coaster. Unlike a coreference
 model, it compares document text with a description from outside the
 document. Wu et al. evaluate given mentions whose gold entities are
 in the catalog. Mentions can still corefer when no record exists.
-A system with an incomplete catalog needs a `NIL` outcome or a
-review path. Softmax over retrieved descriptions cannot tell whether
+If the catalog has no matching record, the system can return `NIL`
+or send the match for review. Softmax over retrieved descriptions cannot tell whether
 the correct entity is in the set. With one candidate it gives that
 candidate probability one even if the candidate is wrong.
 
@@ -201,9 +230,9 @@ store those cases as events that took place.
 The sentence about the appointment has only *she* and *the institute*.
 A document-level model works with clusters of mentions, so it can assign
 `heads` to the same local pair. The record can cite sentence 2 for the
-appointment and sentence 1 for the arguments and time anchor. The
-[DocRED annotations](https://aclanthology.org/P19-1074/) distinguish
-relation triples from the sentences that support them. Seeing two
+appointment and sentence 1 for the arguments and time anchor. In
+[DocRED, §3.1](https://aclanthology.org/P19-1074.pdf#page=3),
+annotators select sentences that support each triple. Seeing two
 names together does not establish a specific relation.
 
 A learned classifier can pool the contextual vectors of each entity's
@@ -317,14 +346,15 @@ event and a time expression, or two time expressions.
 The document creation time (DCT)
 can serve as another anchor.
 
-The document gives no order for the interview and the seminar.
-They are comparable events, but we cannot tell which came first.
-The planned branch is different: the document reports an
-intention and does not establish that the branch opened. We
-cannot put its opening on the same timeline as the lab opening.
-In Ning et al., `VAGUE` marks a comparable pair whose start
-order cannot be determined. Noncomparable pairs are excluded
-before choosing a label. `VAGUE` does not mean `EQUAL`.
+The interview and seminar are comparable, but the passage does
+not tell us which started first. In
+[Ning et al., Sections 2–4](https://aclanthology.org/P18-1122.pdf#page=3),
+that pair can take the label `VAGUE`, meaning that the start
+order is unresolved. It does not mean `EQUAL`. The proposed
+branch is different: we do not know whether it will open at all.
+This annotation puts the intended opening on a separate axis;
+it does not assign `VAGUE` to that pair. A future event can
+still be on the main axis if it anchors to the main chronology.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/temporal-relations-2026-11-30/ning-temporal-axes-fig1.png|Three diagrams put restore order, hardest hit, and rebuilding on separate intention, opinion, and hypothetical axes. Crossed-out links indicate omitted comparisons.]]
 
@@ -357,25 +387,42 @@ starts below and illustrative scores for the two orders:
 | `L`, `S` | 0.80 | 0.20 |
 | `A`, `S` | 0.45 | 0.55 |
 
-The local winners give `A → L → S → A`, a cycle that a strict
-order cannot contain. For three events we can compare all six
-possible orders. `A → L → S` scores $0.85\cdot0.80\cdot0.45=0.306$.
-Keeping `S → A` forces a change to at least one other pair.
-`S → A → L` scores 0.0935, `L → S → A` scores 0.066, and
-`S → L → A` scores 0.0165. The other two orders that keep
-`A → S` also lose to 0.306: each reverses one of the stronger
-pairwise choices. The consistent decoder changes only the
-label for `A` and `S`.
+Taking the winner for each pair independently gives the cycle
+`A → L → S → A`. A strict order cannot contain it. For three
+events we can try every permutation. For example, `A → L → S`
+scores $0.85\cdot0.80\cdot0.45=0.306$; the last factor comes
+from the “First before second” column for `A` and `S`.
 
-Enumerating permutations is expensive for a large graph.
-Ning et al. use integer linear programming to select a label
-for each pair, maximize the joint score, and constrain the
-combinations of labels for triples. The enumeration above
-illustrates this idea for the strict order of three start times,
-not the full set of constraints from their model. Interval
-labels need their own rules: overlap, for example, is not
-transitive. Putting the other events in order does not give
-the interview a date.
+| Order | Product of scores |
+| --- | ---: |
+| `A → L → S` | 0.3060 |
+| `S → A → L` | 0.0935 |
+| `A → S → L` | 0.0765 |
+| `L → S → A` | 0.0660 |
+| `L → A → S` | 0.0540 |
+| `S → L → A` | 0.0165 |
+
+The first row keeps the two higher-confidence decisions,
+`A BEFORE L` and `L BEFORE S`, and reverses the order of `A`
+and `S`. Keeping `S BEFORE A` would require changing at least
+one of those two decisions.
+
+Instead of enumerating permutations in a large graph,
+[Ning et al., Section 3](https://aclanthology.org/D19-1642.pdf#page=2)
+use integer linear programming with one label per pair, a joint
+score, and constraints on sets of labels for triples. Let $y_{ij}$
+be 1 if $i$ comes before $j$ and 0 otherwise. One constraint for
+our three events is $y_{AL}+y_{LS}+y_{SA}\le 2$: it forbids the
+three edges of the cycle from being chosen together. See
+[Ning, Feng, and Roth, Section 3.1](https://aclanthology.org/D17-1108.pdf#page=4)
+for the formulation over sets of labels.
+
+The toy example only orders start times; summing log scores would give
+the same ordering as multiplying the positive scores. Interval
+overlap follows different rules: `[0, 2)` overlaps `[1, 3)`,
+which overlaps `[2, 4)`, but the first and last do not overlap.
+Putting the appointment, opening, and seminar in order still
+does not give the interview a date.
 
 <a id="ie-evaluation"></a>
 
@@ -392,6 +439,11 @@ aligned spans. With predicted mentions, alignment and singleton
 handling must follow the evaluation protocol. This example is not
 the full CoNLL score.
 
+Merging all four mentions has the opposite effect. Each predicted
+cluster contains the entire gold cluster, so recall is 1. But
+precision is $2/4=1/2$ for every mention: half of its predicted
+cluster refers to another entity.
+
 For linking, measure whether the gold record reached the candidate
 set (recall@$K$), then evaluate the top-ranked choice. Suppose
 retrieval finds the gold record for eight of ten linkable mentions
@@ -404,11 +456,31 @@ For relation extraction with fixed entities, compare sets of triples.
 Suppose the classifier scores `works_for` at $0.86$, `heads` at $0.75$,
 and `founded` at $0.58$. A $0.7$ threshold keeps the two gold triples.
 A $0.5$ threshold also keeps the unsupported one: precision drops to
-$2/3$, recall stays at 1, and $F_1=0.8$. In the full system, a wrong
-entity ID can turn a correct predicate into both a false positive
-and a missed gold triple. To separate the errors, compare results
-with gold entities and with predicted ones. For events, score the
-trigger, argument roles, and normalized time separately.
+$2/3$, recall stays at 1, and $F_1=0.8$. In end-to-end scoring, a correct predicate with the wrong entity
+ID does not count. If retrieval kept `P54` instead of `P17`,
+`heads(P54, O01)` is a false positive, while `heads(P17, O01)`
+is missed. A run with gold entities isolates predicate errors.
+
+<a id="ie-evidence-scoring"></a>
+
+### A correct triple with incomplete evidence
+
+Suppose the system returns `heads(P17, O01)` but cites only
+sentence 2. That sentence reports the appointment, but “she”
+and “the institute” do not name the participants. For this
+example, the gold evidence is sentences 1 and 2. Scoring the
+sentence IDs separately gives precision $1/1=1$, recall $1/2$,
+and $F_1=2/3$. The triple itself is correct. If we store only
+the triple, we cannot measure that difference.
+[DocRED, Supporting Evidence Prediction](https://aclanthology.org/P19-1074.pdf#page=8)
+evaluates which sentences the system selects to support the
+relation it returns.
+
+For events, evaluate the trigger, participant roles, and time
+separately. For instance, *took over* and `P17` can match the
+gold record even with the wrong year, 2021. The full record is
+still wrong: 2021 is when she joined; she became director two
+years later.
 
 Temporal links can be evaluated with gold events and times or
 end to end from the text. The first isolates relation errors.
@@ -426,7 +498,7 @@ additional transitive link is not an error.
 <summary>Verify the scores, clusters, and triples in Python</summary>
 
 ~~~python
-from math import exp, isclose
+from math import exp, isclose, log
 
 def softmax(scores):
     shift = max(scores)
@@ -436,6 +508,12 @@ def softmax(scores):
 # m3: rank m1, m2, and the empty antecedent.
 p = softmax([0.4 + 0.7 + 1.1, 0.4 + 0.5 - 1.2, 0.0])
 assert round(p[0], 3) == 0.838
+
+# m5 can point to either m1 or m3 under the gold clustering.
+p5 = softmax([1.4, 0.9, -0.6, 0.0])
+gold_mass = sum(p5[:2])
+assert round(gold_mass, 3) == 0.808 and round(-log(gold_mass), 3) == 0.213
+assert round(p5[0], 3) == 0.503 and round(-log(p5[0]), 3) == 0.687
 
 q = (0.8, 0.6)
 catalog = {"P17": (0.6, 0.8), "P54": (0.8, 0.6), "P81": (0.0, 1.0)}
@@ -481,6 +559,16 @@ linked = verified_ids(gold_clusters)
 event = ("assume_directorship", linked[3], linked[4], 2021 + 2, (1, 2))
 assert event == ("assume_directorship", "P17", "O01", 2023, (1, 2))
 assert 3 not in verified_ids(pred_clusters)
+
+relation = ("P17", "heads", "O01")
+wrong_id = ("P54", "heads", "O01")
+assert {wrong_id} - {relation} == {wrong_id}
+assert {relation} - {wrong_id} == {relation}
+gold_evidence, found_evidence = {1, 2}, {2}
+matched = len(gold_evidence & found_evidence)
+p_e = matched / len(found_evidence)
+r_e = matched / len(gold_evidence)
+assert p_e == 1 and r_e == 0.5 and isclose(f1(p_e, r_e), 2 / 3)
 ~~~
 
 </details>
@@ -493,7 +581,7 @@ what the action affected.
 ## Sources
 
 - Daniel Jurafsky and James H. Martin, *Speech and Language Processing*: [Chapter 21](https://web.stanford.edu/~jurafsky/slp3/21.pdf) on relations, events, and time; [Chapter 24](https://web.stanford.edu/~jurafsky/slp3/24.pdf) on coreference and linking.
-- Kenton Lee et al., [End-to-end Neural Coreference Resolution](https://aclanthology.org/D17-1018/), Sections 2–4: spans, antecedent scores, and training.
+- Kenton Lee et al., [End-to-end Neural Coreference Resolution](https://aclanthology.org/D17-1018/), Sections 2–6: spans, antecedent scores, and training.
 - Ledell Wu et al., [Scalable Zero-shot Entity Linking with Dense Entity Retrieval](https://aclanthology.org/2020.emnlp-main.519/), Sections 3–4: given mention spans, retrieval, and reranking.
 - Yuan Yao et al., [DocRED](https://aclanthology.org/P19-1074/), Section 3: entity clusters, relations, and supporting sentences.
 - David Wadden et al., [DyGIE++](https://aclanthology.org/D19-1585/), Section 2: task outputs and contextual span representations.

@@ -1,0 +1,247 @@
+{
+  "date": "2026-12-01",
+  "scope": "Thirty-fourth main-route chapter: bilingual full reading of document classification from feature extraction and sentiment through document pooling, evaluation decisions, calibration, and pair classification. No new standalone practice.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md",
+      "before_sha256": "725bc4162bf36b27bbc31732b08d55609c1ed41d40d8a329cf98156899e9b9cf",
+      "after_sha256": "ef61c222c6683c1054de2b4bfd4393eed58f864438ddec6e8d596bef57696224",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-30",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "[Dive into Deep Learning, рис. 16.6.1](https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#fig-bert-one-seq)",
+          "new": "[Dive into Deep Learning, рис. 16.6.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68)"
+        },
+        {
+          "old": "[D2L, §16.6.1](https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#single-text-classification)",
+          "new": "[D2L, §16.6.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68)"
+        },
+        {
+          "old": "  - https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#fig-bert-one-seq",
+          "new": "  - https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68\n  - https://scikit-learn.org/1.9/modules/classification_threshold.html\n  - https://scikit-learn.org/1.9/modules/calibration.html"
+        },
+        {
+          "old": "«Great screen, awful battery» и «Awful screen, great battery» состоят из\nодних и тех же слов. Если задача — определить оценку **экрана**,\nв первом случае правильная метка положительная, во втором отрицательная.\nНабор слов без порядка даёт двум отзывам одинаковые признаки.\nМодель на таких признаках не различит их, даже если подобрать для неё\nдругие веса. В предыдущей главе метки относились к словам и интервалам.\nЗдесь весь отзыв получает одну метку, а то, что она означает, задаёт\nинструкция разметчикам: мнение об экране, а не об устройстве целиком.\n\n",
+          "new": "«Great screen, awful battery» и «Awful screen, great battery» состоят из\nодних и тех же слов. Но если нужно оценить экран, у первого отзыва\nправильная метка положительная, у второго отрицательная. Классификатор\nна мешке слов увидит одинаковые признаки и при любых весах выдаст\nодин ответ на оба отзыва. В отличие от разметки сущностей, здесь\nвесь текст получает одну метку. Что она обозначает, задаёт инструкция\nразметчикам: мнение об экране, даже если автор пишет ещё и о батарее.\n\n"
+        },
+        {
+          "old": "При сравнении логарифмов правдоподобия `bright` добавляет\n$\\log2$ в пользу положительного класса. `screen` встречается дважды\nв каждом классе и ничего не меняет в их разности. Полный вклад получается\nсуммой по словам, с учётом повторов. Наивность модели в том, что при\nзаданном классе слова в таком мешке рассматриваются как независимые\nвыборки. На одинаковых мешках первых двух отзывов и эта модель\nне сможет дать разные ответы. Подробный вывод и ограничения —\nв [Jurafsky и Martin, приложение B](https://web.stanford.edu/~jurafsky/slp3/B.pdf).\n\n",
+          "new": "У третьего отзыва (`bright screen weak speakers`) сравним оценки\nдвух классов. Априорные вероятности равны. `screen` и `speakers`\nобоим классам дают одинаковые множители, а `bright` и `weak`\nв положительном классе вдвое вероятнее. Отношение правдоподобий\nравно $2\\cdot2=4$, разность логарифмов равна $\\log 4$.\nПосле нормировки два веса $4:1$ дают вероятность $4/5=0{,}8$\nдля положительного класса. Это оценка модели на обучающем примере;\nпроверять качество и калибровку нужно на других отзывах.\n\nМодель умножает вероятности слов, как если бы они были независимы\nпри заданном классе. Она учтёт повтор слова ещё одним множителем,\nно не различит перестановку. Поэтому первые два отзыва получат\nодинаковые оценки, как и при логистической регрессии на униграммах.\n[Jurafsky и Martin, `B.2](https://web.stanford.edu/~jurafsky/slp3/B.pdf)\nвыводят сглаживание и показывают, как оно сохраняет вклад\nостальных слов, когда одно слово не встречалось в классе.\n\n"
+        },
+        {
+          "old": "Словарь и IDF вычисляют на обучающих документах и затем фиксируют.",
+          "new": "Словарь и IDF вычисляют на обучающих документах, а при оценке не пересчитывают."
+        },
+        {
+          "old": "В классификаторе fastText для слова или n-граммы хранится обучаемый\nвектор. Вместо умножения разреженной строки на одну матрицу классов\nмодель берёт векторы активных признаков, усредняет их и подаёт\nрезультат в выходной слой.",
+          "new": "В fastText каждому слову или n-грамме соответствует обучаемый\nвектор. Классификатор читает векторы признаков, встретившихся в\nотзыве. Их среднее становится входом выходного слоя."
+        },
+        {
+          "old": "авторы описывают добавление и хеширование таких n-грамм.",
+          "new": "авторы хешируют n-граммы, чтобы ограничить размер таблицы.\nДве биграммы, попавшие в одну ячейку, получают один вектор.\nОстальные признаки по-прежнему могут различать отзывы."
+        },
+        {
+          "old": "Если отзыв длиннее допустимого входа, обрезание может удалить\nфразу об экране. Один способ сохранить её — обработать окна и\nобучить модель на общем представлении документа. Простое\nкопирование метки всего отзыва в каждое окно может размечать\n«awful battery» как отрицательную оценку экрана, хотя в окне об\nэкране ничего нет. На валидации отдельно проверяют длинные документы и\nпримеры, где значимая фраза оказалась за пределами первого окна.\n\n",
+          "new": "<a id=\"doccls-window-pooling\"></a>\n\n### Классификация длинного отзыва\n\nПредставим, что положительная фраза об экране попала в последнее\nокно, а первое обсуждает только батарею. Если копировать метку\nотзыва в каждое окно, модель будет учиться предсказывать\n«экран понравился» даже по фразе `awful battery`, где экрана нет.\nМожно вместо этого применить энкодер к каждому окну, объединить\nпредставления и посчитать одну потерю для всего отзыва.\n\nВозьмём два условных вектора из примера выше. У окна об экране\nлогит равен $1$, у окна о батарее $-0{,}6$. Если усреднить\nвекторы и применить ту же линейную голову, логит тоже усреднится:\n$(1-0{,}6)/2=0{,}2$. При пороге $0{,}5$ это даёт положительную\nметку, поскольку $\\sigma(0{,}2)\\approx0{,}550$.\n\nТеперь пусть окон только о батарее три, а вектор про экран остался\nтем же. Средний логит $(1-3\\cdot0{,}6)/4=-0{,}2$, и решение\nменяется. Поэтому на валидации стоит выделить отзывы, где нужная\nфраза занимает мало места. Если другие окна не должны менять\nответ, можно отдельно научить модель выбирать фрагменты об экране.\nПростое увеличение числа окон не решает задачу выбора.\n\n"
+        },
+        {
+          "old": "Пусть из 1000 отзывов нужно отобрать 50 отрицательных для ручной\nпроверки. Модель, которая не отмечает ни одного, получает\n95% общей точности и нулевую полноту по отрицательным отзывам.\nВ гипотетическом примере изменение порога для отрицательного\nкласса даёт:\n\n| Порог | Верно отмечено | Лишних отметок | Пропущено | Точность отметок | Полнота |\n| --- | ---: | ---: | ---: | ---: | ---: |\n| 0,5 | 40 | 60 | 10 | 0,40 | 0,80 |\n| 0,8 | 30 | 10 | 20 | 0,75 | 0,60 |\n\nПри втором пороге на проверку уйдёт 40 отзывов вместо 100,\nно ещё десять отрицательных останутся незамеченными. При выборе\nпорога учитывают, сколько таких отзывов допустимо пропустить и сколько\nдокументов можно проверить. На тесте после выбора порога полезно отдельно показать\nошибки на противоположных оценках экрана и батареи, на длинных отзывах\nи на новых устройствах. Общий средний результат не показывает,\nкакие из этих случаев модель перестала различать.\n\n",
+          "new": "На валидации 1000 отзывов, из них 50 с отрицательной оценкой\nэкрана. Если не отправить на ручную проверку ни одного отзыва,\nдоля верных меток составит 95%, но полнота по отрицательным\nбудет нулевой.\n\nРаньше $y=1$ означало положительный отзыв. Здесь требуется\nнайти отрицательные: для бинарного классификатора берём\n$p_-=1-p(y=1\\mid x)$ и сравниваем с порогом. Отзыв об экране\nс $p(y=1\\mid x)=0{,}354$ получит $p_-=0{,}646$. Порог $0{,}5$\nотправит его на проверку, порог $0{,}8$ пропустит.\n\n| Результат | Порог 0,5 | Порог 0,8 |\n| --- | ---: | ---: |\n| Найдено отрицательных | 40 | 30 |\n| Лишних отметок | 60 | 10 |\n| Пропущено отрицательных | 10 | 20 |\n| Всего на проверку | 100 | 40 |\n| Точность отбора (precision) | 0,40 | 0,75 |\n| Полнота (recall) | 0,80 | 0,60 |\n\nТочность отбора отвечает на вопрос, какая доля отправленных на\nпроверку отзывов действительно отрицательные. При пороге $0{,}8$\nэто $30/40$. Полнота показывает, сколько из всех отрицательных\nмы нашли: $30/50$. Если команда может проверить не более 50\nотзывов, из этих двух порогов подходит $0{,}8$. Это ещё не лучший\nпорог из всех возможных: между ними могут быть значения, которые\nдают не больше 50 отметок и находят больше отрицательных.\n[Руководство scikit-learn](https://scikit-learn.org/1.9/modules/classification_threshold.html)\nпоказывает, как подбирать порог отдельно от обучения модели.\n\n<a id=\"doccls-calibration\"></a>\n\n### Что означает оценка 0,8\n\nНа отдельной размеченной выборке возьмём 100 отзывов с оценкой\nоколо $0{,}8$ для отрицательного класса. Если среди них 60\nотрицательных, наблюдаемая доля $0{,}60$ ниже средней оценки\nмодели. Хорошо откалиброванная модель на большой выборке дала бы\nдолю ближе к $0{,}8$. Так строят\n[график калибровки](https://scikit-learn.org/1.9/modules/calibration.html#calibration-curves):\nкаждая точка сопоставляет среднюю оценку в группе и долю\nистинных меток. По маленькой группе нельзя надёжно судить о модели;\nрядом с долей полезно указать размер группы.\n\nКалибровка и порядок отбора могут меняться независимо. Если\nзаменить все оценки $p_-$ на $p_-^2$, порядок останется тем же,\nа прежний порог $0{,}8$ превратится в $0{,}64$. Отобранные отзывы\nне изменятся, но значения уже другие. Само возведение в квадрат\nне доказывает, что модель стала лучше оценивать вероятности.\n\nПорог и калибровку выбирают без тестового набора. На тесте\nможно отдельно посчитать ошибки для отзывов с противоположными\nоценками экрана и батареи, для длинных текстов и для устройств,\nне встречавшихся при обучении.\n\n"
+        },
+        {
+          "old": "В HANS два класса. В этом опыте сначала выбирали лучший\nиз трёх классов модели, а затем переводили `neutral`\nи `contradiction` в `non-entailment`.",
+          "new": "В HANS два класса. В этом опыте сначала выбирали лучший\nиз трёх классов модели, а затем переводили `neutral`\nи `contradiction` в `non-entailment`. При вероятностях 0,40, 0,30\nи 0,30 в порядке `entailment`, `neutral`, `contradiction` ответом было бы\n`entailment`. Если сначала сложить вероятности двух последних классов,\nполучится 0,60 за `non-entailment`. Это другое правило, и результаты\nна графике ниже получены не по нему."
+        },
+        {
+          "old": "По ним видно,\nна каких парах модель ошибалась; они не доказывают, что\nвнутри BERT буквально работает правило совпадения слов.",
+          "new": "По ним видно,\nна каких парах модель ошибалась; они не доказывают, что\nвнутри BERT буквально работает правило совпадения слов.\n\nВ следующей главе одного ярлыка на весь текст уже не хватит.\nНапример, для сообщения о том, что магазин принял ноутбук\nна ремонт, надо будет извлечь участников и связать их с событием."
+        },
+        {
+          "old": "- scikit-learn, [TF-IDF](https://scikit-learn.org/1.9/modules/feature_extraction.html#tfidf-term-weighting) и [диагностика классификатора по признакам](https://scikit-learn.org/stable/auto_examples/text/plot_document_classification_20newsgroups.html).",
+          "new": "- scikit-learn, [TF-IDF](https://scikit-learn.org/1.9/modules/feature_extraction.html#tfidf-term-weighting) и [диагностика классификатора по признакам](https://scikit-learn.org/stable/auto_examples/text/plot_document_classification_20newsgroups.html).\n- scikit-learn, [выбор порога](https://scikit-learn.org/1.9/modules/classification_threshold.html) и [графики калибровки](https://scikit-learn.org/1.9/modules/calibration.html#calibration-curves)."
+        },
+        {
+          "old": "assert nb_prob(\"screen\", 1) == nb_prob(\"screen\", 0)",
+          "new": "assert nb_prob(\"screen\", 1) == nb_prob(\"screen\", 0)\n\ndef log_odds(text):\n    return sum(log(nb_prob(term, 1) / nb_prob(term, 0))\n               for term in terms(text, 1) if term in idf1)\n\nassert isclose(log_odds(docs[0]), log_odds(docs[1]))\nassert isclose(log_odds(docs[2]), log(4))\nassert isclose(sigmoid(log_odds(docs[2])), 0.8)"
+        },
+        {
+          "old": "Калибровка и порядок отбора могут меняться независимо. Если\nзаменить все оценки $p_-$ на $p_-^2$, порядок останется тем же,",
+          "new": "Один и тот же порядок отзывов можно получить с разными оценками.\nЕсли заменить все оценки $p_-$ на $p_-^2$, порядок останется тем же,"
+        },
+        {
+          "old": "Порог и калибровку выбирают без тестового набора. На тесте",
+          "new": "Чтобы скорректировать вероятности, калибратор обучают на парах\n«оценка, эталонная метка» из данных, которых модель не видела\nпри обучении. Порог выбирают уже для скорректированных оценок.\nТестовые отзывы не используют ни для калибровки, ни для порога. На тесте"
+        },
+        {
+          "old": "получится 0,60 за `non-entailment`. Это другое правило, и результаты\nна графике ниже получены не по нему.",
+          "new": "получится 0,60 за `non-entailment`. На графике ниже использован\nпервый способ. Авторы проверили и второй; на их примерах разница\nбыла небольшой, поскольку один класс почти всегда получал больше 50%."
+        },
+        {
+          "old": "[Jurafsky и Martin, `B.2]",
+          "new": "[Jurafsky и Martin, §B.2]"
+        },
+        {
+          "old": "У третьего отзыва (`bright screen weak speakers`) сравним оценки\nдвух классов.",
+          "new": "Посчитаем вероятность метки для третьего отзыва\n(`bright screen weak speakers`)."
+        },
+        {
+          "old": "Их среднее становится входом выходного слоя.",
+          "new": "Выходной слой получает их среднее."
+        },
+        {
+          "old": "Шесть токенов, CLS и SEP поступают в BERT. Только выход CLS идёт в классификационную голову и распределение вероятностей.",
+          "new": "Шесть токенов, CLS и SEP поступают в BERT. Только представление CLS идёт в слой Dense, который выдаёт метку."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03b Document classification.md",
+      "before_sha256": "748d6292ceb3a0cfadfef860694c4ca2a034d2c9ddf331b6ed4d547efa41ea2d",
+      "after_sha256": "0cd8356517975667254d82b1786c338c3faec29c7cf4965b39269608a235d61e",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-30",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "[Dive into Deep Learning, Figure 16.6.1](https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#fig-bert-one-seq)",
+          "new": "[Dive into Deep Learning, Figure 16.6.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68)"
+        },
+        {
+          "old": "[D2L, §16.6.1](https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#single-text-classification)",
+          "new": "[D2L, §16.6.1](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68)"
+        },
+        {
+          "old": "  - https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#fig-bert-one-seq",
+          "new": "  - https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68\n  - https://scikit-learn.org/1.9/modules/classification_threshold.html\n  - https://scikit-learn.org/1.9/modules/calibration.html"
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-30\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "“Great screen, awful battery” and “Awful screen, great battery” contain\nthe same words. If the task is to classify sentiment about the\nscreen, the correct labels are positive and negative, respectively.\nA bag of words gives both reviews the same features. A classifier\ncannot distinguish them by changing its weights alone. In the\nprevious chapter, labels belonged to words and spans. Here each\nreview gets one label, and the annotation instructions give it\na particular meaning: sentiment about the screen, not about the\ndevice as a whole.\n\n",
+          "new": "“Great screen, awful battery” and “Awful screen, great battery” contain\nthe same words. But if we want sentiment about the screen, the first\nreview is positive and the second negative. A bag-of-words classifier\nsees identical features and will give the same answer for any choice\nof weights. Unlike entity tagging, this task gives the whole text\none label. The annotation instructions specify what it means: sentiment\nabout the screen, even if the writer also discusses the battery.\n\n"
+        },
+        {
+          "old": "In a comparison of log likelihoods, `bright` adds $\\log2$ in favor\nof the positive class. `screen` occurs twice in each class and\nmakes no difference to the comparison. Add the contributions\nover the words, counting repeats. The model treats word occurrences\nas independent draws conditional on the class. It also gives the\nsame scores to the first two reviews because their bags are\nidentical. [Jurafsky and Martin, Appendix B](https://web.stanford.edu/~jurafsky/slp3/B.pdf)\nderive the model and discuss its assumptions.\n\n",
+          "new": "Compare class scores for the third review (`bright screen weak speakers`).\nThe class priors are equal. `screen` and `speakers` give the same\nfactors in each class. `bright` and `weak` are each twice as likely\nin the positive class. The likelihood ratio is $2\\cdot2=4$, and\nthe difference of the log scores is $\\log 4$. Normalizing the ratio\n$4:1$ gives $4/5=0.8$ for the positive class. The model was trained\non this review, so assess accuracy and calibration on other reviews.\n\nThe model multiplies word probabilities as if the occurrences\nwere independent given the class. A repeated word contributes\nanother factor, but changing the order changes nothing. The first\ntwo reviews therefore get identical scores, as they do under\nunigram logistic regression. [Jurafsky and Martin, `B.2](https://web.stanford.edu/~jurafsky/slp3/B.pdf)\nderive smoothing and show how it lets other words contribute\nwhen one word never appeared in a class.\n\n"
+        },
+        {
+          "old": "Fit the vocabulary and IDF on the training documents, then freeze\nthem.",
+          "new": "Fit the vocabulary and IDF on training documents. Keep them fixed\nwhen evaluating the model."
+        },
+        {
+          "old": "The fastText classifier learns a vector for each feature,\nsuch as a word or an n-gram. Instead of multiplying a sparse\nfeature row by one class matrix, it looks up the active vectors,\naverages them, and feeds the average to the output layer.",
+          "new": "The fastText classifier learns a vector for each word or n-gram\nfeature. It looks up vectors for the features that occur in a\nreview and feeds their average to the output layer."
+        },
+        {
+          "old": "explains the addition and hashing of n-gram features.",
+          "new": "hashes n-gram features to limit the size of the table.\nTwo bigrams that land in the same bucket share a vector. Other\nfeatures can still distinguish the reviews."
+        },
+        {
+          "old": "Truncation can remove the sentence that describes the screen.\nOne way to retain it is to encode windows and train a classifier on\na pooled document representation. Simply copying the document\nlabel onto every window may label “awful battery” as negative\nscreen sentiment even though the screen is not mentioned. Check\nlong documents separately on validation data, especially those\nwhose relevant phrase lies outside the first window.\n\n",
+          "new": "<a id=\"doccls-window-pooling\"></a>\n\n### Classifying a long review\n\nSuppose the praise for the screen appears in the final window and\nthe first window discusses only the battery. Copying the review's\nlabel onto every window teaches the model to predict positive\nscreen sentiment from `awful battery`, which says nothing about\nthe screen. Instead, encode each window, combine their\nrepresentations, and calculate one loss for the whole review.\n\nUse the two illustrative vectors above. The screen window's logit\nis $1$ and the battery window's is $-0.6$. Averaging the vectors\nand applying the same linear head also averages the logits:\n$(1-0.6)/2=0.2$. Since $\\sigma(0.2)\\approx0.550$, a threshold\nof $0.5$ gives a positive label.\n\nNow keep the same screen window and add two more battery-only\nwindows with the same vector. The mean logit is\n$(1-3\\cdot0.6)/4=-0.2$, so the decision flips. Check reviews where\nthe relevant sentence accounts for little of the text. If other\nwindows should not change the answer, one option is to teach\nthe model to select passages about the screen. Adding more\nwindows by itself does not teach that selection.\n\n"
+        },
+        {
+          "old": "Suppose a team wants to flag the 50 negative reviews among\n1,000 for manual review. Flagging none gives 95% accuracy\nand zero recall on negatives. In this hypothetical example,\nchanging the negative-class threshold gives:\n\n| Threshold | Correct flags | False flags | Missed | Precision | Recall |\n| --- | ---: | ---: | ---: | ---: | ---: |\n| 0.5 | 40 | 60 | 10 | 0.40 | 0.80 |\n| 0.8 | 30 | 10 | 20 | 0.75 | 0.60 |\n\nThe higher threshold sends 40 reviews instead of 100 to the team,\nbut misses ten additional negatives. Choose the threshold by how\nmany negatives may be missed and how many documents the team can\ninspect. Once it is fixed, report test errors separately for reviews\nwith conflicting screen and battery sentiment, long reviews, and\nunseen devices. One aggregate score cannot tell which of those\ncases the model stops distinguishing.\n\n",
+          "new": "The validation set contains 1,000 reviews, 50 of which are negative\nabout the screen. Flagging none for manual review gives 95% accuracy\nbut zero recall on negatives.\n\nEarlier, $y=1$ meant a positive review. To find negatives, compute\n$p_-=1-p(y=1\\mid x)$ for this binary classifier and compare it with\nthe threshold. A review with $p(y=1\\mid x)=0.354$ gets $p_-=0.646$.\nA threshold of $0.5$ flags it; a threshold of $0.8$ does not.\n\n| Result | Threshold 0.5 | Threshold 0.8 |\n| --- | ---: | ---: |\n| True negatives flagged | 40 | 30 |\n| Other reviews flagged | 60 | 10 |\n| Negative reviews missed | 10 | 20 |\n| Total for manual review | 100 | 40 |\n| Precision | 0.40 | 0.75 |\n| Recall | 0.80 | 0.60 |\n\nPrecision is the fraction of flagged reviews that are actually\nnegative. At $0.8$, it is $30/40$. Recall is the fraction of all\nnegative reviews that we found: $30/50$. If the team can inspect\nat most 50 reviews, $0.8$ is the only one of these two thresholds\nthat fits. An intermediate threshold might stay within budget\nand find more negatives. The\n[scikit-learn guide](https://scikit-learn.org/1.9/modules/classification_threshold.html)\nshows how to tune the threshold separately from fitting the model.\n\n<a id=\"doccls-calibration\"></a>\n\n### What a score of 0.8 means\n\nOn a separate labeled set, take 100 reviews whose negative-class\nscores are near $0.8$. If 60 are negative, the observed frequency\nof $0.60$ falls below the scores. For a well-calibrated classifier,\nthe frequency would be closer to $0.8$ on a large sample. A\n[calibration curve](https://scikit-learn.org/1.9/modules/calibration.html#calibration-curves)\nplots each group's observed fraction against its mean score.\nReport the group size too; a fraction estimated from very few\nreviews is noisy.\n\nCalibration and ranking can change independently. Replacing\neach score $p_-$ with $p_-^2$ preserves the order and moves the\nold threshold of $0.8$ to $0.64$. This flags exactly the same\nreviews but changes their scores. Squaring the scores alone\ndoes not establish that the probabilities have improved.\n\nFit the calibrator and choose the threshold without the test set.\nOn the test set, report errors separately for reviews with\nconflicting screen and battery sentiment, long reviews, and\ndevices absent from training.\n\n"
+        },
+        {
+          "old": "| True negatives flagged | 40 | 30 |",
+          "new": "| Negative reviews found | 40 | 30 |"
+        },
+        {
+          "old": "model outputs, then mapped `neutral` and `contradiction` to\n`non-entailment`.",
+          "new": "model outputs, then mapped `neutral` and `contradiction` to\n`non-entailment`. For entailment, neutral, and contradiction\nscores of 0.40, 0.30, and 0.30, this rule picks `entailment`.\nIf those scores are probabilities and we add the latter two first,\nwe get 0.60 for `non-entailment`. The figure below uses the first rule."
+        },
+        {
+          "old": "It shows where the system failed; it does not prove\nthat BERT implements a literal word-overlap rule.",
+          "new": "It shows where the system failed; it does not prove\nthat BERT implements a literal word-overlap rule.\n\nIn the next chapter, one label for the whole text will not be\nsufficient. From a message that a shop accepted a laptop for\nrepair, we will extract its participants and link them to the event."
+        },
+        {
+          "old": "- scikit-learn, [TF-IDF weighting](https://scikit-learn.org/1.9/modules/feature_extraction.html#tfidf-term-weighting) and [diagnosing a sparse text classifier](https://scikit-learn.org/stable/auto_examples/text/plot_document_classification_20newsgroups.html).",
+          "new": "- scikit-learn, [TF-IDF weighting](https://scikit-learn.org/1.9/modules/feature_extraction.html#tfidf-term-weighting) and [diagnosing a sparse text classifier](https://scikit-learn.org/stable/auto_examples/text/plot_document_classification_20newsgroups.html).\n- scikit-learn, [decision thresholds](https://scikit-learn.org/1.9/modules/classification_threshold.html) and [calibration curves](https://scikit-learn.org/1.9/modules/calibration.html#calibration-curves)."
+        },
+        {
+          "old": "assert nb_prob(\"screen\", 1) == nb_prob(\"screen\", 0)",
+          "new": "assert nb_prob(\"screen\", 1) == nb_prob(\"screen\", 0)\n\ndef log_odds(text):\n    return sum(log(nb_prob(term, 1) / nb_prob(term, 0))\n               for term in terms(text, 1) if term in idf1)\n\nassert isclose(log_odds(docs[0]), log_odds(docs[1]))\nassert isclose(log_odds(docs[2]), log(4))\nassert isclose(sigmoid(log_odds(docs[2])), 0.8)"
+        },
+        {
+          "old": "canonical_revision: \"725bc4162bf36b27bbc31732b08d55609c1ed41d40d8a329cf98156899e9b9cf\"",
+          "new": "canonical_revision: \"5cf684bb77f26e139604bbef2da1fbe0700e57ff78e768d866ec8df928f209f3\""
+        },
+        {
+          "old": "Calibration and ranking can change independently. Replacing\neach score",
+          "new": "The ranking can stay fixed while the scores change. Replacing\neach score"
+        },
+        {
+          "old": "Fit the calibrator and choose the threshold without the test set.\nOn the test set, report",
+          "new": "To adjust the probabilities, fit a calibrator on pairs of scores\nand gold labels from data that the classifier did not train on.\nChoose the threshold for the adjusted scores. Keep the test reviews\nout of both decisions. On the test set, report"
+        },
+        {
+          "old": "we get 0.60 for `non-entailment`. The figure below uses the first rule.",
+          "new": "we get 0.60 for `non-entailment`. The figure uses the first rule.\nThe authors also tried the second. It made little difference on their\nexamples because one class almost always got more than 50% probability."
+        },
+        {
+          "old": "canonical_revision: \"5cf684bb77f26e139604bbef2da1fbe0700e57ff78e768d866ec8df928f209f3\"",
+          "new": "canonical_revision: \"c329429c1c97128b06eb754e3a03c7f76160fc119321458036574cdb6382c139\""
+        },
+        {
+          "old": "[Jurafsky and Martin, `B.2]",
+          "new": "[Jurafsky and Martin, §B.2]"
+        },
+        {
+          "old": "The original [§2.2](https://aclanthology.org/E17-2068.pdf#page=2)\nhashes n-gram features to limit the size of the table.",
+          "new": "In the [original model, §2.2](https://aclanthology.org/E17-2068.pdf#page=2),\nhashing n-grams limits the size of the table."
+        },
+        {
+          "old": "canonical_revision: \"c329429c1c97128b06eb754e3a03c7f76160fc119321458036574cdb6382c139\"",
+          "new": "canonical_revision: \"8df4ab9dd4037fef162a96291f77504635702068118ef1415b9d45774eab77ad\""
+        },
+        {
+          "old": "Six tokens plus CLS and SEP enter BERT. Only the CLS output feeds the classification head and the class probability distribution.",
+          "new": "Six tokens plus CLS and SEP enter BERT. Only the CLS representation feeds the Dense layer, which outputs a label."
+        },
+        {
+          "old": "canonical_revision: \"8df4ab9dd4037fef162a96291f77504635702068118ef1415b9d45774eab77ad\"",
+          "new": "canonical_revision: \"ef61c222c6683c1054de2b4bfd4393eed58f864438ddec6e8d596bef57696224\""
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "3b4d4f099c33972640365dc2802c1c29a842217648d4b67b50d8651743f8dad1",
+      "after_sha256": "211e5e462bac98ee68cd806ee00ae1002c009a9b39fb71e5d54e23991b0bd3e7",
+      "changes": [
+        {
+          "old": "    source_url: https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#fig-bert-one-seq",
+          "new": "    source_url: https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-applications/finetuning-bert.md#L46-L68"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Jurafsky and Martin, Speech and Language Processing draft 2026-08-19, Chapter 4 (logistic regression and §4.9 decision metrics), Appendix B §§B.1–B.3 (class priors, products of word likelihoods, smoothed counts and ignoring out-of-vocabulary words), Chapter 23 (sentiment and emotion lexicons). The screen/battery reviews are original examples, not quoted from the textbook.",
+      "scikit-learn 1.9 feature extraction (smoothed IDF and L2 normalization), decision-threshold guide §§3.3–3.3.1 (separate scores from decisions, validate cutoff), and probability calibration §§1.16.1–1.16.2 (bin mean vs class fraction, independent data to fit the score-to-probability mapping). Threshold examples relabel screen-negative as the target class explicitly.",
+      "Hutto and Gilbert, official VADER implementation, release 3.3.2, exact lexicon values, modifier constants, normalization and unknown word. NRC EmoLex labels are word associations, not a diagnosis of the author.",
+      "Joulin et al., §§2–2.2 and Figure 1 (read feature vectors then average; the low-rank A/B projection and bucket hashing), Devlin et al., §3 and Figure 4b (sequence output), and D2L Single Text Classification at 23d7a5aecceee57d1292c56e90cce307f183bb0a. The former D2L page redirects to a new chapter without the old diagram. The pinned chapter includes fig_bert-one-seq, and its repository SVG SHA-256 matches efe3c77a65cd1e4f03909e39b19ff8338e018c53889ebf13d78af8389745834c.",
+      "Bowman et al. §2 and Williams et al. §§1–2 (SNLI hypothesis collection, MultiNLI matched and mismatched), Gururangan et al. §§2–4 Table 2 and Figure 1 (hypothesis-only fastText and length distribution), McCoy et al. §4 implementation and evaluation and §5 Figure 1 (three-tag argmax then binary remapping; summing the two classes instead made little empirical difference there)."
+    ],
+    "worked_example": "For the same four reviews, unigrams give equal vectors for the first two, while two independent bigram coefficients yield 0.688 and 0.356. For review 3 the MNB prior is 1:1, and bright and weak each contribute a likelihood factor of 2; 4:1 normalizes to 0.8. VADER returns 0.2732 for either word order. Mean pooling BERT window vectors yields logit +0.2 with one battery window, -0.2 with three identical battery windows. At a 50-review budget, threshold 0.8 flags 40 and finds 30, while 0.5 flags 100 and finds 40. Squaring scores and moving the threshold together keeps the same reviews. A small calibration example deliberately separates the bin mean (about 0.8) from its observed negative rate 0.60. For NLI, 0.40/0.30/0.30 distinguishes post-argmax relabeling from pre-argmax score aggregation.",
+    "preserved": "All eight reference anchors and chapter links, both display formulas, all four figure files and license notices, and the original diagnostic Python output. Updated only the D2L source link (chapter, English edition and asset registry). The threshold table retains all previous figures in three columns and adds the review count. Two new internal anchors mark window pooling and calibration.",
+    "verification": "Read in full in Russian and English; final prose pass corrected the Jurafsky–Martin subsection citation and made the D2L alt text describe the actual CLS → Dense → Label path. Reproduced all five VADER rows and the unknown-word case in 3.3.2, checked the exact D2L SVG against its pinned repository bytes, and verified the odds, pooled logits, threshold counts on 1000 records, unchanged ranking under score squaring, and HANS label conversion. The full publisher suite passed 898 tests before the alt-only change; the two chapter and receipt suites then passed all seven tests on the final hashes. The final site build produced 2137 pages, passed 398 HTML output tests and had no broken internal routes, fragments or files. Chrome on RU and EN at 390 and 1440 px confirmed all four original images, two display equations, five tables with no horizontal overflow, the new D2L alt text, native English and working sequential links from NER through document classification to information extraction. HANS Figure 1 zoomed to 3× and linked back to the original paper; the previously too-wide threshold table now fits its 358 px mobile content column."
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "date": "2026-12-01",
+  "scope": "Thirty-third main-route chapter: bilingual full reading of named entity recognition, following one sentence from BIO supervision and wordpieces through valid tag decoding, character offsets, exact evaluation and nested spans.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей.md",
+      "before_sha256": "774771c0d0ccd8543f4cb482872d8bc2508a14231f89501d5cbead0f841e2e1c",
+      "after_sha256": "adb3eb8f84a475e55101eff379b231f7194b657879e49c92039cccbb68a9853c",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-22",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-22",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://aclanthology.org/N19-1423/",
+          "new": "  - https://aclanthology.org/N19-1423/\n  - https://aclanthology.org/N16-1030/"
+        },
+        {
+          "old": "В предложении «Maya Chen joined Hugging Face in New York last spring.»\nнужно найти три упоминания: человека `Maya Chen`, организацию\n`Hugging Face` и место `New York`. Если система вернула только `New`\nс меткой `LOC`, тип понят, но само упоминание выделено неверно.\nВ задаче распознавания именованных сущностей (NER) ответ содержит\nи границы упоминания, и его тип. Выбирать запись в каталоге\nодноимённых мест здесь не требуется: это отдельная задача связывания\nсущностей с базой знаний.\n\n",
+          "new": "BERT может поставить метку каждому слову. Для именованных сущностей\nэти метки нужно ещё собрать в упоминания. В предложении\n«Maya Chen joined Hugging Face in New York last spring.» таких упоминаний\nтри: человек `Maya Chen`, организация `Hugging Face` и место `New York`.\nЕсли модель нашла только `New` с меткой `LOC`, она угадала тип, но\nошиблась в правой границе. NER возвращает тип и границы каждой\nсущности в тексте. Выбор конкретной записи в справочнике для `New York`\nотносится к другой задаче, связыванию сущностей.\n\n"
+        },
+        {
+          "old": "Слово «BIO» в документации не всегда обозначает одну и ту же схему.",
+          "new": "В этой главе начальное `I` недопустимо. В других наборах правила могут отличаться."
+        },
+        {
+          "old": "На рисунке обе части `mit` и `##otic` поступают в энкодер, но только\nу первой стоит метка `I`. Символом `x` авторы отмечают продолжения\nслов без целевой метки на рисунке. Такой же выбор первого субтокена\nописан [в §5.3 статьи BERT](https://aclanthology.org/N19-1423.pdf#page=9).\n\n| Позиция | Субтокен | Номер слова | Только первый | Все части |\n| --- | --- | ---: | --- | --- |\n| 0 | `[CLS]` | — | `-100` | `-100` |\n| 1–3 | `Maya Chen joined` | 0–2 | `B-PER I-PER O` | `B-PER I-PER O` |\n| 4 | `Hu` | 3 | `B-ORG` | `B-ORG` |\n| 5 | `##gging` | 3 | `-100` | `I-ORG` |\n| 6 | `Face` | 4 | `I-ORG` | `I-ORG` |\n| 7–12 | `in New York last spring .` | 5–10 | `O B-LOC I-LOC O O O` | `O B-LOC I-LOC O O O` |\n| 13 | `[SEP]` | — | `-100` | `-100` |\n\n",
+          "new": "На рисунке `mit` и `##otic` входят в энкодер вместе. Над `mit` стоит\nметка `I`, а над `##otic` — отдельный символ `x`, отмечающий продолжение\nслова. Сам рисунок не задаёт способ расчёта потерь. В [статье BERT, §5.3](https://aclanthology.org/N19-1423.pdf#page=9)\nклассификатор читает состояние первого субтокена слова. Для нашего\nпримера сравним этот способ с разметкой всех частей.\n\n| Субтокены и номера слов | Целевые метки |\n| --- | --- |\n| `[CLS]` и `[SEP]`: позиции 0 и 13, без слов | `-100` в обеих схемах |\n| `Maya Chen joined`: позиции 1–3, слова 0–2 | `B-PER I-PER O` |\n| `Hu`: позиция 4, слово 3 | `B-ORG` |\n| `##gging`: позиция 5, то же слово 3 | `-100` для первого субтокена; `I-ORG` при разметке всех частей |\n| `Face`: позиция 6, слово 4 | `I-ORG` |\n| `in New York last spring .`: позиции 7–12, слова 5–10 | `O B-LOC I-LOC O O O` |\n\n"
+        },
+        {
+          "old": "При обычном усреднении по активным\nпозициям второй вариант придаёт разбитым словам больший вес.",
+          "new": "При разметке первого субтокена `Hugging` и `Face` дают по одному\nслагаемому в потере. При разметке всех частей `Hugging` даёт уже два:\nпри равном весе активных позиций каждое из них получает вес $1/12$."
+        },
+        {
+          "old": "BERT может поставить метку каждому слову. Для именованных сущностей\nэти метки нужно ещё собрать в упоминания. В предложении",
+          "new": "Если BERT ставит метку каждому слову, соседние метки надо собрать\nв целые упоминания. В предложении"
+        },
+        {
+          "old": "`-100` для первого субтокена; `I-ORG` при разметке всех частей",
+          "new": "`-100`, если размечаем только первые части; `I-ORG`, если размечаем все"
+        },
+        {
+          "old": "сущности все части получают `O`. При разметке первого субтокена `Hugging` и `Face` дают по одному\nслагаемому в потере. При разметке всех частей `Hugging` даёт уже два:\nпри равном весе активных позиций каждое из них получает вес $1/12$. Чтобы\nсравнивать модели по одним и тем же словам, предсказания по субтокенам",
+          "new": "сущности все части получают `O`. При разметке первых субтокенов\n`Hugging` и `Face` дают по одному слагаемому в потере. Если размечать\nвсе части, `Hugging` даёт два из 12 слагаемых, а `Face` по-прежнему одно.\nЧтобы сравнивать модели по одним и тем же словам, предсказания по субтокенам"
+        },
+        {
+          "old": "Эти условные логиты относятся к двум словам после `O`, другие\nметки в учебной задаче исключены. Путь `O I-ORG` выиграл бы без\nограничения с суммой $3+4=7$, но его переход запрещён. Из допустимых\nпутей `B-ORG I-ORG` получает $2+4=6$, `O O` — $4$, а\n`O B-ORG` — $3{,}9$. Путь `B-ORG I-ORG` выигрывает, хотя первая\nметка по отдельности хуже `O`. Алгоритм Витерби из\n[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|главы о разметке последовательностей]]\nсчитает такие суммы без перебора: для запрещённых переходов ставим штраф\n$-\\infty$, для остальных — ноль. Обучаемый CRF может дополнительно\nоценивать совместимость разрешённых соседних меток; маску схемы\nможно применить и без обучения CRF.\n\n",
+          "new": "Перед `Hugging` стоит метка `O`. Если на каждом слове взять\nнаибольший логит, получится `O I-ORG` с суммой $3+4=7$. Этот\nпереход запрещён. Чтобы найти лучший допустимый путь, сохраним\nдля каждой возможной последней метки лучший результат, с которым\nк ней можно прийти.\n\n<a id=\"ner-viterbi-scores\"></a>\n\nПусть $D_i(t)$ — максимальная сумма логитов на первых $i$ словах\nс последней меткой $t$, а $z_i(t)$ — логит этой метки на слове $i$.\nПеребираем только допустимых предшественников $s$:\n\n$$\nD_i(t)=z_i(t)+\\max_{s\\to t}D_{i-1}(s).\n$$\n\nПеред двумя словами $D_0(O)=0$, а у остальных меток $-\\infty$.\nНа `Hugging` получаем $D_1(O)=3$ и $D_1(B\\text{-ORG})=2$;\nдля `I-ORG` по-прежнему нет допустимого пути. Теперь можно\nпосчитать все три окончания на `Face`:\n\n| Последняя метка | Лучший предшественник и сумма |\n| --- | --- |\n| `O` | `O`: $1+3=4$ |\n| `B-ORG` | `O`: $0{,}9+3=3{,}9$ |\n| `I-ORG` | `B-ORG`: $4+2=6$ |\n\nНа `Face` побеждает `I-ORG`. Если перейти назад к её сохранённому\nпредшественнику, на `Hugging` получим `B-ORG`. Так\n[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|алгоритм Витерби]]\nвосстанавливает всю цепочку. При $T$ словах и $K$ метках он\nпроверяет не более $K^2$ пар меток на слово, то есть занимает\n$O(TK^2)$ времени.\n\nВ этом примере переходы только разрешены или запрещены.\nВ [модели Lample et al., `§2.2–2.3](https://aclanthology.org/N16-1030.pdf#page=3)\nусловное случайное поле (CRF) добавляет обучаемую оценку для пары\nметок. При обучении оно сравнивает оценку эталонной цепочки с\nнормализатором по целым цепочкам: в знаменателе суммируются\nэкспоненты их оценок. Если оставить нашу фиксированную маску IOB2\nи дать разрешённым переходам нулевой вес, у двух слов пять\nдопустимых цепочек. Их суммы равны $6$, $4$, $3{,}9$, $3$ и\n$2{,}9$. На цепочку `B-ORG I-ORG` приходится около $74\\%$ этой\nсуммы экспонент. Чтобы использовать одну лишь маску переходов\nпри декодировании, обучать CRF не нужно.\n\n"
+        },
+        {
+          "old": "Смещения должны относиться к одной и той же строке. Когда токенизатору\nдают список слов, смещения могут отсчитываться от начала каждого\nслова; для выдачи абсолютных границ их сопоставляют с позициями\nисходных слов. Для не-ASCII текста заранее оговаривают единицы:\nиндексы Unicode, байты UTF-8 и позиции UTF-16 расходятся. При\nобработке длинного документа окно может разрезать сущность. Если\nокна перекрываются, сначала согласуют их прогнозы на общих позициях\nдокумента и только затем собирают интервалы или устраняют дубликаты\nпо координатам. Частичное упоминание у обрезанной границы нельзя\nвыдавать за целое только потому, что последний токен окна имел `I`.\n\n",
+          "new": "Смещения отсчитывают от исходной строки. Когда токенизатор получает\nуже разбитый список слов, он может вернуть позиции внутри каждого\nслова; к ним прибавляют позицию слова в исходной строке. Единицы\nтоже нужно оговорить: в строке `🙂 New York` границы `New York`\nравны `[2, 10)` в кодовых точках Unicode, `[5, 13)` в байтах UTF-8\nи `[3, 11)` в кодовых единицах UTF-16. Перед `New` во всех трёх\nслучаях одни и те же эмодзи и пробел, но эмодзи занимает одну\nкодовую точку, четыре байта или две кодовые единицы соответственно.\n\n<a id=\"ner-window-merge\"></a>\n\n### Упоминание на стыке двух окон\n\nУ длинного документа часть упоминания может оказаться за краем\nокна. Возьмём два окна по словам, считая с нуля: `words[0:4]`\nзаканчивается на `Hugging`, а `words[3:7]` начинается с него и\nсодержит `Face`. Первое окно не видит правой границы организации.\n\nПусть на `Hugging` первое окно дало логиты `(O, B-ORG) = (4, 1)`,\nа второе — `(2, 3)`. Сопоставим слово по его номеру в документе\nи усредним оценки: получится `(3, 2)`, как в примере выше.\nДля `Face` берём оценки из второго окна. Если перед `Hugging`\nитоговая метка `O`, единое декодирование даёт `B-ORG I-ORG` и\n`[17, 29)`. Если же сразу собрать интервалы в первом окне,\nоно может вернуть обрезанное `Hugging`. Дедупликация по границам\nудаляет совпадающие полные интервалы, но сама по себе не склеивает\nчасти. Усреднение здесь лишь одно правило объединения оценок; его\nвыбор можно проверять на упоминаниях у краёв окон.\n\n"
+        },
+        {
+          "old": "- Jacob Devlin et al., [BERT, §5.3 и рис. 4d](https://aclanthology.org/N19-1423/): классификатор на первом субтокене слова.",
+          "new": "- Jacob Devlin et al., [BERT, §5.3 и рис. 4d](https://aclanthology.org/N19-1423/): классификатор на первом субтокене слова.\n- Guillaume Lample et al., [Neural Architectures for Named Entity Recognition, §§2.2–2.3](https://aclanthology.org/N16-1030.pdf#page=3): обучение CRF и декодирование последовательности."
+        },
+        {
+          "old": "| Тип | Эталон | Предсказано | Совпадение |\n| --- | --- | --- | --- |\n| PER | Maya Chen `[0, 9)` | Maya `[0, 4)` | нет |\n| ORG | Hugging Face `[17, 29)` | Hugging `[17, 24)` | нет |\n| LOC | New York `[33, 41)` | New `[33, 36)` | нет |\n\nМетку потеряли только у `Chen`, `Face` и `York`, так что точность",
+          "new": "| Эталон | Предсказание того же типа |\n| --- | --- |\n| Maya Chen `[0, 9)` (PER) | Maya `[0, 4)` |\n| Hugging Face `[17, 29)` (ORG) | Hugging `[17, 24)` |\n| New York `[33, 41)` (LOC) | New `[33, 36)` |\n\nТолько у `Chen`, `Face` и `York` метку `I` заменили на `O`. Точность"
+        },
+        {
+          "old": "Для micro-F1 складывают $\\mathrm{TP}$, $\\mathrm{FP}$ и $\\mathrm{FN}$\nпо всем документам и типам до расчёта дроби. Строка `O` не\nобразует сущность и не добавляет ничего в эти счётчики. Для диагностики\nполезно отдельно вывести результаты по типам и длинам упоминаний:\nнапример, падение на многословных названиях при прежнем результате на\nоднословных указывает, где проверять границы. При использовании\n[`seqeval`](https://github.com/chakki-works/seqeval#usage)\nуказывают схему и режим: декодер, допускающий неправильные `I`,\nне эквивалентен строгому IOB2. То же правило обработки недопустимых\nпереходов нужно использовать на валидации и тесте.\n\n",
+          "new": "Для micro-F1 складывают $\\mathrm{TP}$, $\\mathrm{FP}$ и $\\mathrm{FN}$\nпо документам и типам до расчёта дроби. Метка `O` сама по себе\nне добавляет ничего в эти счётчики. Для macro-F1 сначала считают\n$F_1$ отдельно по каждому типу, а потом берут среднее.\n\nДопустим, в тесте модель нашла девять человек, добавила одно ложное\nупоминание человека и пропустила единственное место. Для двух типов\nвместе micro-F1 равен $18/20=0{,}9$. Но $F_1$ для `PER` равен $18/19$,\nа для `LOC` равен нулю, поэтому macro-F1 составляет $9/19\\approx0{,}474$.\nПри таком разбросе стоит приводить результаты по типам и число\nэталонных упоминаний каждого типа. Разбивка по длине помогает проверить\nдругой сбой: если модель находит однословные названия, но промахивается\nна двухсловных, можно отдельно проверить их правые границы.\n\nПри использовании [`seqeval`](https://github.com/chakki-works/seqeval#usage)\nуказывают схему и режим. Если модель выдала `O I-ORG`, в строгом IOB2\nпоследняя метка не открывает сущность, а режим, исправляющий `I` на\n`B`, засчитает отдельное упоминание. На валидации и тесте используйте\nодно и то же правило обработки таких цепочек.\n\n"
+        },
+        {
+          "old": "from itertools import product",
+          "new": "from itertools import product\nfrom math import exp"
+        },
+        {
+          "old": "assert sum(label != -100 for label in first_labels) == 11",
+          "new": "assert sum(label != -100 for label in first_labels) == 11\nassert sum(label != -100 for label in all_labels) == 12"
+        },
+        {
+          "old": "def valid(tags):\n    prev = \"O\"\n    for tag in tags:\n        if tag.startswith(\"I-\") and prev not in (\"B-\" + tag[2:], tag):\n            return False\n        prev = tag\n    return True\n\nscores = ({\"O\": 3, \"B-ORG\": 2}, {\"I-ORG\": 4, \"B-ORG\": 0.9, \"O\": 1})\nfree = tuple(max(row, key=row.get) for row in scores)\nlegal = [tags for tags in product(*scores) if valid(tags)]\nbest = max(legal, key=lambda tags: sum(row[tag] for row, tag in zip(scores, tags)))\nassert free == (\"O\", \"I-ORG\") and not valid(free)\nassert best == (\"B-ORG\", \"I-ORG\")\n",
+          "new": "def allowed(previous, tag):\n    return not tag.startswith(\"I-\") or previous in (\"B-\" + tag[2:], tag)\n\ndef valid(tags):\n    return all(allowed(previous, tag) for previous, tag in zip((\"O\", *tags), tags))\n\ndef viterbi(rows):\n    prev, back = {\"O\": 0.0}, []\n    for row in rows:\n        cur, parent = {}, {}\n        for tag, logit in row.items():\n            prior = [p for p in prev if allowed(p, tag)]\n            if prior:\n                p = max(prior, key=prev.get)\n                cur[tag] = prev[p] + logit\n                parent[tag] = p\n        if not cur:\n            raise ValueError(\"No legal tag path\")\n        prev = cur\n        back.append(parent)\n    tag = max(prev, key=prev.get)\n    score, path = prev[tag], []\n    for parent in reversed(back):\n        path.append(tag)\n        tag = parent[tag]\n    return tuple(reversed(path)), score\n\nscores = ({\"O\": 3, \"B-ORG\": 2}, {\"I-ORG\": 4, \"B-ORG\": 0.9, \"O\": 1})\nfree = tuple(max(row, key=row.get) for row in scores)\nassert free == (\"O\", \"I-ORG\") and not valid(free)\npath, best_score = viterbi(scores)\nassert (path, best_score) == ((\"B-ORG\", \"I-ORG\"), 6)\n\nlegal = [tags for tags in product(*scores) if valid(tags)]\nlegal_scores = sorted(sum(row[tag] for row, tag in zip(scores, tags)) for tags in legal)\nassert legal_scores == [2.9, 3, 3.9, 4, 6]\nprobability = exp(best_score) / sum(exp(score) for score in legal_scores)\nassert round(probability, 2) == 0.74\n\nwindow1, window2 = (4, 1), (2, 3)\nmerged = dict(zip((\"O\", \"B-ORG\"), ((a + b) / 2 for a, b in zip(window1, window2))))\nassert viterbi((merged, scores[1])) == (path, best_score)\nassert spans((\"O\", \"O\", \"O\", *path, *(\"O\",) * 6)) == {(17, 29, \"ORG\")}\n\ns = \"🙂 New York\"\ni, j = s.index(\"New\"), len(s)\nassert (i, j) == (2, 10)\nassert tuple(len(s[:k].encode(\"utf-8\")) for k in (i, j)) == (5, 13)\nassert tuple(len(s[:k].encode(\"utf-16-le\")) // 2 for k in (i, j)) == (3, 11)\n\n"
+        },
+        {
+          "old": "В панели (c) вложенная рамка начинается там же, где внешняя,\nно заканчивается раньше. В плоской разметке на (b) остаётся только\nвнешний интервал. Один\nспособ предсказывать их — классифицировать отдельные пары границ.\nДля `New York University` это шесть непрерывных кандидатов: три\nоднословных, два двухсловных и один трёхсловный. Энкодер кодирует\nтекст один раз, а классификатор оценивает каждый выбранный интервал,\nнапример по представлениям его крайних слов. Пару `[0, 2)` можно\nпометить `LOC`, не исключая пару `[0, 3)` с типом `ORG`.\nПеребор всех непрерывных интервалов стоит $O(T^2)$ кандидатов.\nОграничение длины ускоряет перебор ценой упоминаний, которые\nдлиннее порога. Разрывные упоминания требуют другого представления:\nодна пара границ включает всё между ними.\n\n",
+          "new": "На панели (b) у фрагмента `Clostridium perfringens` одна рамка.\nНа панели (c) появляются две: внутренняя заканчивается сразу\nпосле `Clostridium`, внешняя охватывает оба слова. Одна метка\n`B` на первом слове не позволит получить обе границы.\n\nМожно дать классификатору каждый непрерывный фрагмент отдельно.\nУ `New York University` их шесть: три однословных, два двухсловных\nи один трёхсловный. Энкодер читает текст один раз. Для каждого\nкандидата классификатор получает, например, два вектора крайних\nслов и выбирает тип сущности или `NONE`. Он может присвоить\n`[0, 2)` тип `LOC`, `[0, 3)` тип `ORG`, а остальным четырём\nфрагментам `NONE`. Предсказания по разным интервалам принимаются\nнезависимо, поэтому вложенность допустима.\n\nДля $T$ слов число непрерывных кандидатов равно $T(T+1)/2$.\nЕсли оставить фрагменты длиной не более двух слов, границы `New York`\nещё есть среди кандидатов, а `New York University` там уже нет.\nРазрывные упоминания требуют другой разметки: одна пара границ\nвключила бы и слова в разрыве.\n\nВ следующей главе классификатору понадобится один ответ на весь\nдокумент. Границы слов и упоминаний для такого ответа не нужны.\n\n"
+        },
+        {
+          "old": "Если BERT ставит метку каждому слову, соседние метки надо собрать\nв целые упоминания. В предложении\n«Maya Chen joined Hugging Face in New York last spring.» таких упоминаний\nтри: человек `Maya Chen`, организация `Hugging Face` и место `New York`.\nЕсли модель нашла только `New` с меткой `LOC`, она угадала тип, но\nошиблась в правой границе. NER возвращает тип и границы каждой\nсущности в тексте. Выбор конкретной записи в справочнике для `New York`\nотносится к другой задаче, связыванию сущностей.\n\n",
+          "new": "В предложении «Maya Chen joined Hugging Face in New York last spring.»\nесть три именованные сущности: человек `Maya Chen`, организация\n`Hugging Face` и место `New York`. Если модель отметила только `New`\nс меткой `LOC`, она правильно определила тип, но ошиблась в правой\nгранице. Задача NER (named entity recognition) состоит в том, чтобы\nнайти оба конца каждого упоминания и определить его тип. Выбор\nконкретной записи в справочнике для `New York` — это уже связывание\nсущностей. В плоской разметке BERT будет ставить метки отдельным\nсловам, а декодер соберёт из них целые упоминания.\n\n"
+        },
+        {
+          "old": "def valid(tags):\n    return all(allowed(previous, tag) for previous, tag in zip((\"O\", *tags), tags))",
+          "new": "def valid(tags):\n    previous = \"O\"\n    for tag in tags:\n        if not allowed(previous, tag):\n            return False\n        previous = tag\n    return True"
+        },
+        {
+          "old": "меток. При обучении оно сравнивает оценку эталонной цепочки с\nнормализатором по целым цепочкам: в знаменателе суммируются\nэкспоненты их оценок. Если оставить нашу фиксированную маску IOB2",
+          "new": "меток. В числителе вероятности эталона стоит экспонента его оценки,\nв знаменателе — сумма по всем цепочкам. Авторы включают в эту сумму\nдаже цепочки с нарушениями IOB. Если оставить нашу фиксированную маску IOB2"
+        },
+        {
+          "old": "Можно дать классификатору каждый непрерывный фрагмент отдельно.\nУ `New York University`",
+          "new": "На [рисунке 3b из работы Park et al.](https://www.mdpi.com/2076-3417/14/20/9302#fig_body_display_applsci-14-09302-f003)\nклассификатор читает представление каждого фрагмента отдельно.\nУ `New York University`"
+        },
+        {
+          "old": "al., `§2.2–2.3]",
+          "new": "al., §§2.2–2.3]"
+        },
+        {
+          "old": "Независимый максимум над метками каждого слова может вернуть\n`O I-ORG` для `Hugging Face`. В IOB2 `I-ORG` разрешён только\nпосле `B-ORG` или `I-ORG`. Можно превратить такой `I-ORG` в\n`B-ORG`, тогда получится однословная организация `Face`. Можно\nвместо правки результата найти лучший путь среди допустимых.\nЭти правила дают разные границы.",
+          "new": "В IOB2 после `O` нельзя поставить `I-ORG`: продолжать можно\nтолько уже начатую организацию. Посмотрим, что происходит, если\nклассификатор выдаёт для `Hugging Face` такие оценки:"
+        },
+        {
+          "old": "переход запрещён. Чтобы найти лучший допустимый путь, сохраним",
+          "new": "переход запрещён. Если заменить `I-ORG` на `B-ORG`, модель\nвернёт только `Face`. Чтобы найти лучший допустимый путь, сохраним"
+        },
+        {
+          "old": "Только у `Chen`, `Face` и `York` метку `I` заменили на `O`. Точность",
+          "new": "Только у `Chen`, `Face` и `York` метки `I` стали `O`. Доля верных меток"
+        },
+        {
+          "old": "по словам равна $8/11$. Если добавить ещё 89 правильно размеченных",
+          "new": "среди всех слов равна $8/11$. Если добавить ещё 89 правильно размеченных"
+        },
+        {
+          "old": "Допустим, в тесте модель нашла девять человек, добавила одно ложное\nупоминание человека и пропустила единственное место.",
+          "new": "Допустим, в тесте модель нашла все девять упоминаний людей, добавила\nодно ложное и пропустила единственное упоминание места."
+        },
+        {
+          "old": "В плоской разметке BERT будет ставить метки отдельным\nсловам, а декодер соберёт из них целые упоминания.",
+          "new": "В плоской разметке BERT ставит метки отдельным словам,\nа декодер собирает из них целые упоминания."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03a Named entity recognition.md",
+      "before_sha256": "633f07fe95e55a80d4ad1ceedbdbfb83b2c03e6cc53099d99ce401e52b1740b4",
+      "after_sha256": "c22591d79a792c6c16a5c761f90907e204288139bd123b8e6bb536913e2d0e6d",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-22",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-22",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://aclanthology.org/N19-1423/",
+          "new": "  - https://aclanthology.org/N19-1423/\n  - https://aclanthology.org/N16-1030/"
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-22\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "In “Maya Chen joined Hugging Face in New York last spring,” we want the\nperson `Maya Chen`, the organization `Hugging Face`, and the location\n`New York`. Returning only `New` as a location gets the type right\nand the boundary wrong. Named entity recognition (NER) returns a\ntype and a span for each mention. Picking a catalogue entry for\none of several places called New York is a separate task, entity linking.\n\n",
+          "new": "BERT can assign a label to each word. Named entity recognition then\njoins those labels into mentions. In “Maya Chen joined Hugging Face in\nNew York last spring.” there are three: `Maya Chen` (person),\n`Hugging Face` (organization), and `New York` (location). Returning\n`New` alone as `LOC` gets the type right but the end boundary wrong.\nNER returns the type and boundaries of each mention. Choosing a knowledge\nbase entry for `New York` is a separate task, entity linking.\n\n"
+        },
+        {
+          "old": "Check what a dataset means by “BIO.” In",
+          "new": "Here an initial `I` is invalid. Other datasets can use different rules. In"
+        },
+        {
+          "old": "The encoder reads both `mit` and `##otic`. The diagram places\n`I` over the first piece and uses `x` for a continuation without\na target tag. The [BERT paper, §5.3](https://aclanthology.org/N19-1423.pdf#page=9)\nlikewise takes the first subword's representation for NER.\n\n| Position | Subword | Word ID | First piece only | All pieces |\n| --- | --- | ---: | --- | --- |\n| 0 | `[CLS]` | — | `-100` | `-100` |\n| 1–3 | `Maya Chen joined` | 0–2 | `B-PER I-PER O` | `B-PER I-PER O` |\n| 4 | `Hu` | 3 | `B-ORG` | `B-ORG` |\n| 5 | `##gging` | 3 | `-100` | `I-ORG` |\n| 6 | `Face` | 4 | `I-ORG` | `I-ORG` |\n| 7–12 | `in New York last spring .` | 5–10 | `O B-LOC I-LOC O O O` | `O B-LOC I-LOC O O O` |\n| 13 | `[SEP]` | — | `-100` | `-100` |\n\n",
+          "new": "The encoder reads both `mit` and `##otic`. The diagram places `I` over\n`mit` and a separate `x` over its continuation `##otic`. The diagram\ndoes not specify the loss. [BERT, §5.3](https://aclanthology.org/N19-1423.pdf#page=9)\ntakes the first subword's representation as input to the classifier.\nHere we compare that choice with labeling every piece.\n\n| Subwords and word IDs | Target tags |\n| --- | --- |\n| `[CLS]` and `[SEP]`: positions 0 and 13, no word | `-100` in both schemes |\n| `Maya Chen joined`: positions 1–3, words 0–2 | `B-PER I-PER O` |\n| `Hu`: position 4, word 3 | `B-ORG` |\n| `##gging`: position 5, same word 3 | `-100` with first-piece labeling; `I-ORG` with all pieces labeled |\n| `Face`: position 6, word 4 | `I-ORG` |\n| `in New York last spring .`: positions 7–12, words 5–10 | `O B-LOC I-LOC O O O` |\n\n"
+        },
+        {
+          "old": "Averaging the loss over active positions gives words split into more\npieces greater weight.",
+          "new": "With first-piece labels, `Hugging` and `Face` contribute one loss\nterm each. Labeling all pieces gives `Hugging` two terms, each weighted\n$1/12$ when averaging over the active positions."
+        },
+        {
+          "old": "BERT can assign a label to each word. Named entity recognition then\njoins those labels into mentions. In",
+          "new": "If BERT assigns a label to each word, the decoder has to turn\nneighboring labels into whole mentions. In"
+        },
+        {
+          "old": "term each. Labeling all pieces gives `Hugging` two terms, each weighted\n$1/12$ when averaging over the active positions. To compare models on the same words, reduce\npiece predictions to word predictions by a fixed rule.",
+          "new": "term each. Labeling all pieces gives `Hugging` two of the 12 terms;\n`Face` still contributes one. To compare models on the same words,\nreduce piece predictions to word predictions by a fixed rule."
+        },
+        {
+          "old": "These toy logits cover two words after an `O`; other tags are\nexcluded. The path `O I-ORG` would win with $3+4=7$, but its\ntransition is illegal. The legal path `B-ORG I-ORG` scores\n$2+4=6$, the path `O O` scores $4$, and `O B-ORG` scores $3.9$.\nChoosing `B-ORG` at the first word pays off at the second.\nThe [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|Viterbi algorithm]]\nfinds this path without enumerating all paths. Set prohibited edges\nto $-\\infty$ and allowed edges to zero. A learned CRF can also score\ncompatibility among legal transitions; a fixed constraint mask\ndoes not require CRF training.\n\n",
+          "new": "The tag before `Hugging` is `O`. Taking each word's largest\nlogit yields `O I-ORG` with a score of $3+4=7$, but the\ntransition is illegal. To find the best legal path, keep the best\nscore that can reach each possible final tag.\n\n<a id=\"ner-viterbi-scores\"></a>\n\nLet $D_i(t)$ be the highest sum of logits on the first $i$ words\namong paths ending in tag $t$, and $z_i(t)$ the logit for that tag\nat word $i$. Consider only legal predecessors $s$:\n\n$$\nD_i(t)=z_i(t)+\\max_{s\\to t}D_{i-1}(s).\n$$\n\nBefore the two words, $D_0(O)=0$ and all other scores are $-\\infty$.\nAt `Hugging`, $D_1(O)=3$ and $D_1(B\\text{-ORG})=2$. No legal path\nends in `I-ORG` there. Now score all three possible endings at `Face`:\n\n| Final tag | Best predecessor and total |\n| --- | --- |\n| `O` | `O`: $1+3=4$ |\n| `B-ORG` | `O`: $0.9+3=3.9$ |\n| `I-ORG` | `B-ORG`: $4+2=6$ |\n\n`I-ORG` wins at `Face`. Its stored predecessor is `B-ORG` at\n`Hugging`. The\n[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|Viterbi algorithm]]\nrecovers the rest of the path in the same way. For $T$ words and\n$K$ tags, it checks at most $K^2$ pairs per word, for a running\ntime of $O(TK^2)$.\n\nSo far, transitions have been either allowed or forbidden.\nThe conditional random field (CRF) of\n[Lample et al., `§2.2–2.3](https://aclanthology.org/N16-1030.pdf#page=3)\nadds a learned score for each pair of tags. During training it\ncompares the gold path's score against a normalizer over whole\npaths: the denominator sums the exponentials of their scores.\nIf we keep our fixed IOB2 mask and give legal edges zero weight,\nour two words have five legal paths. Their scores are $6$, $4$,\n$3.9$, $3$, and $2.9$. The path `B-ORG I-ORG` accounts for about\n$74\\%$ of the sum of exponentials. A fixed mask at decoding time\ndoes not require CRF training.\n\n"
+        },
+        {
+          "old": "Offsets must refer to the same string. With pretokenized input, offsets\ncan be relative to individual words; map them through each word's\nposition to return absolute boundaries. For non-ASCII strings,\nspecify whether the coordinates count Unicode code points,\nUTF-8 bytes, or UTF-16 code units. A window over a long document\ncan cut through a mention. With overlapping windows, reconcile\nscores or predictions at the same document position before joining\ntags, or deduplicate complete spans by their offsets. An `I` at\na truncated boundary does not establish that the mention ends there.\n\n",
+          "new": "Count offsets from the original string. With pretokenized input,\nthe tokenizer may return offsets within each individual word;\nadd the word's position in the original string. Specify the units\nas well. In `🙂 New York`, `New York` occupies `[2, 10)` in Unicode\ncode points, `[5, 13)` in UTF-8 bytes, and `[3, 11)` in UTF-16 code\nunits. The same emoji and space precede `New` each time, but the\nemoji takes one code point, four bytes, or two code units.\n\n<a id=\"ner-window-merge\"></a>\n\n### A mention across two windows\n\nA window over a long document can cut a mention in two. Use\nzero-based word windows `words[0:4]` and `words[3:7]`. The first\nends at `Hugging`. The second begins with that word and contains\n`Face`. The first window cannot see the organization's end.\n\nSuppose the first window scores `Hugging` as `(O, B-ORG) = (4, 1)`\nand the second gives `(2, 3)`. Match the shared word by its document\nposition and average the scores: the result is `(3, 2)`, as above.\nUse the second window's scores for `Face`. If the preceding tag\nis `O`, decoding this part of the document once yields `B-ORG I-ORG`\nand `[17, 29)`. Decoding the first window on its own could return\nonly `Hugging`. Deduplicating equal spans does not join incomplete\nones. Averaging is one way to combine scores; evaluate the choice on\nmentions near window boundaries.\n\n"
+        },
+        {
+          "old": "- Jacob Devlin et al., [BERT, §5.3 and Figure 4d](https://aclanthology.org/N19-1423/): classifying the first wordpiece.",
+          "new": "- Jacob Devlin et al., [BERT, §5.3 and Figure 4d](https://aclanthology.org/N19-1423/): classifying the first wordpiece.\n- Guillaume Lample et al., [Neural Architectures for Named Entity Recognition, §§2.2–2.3](https://aclanthology.org/N16-1030.pdf#page=3): CRF training and sequence decoding."
+        },
+        {
+          "old": "| Type | Gold | Predicted | Match |\n| --- | --- | --- | --- |\n| PER | Maya Chen `[0, 9)` | Maya `[0, 4)` | no |\n| ORG | Hugging Face `[17, 29)` | Hugging `[17, 24)` | no |\n| LOC | New York `[33, 41)` | New `[33, 36)` | no |\n\nOnly `Chen`, `Face`, and `York` have the wrong tag, so word",
+          "new": "| Gold | Prediction of the same type |\n| --- | --- |\n| Maya Chen `[0, 9)` (PER) | Maya `[0, 4)` |\n| Hugging Face `[17, 29)` (ORG) | Hugging `[17, 24)` |\n| New York `[33, 41)` (LOC) | New `[33, 36)` |\n\nOnly `Chen`, `Face`, and `York` switched from `I` to `O`. Word"
+        },
+        {
+          "old": "For micro-F1, sum the true positives, false positives, and false\nnegatives over documents and types before taking the ratio. An `O`\ndoes not form an entity and adds nothing to those counts. Break\nscores down by type and span length to diagnose errors. For\nexample, if performance only drops on multiword names, inspect\nthe boundaries. With a tool such as\n[`seqeval`](https://github.com/chakki-works/seqeval#usage), state\nthe scheme and mode: a permissive decoder for malformed `I` tags\ndoes not implement strict IOB2. Use the same handling of invalid\ntransitions on validation and test.\n\n",
+          "new": "For micro-F1, sum true positives, false positives, and false\nnegatives over documents and types before taking the ratio.\nAn `O` tag on its own adds nothing to those counts. For macro-F1,\ncalculate $F_1$ for each type first, then average the scores.\n\nSuppose a model finds all nine person mentions, adds one false person\nmention, and misses the only location. Across the two types, micro-F1\nis $18/20=0.9$. But $F_1$ is $18/19$ for `PER` and zero for `LOC`,\nso macro-F1 is $9/19\\approx0.474$. Report the score and the number of\ngold mentions for each type when scores differ like this. A breakdown\nby span length can reveal a different problem. If one-word names\nscore well but two-word names do not, inspect their end boundaries.\n\nWith [`seqeval`](https://github.com/chakki-works/seqeval#usage), state\nthe scheme and mode. In strict IOB2, the last tag in `O I-ORG`\ndoes not start an entity. A mode that repairs `I` to `B` will\nscore a separate mention there. Use the same rule for invalid\nsequences on validation and test.\n\n"
+        },
+        {
+          "old": "from itertools import product",
+          "new": "from itertools import product\nfrom math import exp"
+        },
+        {
+          "old": "assert sum(label != -100 for label in first_labels) == 11",
+          "new": "assert sum(label != -100 for label in first_labels) == 11\nassert sum(label != -100 for label in all_labels) == 12"
+        },
+        {
+          "old": "def valid(tags):\n    prev = \"O\"\n    for tag in tags:\n        if tag.startswith(\"I-\") and prev not in (\"B-\" + tag[2:], tag):\n            return False\n        prev = tag\n    return True\n\nscores = ({\"O\": 3, \"B-ORG\": 2}, {\"I-ORG\": 4, \"B-ORG\": 0.9, \"O\": 1})\nfree = tuple(max(row, key=row.get) for row in scores)\nlegal = [tags for tags in product(*scores) if valid(tags)]\nbest = max(legal, key=lambda tags: sum(row[tag] for row, tag in zip(scores, tags)))\nassert free == (\"O\", \"I-ORG\") and not valid(free)\nassert best == (\"B-ORG\", \"I-ORG\")\n",
+          "new": "def allowed(previous, tag):\n    return not tag.startswith(\"I-\") or previous in (\"B-\" + tag[2:], tag)\n\ndef valid(tags):\n    return all(allowed(previous, tag) for previous, tag in zip((\"O\", *tags), tags))\n\ndef viterbi(rows):\n    prev, back = {\"O\": 0.0}, []\n    for row in rows:\n        cur, parent = {}, {}\n        for tag, logit in row.items():\n            prior = [p for p in prev if allowed(p, tag)]\n            if prior:\n                p = max(prior, key=prev.get)\n                cur[tag] = prev[p] + logit\n                parent[tag] = p\n        if not cur:\n            raise ValueError(\"No legal tag path\")\n        prev = cur\n        back.append(parent)\n    tag = max(prev, key=prev.get)\n    score, path = prev[tag], []\n    for parent in reversed(back):\n        path.append(tag)\n        tag = parent[tag]\n    return tuple(reversed(path)), score\n\nscores = ({\"O\": 3, \"B-ORG\": 2}, {\"I-ORG\": 4, \"B-ORG\": 0.9, \"O\": 1})\nfree = tuple(max(row, key=row.get) for row in scores)\nassert free == (\"O\", \"I-ORG\") and not valid(free)\npath, best_score = viterbi(scores)\nassert (path, best_score) == ((\"B-ORG\", \"I-ORG\"), 6)\n\nlegal = [tags for tags in product(*scores) if valid(tags)]\nlegal_scores = sorted(sum(row[tag] for row, tag in zip(scores, tags)) for tags in legal)\nassert legal_scores == [2.9, 3, 3.9, 4, 6]\nprobability = exp(best_score) / sum(exp(score) for score in legal_scores)\nassert round(probability, 2) == 0.74\n\nwindow1, window2 = (4, 1), (2, 3)\nmerged = dict(zip((\"O\", \"B-ORG\"), ((a + b) / 2 for a, b in zip(window1, window2))))\nassert viterbi((merged, scores[1])) == (path, best_score)\nassert spans((\"O\", \"O\", \"O\", *path, *(\"O\",) * 6)) == {(17, 29, \"ORG\")}\n\ns = \"🙂 New York\"\ni, j = s.index(\"New\"), len(s)\nassert (i, j) == (2, 10)\nassert tuple(len(s[:k].encode(\"utf-8\")) for k in (i, j)) == (5, 13)\nassert tuple(len(s[:k].encode(\"utf-16-le\")) // 2 for k in (i, j)) == (3, 11)\n\n"
+        },
+        {
+          "old": "In panel (c), an inner box starts at the same position as its\nouter box and ends earlier. The flat annotation in panel (b)\nretains only the outer interval. One way to predict both is to\nclassify individual pairs of boundaries. For `New York University`,\nthere are six contiguous candidates: three one-word spans, two\ntwo-word spans, and one three-word span. The encoder reads the text\nonce; a classifier can score each pair using the representations\nof its endpoints. Classifying `[0, 2)` as `LOC` need not rule out\nclassifying `[0, 3)` as `ORG`. For $T$ words there are $O(T^2)$\ncontiguous candidates. A maximum span length reduces that count\nbut rules out any longer mentions. Discontinuous mentions need a\ndifferent representation, since an interval includes everything\nbetween its boundaries.\n\n",
+          "new": "In panel (b), `Clostridium perfringens` has one box. Panel (c)\nadds a second box that ends just after `Clostridium`; the outer\nbox still covers both words. One `B` tag at the first word cannot\nreturn both endpoints.\n\nA classifier can consider each contiguous span on its own.\n`New York University` has six candidates: three one-word spans,\ntwo two-word spans, and one three-word span. The encoder reads the\ntext once. For each candidate, the classifier can use the vectors\nat its two endpoints and choose an entity type or `NONE`. It can\nassign `LOC` to `[0, 2)`, `ORG` to `[0, 3)`, and `NONE` to the\nfour other spans. Decisions for different intervals are independent,\nso one mention can contain another.\n\nFor $T$ words there are $T(T+1)/2$ contiguous candidates. With a\nlimit of two words, `New York` is still a candidate, but\n`New York University` is gone before classification. Discontinuous\nmentions need another representation: one pair of boundaries would\nalso include the words in the gap.\n\nThe next chapter asks for one prediction for a whole document.\nThere are no word or mention boundaries to recover.\n\n"
+        },
+        {
+          "old": "If BERT assigns a label to each word, the decoder has to turn\nneighboring labels into whole mentions. In “Maya Chen joined Hugging Face in\nNew York last spring.” there are three: `Maya Chen` (person),\n`Hugging Face` (organization), and `New York` (location). Returning\n`New` alone as `LOC` gets the type right but the end boundary wrong.\nNER returns the type and boundaries of each mention. Choosing a knowledge\nbase entry for `New York` is a separate task, entity linking.\n\n",
+          "new": "“Maya Chen joined Hugging Face in New York last spring.” contains\nthree named entities: `Maya Chen` (person), `Hugging Face`\n(organization), and `New York` (location). If a model returns\n`New` alone as `LOC`, it gets the type right but the end\nboundary wrong. Named entity recognition (NER) finds both ends\nof each mention and assigns it a type. Choosing the knowledge\nbase entry for `New York` is a separate task, entity linking.\nFor flat annotations, BERT tags individual words and the\ndecoder joins those tags into whole mentions.\n\n"
+        },
+        {
+          "old": "def valid(tags):\n    return all(allowed(previous, tag) for previous, tag in zip((\"O\", *tags), tags))",
+          "new": "def valid(tags):\n    previous = \"O\"\n    for tag in tags:\n        if not allowed(previous, tag):\n            return False\n        previous = tag\n    return True"
+        },
+        {
+          "old": "canonical_revision: \"774771c0d0ccd8543f4cb482872d8bc2508a14231f89501d5cbead0f841e2e1c\"",
+          "new": "canonical_revision: \"e948ca87c36b7401b0128aa9cfdb85949118846c930bd9364211ee2af5445682\""
+        },
+        {
+          "old": "adds a learned score for each pair of tags. During training it\ncompares the gold path's score against a normalizer over whole\npaths: the denominator sums the exponentials of their scores.\nIf we keep our fixed IOB2 mask and give legal edges zero weight,",
+          "new": "adds a learned score for each pair of tags. The gold path's\nprobability is the exponential of its score divided by the sum of\nexponentials over all paths. The original model includes paths that\nviolate IOB in this sum. If we keep our fixed IOB2 mask and give\nlegal edges zero weight,"
+        },
+        {
+          "old": "A classifier can consider each contiguous span on its own.\n`New York University`",
+          "new": "In [Figure 3b of Park et al.](https://www.mdpi.com/2076-3417/14/20/9302#fig_body_display_applsci-14-09302-f003),\nthe classifier reads a separate representation for each span.\n`New York University`"
+        },
+        {
+          "old": "canonical_revision: \"e948ca87c36b7401b0128aa9cfdb85949118846c930bd9364211ee2af5445682\"",
+          "new": "canonical_revision: \"1f04df916780ca545165a1a894c084b2fb7cf50c0273bb5f139fb2409fc3ace7\""
+        },
+        {
+          "old": "al., `§2.2–2.3]",
+          "new": "al., §§2.2–2.3]"
+        },
+        {
+          "old": "An independent maximum at each word can return `O I-ORG`\nfor `Hugging Face`. In IOB2, `I-ORG` must follow either `B-ORG`\nor `I-ORG`. One repair turns the `I-ORG` into `B-ORG` and returns\nonly `Face` as an organization. A decoder can instead search for\nthe highest-scoring legal path. The two rules can give different\nboundaries.",
+          "new": "In IOB2, `I-ORG` cannot follow `O` because there is no organization\nmention to continue. Suppose the classifier gives `Hugging Face`\nthese scores:"
+        },
+        {
+          "old": "transition is illegal. To find the best legal path, keep the best\nscore that can reach each possible final tag.",
+          "new": "transition is illegal. Changing `I-ORG` to `B-ORG` would return\nonly `Face`. To find the best legal path, keep the best score\nthat can reach each possible final tag."
+        },
+        {
+          "old": "legal edges zero weight,\nour two words have five legal paths. Their scores are $6$, $4$,",
+          "new": "legal edges zero weight, our two words have five legal paths.\nTheir scores are $6$, $4$,"
+        },
+        {
+          "old": "One tag at word 0 must lose one of these spans.",
+          "new": "One tag at word 0 can encode only one of these spans."
+        },
+        {
+          "old": "canonical_revision: \"1f04df916780ca545165a1a894c084b2fb7cf50c0273bb5f139fb2409fc3ace7\"",
+          "new": "canonical_revision: \"adb3eb8f84a475e55101eff379b231f7194b657879e49c92039cccbb68a9853c\""
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Tjong Kim Sang and De Meulder, CoNLL-2003 §§2.3–2.4, PDF pp. 2–3: original IOB1 conventions, flat non-overlapping spans, precision/recall and exact entity matching. Distinguish the IOB2 example in the Hugging Face course.",
+      "Devlin et al., BERT §5.3 p. 9 and Figure 4d: use the first sub-token's representation for token classification. Hugging Face LLM Course, Token classification, preprocessing and metrics: word_ids(), B-to-I rewriting for a continuation, -100 for ignored positions, and normalization over supervised positions. The pinned tokenizer JSON (cd5ef92a9fb2, SHA-256 5b3360be30cdf39081153cf9d30bfb0503c011462fc9f77f097127c83ef0f4d9) reproduces the 14 tokens and word IDs.",
+      "Lample et al. §§2.2–2.3, equations 1–2: learned transition scores, normalization over complete paths (including non-IOB paths in that paper), and dynamic programming. The chapter's 0.74 example instead explicitly normalizes over the five paths that obey its fixed IOB2 mask.",
+      "Kim and Lee, Named entity recognition subsection and Figure 3: WordPiece input and original continuation marker x, without assuming the diagram specifies a numeric ignore label. Publisher PNG SHA-256 matches e635a384818cc011945225792b6fef2f0a1157bba66a2b457aa76c0199e8cfd3.",
+      "Park, Son and Rho §§2.1–2.3 and 4.2.1, Figures 1 and 3b: nested boundaries and enumeration followed by span classification. The current CDN PNG encoding for Figure 1 has a different file hash, but both PNGs decode to identical 3375×1310 RGB pixels (SHA-256 b6d92ac72bcee8f977e2a846eef78bdfc347ba382d235a7affc35ab74859c197). Preserve the previously registered publisher original and both CC BY 4.0 attributions."
+    ],
+    "worked_example": "Hugging is word 3 and splits into Hu and ##gging; first-piece and all-piece labels supervise 11 and 12 positions respectively. In the Viterbi table the best legal endings score 4, 3.9 and 6; traceback yields B-ORG I-ORG rather than the illegal columnwise maximum O I-ORG. The two window logit vectors (4,1) and (2,3) merge to (3,2) on the shared word; joint decoding returns the original [17,29) span. New York after an emoji illustrates the separate UTF-8, code point and UTF-16 offsets. Three truncated mentions leave exact F1 at zero despite token accuracy rising to 0.97 with more O labels. The nine-person example contrasts micro 0.9 and macro 9/19. At a length limit of two words, candidate enumeration retains New York and drops New York University.",
+    "preserved": "All five indexed anchors, route and neighboring chapters, exact-span equations and original figures and credits. The existing diagnostic code block now executes the full path without adding a separate practice page.",
+    "verification": "Read both complete editions after revision and corrected a duplicated explanation and a malformed subsection citation in the final prose pass. Verified BERT's pinned WordPiece tokens and continuation IDs 20164 and 10932, exact-span counts and offset units, and the Viterbi decoder against independently filtered exhaustive paths of lengths 1–6 containing two entity types, including consecutive I tags and a wrong-type transition with no legal path. The current build produced 2137 pages; 897 publication and 398 rendered-output tests passed, with no broken internal routes, fragments or files. In Chrome at widths 390 and 1440 both languages displayed both original figures, two formulas and five tables inside the article width, followed the links from BERT to NER and onward without English fallback, and exposed the Park image at 3× with its source link."
+  }
+}

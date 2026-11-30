@@ -20,7 +20,7 @@ const blocks = (text: string, language: string) =>
   [...text.matchAll(new RegExp('^~~~' + language + '\\n([\\s\\S]*?)^~~~$', 'gm'))].map(m => m[1]);
 
 describe('Information extraction from documents', () => {
-  it('pins two real editions with the same executable example and equation', () => {
+  it('pins two real editions with the same executable example and equations', () => {
     expect(hash(beforeTopicConsolidation(ru, ruPath, root, journal))).toBe(review.files[0].after_sha256);
     expect(hash(beforeTopicConsolidation(en, enPath, root, journal))).toBe(review.added_sources[0].sha256);
     expect(matter(en).data).toMatchObject({
@@ -30,8 +30,32 @@ describe('Information extraction from documents', () => {
     expect(blocks(en, 'python')).toEqual(blocks(ru, 'python'));
     expect(() => execFileSync('python3', ['-c', blocks(ru, 'python')[0]])).not.toThrow();
     const math = (s: string) => [...s.matchAll(/^\$\$\n([\s\S]*?)^\$\$$/gm)].map(m => m[1]);
-    expect(math(ru)).toHaveLength(1);
+    expect(math(ru)).toHaveLength(2);
     expect(math(en)).toEqual(math(ru));
+    expect(math(ru)[1]).toBe(String.raw`\ell_i=-\log\sum_{j\in G_i}p_i(j).` + '\n');
+  });
+
+  it('distinguishes a cluster, a relation and its evidence', () => {
+    const weights = [1.4, 0.9, -0.6, 0].map(x => Math.exp(x));
+    const total = weights.reduce((sum, w) => sum + w, 0);
+    const name = weights[0] / total;
+    const gold = (weights[0] + weights[1]) / total;
+    expect(gold.toFixed(3)).toBe('0.808');
+    expect((-Math.log(gold)).toFixed(3)).toBe('0.213');
+    expect((-Math.log(name)).toFixed(3)).toBe('0.687');
+    const successfulTriple = JSON.stringify(['P17', 'heads', 'O01']);
+    const wrongEntity = JSON.stringify(['P54', 'heads', 'O01']);
+    expect(wrongEntity).not.toBe(successfulTriple);
+    const goldEvidence = [1, 2], predictedEvidence = [2];
+    const tp = predictedEvidence.filter(id => goldEvidence.includes(id)).length;
+    expect(2 * tp / (goldEvidence.length + predictedEvidence.length)).toBe(2/3);
+    for (const text of [ru, en]) {
+      expect(text).toContain('id="ie-coref-training"');
+      expect(text).toContain('id="ie-evidence-scoring"');
+      expect(text).toContain('heads(P54, O01)');
+      expect(text).toContain('heads(P17, O01)');
+      expect(text).toContain('$F_1=2/3$');
+    }
   });
 
   it('checks the printed event and stage-level metrics in both editions', () => {
@@ -79,6 +103,9 @@ describe('Information extraction from documents', () => {
       expect(ranked.map(([, p]) => p.toFixed(4))).toEqual([
         '0.3060', '0.0935', '0.0765', '0.0660', '0.0540', '0.0165',
       ]);
+      const printed = [...text.matchAll(/^\| `([ALS] → [ALS] → [ALS])` \| (0[.,]\d+) \|$/gm)]
+        .map(([, order, score]) => [order, score.replace(',', '.')]);
+      expect(printed).toEqual(ranked.map(([order, score]) => [order.join(' → '), score.toFixed(4)]));
       const gold = ['A:L', 'L:S'], prediction = gold.concat('A:S');
       const reduce = (edges: string[]) => edges.filter((edge, i) =>
         !closure(edges.filter((_, j) => i !== j)).has(edge));
