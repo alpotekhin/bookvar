@@ -269,6 +269,12 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
 ### Text representation and language modeling
 
 - [[00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece, and Unigram]]
+- [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|Contextual spelling correction]] · **EN**
+  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-candidates|Spelling candidates and Damerau–Levenshtein distance]]
+  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-noisy-channel|Noisy-channel spelling correction]]
+  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-context|Scoring a correction with left and right context]]
+  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-real-word|Real-word errors and the correction threshold]]
+  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-evaluation|Evaluating spelling corrections and false edits]]
 - [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU|LSTM and GRU]]
   - [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU#lstm-two-states|Cell memory c and hidden state h]]
   - [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU#lstm-forget|Forget gate]]
@@ -369,6 +375,7 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
 - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор|Syntactic parsing]] · **EN**
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-two-trees|Constituency and dependency trees]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-cky|CKY constituency parsing]]
+  - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-pcfg|Rule and parse probabilities in a PCFG]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-ud|Arcs in Universal Dependencies]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-arc-standard|The arc-standard dependency parser]]
   - [[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор#syntax-evaluation|Evaluating syntactic parses]]
@@ -450,6 +457,12 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#lambada-gpt3-fill-blank|LAMBADA — filling in a blank with GPT-3]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt-llama-completion-scoring|HellaSwag — scoring continuations with GPT-3 and LLaMA]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-surface-form-competition|Surface form competition — scoring answers with PMI]]
+- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Grammatical error correction]] · **EN**
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-spans|Minimal correction and edit spans]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-models|Sentence generation and edit tagging]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-iteration|GECToR and iterative correction]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-russian|Morphological edits for Russian]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-evaluation|F0.5 and reference edit scoring]]
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]] · **EN**
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-mentions|Mention boundaries and entity IDs]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-coreference|Coreference and antecedent scoring]]

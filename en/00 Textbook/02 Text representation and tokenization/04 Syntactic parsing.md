@@ -1,21 +1,23 @@
 ---
 title: Syntactic parsing
-description: "Constituency and dependency trees, CKY, arc-standard parsing, and how to score a parse."
+description: "Constituency and dependency trees, CKY, parse probabilities, arc-standard transitions, and evaluation."
 type: textbook-chapter
 status: canonical
 locale: en
 source_language: en
 translation_of: "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md"
 translation_status: current
-canonical_revision: "b78766a01357f0c168e57b7d8e6732febce78e86c3352866499112f137b30e99"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "35bed2bd24f6f02ae716bbd54838ca164ae7a0788fd09e83633123621af76ce9"
+translation_reviewed: "2026-11-30"
+last_updated: 2026-11-30
+last_verified: 2026-11-30
 reference_terms:
   - label: "Constituency and dependency trees"
     anchor: syntax-two-trees
   - label: "CKY constituency parsing"
     anchor: syntax-cky
+  - label: "Rule and parse probabilities in a PCFG"
+    anchor: syntax-pcfg
   - label: "Arcs in Universal Dependencies"
     anchor: syntax-ud
   - label: "The arc-standard dependency parser"
@@ -25,6 +27,7 @@ reference_terms:
 primary_sources:
   - https://web.stanford.edu/~jurafsky/slp3/19.pdf
   - https://web.stanford.edu/~jurafsky/slp3/20.pdf
+  - https://web.stanford.edu/~jurafsky/slp3/E.pdf
   - https://link.springer.com/article/10.1007/s10579-025-09826-3
   - https://aclanthology.org/P17-1076/
   - https://aclanthology.org/D14-1082/
@@ -162,9 +165,77 @@ S_A(i,j)
 \end{aligned}
 $$
 
-A probabilistic context-free grammar instead adds log probabilities of the rules;
-the probabilities of alternatives with the same left-hand category
-must sum to one.
+<a id="syntax-pcfg"></a>
+
+### The probability of a tree or a sentence
+
+In a probabilistic context-free grammar (PCFG), each rule has a
+probability. If 75 of 100 `VP` nodes in a treebank expand to `V NP`
+and 25 expand to `VP PP`, the estimates are $75/100$ and $25/100$.
+Only nodes in the category being expanded enter the denominator.
+For `NP`, count its own expansions, including `NP → I`.
+The probabilities of alternatives for the same left side sum to one.
+
+Use these illustrative probabilities for our grammar. A category
+with one rule, such as `S` or `PP`, uses it with probability 1.
+
+| Category | Right side and probability |
+|---|---|
+| `VP` | `V NP`: 0.75; `VP PP`: 0.25 |
+| `NP` | `D N`: 0.60; `NP PP`: 0.10; `I`: 0.30 |
+| `N` | `man`: 0.50; `telescope`: 0.50 |
+
+To get the probability of a tree, multiply the rule probabilities
+at all its nodes. Count a rule again each time it is used. The
+`NP` entry on $[2,4)$ for `a man` has $0.60\cdot1\cdot0.50=0.30$,
+from `NP → D N`, `D → a`, and `N → man`. The entry for
+`a telescope` has the same value. Jurafsky and Martin show how
+to fill the first two-word cell for a different sentence in
+[Figure E.4](https://web.stanford.edu/~jurafsky/slp3/E.pdf#page=7).
+
+Both complete trees use the subject `I`, two `NP → D N` expansions
+with their words, and one `VP → V NP`. Together those rules give
+a common factor $C=0.30\cdot0.30\cdot0.30\cdot0.75=0.02025$.
+Verb attachment contributes an additional $0.25$ for
+`VP → VP PP`; noun attachment contributes $0.10$ for
+`NP → NP PP`.
+
+| Attachment of `PP` | Tree probability |
+|---|---:|
+| To `VP` | 0.0050625 |
+| To `NP` | 0.002025 |
+
+Probabilistic CKY substitutes $\log P(A\to BC)$ for $s(A\to BC)$
+in the recurrence above. Its maximum gives the tree in which the
+observer has the telescope. The probability of the **sentence**
+requires both mutually exclusive ways of generating those words.
+Their probabilities sum to $0.0070875$. The inside probability
+of a chart entry collects mass from all its subtrees. For each split,
+multiply the rule probability by the two inside probabilities of
+the children; then sum across splits and rules. In log space this
+uses `logsumexp` rather than max, much like the
+[[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|forward algorithm for HMMs]].
+
+Given the words, the verb attachment has probability
+$0.25C/(0.25C+0.10C)=5/7$. The other parse gets $2/7$.
+Without a labeled tree, we can add $5/7$ to the count of
+`VP → VP PP` and $2/7$ to the count of `NP → NP PP`.
+Those are the expected numbers of uses of the two rules for
+this sentence. Inside–outside computes such counts without
+listing the trees: inside probabilities account for subtrees,
+and outside probabilities account for their surroundings.
+The counts over the corpus are then normalized by left side.
+
+Add `beard` to the lexicon as an `N`, then use it in place of
+`telescope`.
+The attachment a reader prefers changes, but the lexical rule
+for the last word appears in both trees and cancels in the
+comparison. These attachment odds do not depend on whether the
+word is `telescope` or `beard`. A parser can account for the
+words by conditioning rules on heads, for instance, or by
+scoring spans with a representation of the whole sentence.
+
+### Neural span scores
 
 A learned parser can score spans using context from both sides.
 Stern, Andreas, and Klein subtract states at the span boundaries
@@ -371,6 +442,7 @@ this sentence alone when that reading depends on earlier context.
 ## Sources
 
 - Dan Jurafsky and James H. Martin, *Speech and Language Processing*, [Chapter 19](https://web.stanford.edu/~jurafsky/slp3/19.pdf), Sections 19.5–19.8: ambiguity, CKY, span scoring, and evaluation; [Chapter 20](https://web.stanford.edu/~jurafsky/slp3/20.pdf), Sections 20.1–20.4: dependencies, transition and graph-based parsing, and evaluation.
+- Jurafsky and Martin, [Appendix E](https://web.stanford.edu/~jurafsky/slp3/E.pdf), Sections E.1–E.4: tree and sentence probabilities, probabilistic CKY, learning rules, and the assumptions of a PCFG.
 - Chiara Alzetta et al., [Parallel Trees](https://link.springer.com/article/10.1007/s10579-025-09826-3), Section 2.1 and Figure 1: two annotations of the same sentence.
 - Mitchell Stern, Jacob Andreas, and Dan Klein, [A Minimal Span-Based Neural Constituency Parser](https://aclanthology.org/P17-1076.pdf), Sections 2–4: scores, the chart decoder, and top-down parsing.
 - Danqi Chen and Christopher D. Manning, [A Fast and Accurate Dependency Parser using Neural Networks](https://aclanthology.org/D14-1082.pdf), Sections 2–3: stack transitions and the transition classifier.

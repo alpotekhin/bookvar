@@ -1,0 +1,197 @@
+{
+  "date": "2026-11-30",
+  "scope": "Add a single-word contextual spelling-correction chapter immediately after sequence probability in the core route. Neighboring chapters change only their inline navigation. No practice route.",
+  "read_scope": "full-body",
+  "sources": [
+    {
+      "url": "https://web.stanford.edu/~jurafsky/slp3/D.pdf",
+      "sections": "Appendix D, §§ D.1–D.3 and Figures D.1–D.6 (August 19, 2026 draft)",
+      "use": "Compare candidate generation and both directions of inference; substitute left/right bigrams; compare with the no-edit option and a threshold. Read and link rather than reproduce the book's figures or prose."
+    },
+    {
+      "url": "https://aclanthology.org/C90-2036/",
+      "sections": "§§ 2–3",
+      "use": "Edit confusion counts divided by the opportunities for each edit, and the channel factor in the opposite direction from correction."
+    },
+    {
+      "url": "https://aclanthology.org/2023.findings-acl.770/",
+      "sections": "Figure 1 tasks 4–5 and §§ 3.4–3.5",
+      "use": "Keep both of the original contextual examples in the source figure; use different surrounding sentences so the immediately preceding word stays fixed during the worked comparison."
+    },
+    {
+      "url": "https://aclanthology.org/2020.emnlp-demos.21/",
+      "sections": "§§ 2–4",
+      "use": "One aligned word label per token, target=input on unchanged positions, synthetic training data, and distinct evaluation sets for natural and ambiguous errors."
+    }
+  ],
+  "figures": [
+    {
+      "asset": "00 Учебник/Assets/Figures/curated/spelling-correction-2026-11-30/huang-contextual-spelling-fig1-task5.png",
+      "url": "https://aclanthology.org/2023.findings-acl.770.pdf#page=1",
+      "license": "CC BY 4.0",
+      "source_pdf_sha256": "24d0cfea7da04b52abb5f7de8e635bca4a3020f0f9dc87c82e1c68e7b436501a",
+      "sha256": "e344cd01db6ff3e55ccd77fe3645af325b577af4bc2629365811a7fdd33d1135",
+      "crop_px": [
+        1455,
+        1565,
+        1025,
+        191
+      ]
+    }
+  ],
+  "rights_evidence": "https://aclanthology.org/faq/copyright/",
+  "files": [
+    {
+      "source": "00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md",
+      "created": true,
+      "after_sha256": "646df2feb8942f89977e52433a6aef46bb256026d93ccff53380ec2d551c1f67",
+      "changes": []
+    },
+    {
+      "source": "en/00 Textbook/03 Language modeling/01a Contextual spelling correction.md",
+      "created": true,
+      "after_sha256": "bac3e52fc41f7d15fd39ac831ec2f4c47eb1dd871a2135a66c92117564a22b14",
+      "changes": []
+    },
+    {
+      "source": "00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction.md",
+      "before_sha256": "2ea0d54ea6e8d3fc62c500216d13471af64a1c7d2df1e722160eb5b0b6baa729",
+      "after_sha256": "b364a9ca922a041bef105406606ab2a016dc81dfb9118097e6389a40e0711d2b",
+      "changes": [
+        {
+          "old": "  - https://d2l.ai/chapter_linear-classification/softmax-regression.html\n  - https://github.com/karpathy/nn-zero-to-hero/blob/73c3fcc741f0ec104ca850b1fb0df90e7e8d4cde/lectures/makemore/makemore_part1_bigrams.ipynb\nprevious: \"[[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings]]\"\n---\n\n# Вероятность текста и предсказание следующего токена\n",
+          "new": "  - https://d2l.ai/chapter_linear-classification/softmax-regression.html\n  - https://github.com/karpathy/nn-zero-to-hero/blob/73c3fcc741f0ec104ca850b1fb0df90e7e8d4cde/lectures/makemore/makemore_part1_bigrams.ipynb\nprevious: \"[[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель]]\"\nnext: \"[[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту]]\"\n---\n\n# Вероятность текста и предсказание следующего токена\n"
+        },
+        {
+          "old": "\n**Назад:** [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель|N-граммная языковая модель]].\n\n**Дальше:** [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings|Word2Vec, GloVe и распределительные представления]].\n",
+          "new": "\n**Назад:** [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель|N-граммная языковая модель]].\n\n**Дальше:** [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|Исправление опечаток по контексту]].\n"
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings.md",
+      "before_sha256": "2bdc604843215d6adabb1a1ac787c89ae5b12546a54457f53af152906d6dd904",
+      "after_sha256": "121c0aa8770e829c59f68465a9d2105f8ddf58798b640bbee953790e234701c7",
+      "changes": [
+        {
+          "old": "  - https://arxiv.org/abs/1607.04606\n  - https://github.com/facebookresearch/fastText/blob/5b5943c118b0ec5fb9cd8d20587de2b2d3966dfe/src/fasttext.cc\n  - https://github.com/openai/gpt-2/blob/e5c5054474f583d6d9499624649353995d63c70a/src/model.py\nprevious: \"[[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram]]\"\n---\n\n",
+          "new": "  - https://arxiv.org/abs/1607.04606\n  - https://github.com/facebookresearch/fastText/blob/5b5943c118b0ec5fb9cd8d20587de2b2d3966dfe/src/fasttext.cc\n  - https://github.com/openai/gpt-2/blob/e5c5054474f583d6d9499624649353995d63c70a/src/model.py\nprevious: \"[[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram]]\"\n---\n\n"
+        },
+        {
+          "old": "- [[05 Источники/Courses/Harvard ML Systems/tinytorch/11_embeddings|TinyTorch 11 — Embeddings]];\n  [[02 Areas/ML & DL/Courses/Stanford CS224N/Lecture 02 — Word Vectors and Word Senses|CS224N: Word Vectors and Word Senses]].\n\n**Назад:** [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction|Нейронная языковая модель]].\n\n**Дальше:** [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece и Unigram]].\n",
+          "new": "- [[05 Источники/Courses/Harvard ML Systems/tinytorch/11_embeddings|TinyTorch 11 — Embeddings]];\n  [[02 Areas/ML & DL/Courses/Stanford CS224N/Lecture 02 — Word Vectors and Word Senses|CS224N: Word Vectors and Word Senses]].\n\n**Назад:** [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|Исправление опечаток по контексту]].\n\n**Дальше:** [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece и Unigram]].\n"
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/_index.md",
+      "before_sha256": "35609a6fa820fa78f20631cbb07e6637303d505f9ccc26a140f015124d059800",
+      "after_sha256": "d85d70a6ad6eead7263be9bddce068a582a2ffaa00e67e07cead52ec678b89a4",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 Представление текста числами|Представление текста числами]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель|N-граммная языковая модель]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction|Вероятность текста и next-token prediction]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings|Word2Vec, GloVe и распределительные представления]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece и Unigram]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|Морфология и разметка последовательностей]]\n",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 Представление текста числами|Представление текста числами]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель|N-граммная языковая модель]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction|Вероятность текста и next-token prediction]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|Исправление опечаток по контексту]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings|Word2Vec, GloVe и распределительные представления]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece и Unigram]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|Морфология и разметка последовательностей]]\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/_index.md",
+      "before_sha256": "8936460699957010f7e8c1573fd6556f76eb16444d8d333da1bdf2e7e9c238c0",
+      "after_sha256": "c0dde2601212943e914d92b5ef1cf6959c80d9e8460f134a493559c06a124e6f",
+      "changes": [
+        {
+          "old": "status: active\nlocale: en\ntranslation_status: current\ncanonical_revision: \"35609a6fa820fa78f20631cbb07e6637303d505f9ccc26a140f015124d059800\"\ntranslation_reviewed: \"2026-11-14\"\ntranslation_of: \"00 Учебник/_index.md\"\nlast_updated: 2026-11-14\n",
+          "new": "status: active\nlocale: en\ntranslation_status: current\ncanonical_revision: \"d85d70a6ad6eead7263be9bddce068a582a2ffaa00e67e07cead52ec678b89a4\"\ntranslation_reviewed: \"2026-11-14\"\ntranslation_of: \"00 Учебник/_index.md\"\nlast_updated: 2026-11-14\n"
+        },
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 Представление текста числами|Representing text numerically]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель|N-gram language models]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction|Text probability and next-token prediction]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings|Word2Vec, GloVe, and distributional representations]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece, and Unigram]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|Morphology and sequence labeling]] · **EN**\n",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 Представление текста числами|Representing text numerically]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель|N-gram language models]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction|Text probability and next-token prediction]]\n- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|Contextual spelling correction]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings|Word2Vec, GloVe, and distributional representations]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece, and Unigram]]\n- [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|Morphology and sequence labeling]] · **EN**\n"
+        }
+      ]
+    },
+    {
+      "source": "01 Справочник/_index.md",
+      "before_sha256": "3cd35df087be06e0d34bbe0070e57d31d64ae9da37c71ec4f72650497f0b49b6",
+      "after_sha256": "05e0241d34f49ea558bf43aca4cb7b3f8362c792dcfabe5545b2372068e4707a",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-window-training|Полное обучение WindowLM на малом корпусе]]\n  - [[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-bengio-architecture|Нейронная LM Bengio — схема и обозначения]]\n  - [[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-context-permutation|Порядок окна и общий градиент embeddings]]\n- [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|Морфология и разметка последовательностей]]\n  - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#morphology-tags|Морфологическая разметка: лемма, UPOS и FEATS]]\n  - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|Скрытая марковская модель и алгоритм Витерби]]\n",
+          "new": "  - [[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-window-training|Полное обучение WindowLM на малом корпусе]]\n  - [[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-bengio-architecture|Нейронная LM Bengio — схема и обозначения]]\n  - [[00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction#nlm-context-permutation|Порядок окна и общий градиент embeddings]]\n- [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|Исправление опечаток по контексту]]\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-candidates|Кандидаты на исправление и расстояние Дамерау–Левенштейна]]\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-noisy-channel|Модель шумного канала]]\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-context|Оценка исправления по левому и правому контексту]]\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-real-word|Ошибки в словарных словах и порог исправления]]\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-evaluation|Оценка исправлений и ложных замен]]\n- [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|Морфология и разметка последовательностей]]\n  - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#morphology-tags|Морфологическая разметка: лемма, UPOS и FEATS]]\n  - [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей#hmm-viterbi|Скрытая марковская модель и алгоритм Витерби]]\n"
+        }
+      ]
+    },
+    {
+      "source": "en/01 Reference/_index.md",
+      "before_sha256": "84b61ced58befc9673c091a5656fa9039eea21bd680dee876e332dc332554cec",
+      "after_sha256": "786b3310396751bd2b4bbef2d856cca057f4fc63fb86ef4f091000df90f9d99c",
+      "changes": [
+        {
+          "old": "### Text representation and language modeling\n\n- [[00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece, and Unigram]]\n- [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU|LSTM and GRU]]\n  - [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU#lstm-two-states|Cell memory c and hidden state h]]\n  - [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU#lstm-forget|Forget gate]]\n",
+          "new": "### Text representation and language modeling\n\n- [[00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece, and Unigram]]\n- [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|Contextual spelling correction]] · **EN**\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-candidates|Spelling candidates and Damerau–Levenshtein distance]]\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-noisy-channel|Noisy-channel spelling correction]]\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-context|Scoring a correction with left and right context]]\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-real-word|Real-word errors and the correction threshold]]\n  - [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту#spelling-evaluation|Evaluating spelling corrections and false edits]]\n- [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU|LSTM and GRU]]\n  - [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU#lstm-two-states|Cell memory c and hidden state h]]\n  - [[00 Учебник/04 RNN, LSTM и Seq2Seq/02 LSTM и GRU#lstm-forget|Forget gate]]\n"
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "26150365ce790621b798804177513cbce5c4d3d9eb656eb5b58b1ae62af39edc",
+      "after_sha256": "70e07956da8da2928fe42598b1676d9a26adf4532d23a808a57c16f670390125",
+      "changes": [
+        {
+          "old": "        route: textbook/language-modeling/ngram\n      - source: 00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction.md\n        route: textbook/language-modeling/next-token-probability\n      - source: 00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings.md\n        route: textbook/text-representation/word2vec-glove\n      - source: 00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram.md\n",
+          "new": "        route: textbook/language-modeling/ngram\n      - source: 00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction.md\n        route: textbook/language-modeling/next-token-probability\n      - source: 00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md\n        source_en: en/00 Textbook/03 Language modeling/01a Contextual spelling correction.md\n        route: textbook/language-modeling/spelling-correction\n      - source: 00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings.md\n        route: textbook/text-representation/word2vec-glove\n      - source: 00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram.md\n"
+        },
+        {
+          "old": "                route: textbook/language-modeling/ngram\n              - label: Вероятность текста и next-token prediction\n                route: textbook/language-modeling/next-token-probability\n              - label: Word2Vec, GloVe и распределительные представления\n                route: textbook/text-representation/word2vec-glove\n              - label: BPE, WordPiece и Unigram\n",
+          "new": "                route: textbook/language-modeling/ngram\n              - label: Вероятность текста и next-token prediction\n                route: textbook/language-modeling/next-token-probability\n              - label: Исправление опечаток по контексту\n                label_en: Contextual spelling correction\n                route: textbook/language-modeling/spelling-correction\n              - label: Word2Vec, GloVe и распределительные представления\n                route: textbook/text-representation/word2vec-glove\n              - label: BPE, WordPiece и Unigram\n"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "503bf54de152382cffdd800bca676e47723035e3afa7536bff721b2f3e17e9bf",
+      "after_sha256": "fcc06c199bc78e5b4226b26fdb3f49f31629750e29531ae04423b3e14e4daeb6",
+      "changes": [
+        {
+          "old": "    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-grapes-amr-fig1-2acaddd073d1\n    asset: 00 Учебник/Assets/Figures/curated/amr-2026-11-30/grapes-amr-fig1.png\n    title: \"AMR graph for the mechanic and the centrifuge, Figure 1\"\n",
+          "new": "    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-huang-contextual-spelling-fig1-task5-e344cd01db6f\n    asset: 00 Учебник/Assets/Figures/curated/spelling-correction-2026-11-30/huang-contextual-spelling-fig1-task5.png\n    title: \"Spelling Correction with Context, task 5 of Figure 1\"\n    author: \"Jing Huang, Zhengxuan Wu, Kyle Mahowald, and Christopher Potts\"\n    source_url: https://aclanthology.org/2023.findings-acl.770/\n    source_image_url: https://aclanthology.org/2023.findings-acl.770.pdf#page=1\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: e344cd01db6ff3e55ccd77fe3645af325b577af4bc2629365811a7fdd33d1135\n    source_pdf_sha256: 24d0cfea7da04b52abb5f7de8e635bca4a3020f0f9dc87c82e1c68e7b436501a\n    source_page: 1\n    dimensions_px: [1025, 191]\n    crop_px: [1455, 1565, 1025, 191]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Task 5 cropped from Figure 1 at -scale-to 4000; heading and both input-output examples preserved.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-30\"\n    used_in:\n      - 00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md\n      - en/00 Textbook/03 Language modeling/01a Contextual spelling correction.md\n  - id: curated-grapes-amr-fig1-2acaddd073d1\n    asset: 00 Учебник/Assets/Figures/curated/amr-2026-11-30/grapes-amr-fig1.png\n    title: \"AMR graph for the mechanic and the centrifuge, Figure 1\"\n"
+        }
+      ]
+    }
+  ],
+  "added_sources": [
+    {
+      "source": "en/00 Textbook/03 Language modeling/01a Contextual spelling correction.md",
+      "sha256": "bac3e52fc41f7d15fd39ac831ec2f4c47eb1dd871a2135a66c92117564a22b14",
+      "canonical": "00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md",
+      "route": "textbook/language-modeling/spelling-correction",
+      "status": "current",
+      "en_body_read": true,
+      "outstanding_expansions": []
+    }
+  ],
+  "worked_checks": {
+    "candidates": "One deletion, one insertion, and the form/from adjacent swap checked separately.",
+    "bigram": {
+      "scores": [
+        20,
+        0.4,
+        0.4,
+        6
+      ],
+      "ratioWithoutRight": 2
+    },
+    "no_edit": "Paired channel factors require a greater-than-990 LM ratio with a zero margin, greater than 1980 with a log 2 margin.",
+    "metrics": "Recomputed candidate recall, detection precision and recall, correction precision and recall, and false edits among correct inputs independently."
+  },
+  "limitations": [
+    "One replacement at a fixed word position. Joint multiple-error search, open-vocabulary generation, and split/merge edits require additional treatment. The toy probabilities are not corpus estimates."
+  ],
+  "acceptance": {
+    "prose": "Read both editions in full and checked the new section against no-ai-slop; the table captions, two locale-specific decimal conventions, and both adjacent links were checked again after the final reflow.",
+    "scope": "Checks cover this new chapter and its integration, not whole-book explanatory completeness.",
+    "build": "2135 routes, zero broken internal routes, links, fragments or files.",
+    "tests": "883 publication tests passed, 13 skipped; 391 rendered-output tests passed.",
+    "reader": "Chromium at 390 and 1440 pixels in both languages. Each page showed two display formulas without KaTeX errors, two uncropped tables and one full 1025 by 191 source crop with alt text. The mobile figure viewer enlarged the full image to 2.5x, allowed panning, and retained the original paper link. Both reader neighbors matched the route."
+  },
+  "publication": "local only"
+}

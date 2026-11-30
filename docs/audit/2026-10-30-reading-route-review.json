@@ -5,6 +5,10 @@
     "00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md": "2026-11-22-agent-security-ru-revision.json"
   },
   "editorialRevisions": {
+    "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md": {
+      "currentSha256": "35bed2bd24f6f02ae716bbd54838ca164ae7a0788fd09e83633123621af76ce9",
+      "stopBefore": "2026-11-30-grammatical-correction-editorial-pass.json"
+    },
     "00 Учебник/01 Классическое машинное обучение/05 Оценивание, кросс-валидация и выбор порога.md": {
       "currentSha256": "90125db25837c77ad6e79bbd0c4d576f8680fe1f75cf07ca7f6547601d54e572",
       "stopBefore": "2026-11-30-ensembles-editorial-pass.json"
@@ -58,11 +62,11 @@
       "stopBefore": "2026-11-22-speech-recognition-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md": {
-      "currentSha256": "7a3f385467420b009cf193c113f326f4b9c346c438101c80fbb768f7b1170366",
+      "currentSha256": "c873df4c36737f3105f3eb356116974284a5efde18f9419bdec341dad7e40e19",
       "stopBefore": "2026-11-22-summarization-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md": {
-      "currentSha256": "e0ba7df4b575e685850ae71268e6c71105a1ea4298bb16e41e4278e97baa45d5",
+      "currentSha256": "837e9487d62214836ed1b19f6318b9cba0c8dc7389fb9e1cb6ec968193c41bd2",
       "stopBefore": "2026-11-22-machine-translation-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md": {
@@ -342,11 +346,11 @@
         "stopBefore": "2026-11-21-word2vec-glove-editorial-pass.json"
       },
       "00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings.md": {
-        "currentSha256": "2bdc604843215d6adabb1a1ac787c89ae5b12546a54457f53af152906d6dd904",
+        "currentSha256": "121c0aa8770e829c59f68465a9d2105f8ddf58798b640bbee953790e234701c7",
         "stopBefore": "2026-11-21-next-token-editorial-pass.json"
       },
       "00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction.md": {
-        "currentSha256": "2ea0d54ea6e8d3fc62c500216d13471af64a1c7d2df1e722160eb5b0b6baa729",
+        "currentSha256": "b364a9ca922a041bef105406606ab2a016dc81dfb9118097e6389a40e0711d2b",
         "stopBefore": "2026-11-21-ngram-editorial-pass.json"
       },
       "00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель.md": {
@@ -3628,7 +3632,7 @@
       "exit": 0
     },
     "readReceipt": {
-      "currentHashMatches": 169,
+      "currentHashMatches": 171,
       "outsideTextbookManifest": 0,
       "unreadOwnersInRoutePass": 0
     },
@@ -3761,6 +3765,24 @@
   "scope": "Conceptual and editorial reading-route review, separate from the completed 31-note archive reconciliation.",
   "goalTurnClassification": "progress: the preceding turn completed the English GPT-to-LLaMA reader route. This turn resolved the linked-only sequential DeepSeek-V3 MTP figure using the author repository PDF and MIT notice, integrated it with the CS336 topic and numerical/source-verified chapter explanation, and verified the final root and /bookvar artifacts. See 2026-11-09-deepseek-mtp-original-additions.json. The remaining inherited illustrations, whole-book source completeness and authorized release remain open; no commit, push or deployment.",
   "fullReads": [
+    {
+      "path": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md",
+      "route": "textbook/models/grammatical-error-correction",
+      "sha256": "a4c0decd35d7481ec58ff4d3461f94dde45d82d778a6c8186ef9940300e89cd1",
+      "lines": 254,
+      "read": "Both editions explain the same sentence's three edits, edit tagging and multiple passes, morphologically aligned edits in Russian, and the difference between finding and fixing an error.",
+      "sourceComparisonEvidence": "docs/audit/2026-11-30-grammatical-correction-editorial-pass.json",
+      "reviewStage": "Original diagrams and worked edit, inference, and metric calculations."
+    },
+    {
+      "path": "00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md",
+      "route": "textbook/language-modeling/spelling-correction",
+      "sha256": "646df2feb8942f89977e52433a6aef46bb256026d93ccff53380ec2d551c1f67",
+      "lines": 238,
+      "read": "Both editions explain candidate generation, edit likelihoods, bigram rescoring on both sides, the unchanged candidate, and separate detection and correction measures.",
+      "sourceComparisonEvidence": "docs/audit/2026-11-30-spelling-correction-editorial-pass.json",
+      "reviewStage": "New curriculum chapter with an original source figure and checked worked examples."
+    },
     {
       "path": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md",
       "route": "textbook/models/semantic-parsing-amr",
@@ -8203,7 +8225,7 @@
       "reviewStage": "Whole-owner reading and scoped source, CPU and reader evidence; no new online effect claim."
     }
   ],
-  "reviewLimits": "155 complete canonical-owner reads in this selected route pass and 14 reused earlier whole-owner reads with exact current hashes or separately reviewed bounded deltas. Also 28 complete atlas documents and nine English editions in the original pass, with later English editions documented separately. Not a fresh whole-book reread or explanation/source-completeness acceptance of all 169 owners. CPU/source checks, prose review, factual corrections, material permissions and selected visual checks remain distinct; no GPU benchmark or deployment inferred.",
+  "reviewLimits": "157 complete canonical-owner reads in this selected route pass and 14 reused earlier whole-owner reads with exact current hashes or separately reviewed bounded deltas. Also 28 complete atlas documents and nine English editions in the original pass, with later English editions documented separately. Not a fresh whole-book reread or explanation/source-completeness acceptance of all 171 owners. CPU/source checks, prose review, factual corrections, material permissions and selected visual checks remain distinct; no GPU benchmark or deployment inferred.",
   "acceptedRouteObservations": [
     "Lookup, sequence axes, shared parameter gradients and masked pooling are established before attention.",
     "Tokenization explains train/apply/decode and algorithm-specific choices rather than assuming BPE is longest-match search.",

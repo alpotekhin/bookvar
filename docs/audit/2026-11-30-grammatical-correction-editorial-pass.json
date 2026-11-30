@@ -1,0 +1,267 @@
+{
+  "date": "2026-11-30",
+  "scope": "Add grammatical error correction as one main-route chapter between machine translation and summarization. Previous and next chapters change only reader navigation and the English canonical revision.",
+  "read_scope": "full-body",
+  "sources": [
+    {
+      "url": "https://aclanthology.org/2023.findings-emnlp.400/",
+      "sections": "§§ 2.2–2.3, Figure 1",
+      "use": "Compare decoding every target token with predicting one edit tag per input position. Explain the source figure’s append and replace tags rather than presenting the output as another generation task."
+    },
+    {
+      "url": "https://aclanthology.org/2020.bea-1.16/",
+      "sections": "§§ 2–6, Tables 1–5",
+      "use": "Alignment to edits, first-subword representations, one label per token per pass, iterative tagging and clean final-stage examples with KEEP. The chapter’s pass trace extends the source figure’s case and is not a pretrained model run."
+    },
+    {
+      "url": "https://aclanthology.org/2025.acl-srw.82/",
+      "sections": "§§ 3.1–3.2, Figures 1–2",
+      "use": "Trace two spans to a spelling position, an insertion on a gap and a noun-case change; realize morphology only in postprocessing."
+    },
+    {
+      "url": "https://aclanthology.org/P17-1074/",
+      "sections": "§§ 2–4",
+      "use": "Linguistically informed edit extraction and exact match on span and replacement; separate typing and evaluation."
+    },
+    {
+      "url": "https://aclanthology.org/N12-1067/",
+      "sections": "§§ 2.1–2.3",
+      "use": "Choose an edit sequence from a lattice to fit reference boundaries. Original paper uses F1; current comparison demonstrates F0.5 using prescribed spans, not actual MaxMatch output."
+    },
+    {
+      "url": "https://aclanthology.org/2023.cl-3.4/",
+      "sections": "§§ 3.4, 6.1–6.2",
+      "use": "Compare primary methods and confirm current documentation of reference-based F0.5, fixed labels, and error-type scoring; no leaderboard claims."
+    },
+    {
+      "url": "https://aclanthology.org/E17-2037/",
+      "sections": "§§ 2–3, Table 1",
+      "use": "Minimal edit annotation and four fluency-oriented references are distinct protocols."
+    },
+    {
+      "url": "https://aclanthology.org/2024.eacl-long.76/",
+      "sections": "§§ 2–3, Appendix A",
+      "use": "Russian multi-reference test sets use texts from RULEC and RU-Lang8. Longer or more fluent is not automatically more correct."
+    }
+  ],
+  "figures": [
+    {
+      "asset": "00 Учебник/Assets/Figures/curated/gec-2026-11-30/maingec-seq2seq-seq2edit-fig1.png",
+      "url": "https://aclanthology.org/2023.findings-emnlp.400.pdf#page=3",
+      "license": "CC BY 4.0",
+      "sha256": "85a76201339d62541d0b5af002e0413373cf8ea34b788e9f377339de535ff96d",
+      "source_pdf_sha256": "6ba10184291c99327174c3ef419b888de2f692f72b9e3a0ebf15f6be4df5f7e0",
+      "crop_px": [
+        359,
+        303,
+        2105,
+        679
+      ]
+    },
+    {
+      "asset": "00 Учебник/Assets/Figures/curated/gec-2026-11-30/russian-gec-preprocessing-fig1.png",
+      "url": "https://aclanthology.org/2025.acl-srw.82.pdf#page=4",
+      "license": "CC BY 4.0",
+      "sha256": "e0ed3f565ce0213465c459ac1fdc384ca3db3b7e22a447c8025a1f4286506bf2",
+      "source_pdf_sha256": "bbfe26411e1eab02f06fe933175c3dbd7c2f67f1b971a191ee8f30694bdc85da",
+      "crop_px": [
+        430,
+        350,
+        1972,
+        602
+      ]
+    }
+  ],
+  "rights_evidence": "https://aclanthology.org/faq/copyright/",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md",
+      "created": true,
+      "after_sha256": "a4c0decd35d7481ec58ff4d3461f94dde45d82d778a6c8186ef9940300e89cd1",
+      "changes": []
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md",
+      "created": true,
+      "after_sha256": "015ca9eebe915b5f5d310448d2d8f9cba62125db9f05a5bcae6079d44a75ee1d",
+      "changes": []
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md",
+      "before_sha256": "e0ba7df4b575e685850ae71268e6c71105a1ea4298bb16e41e4278e97baa45d5",
+      "after_sha256": "837e9487d62214836ed1b19f6318b9cba0c8dc7389fb9e1cb6ec968193c41bd2",
+      "changes": [
+        {
+          "old": "  - https://aclanthology.org/2020.emnlp-main.213/\n  - https://aclanthology.org/2021.tacl-1.87/\nprevious: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста]]\"\n---\n\n«Не закрывайте клапан до полудня» можно перевести как *Do not close the\n",
+          "new": "  - https://aclanthology.org/2020.emnlp-main.213/\n  - https://aclanthology.org/2021.tacl-1.87/\nprevious: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer]]\"\nnext: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста]]\"\n---\n\n«Не закрывайте клапан до полудня» можно перевести как *Do not close the\n"
+        },
+        {
+          "old": "- Matt Post, [A Call for Clarity in Reporting BLEU Scores](https://aclanthology.org/W18-6319/); Ricardo Rei и соавторы, [COMET](https://aclanthology.org/2020.emnlp-main.213/), разд. 2.3 и рис. 1; Markus Freitag и соавторы, [Experts, Errors, and Context](https://aclanthology.org/2021.tacl-1.87/).\n\n**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: текст на входе и текст на выходе]].\n**Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]].\n",
+          "new": "- Matt Post, [A Call for Clarity in Reporting BLEU Scores](https://aclanthology.org/W18-6319/); Ricardo Rei и соавторы, [COMET](https://aclanthology.org/2020.emnlp-main.213/), разд. 2.3 и рис. 1; Markus Freitag и соавторы, [Experts, Errors, and Context](https://aclanthology.org/2021.tacl-1.87/).\n\n**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: текст на входе и текст на выходе]].\n**Далее:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Грамматическая коррекция текста]].\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08 Machine translation.md",
+      "before_sha256": "5b112215c164f78966efea76b2815cd2d1b1a90ef279f6bf27eb587f6d92e0b6",
+      "after_sha256": "dfdf9d21c846a6f832b9787ff5d2eb409a43c9563be16ccd9924459d7705edf9",
+      "changes": [
+        {
+          "old": "source_language: en\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md\"\ntranslation_status: current\ncanonical_revision: \"e0ba7df4b575e685850ae71268e6c71105a1ea4298bb16e41e4278e97baa45d5\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\n",
+          "new": "source_language: en\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md\"\ntranslation_status: current\ncanonical_revision: \"837e9487d62214836ed1b19f6318b9cba0c8dc7389fb9e1cb6ec968193c41bd2\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\n"
+        },
+        {
+          "old": "- Matt Post, [A Call for Clarity in Reporting BLEU Scores](https://aclanthology.org/W18-6319/); Ricardo Rei et al., [COMET](https://aclanthology.org/2020.emnlp-main.213/), Section 2.3 and Figure 1; Markus Freitag et al., [Experts, Errors, and Context](https://aclanthology.org/2021.tacl-1.87/).\n\n**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 and text-to-text tasks]].\n**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]].\n",
+          "new": "- Matt Post, [A Call for Clarity in Reporting BLEU Scores](https://aclanthology.org/W18-6319/); Ricardo Rei et al., [COMET](https://aclanthology.org/2020.emnlp-main.213/), Section 2.3 and Figure 1; Markus Freitag et al., [Experts, Errors, and Context](https://aclanthology.org/2021.tacl-1.87/).\n\n**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 and text-to-text tasks]].\n**Next:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Grammatical error correction]].\n"
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md",
+      "before_sha256": "7a3f385467420b009cf193c113f326f4b9c346c438101c80fbb768f7b1170366",
+      "after_sha256": "c873df4c36737f3105f3eb356116974284a5efde18f9419bdec341dad7e40e19",
+      "changes": [
+        {
+          "old": "  - https://aclanthology.org/W04-1013/\n  - https://aclanthology.org/2020.acl-main.173/\n  - https://aclanthology.org/2020.acl-main.450/\nprevious: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста]]\"\n---\n\n",
+          "new": "  - https://aclanthology.org/W04-1013/\n  - https://aclanthology.org/2020.acl-main.173/\n  - https://aclanthology.org/2020.acl-main.450/\nprevious: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста]]\"\nnext: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста]]\"\n---\n\n"
+        },
+        {
+          "old": "- Joshua Maynez и соавторы, [On Faithfulness and Factuality in Abstractive Summarization](https://aclanthology.org/2020.acl-main.173/), § 2: разметка фактических ошибок.\n- Alex Wang, Kyunghyun Cho и Mike Lewis, [QAGS](https://aclanthology.org/2020.acl-main.450/), §§ 3–4: источник и резюме отвечают на одни вопросы.\n\n**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Машинный перевод]].\n**Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Связность текста]].\n",
+          "new": "- Joshua Maynez и соавторы, [On Faithfulness and Factuality in Abstractive Summarization](https://aclanthology.org/2020.acl-main.173/), § 2: разметка фактических ошибок.\n- Alex Wang, Kyunghyun Cho и Mike Lewis, [QAGS](https://aclanthology.org/2020.acl-main.450/), §§ 3–4: источник и резюме отвечают на одни вопросы.\n\n**Назад:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Грамматическая коррекция текста]].\n**Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Связность текста]].\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md",
+      "before_sha256": "e1661f644ec65eed06e4476e395af5085b021c718bf87f5f22e8c536f47f0b16",
+      "after_sha256": "28012930220ac74b8b99fddb8ce353beb2b3e090daf732b9f3e43523950034be",
+      "changes": [
+        {
+          "old": "source_language: en\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md\"\ntranslation_status: current\ncanonical_revision: \"7a3f385467420b009cf193c113f326f4b9c346c438101c80fbb768f7b1170366\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\n",
+          "new": "source_language: en\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md\"\ntranslation_status: current\ncanonical_revision: \"c873df4c36737f3105f3eb356116974284a5efde18f9419bdec341dad7e40e19\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\n"
+        },
+        {
+          "old": "- Joshua Maynez et al., [On Faithfulness and Factuality in Abstractive Summarization](https://aclanthology.org/2020.acl-main.173/), § 2: annotating factual errors.\n- Alex Wang, Kyunghyun Cho, and Mike Lewis, [QAGS](https://aclanthology.org/2020.acl-main.450/), §§ 3–4: asking the same questions of the source and summary.\n\n**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]].\n**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]].\n",
+          "new": "- Joshua Maynez et al., [On Faithfulness and Factuality in Abstractive Summarization](https://aclanthology.org/2020.acl-main.173/), § 2: annotating factual errors.\n- Alex Wang, Kyunghyun Cho, and Mike Lewis, [QAGS](https://aclanthology.org/2020.acl-main.450/), §§ 3–4: asking the same questions of the source and summary.\n\n**Previous:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Grammatical error correction]].\n**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]].\n"
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/_index.md",
+      "before_sha256": "d85d70a6ad6eead7263be9bddce068a582a2ffaa00e67e07cead52ec678b89a4",
+      "after_sha256": "1a7dec76c31da38dc90c21688edec73300f4aacc821a93ef3d8332756f48632a",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Семантический разбор и AMR]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 — text-to-text Transformer]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Машинный перевод]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Связность текста]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|Ответы на вопросы]]\n",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Семантический разбор и AMR]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 — text-to-text Transformer]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Машинный перевод]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Грамматическая коррекция текста]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Связность текста]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|Ответы на вопросы]]\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/_index.md",
+      "before_sha256": "c0dde2601212943e914d92b5ef1cf6959c80d9e8460f134a493559c06a124e6f",
+      "after_sha256": "ea78d077294f473ab7d9f5a122a5baf1c12e3f9fa7135553b78686ed62bcc623",
+      "changes": [
+        {
+          "old": "status: active\nlocale: en\ntranslation_status: current\ncanonical_revision: \"d85d70a6ad6eead7263be9bddce068a582a2ffaa00e67e07cead52ec678b89a4\"\ntranslation_reviewed: \"2026-11-14\"\ntranslation_of: \"00 Учебник/_index.md\"\nlast_updated: 2026-11-14\n",
+          "new": "status: active\nlocale: en\ntranslation_status: current\ncanonical_revision: \"1a7dec76c31da38dc90c21688edec73300f4aacc821a93ef3d8332756f48632a\"\ntranslation_reviewed: \"2026-11-14\"\ntranslation_of: \"00 Учебник/_index.md\"\nlast_updated: 2026-11-14\n"
+        },
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: the text-to-text Transformer]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|Question answering]] · **EN**\n",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: the text-to-text Transformer]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Grammatical error correction]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|Question answering]] · **EN**\n"
+        }
+      ]
+    },
+    {
+      "source": "01 Справочник/_index.md",
+      "before_sha256": "05e0241d34f49ea558bf43aca4cb7b3f8362c792dcfabe5545b2372068e4707a",
+      "after_sha256": "55670c1712e3a083c282807c83c0dd46e98bc7f0fdca09e67dc972d897bb599e",
+      "changes": [
+        {
+          "old": "\n### Transformer и первые языковые модели\n\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-inventory|Лемма, значение и синсет WordNet]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-baselines|Наиболее частое значение и упрощённый алгоритм Леска]]\n",
+          "new": "\n### Transformer и первые языковые модели\n\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Грамматическая коррекция текста]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-spans|Границы правок при минимальной коррекции]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-models|Генерация предложения и разметка правок]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-iteration|GECToR и несколько проходов исправления]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-russian|Грамматические операции для русского языка]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-evaluation|Метрика F0.5 и оценка по эталонным правкам]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-inventory|Лемма, значение и синсет WordNet]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-baselines|Наиболее частое значение и упрощённый алгоритм Леска]]\n"
+        }
+      ]
+    },
+    {
+      "source": "en/01 Reference/_index.md",
+      "before_sha256": "786b3310396751bd2b4bbef2d856cca057f4fc63fb86ef4f091000df90f9d99c",
+      "after_sha256": "559650f61ec6e0c8d6a7074b4cee48a0d9b9d5864385079df3090318f9faf68f",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#lambada-gpt3-fill-blank|LAMBADA — filling in a blank with GPT-3]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt-llama-completion-scoring|HellaSwag — scoring continuations with GPT-3 and LLaMA]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-surface-form-competition|Surface form competition — scoring answers with PMI]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-mentions|Mention boundaries and entity IDs]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-coreference|Coreference and antecedent scoring]]\n",
+          "new": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#lambada-gpt3-fill-blank|LAMBADA — filling in a blank with GPT-3]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt-llama-completion-scoring|HellaSwag — scoring continuations with GPT-3 and LLaMA]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-surface-form-competition|Surface form competition — scoring answers with PMI]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Grammatical error correction]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-spans|Minimal correction and edit spans]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-models|Sentence generation and edit tagging]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-iteration|GECToR and iterative correction]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-russian|Morphological edits for Russian]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста#gec-evaluation|F0.5 and reference edit scoring]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-mentions|Mention boundaries and entity IDs]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-coreference|Coreference and antecedent scoring]]\n"
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "70e07956da8da2928fe42598b1676d9a26adf4532d23a808a57c16f670390125",
+      "after_sha256": "36527d0bd1a2de9829bd4d3ce21ca9775e320d598d9f04f8a4607f979755f8fd",
+      "changes": [
+        {
+          "old": "      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08 Machine translation.md\n        route: textbook/models/machine-translation\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md\n        route: textbook/models/summarization\n",
+          "new": "      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08 Machine translation.md\n        route: textbook/models/machine-translation\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md\n        route: textbook/models/grammatical-error-correction\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md\n        route: textbook/models/summarization\n"
+        },
+        {
+          "old": "              - label: Машинный перевод\n                label_en: Machine translation\n                route: textbook/models/machine-translation\n              - label: Суммаризация текста\n                label_en: Text summarization\n                route: textbook/models/summarization\n",
+          "new": "              - label: Машинный перевод\n                label_en: Machine translation\n                route: textbook/models/machine-translation\n              - label: Грамматическая коррекция текста\n                label_en: Grammatical error correction\n                route: textbook/models/grammatical-error-correction\n              - label: Суммаризация текста\n                label_en: Text summarization\n                route: textbook/models/summarization\n"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "fcc06c199bc78e5b4226b26fdb3f49f31629750e29531ae04423b3e14e4daeb6",
+      "after_sha256": "90210d27aec156b96b6ee21ca4696ca59f83478b1352b9b7aa9c46b8c2662541",
+      "changes": [
+        {
+          "old": "    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-huang-contextual-spelling-fig1-task5-e344cd01db6f\n    asset: 00 Учебник/Assets/Figures/curated/spelling-correction-2026-11-30/huang-contextual-spelling-fig1-task5.png\n    title: \"Spelling Correction with Context, task 5 of Figure 1\"\n",
+          "new": "    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-maingec-seq2seq-seq2edit-fig1-85a76201339d\n    asset: 00 Учебник/Assets/Figures/curated/gec-2026-11-30/maingec-seq2seq-seq2edit-fig1.png\n    title: \"Two model outputs for GEC, Figure 1\"\n    author: \"Jiahao Li, Quan Wang, Chiwei Zhu, Zhendong Mao, and Yongdong Zhang\"\n    source_url: https://aclanthology.org/2023.findings-emnlp.400/\n    source_image_url: https://aclanthology.org/2023.findings-emnlp.400.pdf#page=3\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 85a76201339d62541d0b5af002e0413373cf8ea34b788e9f377339de535ff96d\n    source_pdf_sha256: 6ba10184291c99327174c3ef419b888de2f692f72b9e3a0ebf15f6be4df5f7e0\n    source_page: 3\n    dimensions_px: [2105, 679]\n    crop_px: [359, 303, 2105, 679]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"The full labeled figure is cropped from the official PDF at -scale-to 4000.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-30\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md\n  - id: curated-russian-gec-preprocessing-fig1-e0ed3f565ce0\n    asset: 00 Учебник/Assets/Figures/curated/gec-2026-11-30/russian-gec-preprocessing-fig1.png\n    title: \"Russian GEC operation labels from aligned sentences, Figure 1\"\n    author: \"Regina Nasyrova and Alexey Sorokin\"\n    source_url: https://aclanthology.org/2025.acl-srw.82/\n    source_image_url: https://aclanthology.org/2025.acl-srw.82.pdf#page=4\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: e0ed3f565ce0213465c459ac1fdc384ca3db3b7e22a447c8025a1f4286506bf2\n    source_pdf_sha256: bbfe26411e1eab02f06fe933175c3dbd7c2f67f1b971a191ee8f30694bdc85da\n    source_page: 4\n    dimensions_px: [1972, 602]\n    crop_px: [430, 350, 1972, 602]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"The full labeled figure is cropped from the official PDF at -scale-to 4000.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-30\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md\n  - id: curated-huang-contextual-spelling-fig1-task5-e344cd01db6f\n    asset: 00 Учебник/Assets/Figures/curated/spelling-correction-2026-11-30/huang-contextual-spelling-fig1-task5.png\n    title: \"Spelling Correction with Context, task 5 of Figure 1\"\n"
+        }
+      ]
+    }
+  ],
+  "added_sources": [
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md",
+      "sha256": "015ca9eebe915b5f5d310448d2d8f9cba62125db9f05a5bcae6079d44a75ee1d",
+      "canonical": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md",
+      "route": "textbook/models/grammatical-error-correction",
+      "status": "current",
+      "en_body_read": true,
+      "outstanding_expansions": []
+    }
+  ],
+  "worked_checks": {
+    "reference_spans": [
+      [
+        2,
+        3,
+        "goes"
+      ],
+      [
+        3,
+        3,
+        "to"
+      ],
+      [
+        3,
+        4,
+        "school"
+      ]
+    ],
+    "independent_checks": "Applied the prescribed edits to both sentences; verified same-output regrouping, both GECToR-style passes, and that the count and precision/recall forms of F0.5 agree.",
+    "score_order": "A is 0.714, B is 0.667; B fixes more reference edits but changes Monday to Tuesday."
+  },
+  "limitations": [
+    "Examples are worked explanations, not benchmark measurements or a claim about a released model’s outputs. English ERRANT categories do not stand in for Russian grammar. Multiple references do not enumerate all accepted variants."
+  ],
+  "acceptance": {
+    "prose": "Read both bodies in full, revised two opening descriptions to state the edit policy directly, and synchronized the bilingual footers.",
+    "explanation": "The same authored example connects original spans, decoder targets, two tagging passes and the hand-scored comparison. The Russian figure remains a separate, cited example of word and gap labels.",
+    "build": "2137 pages, zero broken routes, fragments or files.",
+    "tests": "884 publication tests passed, 13 skipped; 392 rendered-output tests passed.",
+    "reader": "Both locales assessed in Chromium at 390 and 1440 pixels. Two original figures with preserved aspect ratio, two tables without horizontal overflow, visible KaTeX formula, and both route neighbors. At 2.5x mobile zoom both originals pan and retain the source link. Rendered comparison, Russian diagram and formula manually inspected."
+  },
+  "publication": "local only"
+}

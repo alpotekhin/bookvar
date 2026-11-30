@@ -89,7 +89,7 @@ primary_sources:
   - https://arxiv.org/abs/1607.04606
   - https://github.com/facebookresearch/fastText/blob/5b5943c118b0ec5fb9cd8d20587de2b2d3966dfe/src/fasttext.cc
   - https://github.com/openai/gpt-2/blob/e5c5054474f583d6d9499624649353995d63c70a/src/model.py
-previous: "[[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction]]"
+previous: "[[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту]]"
 next: "[[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram]]"
 ---
 
@@ -1509,6 +1509,6 @@ assert after < loss.detach()
 - [[05 Источники/Courses/Harvard ML Systems/tinytorch/11_embeddings|TinyTorch 11 — Embeddings]];
   [[02 Areas/ML & DL/Courses/Stanford CS224N/Lecture 02 — Word Vectors and Word Senses|CS224N: Word Vectors and Word Senses]].
 
-**Назад:** [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction|Нейронная языковая модель]].
+**Назад:** [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|Исправление опечаток по контексту]].
 
 **Дальше:** [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece и Unigram]].

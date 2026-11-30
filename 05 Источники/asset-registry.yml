@@ -467,6 +467,75 @@ assets:
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
+  - id: curated-maingec-seq2seq-seq2edit-fig1-85a76201339d
+    asset: 00 Учебник/Assets/Figures/curated/gec-2026-11-30/maingec-seq2seq-seq2edit-fig1.png
+    title: "Two model outputs for GEC, Figure 1"
+    author: "Jiahao Li, Quan Wang, Chiwei Zhu, Zhendong Mao, and Yongdong Zhang"
+    source_url: https://aclanthology.org/2023.findings-emnlp.400/
+    source_image_url: https://aclanthology.org/2023.findings-emnlp.400.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 85a76201339d62541d0b5af002e0413373cf8ea34b788e9f377339de535ff96d
+    source_pdf_sha256: 6ba10184291c99327174c3ef419b888de2f692f72b9e3a0ebf15f6be4df5f7e0
+    source_page: 3
+    dimensions_px: [2105, 679]
+    crop_px: [359, 303, 2105, 679]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "The full labeled figure is cropped from the official PDF at -scale-to 4000."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md
+  - id: curated-russian-gec-preprocessing-fig1-e0ed3f565ce0
+    asset: 00 Учебник/Assets/Figures/curated/gec-2026-11-30/russian-gec-preprocessing-fig1.png
+    title: "Russian GEC operation labels from aligned sentences, Figure 1"
+    author: "Regina Nasyrova and Alexey Sorokin"
+    source_url: https://aclanthology.org/2025.acl-srw.82/
+    source_image_url: https://aclanthology.org/2025.acl-srw.82.pdf#page=4
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: e0ed3f565ce0213465c459ac1fdc384ca3db3b7e22a447c8025a1f4286506bf2
+    source_pdf_sha256: bbfe26411e1eab02f06fe933175c3dbd7c2f67f1b971a191ee8f30694bdc85da
+    source_page: 4
+    dimensions_px: [1972, 602]
+    crop_px: [430, 350, 1972, 602]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "The full labeled figure is cropped from the official PDF at -scale-to 4000."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md
+  - id: curated-huang-contextual-spelling-fig1-task5-e344cd01db6f
+    asset: 00 Учебник/Assets/Figures/curated/spelling-correction-2026-11-30/huang-contextual-spelling-fig1-task5.png
+    title: "Spelling Correction with Context, task 5 of Figure 1"
+    author: "Jing Huang, Zhengxuan Wu, Kyle Mahowald, and Christopher Potts"
+    source_url: https://aclanthology.org/2023.findings-acl.770/
+    source_image_url: https://aclanthology.org/2023.findings-acl.770.pdf#page=1
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: e344cd01db6ff3e55ccd77fe3645af325b577af4bc2629365811a7fdd33d1135
+    source_pdf_sha256: 24d0cfea7da04b52abb5f7de8e635bca4a3020f0f9dc87c82e1c68e7b436501a
+    source_page: 1
+    dimensions_px: [1025, 191]
+    crop_px: [1455, 1565, 1025, 191]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Task 5 cropped from Figure 1 at -scale-to 4000; heading and both input-output examples preserved."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md
+      - en/00 Textbook/03 Language modeling/01a Contextual spelling correction.md
   - id: curated-grapes-amr-fig1-2acaddd073d1
     asset: 00 Учебник/Assets/Figures/curated/amr-2026-11-30/grapes-amr-fig1.png
     title: "AMR graph for the mechanic and the centrifuge, Figure 1"

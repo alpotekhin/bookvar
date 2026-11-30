@@ -153,7 +153,7 @@ describe('static handbook output', () => {
       expect(html).not.toContain('aria-label="English edition status"');
       expect(html).not.toContain('katex-error');
       expect(html).toContain('class="katex-display"');
-      expect(html).toContain('href="/' + locale + 'textbook/models/machine-translation/" rel="prev"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/grammatical-error-correction/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/models/discourse-coherence/" rel="next"');
       for (const id of ['sum-task', 'sum-extractive', 'sum-generation', 'sum-rouge', 'sum-faithfulness', 'sum-long-documents']) {
         expect(html).toContain('id="' + id + '"');
@@ -179,7 +179,7 @@ describe('static handbook output', () => {
       expect(html).not.toContain('katex-error');
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/models/t5/" rel="prev"');
-      expect(html).toContain('href="/' + locale + 'textbook/models/summarization/" rel="next"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/grammatical-error-correction/" rel="next"');
       for (const id of ['mt-parallel-data', 'mt-objective', 'mt-decoding', 'mt-back-translation', 'mt-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
@@ -191,6 +191,35 @@ describe('static handbook output', () => {
       expect(html).toContain('creativecommons.org/licenses/by/4.0/');
       expect(html).toContain('do not close the valve before noon');
       expect(html).toContain('before noon do not shut the valve');
+    }
+  });
+  it('renders grammatical correction with source diagrams, scored examples, and its core-course neighbors', async () => {
+    const route = 'textbook/models/grammatical-error-correction';
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
+      const index = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      expect(html).not.toContain('aria-label="English edition status"');
+      expect(html).not.toContain('katex-error');
+      expect(html).toContain('class="katex-display"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/machine-translation/" rel="prev"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/summarization/" rel="next"');
+      expect(html).toContain('A boy goes school every Monday .');
+      expect(html).toContain('A boy goes to school every Monday .');
+      expect(html).toContain(locale ? '5/7\\approx0.714' : '5/7\\approx0{,}714');
+      expect(html).toContain(locale ? '2/3\\approx0.667' : '2/3\\approx0{,}667');
+      expect(html).toContain('https://aclanthology.org/N12-1067/');
+      expect(html).toContain('https://creativecommons.org/licenses/by/4.0/');
+      for (const [name, original] of [
+        ['maingec-seq2seq-seq2edit-fig1.png', '2023.findings-emnlp.400.pdf#page=3'],
+        ['russian-gec-preprocessing-fig1.png', '2025.acl-srw.82.pdf#page=4'],
+      ]) {
+        expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
+        expect(html).toContain('https://aclanthology.org/' + original);
+      }
+      for (const id of ['gec-spans', 'gec-models', 'gec-iteration', 'gec-russian', 'gec-evaluation']) {
+        expect(html).toContain('id="' + id + '"');
+        expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
+      }
     }
   });
   it('renders the complete document-classification example in both editions', async () => {
@@ -334,6 +363,27 @@ describe('static handbook output', () => {
       }
     }
   });
+  it('renders spelling correction as one bilingual chapter with a source figure and two worked scores', async () => {
+    const route = 'textbook/language-modeling/spelling-correction';
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
+      const index = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      expect(html).not.toContain('aria-label="English edition status"');
+      expect(html).not.toContain('katex-error');
+      expect(html).toContain('class="katex-display"');
+      expect(html).toContain('href="/' + locale + 'textbook/language-modeling/next-token-probability/" rel="prev"');
+      expect(html).toContain('href="/' + locale + 'textbook/text-representation/word2vec-glove/" rel="next"');
+      expect(html).toContain('https://aclanthology.org/2023.findings-acl.770.pdf#page=1');
+      expect(html).toContain('https://creativecommons.org/licenses/by/4.0/');
+      expect(html).toMatch(/<img[^>]+src="[^"]*\/huang-contextual-spelling-fig1-task5\.png"[^>]+alt="[^"]+"/);
+      expect(html).toMatch(locale ? /<td[^>]*>20<\/td><td[^>]*>0\.4<\/td>/ : /<td[^>]*>20<\/td><td[^>]*>0,4<\/td>/);
+      expect(html).toMatch(locale ? /<td[^>]*>0\.4<\/td><td[^>]*>6<\/td>/ : /<td[^>]*>0,4<\/td><td[^>]*>6<\/td>/);
+      for (const id of ['spelling-candidates', 'spelling-noisy-channel', 'spelling-context', 'spelling-real-word', 'spelling-evaluation']) {
+        expect(html).toContain('id="' + id + '"');
+        expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
+      }
+    }
+  });
   it('publishes both semantic-role chapters with the same source figures and subject anchors', async () => {
     const route = 'textbook/models/semantic-role-labeling';
     for (const locale of ['', 'en/']) {
@@ -418,7 +468,7 @@ describe('static handbook output', () => {
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/text-representation/morphology-pos/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/recurrent-networks/rnn-bptt/" rel="next"');
-      for (const id of ['syntax-two-trees', 'syntax-cky', 'syntax-ud', 'syntax-arc-standard', 'syntax-evaluation']) {
+      for (const id of ['syntax-two-trees', 'syntax-cky', 'syntax-pcfg', 'syntax-ud', 'syntax-arc-standard', 'syntax-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
@@ -427,6 +477,10 @@ describe('static handbook output', () => {
       expect(html).toContain('creativecommons.org/licenses/by/4.0/');
       expect(html).toContain('RIGHT-ARC(obl)');
       expect(html).toContain('RIGHT-ARC(nmod)');
+      expect(html).toContain('https://web.stanford.edu/~jurafsky/slp3/E.pdf#page=7');
+      expect(html).toContain(locale ? '0.0050625' : '0,0050625');
+      expect(html).toContain(locale ? '0.0070875' : '0{,}0070875');
+      expect(html).toContain('logsumexp');
     }
   });
   it('serves all 23 imbalanced-learn gallery figures locally with their original attribution', async () => {
@@ -4973,7 +5027,7 @@ describe('static handbook output', () => {
     for(const prefix of ['','en/']){
       const comparisonPage=await readFile(join(distDir,prefix,llama.slice(1),'index.html'),'utf8');
       const gpt3Page=await readFile(join(distDir,prefix,paths[2].slice(1),'index.html'),'utf8');
-      const steps=['/textbook/models/bert-roberta-deberta/','/textbook/models/named-entity-recognition/','/textbook/models/document-classification/','/textbook/models/information-extraction/','/textbook/models/semantic-role-labeling/','/textbook/models/word-senses/','/textbook/models/semantic-parsing-amr/','/textbook/models/t5/','/textbook/models/machine-translation/','/textbook/models/summarization/','/textbook/models/discourse-coherence/','/textbook/models/question-answering/',...paths,llama];
+      const steps=['/textbook/models/bert-roberta-deberta/','/textbook/models/named-entity-recognition/','/textbook/models/document-classification/','/textbook/models/information-extraction/','/textbook/models/semantic-role-labeling/','/textbook/models/word-senses/','/textbook/models/semantic-parsing-amr/','/textbook/models/t5/','/textbook/models/machine-translation/','/textbook/models/grammatical-error-correction/','/textbook/models/summarization/','/textbook/models/discourse-coherence/','/textbook/models/question-answering/',...paths,llama];
       const localized=steps.map(path=>'/'+prefix+path.slice(1));
       const contents=await readFile(join(distDir,prefix,'textbook/index.html'),'utf8');
       const curriculum=contents.match(/<h2\b[^>]*id="(?:основной-курс|core-course)"[^>]*>[\s\S]*/)?.[0] ?? '';

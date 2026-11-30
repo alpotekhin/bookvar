@@ -4,7 +4,7 @@ type: textbook-chapter
 status: active
 locale: en
 translation_status: current
-canonical_revision: "35609a6fa820fa78f20631cbb07e6637303d505f9ccc26a140f015124d059800"
+canonical_revision: "1a7dec76c31da38dc90c21688edec73300f4aacc821a93ef3d8332756f48632a"
 translation_reviewed: "2026-11-14"
 translation_of: "00 Учебник/_index.md"
 last_updated: 2026-11-14
@@ -55,6 +55,7 @@ The course starts with mathematics and neural networks. It then covers language 
 - [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 Представление текста числами|Representing text numerically]]
 - [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/00 N-граммная языковая модель|N-gram language models]]
 - [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction|Text probability and next-token prediction]]
+- [[02 Areas/ML & DL/00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|Contextual spelling correction]] · **EN**
 - [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings|Word2Vec, GloVe, and distributional representations]]
 - [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram|BPE, WordPiece, and Unigram]]
 - [[02 Areas/ML & DL/00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|Morphology and sequence labeling]] · **EN**
@@ -83,6 +84,7 @@ The course starts with mathematics and neural networks. It then covers language 
 - [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR|Semantic parsing and AMR]] · **EN**
 - [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: the text-to-text Transformer]] · **EN**
 - [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]] · **EN**
+- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|Grammatical error correction]] · **EN**
 - [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**
 - [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]] · **EN**
 - [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|Question answering]] · **EN**

@@ -236,7 +236,7 @@ describe('loadManifest', () => {
     expect([...sidebarRoutes].sort()).toEqual(textbook.pages.map((page) => page.route).sort());
     const paths = readingPaths(textbook);
     const main = paths.find(path => path.id === 'main')!.routes;
-    expect(main).toHaveLength(101);
+    expect(main).toHaveLength(103);
     expect(paths.filter(path => path.id !== 'main')).toHaveLength(10);
     expect(main.slice(main.indexOf('textbook/models/gpt-1'), main.indexOf('textbook/models/gpt-1') + 4))
       .toEqual(['textbook/models/gpt-1', 'textbook/models/gpt-2', 'textbook/models/gpt-3',
@@ -273,6 +273,8 @@ describe('loadManifest', () => {
     expect(readingNeighbours(paths, 'textbook/models/t5')?.next)
       .toBe('textbook/models/machine-translation');
     expect(readingNeighbours(paths, 'textbook/models/machine-translation')?.next)
+      .toBe('textbook/models/grammatical-error-correction');
+    expect(readingNeighbours(paths, 'textbook/models/grammatical-error-correction')?.next)
       .toBe('textbook/models/summarization');
     expect(readingNeighbours(paths, 'textbook/models/summarization')?.next)
       .toBe('textbook/models/discourse-coherence');

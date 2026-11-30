@@ -69,6 +69,9 @@ sections:
         route: textbook/language-modeling/ngram
       - source: 00 Учебник/03 Языковое моделирование/01 Вероятность текста и next-token prediction.md
         route: textbook/language-modeling/next-token-probability
+      - source: 00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту.md
+        source_en: en/00 Textbook/03 Language modeling/01a Contextual spelling correction.md
+        route: textbook/language-modeling/spelling-correction
       - source: 00 Учебник/02 Представление текста и токенизация/01 От слов к embeddings.md
         route: textbook/text-representation/word2vec-glove
       - source: 00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram.md
@@ -129,6 +132,9 @@ sections:
       - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md
         source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08 Machine translation.md
         route: textbook/models/machine-translation
+      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md
+        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md
+        route: textbook/models/grammatical-error-correction
       - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md
         source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md
         route: textbook/models/summarization
@@ -456,6 +462,9 @@ sections:
                 route: textbook/language-modeling/ngram
               - label: Вероятность текста и next-token prediction
                 route: textbook/language-modeling/next-token-probability
+              - label: Исправление опечаток по контексту
+                label_en: Contextual spelling correction
+                route: textbook/language-modeling/spelling-correction
               - label: Word2Vec, GloVe и распределительные представления
                 route: textbook/text-representation/word2vec-glove
               - label: BPE, WordPiece и Unigram
@@ -513,6 +522,9 @@ sections:
               - label: Машинный перевод
                 label_en: Machine translation
                 route: textbook/models/machine-translation
+              - label: Грамматическая коррекция текста
+                label_en: Grammatical error correction
+                route: textbook/models/grammatical-error-correction
               - label: Суммаризация текста
                 label_en: Text summarization
                 route: textbook/models/summarization

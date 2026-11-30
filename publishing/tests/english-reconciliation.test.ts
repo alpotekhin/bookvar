@@ -51,6 +51,8 @@ const laterEditions = [
   { journal: '2026-11-22-semantic-roles-editorial-pass.json', figureCount: 2 },
   { journal: '2026-11-22-word-senses-editorial-pass.json', figureCount: 2 },
   { journal: '2026-11-30-amr-editorial-pass.json', figureCount: 1 },
+  { journal: '2026-11-30-spelling-correction-editorial-pass.json', figureCount: 1 },
+  { journal: '2026-11-30-grammatical-correction-editorial-pass.json', figureCount: 2 },
   { journal: '2026-11-22-interpretability-editorial-pass.json', figureCount: 4 },
   { journal: '2026-11-22-discourse-dialogue-editorial-pass.json', figureCount: 2 },
 ].flatMap(({ journal, figureCount }) => {
