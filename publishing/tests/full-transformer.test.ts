@@ -41,7 +41,7 @@ describe('full Transformer chapter contracts', () => {
     expect(body.match(/\x60\x60\x60python\n/g)).toHaveLength(6);
     for (const fact of ['class TinyTranslation','class TinyCausalLM','class DecoderBlock',
       'self.head.weight = self.emb.weight','loss.backward()','0.549012',
-      'cross-attention — \x60[1,2,5,4]\x60','код руководства',
+      'cross-attention — \x60[1,2,5,4]\x60','SublayerConnection',
       'Официальные адаптеры и тесты']) {
       expect(body).toContain(fact);
     }
@@ -99,6 +99,10 @@ describe('full Transformer chapter contracts', () => {
       expect(text).toContain('id="transformer-original-figure"');
       expect(text).toContain('#translation-two-reads');
       expect(text).toContain('#gpt1-decoder-architecture');
+      expect(text).toContain('id="transformer-bos-source-weights"');
+      expect(text).toContain('0.165177');
+      expect(text).toContain('4.825510');
+      expect(text).toContain('0.836143');
     }
   });
   it('keeps the original-language assignment excerpt and full MIT notice', () => {

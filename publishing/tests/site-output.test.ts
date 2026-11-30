@@ -6612,15 +6612,18 @@ describe('static handbook output', () => {
   it('follows a translation from source positions to the generated EOS in both locales', async () => {
     for (const locale of ['', 'en/']) {
       const page = await readFile(join(distDir,locale+'textbook/transformer/full-transformer/index.html'),'utf8');
-      const stages = ['id="transformer-original-figure"', '0.433724', 'id="transformer-training-loss"',
-        '9.786662', '0.477611', '0.519509', 'TinyTranslation', 'TinyCausalLM'];
+      const stages = ['id="transformer-original-figure"', 'id="transformer-bos-source-weights"',
+        '0.165177', 'id="transformer-training-loss"', '4.825510', '9.786662', '0.836143',
+        '0.477611', '0.519509', 'TinyTranslation', 'TinyCausalLM'];
       const offsets = stages.map(stage => page.indexOf(stage));
       expect(offsets.every((offset, i) => offset >= 0 && (i === 0 || offset > offsets[i - 1]))).toBe(true);
-      const code = page.slice(page.indexOf('<code',offsets[5]),offsets[7]);
+      expect(page.slice(offsets[1],offsets[3])).toContain('-4.565564');
+      const code = page.slice(page.indexOf('<code',offsets[8]),offsets[10]);
       const trainingCheck = code.replace(/<[^>]+>/g,'');
       expect(trainingCheck).toContain('other_target');
       expect(trainingCheck).toContain('greedy probabilities');
       expect(page).not.toContain('katex-error');
+      expect(page).toContain('href="/'+locale+'textbook/transformer/positional-information/" rel="prev"');
       expect(page).toContain('href="/'+locale+'textbook/transformer/encoder-decoder-patterns/" rel="next"');
     }
   });
@@ -6656,6 +6659,17 @@ describe('static handbook output', () => {
       for (const cell of ['0.786490','0.199574','-0.75','(0,2)','(0,1)'])
         expect(comparison).toContain(cell+'</annotation>');
       expect(comparison.match(/<tr>/g)).toHaveLength(7);
+      const row = page.indexOf('id="positional-two-key-row"');
+      expect(row).toBeGreaterThan(start);
+      expect(page).toContain('href="#positional-two-key-row"');
+      const normalized = page.slice(row, page.indexOf('</table>', row));
+      for (const fact of ['0.4908','(1.6089,0.3911)','(1.8654,0.0673)','(1.9457,0.0272)'])
+        expect(normalized).toContain(fact);
+      expect(normalized.match(/<tr>/g)).toHaveLength(7);
+      expect(page).toContain('1.938777');
+      expect(page).toContain('0.155362,0.422319,0.422319');
+      expect(page).toContain('/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding');
+      expect(page).toContain('href="/'+locale+'textbook/transformer/full-transformer/" rel="next"');
       expect(page.match(/<pre data-language="python"/g)).toHaveLength(6);
       for (const tag of page.match(/<img[^>]+src="\/assets\/[^>]+>/g) ?? [])
         expect(tag).toMatch(/ alt="[^"]+"/);

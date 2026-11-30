@@ -4,10 +4,10 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "b7c952329257a2010012abb0fa3803bdcdd6843a192230440a951db45e34a09d"
-translation_reviewed: "2026-11-21"
+canonical_revision: "55e32b2dafcc65e80c0fef8d937d1aac4dbb5de4dd39110252d2863abf831aff"
+translation_reviewed: "2026-12-01"
 translation_of: "00 Учебник/05 Attention и Transformer/03 Полный Transformer.md"
-last_updated: 2026-11-21
+last_updated: 2026-12-01
 source_unit_id:
   - lecture-01-section-175-model-architecture
   - lecture-03-architecture-framing
@@ -26,19 +26,29 @@ next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decod
 
 # The complete encoder–decoder Transformer
 
-The encoder receives `кот спит`, and the decoder starts the translation with `<BOS>`. Its first row does not contain `the` yet, but it can already read both positions of the source phrase. The top encoder layer supplies one vector per source position. The decoder uses those vectors when it predicts `the`, when it continues `the cat`, and when it selects `<EOS>`.
+Take the source sentence `кот спит` (“the cat sleeps”). The encoder
+reads the whole sentence and returns one vector per source position.
+The decoder starts with only `<BOS>`. It has not generated `the` yet,
+but the query at `<BOS>` can already read both source words. If it
+chooses `the`, the source stays fixed and the next decoder input is
+`<BOS> the`. This repeats until `<EOS>`.
 
-Here each word stands for one token. The [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|self-attention chapter]] defines Q, K, and V. The [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров|chapter on masks and heads]] explains causal masking.
+Treat each word here as one token. The
+[[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|self-attention]]
+and [[00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров|masking]]
+chapters followed the output of one head. Here a head reads the source,
+but the decoder stack must ultimately produce a distribution over
+vocabulary tokens.
 
 <a id="transformer-original-figure"></a>
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/transformer-gpt-bridge-2026-11-10/vaswani-transformer-figure1.png|The encoder on the left reads the source; the decoder on the right reads the shifted target and encoder output]]
 
-*The original Transformer. Read the right-hand block from bottom to top:
-shifted target → causal self-attention → cross-attention → FFN. Three
-arrows enter the middle attention block: two from the encoder (K and V)
-and one from the decoder (Q). The output projection and softmax sit
-above the stack, not inside each layer. Ashish Vaswani et al.,
+*The source enters on the left; the target prefix enters at bottom right.
+In the middle sublayer on the right, the input from below supplies the
+query. The two inputs from the encoder supply the keys and values.
+The vocabulary projection and softmax sit above the entire decoder stack.
+Ashish Vaswani et al.,
 [Attention Is All You Need, Figure 1](https://arxiv.org/html/1706.03762v7#S3.F1).
 Unmodified figure, reproduced under [Google's permission notice](https://arxiv.org/html/1706.03762v7#p1.1).*
 
@@ -46,12 +56,14 @@ Unmodified figure, reproduced under [Google's permission notice](https://arxiv.o
 
 ## Embeddings and positions
 
-Give `кот` and `спит` IDs 3 and 4, EOS ID 2, and PAD ID 0. The encoder
-receives `[3,4,2,0]`. The decoder uses the same vocabulary but numbers
-its input positions separately, starting at zero. For a shared vocabulary
-$V$, the table $E\in\mathbb R^{|V|\times d}$ stores a learned vector for
-each token. Looking up rows for input `[B,T]` yields `[B,T,d]`. The
-2017 Transformer adds a fixed sinusoidal vector to the scaled embedding:
+Give `кот` and `спит` IDs 3 and 4, `<EOS>` ID 2, and `<PAD>` ID 0.
+The encoder receives `[3,4,2,0]`. EOS belongs to the source sequence;
+the last row only pads it. The encoder and decoder count positions
+independently, starting at zero in each sequence. With a shared vocabulary
+$V$, table $E\in\mathbb R^{|V|\times d}$ stores one vector per token:
+indices of shape `[B,T]` select rows of shape `[B,T,d]`.
+The [original Transformer, ``3.4–3.5](https://arxiv.org/html/1706.03762v7#S3.SS4)
+scales the token embeddings before adding their sinusoidal position vectors:
 
 $$
 h_i^{(0)}=\operatorname{Dropout}\big(\sqrt d\,E[t_i]+PE_i\big).
@@ -62,11 +74,10 @@ dropout: the scaled token is $(2,0,0,0)$, and the position-0 sinusoidal
 encoding is $(0,1,0,1)$. PE is added **once at the bottom of each stack**,
 not again after every block.
 
-In full, unmasked self-attention without position features, permuting
-input rows permutes output rows in the same way. A causal mask already
-breaks this symmetry: positions have different prefixes. The symmetry check, learned positions, Shaw, T5, RoPE, and
-ALiBi are covered in the
-[[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/04 Позиционная информация|previous chapter]].
+The [[en/00 Textbook/05 Attention and Transformer/04 Positional information|previous chapter]]
+compared several ways of turning positions into attention features.
+Figure 1 uses the sinusoidal scheme: add a position vector at the input
+rather than rotate Q and K inside each layer as RoPE does.
 
 <a id="5-the-original-encoder-block"></a>
 
@@ -76,7 +87,12 @@ ALiBi are covered in the
 
 <a id="1-the-central-decomposition"></a>
 
-In the first layer, self-attention lets the vector for `кот` pick up information from `спит`. The feed-forward network (FFN) then transforms that vector. It uses the same weights for `спит`, but on a different input. Both sublayers return one row of width $d$ per token. The next attention layer projects its queries, keys, and values from these new rows rather than from the original token embeddings.
+In the first encoder layer, the query for `кот` can read the key for
+`спит`. The block adds the attention output to the `кот` row and normalizes
+the sum before applying the feed-forward network (FFN). The FFN processes the
+`спит` row with the same weights but on its own input. It never needs
+to read another row. Each sublayer preserves one row of width $d$ per
+token. The next layer derives Q, K, and V from the updated rows.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/attention-is-all-you-need/Transformer_encoder.png|Two token states pass through self-attention and then through one FFN per position]]
 
@@ -112,23 +128,34 @@ decoder block.
 Source: Jay Alammar, [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/),
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).*
 
-Transformer Base has six encoder blocks and six decoder blocks, $d=512$,
-eight heads of width 64, and FFN width 2048. Blocks have the same structure
-but **different parameters**. Repeatedly applying one `Block` object
-would share weights across depth; an ordinary stack creates separate instances.
+Transformer Base uses six blocks in each stack, model width $d=512$,
+eight heads of width 64, and an FFN of width 2048. Blocks in a stack
+follow the same design but have their own matrices. The code creates
+a separate object for each layer. Calling the same `Block` six times
+would use the same weights at every depth.
 
-The result $M=H^{(N)}$ has shape `[B,T_src,d]`. Source length is preserved:
-the encoder does not compress the phrase into a single vector like the
-fixed context of early Seq2Seq. All rows of $M$ remain available to
-decoder attention.
+The top encoder produces memory $M=H^{(N)}$ of shape `[B,T_src,d]`.
+In this example it is `[1,4,8]`: four rows of width 8. The decoder
+can read three of them, for the two words and EOS. Each readable row
+still belongs to one source position, but its vector already depends on
+other positions in the source.
+[[00 Учебник/04 RNN, LSTM и Seq2Seq/03 Seq2Seq и bottleneck фиксированного вектора|Early Seq2Seq]]
+gave the decoder a single fixed vector. This decoder chooses a new
+mixture of memory rows for each query.
 
 <a id="2-the-residual-stream"></a>
 
 ### Residual addition and LayerNorm
 
-Each sublayer returns one update vector per input position. Write $F(x)$ for the update at a position with input vector $x$; attention can also use other positions to compute it. The residual connection adds the two vectors. For example, $x=(1,2,3,4)$ and $F(x)=(0,1,0,-1)$ give $(1,3,3,3)$.
+Add & Norm first adds an input row $x$ to the sublayer output at that
+position. Write that output as $F(x)$, even though attention can use
+other rows to compute it. If $x=(1,2,3,4)$ and $F(x)=(0,1,0,-1)$,
+the residual sum is $(1,3,3,3)$.
 
-In the original model, LayerNorm receives this sum. With $\gamma=1$, $\beta=0$, and small $\epsilon$, it maps $(1,3,3,3)$ to $(-1.7321,0.5774,0.5774,0.5774)$. The mean and variance are computed within each row, without mixing positions or examples. For a row $x$ entering LayerNorm:
+The original model normalizes that sum. Its mean is $2.5$, leaving
+deviations $(-1.5,0.5,0.5,0.5)$. The mean squared deviation is $0.75$.
+With $\gamma=1$, $\beta=0$, and small $\epsilon$, dividing by $\sqrt{0.75}$
+gives $(-1.7321,0.5774,0.5774,0.5774)$. For any row entering LayerNorm:
 
 $$
 \begin{aligned}
@@ -142,8 +169,8 @@ $$
 With $\gamma=(1,1,1,1)$, $\beta=0$, and negligibly small $\epsilon$, the
 vector $(1,2,3,4)$ has mean $2.5$ and variance $1.25$, and normalizes to
 approximately $(-1.3416,-0.4472,0.4472,1.3416)$. The parameters $\gamma,\beta$
-are learned: normalization does not permanently fix the features' scale
-and offset.
+are learned and can scale and shift each coordinate after normalization.
+No other token's row enters this calculation.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/attention-is-all-you-need/transformer_resideual_layer_norm_2.png|Each source position has residual addition and normalization after attention and the FFN]]
 
@@ -183,7 +210,9 @@ the explanatory text reproduces that formula, but `SublayerConnection`
 computes pre-norm; the authors note this in its docstring. The code has
 another difference: `std` with its default correction and $\epsilon$
 outside the square root do not match the LayerNorm formula above.
-The example below uses `nn.LayerNorm` after the residual addition, matching Figure 1.
+The example uses [nn.LayerNorm](https://docs.pytorch.org/docs/2.14/generated/torch.nn.LayerNorm.html)
+with variance over all $d$ coordinates and $\epsilon$ inside the root.
+It normalizes after residual addition, as in Figure 1.
 
 During training, the original Transformer applies dropout to the sublayer
 output **before residual addition**. The sum of token and position
@@ -238,6 +267,9 @@ with respect to the input is therefore $(3,0)$. Gradients with respect to
 $W_1$ and $W_2$ also pass through the first intermediate coordinate; the
 input numbers themselves are not updated in this example.
 
+<details>
+<summary>Checking the FFN in PyTorch</summary>
+
 ```python
 import torch
 import torch.nn.functional as F
@@ -254,6 +286,8 @@ torch.testing.assert_close(x.grad, torch.tensor([[3., 0.], [0., 0.]]))
 print(u.detach(), y.detach(), x.grad)
 ```
 
+</details>
+
 Ignoring biases, the FFN contains $2dd_{ff}$ parameters. At $d_{ff}=4d$,
 that is $8d^2$, compared with $4d^2$ for ordinary MHA whose heads have
 combined width $d$. In one encoder block, the FFN accounts for two thirds
@@ -263,7 +297,7 @@ included in this count.
 
 Position-wise FFNs and weight sharing across positions are explained in
 [Vaswani et al., §3.3](https://arxiv.org/html/1706.03762v7#S3.SS3) and
-[D2L, Transformer](https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html#positionwise-feed-forward-networks).
+[D2L v1.0.3, Positionwise Feed-Forward Networks](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/transformer.md#positionwise-feed-forward-networks).
 
 <a id="6-the-original-decoder-block"></a>
 
@@ -271,10 +305,10 @@ Position-wise FFNs and weight sharing across positions are explained in
 
 ## The decoder: the target prefix and the source
 
-The [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/01 От Seq2Seq к Transformer#translation-two-reads|recurrent translator]] used the previous decoder state as
-its query. Here each target position forms its query after causal
-self-attention over the known target tokens. In both cases the keys
-and values come from the source representations.
+The [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/01 От Seq2Seq к Transformer#translation-two-reads|recurrent translator]] used a recurrent decoder state to form its query. In the Transformer,
+the query comes from a target row after masked self-attention and
+the first Add & Norm. In both models, the keys and values in
+cross-attention come from the source representations.
 
 For state $D$, one post-norm block makes three successive updates:
 
@@ -304,10 +338,11 @@ V&=MW_V\in\mathbb R^{T_{src}\times d_h}.
 \end{aligned}
 $$
 
-The score matrix has shape $T_{tgt}\times T_{src}$. It determines which
-source positions contribute to each target row. Every decoder block has
-its own $W_K,W_V$: memory $M$ is shared, but its projections need not be
-the same across layers.
+The score matrix has $T_{tgt}$ rows and $T_{src}$ columns. Softmax
+normalizes each row over the source positions, so each query gets
+its own mixture of source rows.
+Every decoder block receives the same memory $M$ but applies its own
+$W_K,W_V$, so the projected keys and values generally differ across blocks.
 
 In a numerical example, the projections produce two queries and three
 keys, with the last key corresponding to PAD:
@@ -327,6 +362,9 @@ For the second row, scores $(0,\ln3,-\infty)$ give weights $(1/4,3/4,0)$
 and context $(1/2,9/4)$. The two queries use the same source values in
 different proportions. Even very large numbers in the PAD row do not
 affect the context.
+
+<details>
+<summary>Checking both cross-attention rows in PyTorch</summary>
 
 ```python
 import math
@@ -348,6 +386,8 @@ torch.testing.assert_close(context, torch.tensor(
 print(a, context)
 ```
 
+</details>
+
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/full-transformer-2026-10-21/transformer_resideual_layer_norm_3.png|Two encoder sublayers and three decoder sublayers, each with residual addition and normalization]]
 
 *Each decoder block has three sublayers and three residual connections;
@@ -358,17 +398,53 @@ Self-Attention.
 Source: Jay Alammar, [The Illustrated Transformer, The Residuals](https://jalammar.github.io/illustrated-transformer/#the-residuals),
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).*
 
-The implementation lets us check this for the first query. The encoder receives `кот спит <EOS> <PAD>` and returns memory of shape `[1,4,8]`. The first decoder row queries it using the state built from `<BOS>`. Before training, the four source weights in the first head of the first decoder layer are $(0.433724, 0.248209, 0.318067, 0)$. The PAD row makes no direct contribution, regardless of its values. The source EOS is a real token in this example, so the third row can be read. These weights are over **source positions**. The probabilities over **vocabulary tokens** come later, from the final decoder block's output.
+<a id="transformer-bos-source-weights"></a>
+
+### The decoder's first query
+
+Start with only `<BOS>`. Each of the two self-attention heads has one
+allowed key, so its weight is 1. After the first Add & Norm, the
+cross-attention query can compare itself with four source keys. The weight
+tensor is `[1,2,1,4]`: one example, two heads, one query, and four
+key positions.
+
+Before training, the first head of the first decoder block gives
+`кот`, `спит`, `<EOS>`, and `<PAD>` weights
+$(0.433724,0.248209,0.318067,0)$. The first coordinates of the three
+visible value vectors are $0.335768$, $-0.188351$, and $0.208437$.
+Their weighted sum gives the first output coordinate of that head:
+
+$$
+\begin{aligned}
+c_0 &\approx 0.433724\cdot0.335768\\
+    &\quad-0.248209\cdot0.188351\\
+    &\quad+0.318067\cdot0.208437=0.165177.
+\end{aligned}
+$$
+
+Each head produces four coordinates. The two vectors are concatenated
+and projected back to width 8. The result still has to pass through
+residual addition, normalization, the FFN, and the next decoder block.
+The weight $0.433724$ belongs to the source position `кот`; it is not
+the probability of a translation token.
+
+Set every coordinate of the `<PAD>` memory row to 10000 without changing
+the mask, and the logits stay the same. Instead replace the visible
+`спит` (ID 4) with token ID 9, leaving `<BOS>` fixed. The encoder's
+output at `кот` changes, and the logit for `the` moves from $-4.961152$
+to $-4.565564$. This checks which inputs the computation depends on.
+It does not measure translation quality.
 
 <a id="from-a-decoder-state-to-a-distribution"></a>
 
 ## Logits and token probabilities
 
 The output layer applies $z_i=h_iW_{out}+b_{out}$ to every row $h_i$ from
-the last decoder block. Each column of $W_{out}$ corresponds to a vocabulary
-token, so softmax normalizes the row over those tokens. The `<BOS>` row
-gives probabilities for the first token; the `cat` row gives probabilities
-for the continuation of `<BOS> the cat`.
+the last decoder block. Each column of $W_{out}$ gives one vocabulary
+logit. In the example every width-8 row gives ten logits, and softmax
+normalizes them over the vocabulary, not over positions. The `<BOS>`
+row gives probabilities for the first token; the `cat` row predicts
+what follows `<BOS> the cat`.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/attention-is-all-you-need/transformer_decoder_output_softmax.png|The output projection produces vocabulary scores and the most probable token is selected]]
 
@@ -394,11 +470,11 @@ optimized directly. A network optimizes weights: the gradient passes
 through $W_{out}$ into the last block, cross-attention, encoder memory,
 and embedding tables.
 
-In the original paper, one matrix is shared between the source table,
-target table, and output projection when using a shared vocabulary.
-Then $W_{out}=E^\top$, and gradients from every use add together.
-Equal matrix dimensions do not themselves establish sharing: the code
-must use one parameter object, not two copies of its numbers.
+With a shared vocabulary, [Vaswani et al., `3.4](https://arxiv.org/html/1706.03762v7#S3.SS4)
+use one matrix $E$ for the source embeddings, target embeddings, and output
+projection $W_{out}=E^\top$. Backpropagation adds the three contributions
+to its gradient. In the code, `head.weight = emb.weight` ties the
+parameters; a copy with the same entries would train separately.
 
 <a id="7-training-and-generation"></a>
 
@@ -408,7 +484,10 @@ must use one parameter object, not two copies of its numbers.
 
 ### Shifting targets and masking future tokens
 
-A training example contains the complete reference translation. Two slices give the decoder inputs and the targets: drop the last token for the inputs and the first token for the targets. This is teacher forcing: each prediction uses the reference prefix. In [The Annotated Transformer, Batches and Masking](https://nlp.seas.harvard.edu/annotated-transformer/#batches-and-masking), the `Batch` class performs the shift, builds the masks, and counts valid targets.
+During training we know the reference translation `the cat sleeps`.
+Add `<BOS>` and `<EOS>`. The decoder inputs are all but the last token;
+the targets are all but the first. Each row thus receives the previous
+token from the reference translation. This is teacher forcing. In [The Annotated Transformer, Batches and Masking](https://nlp.seas.harvard.edu/annotated-transformer/#batches-and-masking), the `Batch` class performs the shift, builds the masks, and counts valid targets.
 
 ```text
 position:         0       1       2       3
@@ -422,11 +501,11 @@ row 3, but the causal mask prevents reading it. Without shifting, the
 target token would occupy the same row; a triangular mask alone would
 not prevent that leakage.
 
-All decoder layers preserve causal connections. The FFN and LayerNorm
-act on one position and add no future connections. Cross-attention reads
-only the source, so it does not expose future translation tokens either.
-All four distributions can be computed in parallel and trained using
-the sum or mean of their losses.
+The `cat` row cannot learn the input `sleeps` later in the stack
+either. Every self-attention layer applies the same causal mask, the
+FFN and LayerNorm operate within a row, and cross-attention reads
+the source, not the translation. All four input rows are known,
+so one forward pass gives all four distributions for training.
 
 With padding, encoder self-attention and cross-attention both exclude source PAD keys. Decoder self-attention excludes target PAD keys as well as future positions. The loss ignores rows whose label is PAD. A key mask need
 not zero PAD-query states: these rows may be nonzero, but must not affect
@@ -447,7 +526,14 @@ prefix, but is not an additional target in this layout.
 
 ### Loss over four target tokens
 
-In the example with a shared ten-token vocabulary, memory has shape `[1,4,8]`, the decoder input has shape `[1,5]`, cross-attention has shape `[1,2,5,4]`, and logits have shape `[1,5,10]`. For each of the four targets, `the cat sleeps <EOS>`, we take the correct token's probability from its row. Before training the `<BOS>` row gives `the` a logit of $-4.961152$. Softmax over ten classes gives $p(\texttt{the})\approx5.619617\cdot10^{-5}$, so the first loss is $-\ln p=9.786662$.
+With padding, the decoder input has shape `[1,5]`, the cross-attention
+weights have shape `[1,2,5,4]`, and the logits have shape `[1,5,10]`.
+Return to the `<BOS>` row. The logit for `the` is $-4.961152$ and
+the log-sum-exp over all ten logits is $4.825510$. Subtracting the
+latter gives $\log p\approx-9.786662$, or $p\approx5.619617\cdot10^{-5}$.
+This distribution is over the vocabulary; cross-attention weights
+are not in its denominator. The first target is `the`, so its loss
+is $-\log p=9.786662$.
 
 With the specified seed on CPU in float64, the correct-token probabilities
 and losses before the training step are:
@@ -476,18 +562,22 @@ The output projection can therefore send a gradient to the PAD row of
 the shared table E, even though source PAD keys are not read. This is
 not information leaking from padding: an output-class weight is changing.
 
-A gradient for the first encoder block's query projection demonstrates
-the path from translation error through the decoder and cross-attention
-into the encoder. Checking only `head.weight.grad` is insufficient:
-the output layer could train even if memory had accidentally been detached.
-One loss-reducing step does not mean that the model has learned to
-translate or generalize.
+Passing `M.detach()` to the decoder leaves its input values unchanged,
+so it gives the same logits and loss. Backpropagation stops at memory.
+Before the first update, the gradient norm of the first encoder block's
+query matrix is $0.836143$ with the memory attached. With detached memory,
+the matrix receives no gradient at all. The output projection receives
+a gradient in both cases, so `head.weight.grad` alone does not establish
+that the encoder is training. This checks the gradient path, not whether
+the model translates new inputs after a loss-reducing step.
 
 <a id="autoregressive-inference"></a>
 
 ## Generation until EOS
 
-At inference, the decoder starts with BOS. It uses the last row of its output to select a token and appends that token before the next call.
+At inference start with `<BOS>` and use the distribution in the last
+output row. If it selects `the`, the next input is `<BOS> the`.
+This loop does not receive a reference translation.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/attention-is-all-you-need/transformer_decoding_2.gif|After each translation step the chosen token returns to the decoder input while the encoder output stays fixed]]
 
@@ -516,9 +606,9 @@ although they differ across decoder layers. The decoder's own KV cache
 retains K/V for processed target positions. Causal masking keeps earlier decoder states unchanged when another token is appended. Equivalence to full recomputation assumes eval mode
 and the same positions and masks.
 
-Caching reduces repeated computation; the next unknown token still
-depends on the token just selected. Neither masking nor parallel
-training makes ordinary autoregressive generation a single pass. The example uses no cache: `decode` recomputes the entire prefix.
+Caching avoids computing those K and V vectors again, but the next
+query still needs the token just selected. The toy program calls `encode`
+once and does not cache K/V inside `decode`, so it recomputes the prefix.
 
 <a id="summary"></a>
 
@@ -541,15 +631,18 @@ randomly zeros some of the resulting weights during training and scales
 the survivors by $1/q$, where $q$ is the keep probability:
 
 $$
-A=\operatorname{softmax}(S_{\mathrm{masked}}),\qquad
-\widetilde A=\frac{M\odot A}{q},\qquad
-O=\widetilde A V.
+\begin{aligned}
+A&=\operatorname{softmax}(S_{\mathrm{masked}}),\\
+\widetilde A&=\frac{M\odot A}{q},\\
+O&=\widetilde A V.
+\end{aligned}
 $$
 
 Each row of $A$ sums to one. A particular row of $\widetilde A$ need not.
-For $A=(0.8,0.2,0)$ and $q=0.5$, enumerate the two allowed positions:
+For $A=(0.8,0.2,0)$, $q=0.5$, and values $V=(2,6,99)^T$, the four
+possible masks give these results:
 
-| Retained positions | Dropped weights | Row sum | Output for $V=(2,6,99)^T$ |
+| Kept | Weights | Sum | Output |
 |---|---|---:|---:|
 | Neither | $(0,0,0)$ | $0$ | $0$ |
 | Second | $(0,0.4,0)$ | $0.4$ | $2.4$ |
@@ -599,11 +692,10 @@ the flag is passed explicitly, not because the function knows its parent.
 
 Residual dropout has a different shape and location: it masks coordinates
 of the sublayer output after the attention output projection or the FFN,
-before adding the unmodified skip input:
+before adding the unmodified skip input. For the original post-norm block:
 
 $$
-y=\operatorname{LN}\!\left(x+\frac{m\odot F(x)}q\right)
-\quad\text{(original post-norm block).}
+y=\operatorname{LN}\!\left(x+\frac{m\odot F(x)}q\right).
 $$
 
 Here $m$ has the branch output's shape $[B,T,d]$. It is not an attention
@@ -865,11 +957,11 @@ print("KL", float(smooth_kl.detach()), "gradient", z.grad)
 
 [Table 1 of the original paper](https://arxiv.org/html/1706.03762v7#S4.T1) gives the work per layer, the number of sequential steps, and the longest path connecting two positions:
 
-| Layer | Work | Steps | Path |
-|---|---:|---:|---:|
-| self-attention | $O(T^2d)$ | $O(1)$ | $O(1)$ |
-| recurrent | $O(Td^2)$ | $O(T)$ | $O(T)$ |
-| dilated convolution | $O(kTd^2)$ | $O(1)$ | $O(\log_k T)$ |
+| Layer | Work | Steps / path |
+|---|---:|---:|
+| Self-attention | $O(T^2d)$ | $O(1)$ / $O(1)$ |
+| Recurrent | $O(Td^2)$ | $O(T)$ / $O(T)$ |
+| Dilated convolution | $O(kTd^2)$ | $O(1)$ / $O(\log_k T)$ |
 
 The logarithmic path in the last row assumes a stack of increasingly
 dilated kernels of width $k>1$. For ordinary contiguous kernels without
@@ -906,18 +998,15 @@ The [translation diagram](#transformer-original-figure) contains two stacks and 
 
 <h3 id="encoder-only-bert">Encoder-only: BERT</h3>
 
-BERT retains the encoder stack:
-
-- full bidirectional self-attention;
-- token, segment, and learned position representations;
-- masked language modeling;
-- next sentence prediction in the original model.
-
-MLM selects 15% of WordPieces; 80% of the selected pieces become `[MASK]`,
-10% become random tokens, and 10% stay unchanged. The loss is computed
-at selected positions. BERT is not an autoregressive generator:
-pre-training reconstructs hidden pieces rather than continuing a prefix
-from left to right ([Devlin et al., §3–3.1](https://arxiv.org/pdf/1810.04805v2#page=3)).
+In `the [MASK] sleeps`, BERT's query at the masked position can read
+the words on both sides. A bidirectional encoder suffices. Its inputs
+combine token, segment, and learned position embeddings. Masked language
+modeling selects 15% of WordPieces and scores predictions at those positions.
+Of the selected tokens, 80% become `[MASK]`, 10% become random tokens,
+and the remaining 10% stay unchanged. The original model also uses
+next sentence prediction. This training objective recovers hidden
+tokens from both sides rather than continuing a prefix
+([Devlin et al., ``3–3.1](https://arxiv.org/pdf/1810.04805v2#page=3)).
 
 <h3 id="decoder-only-gpt">Decoder-only: GPT</h3>
 
@@ -952,19 +1041,14 @@ and short answers to the context without updating the weights
 
 <h3 id="modern-decoder-only-llama">Modern decoder-only: LLaMA</h3>
 
-LLaMA retains a causal decoder while changing its details:
-
-- pre-normalization with RMSNorm;
-- RoPE instead of absolute position representations;
-- SwiGLU instead of a ReLU FFN;
-- no bias in several linear layers;
-- grouped-query attention in later Llama releases.
-
-LLaMA 1 used multi-head attention. GQA in later releases is not a property
-of the first version. The changes are described in
-[Touvron et al., §2.2–2.4](https://arxiv.org/pdf/2302.13971v1#page=3);
-the absence of biases and equal Q/K/V head counts are visible in the
-[first release's code](https://github.com/meta-llama/llama/blob/1076b9c51c77ad06e9d7ba8a4c6df775741732bd/llama/model.py).
+LLaMA 1 keeps causal self-attention, but puts RMSNorm before each
+sublayer rather than LayerNorm after the residual addition. Position
+enters through RoPE on Q and K, and the FFN uses SwiGLU. The
+[first release's code](https://github.com/meta-llama/llama/blob/1076b9c51c77ad06e9d7ba8a4c6df775741732bd/llama/model.py)
+uses bias-free projections with the same number of Q, K, and V heads.
+This is MHA; later Llama releases use GQA.
+See [Touvron et al., §§2.2–2.4](https://arxiv.org/pdf/2302.13971v1#page=3)
+for the block design.
 
 <h3 id="9-architectural-diff">Differences in blocks and training objectives</h3>
 
@@ -994,8 +1078,9 @@ from differences in data, tokenization, or training-token count.
 
 [CS336 Lecture 3, slides 2–9](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_03.pdf#page=2)
 compares the original Transformer with a modern teaching architecture,
-then with a collection of released models. The collection shows common
-choices, but does not replace a controlled ablation.
+then with released models. The slides show where each model places its
+normalization. To measure the effect of moving it, train otherwise
+matched models with the two operation orders.
 
 For example, a three-matrix SwiGLU with the same hidden width as a
 two-matrix ReLU FFN has roughly one and a half times as many projection
@@ -1232,7 +1317,7 @@ after which the same computation can be implemented in
 - [Harvard, The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/)
 - [Karpathy, Let's build GPT from scratch](https://www.youtube.com/watch?v=kCc8FmEb1nY)
 - [Karpathy, Let's reproduce GPT-2](https://www.youtube.com/watch?v=l8pRSuU81PU)
-- [Transformer Explainer](https://poloclub.github.io/transformer-explainer/)
+- [Transformer Explainer](https://poloclub.github.io/transformer-explainer/) — a visualization of causal GPT-2, which has no separate encoder.
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)
 - [Jay Alammar, The Illustrated GPT-2](https://jalammar.github.io/illustrated-gpt2/) — causal GPT-2 blocks, bidirectional BERT blocks, and Transformer-XL memory.
 - [[02 Areas/ML & DL/01 Справочник/Архитектурные паттерны/Encoder-Decoder|Encoder–Decoder reference]]

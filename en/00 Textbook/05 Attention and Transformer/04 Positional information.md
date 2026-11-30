@@ -4,10 +4,10 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "4d458ed18bbe0fa5eeb9c2625fea5c0bcdea8d5d0fbf09b47e1dfbba3047e9ac"
-translation_reviewed: "2026-11-21"
+canonical_revision: "0ee59b223be10dcaf708595e474326f205cd009e86a5c1c5abf648f0287199fa"
+translation_reviewed: "2026-12-01"
 translation_of: "00 Учебник/05 Attention и Transformer/04 Позиционная информация.md"
-last_updated: 2026-11-21
+last_updated: 2026-12-01
 source_unit_id:
   - lecture-03-rope-derivation
 previous: "[[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров]]"
@@ -23,18 +23,20 @@ primary_sources:
 
 # Positional information in Transformers
 
-Without positional features, full self-attention gives a token the
-same output when its input row moves but the set of input rows stays
-the same. Thus the representations follow the same tokens in
-`John loves Mary` and `Mary loves John`, although the sentences mean
-different things. A causal mask already distinguishes past from
-future; it does not explicitly give a distance to an allowed key.
+The same words occur in `John loves Mary` and `Mary loves John`, but the
+subject and object swap. Without a mask or positional features, John's
+query is compared with the same keys in both sentences. The columns of
+the weight row move with their corresponding values, so the output for
+John does not change.
 
-A prefix average makes the effect of the mask explicit. Let the values be
-$(1,3,7)$, with each query averaging its accessible prefix.
-The outputs are $(1,2,11/3)$. Reversing the input gives $(7,5,11/3)$,
-whereas reversing the original outputs gives $(11/3,2,1)$.
-Even without position vectors, the causal average depends on input order.
+An ordinary [[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes|causal mask]]
+does make order matter. Suppose the values are $(1,3,7)$ and the scores of
+all permitted keys are equal. The second query averages 1 and 3, giving
+outputs $(1,2,11/3)$. Reversing the inputs makes the second query average
+7 and 3. The new outputs are $(7,5,11/3)$, rather than the old outputs in
+reverse order, $(11/3,2,1)$. The last query still gives equal weight to
+a key one step back and a key two steps back. The mask permits both,
+and nothing in this row tells softmax to give them different weights.
 
 Keeping the triangular mask fixed after reordering changes the set of
 predecessors. A mask that depends on positions can therefore break
@@ -60,9 +62,8 @@ Z'&=A'V'=PAV=PZ.
 $$
 
 Softmax normalizes each row over keys. Permuting queries therefore moves
-weight rows, while permuting keys moves their columns. The model has no
-separate “first” or “third” feature: a token retains its representation
-when surrounded by the same set of neighbors.
+weight rows, while permuting keys moves their columns. The values move with those columns, leaving the weighted sum for each
+token unchanged.
 
 </details>
 
@@ -92,10 +93,12 @@ z_i&=\sum_j a_{ij}v_j.
 \end{aligned}
 $$
 
-$M_{ij}$ encodes access restrictions from causal and padding masks.
-A position method can change the input $x_i$, the score $s_{ij}$, or
-the vectors used by attention. RoPE rotates queries and keys alone;
-Shaw's method can also add a vector to the value.
+For a forbidden key, $M_{ij}=-\infty$ makes its softmax weight zero.
+For keys that remain available, there are several points where position
+can change the calculation: the input $x_i$, the projected query and key,
+or the score $s_{ij}$. Shaw's method can also change the value used by a
+particular query. The [two-key calculation](#positional-two-key-row) below
+traces all six methods through softmax and the weighted sum.
 
 <a id="absolute-positions-an-address-for-each-row"></a>
 
@@ -127,8 +130,8 @@ the sum of content and position. Source: Jay Alammar,
 
 The table contains $T_{max}d_{model}$ parameters. The gradient from each
 use of $P_i$ is added to gradients from the same position in other examples.
-An allocated row that is never used during training has numerical values,
-but has learned no useful positional geometry.
+A row never selected by a position ID receives no loss gradient through
+that lookup.
 
 Positions outside the table are a different problem. With $T_{max}=2048$,
 $P_{4096}$ does not exist. Enlarging the table, interpolating it, and
@@ -137,8 +140,8 @@ by itself train new positions.
 
 Take token embeddings $e_A=(2,0)$ and $e_B=(0,1)$, with
 $P_0=(0,1)$ and $P_1=(1,0)$. Attention receives $h_0=(2,1)$
-and $h_1=(1,1)$. With identity Q/K projections, query 0 and key 1
-have dot product $3$. It expands into four terms:
+and $h_1=(1,1)$. Both keys are visible and the Q, K, and V projections are the identity.
+The dot product of query 0 and key 1 is $3$. It expands into four terms:
 
 $$
 \begin{aligned}
@@ -153,8 +156,7 @@ Position changes more than the comparison between two position vectors:
 cross-terms compare one token's content with the other's position.
 After division by $\sqrt2$, query 0 has scores
 $(5/\sqrt2,3/\sqrt2)$ and weights approximately
-$(0.804430,0.195570)$. If the V projection is also the identity,
-the output is $(1.804430,1)$.
+$(0.804430,0.195570)$. The weights multiply $h_0$ and $h_1$, giving output $(1.804430,1)$.
 
 <details>
 <summary>Absolute position table in PyTorch</summary>
@@ -189,9 +191,8 @@ assert torch.count_nonzero(P.grad[:2]) > 0
 </details>
 
 The example's table has four rows, but uses only the first two.
-Backward propagation gives zero gradient for the two unused rows.
-This teaching example uses identity projections without dropout or
-normalization; later chapters cover each architecture's additional operations.
+The two unused rows have zero gradient. With no normalization or dropout,
+the gradient reaches each selected input sum through Q, K, and V.
 
 Relative distance creates a further learning problem. The relationship
 “the key is three positions to the left” must be learned from a pair of
@@ -220,7 +221,7 @@ across all models or arbitrary sequence lengths.
 
 *Coordinates 6–9 of a width-32 encoding over 60 positions. Coordinates 6
 and 7 oscillate faster than 8 and 9; each sine/cosine pair has a phase
-offset. Source: Zhang et al., [Dive into Deep Learning, §11.6](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html),
+offset. Source: Zhang et al., [Dive into Deep Learning, §11.6 in v1.0.3](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding),
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-25-31/d2l-positional-heatmap.svg|Rows are positions and columns are coordinates; the patterns change at different speeds]]
@@ -228,7 +229,7 @@ offset. Source: Zhang et al., [Dive into Deep Learning, §11.6](https://d2l.ai/c
 *The same signal as a matrix: 60 position rows and 32 coordinate columns.
 Phase changes rapidly between rows on the left; the same interval covers
 only a small part of a slow oscillation on the right. Source: Zhang et al.,
-[Dive into Deep Learning, §11.6](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html),
+[Dive into Deep Learning, §11.6 in v1.0.3](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding),
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
 
 For $d=4$, the frequencies are 1 and 0.01 radians per position.
@@ -297,11 +298,11 @@ PE_iPE_j^\top=
 \sum_{k=0}^{d/2-1}\cos\bigl((i-j)\omega_k\bigr).
 $$
 
-It depends only on the difference between their indices.
-Attention, however, receives sums of content and position and applies
-learned projections. The four terms from the preceding example remain:
-the property of pure PE vectors does not make the whole attention
-operation invariant to a common shift.
+At width four, positions 0 and 1 give the same product as positions 2
+and 3: $\cos1+\cos(0.01)\approx1.540252$. That calculation uses only
+position vectors. After we add token embeddings, even identity projections
+give terms that compare one token's embedding with the other token's
+position vector. A shift changes the position vector but not the embedding.
 
 The formula can be evaluated beyond training length, but this does not
 guarantee quality at new distances. The model encounters new combinations
@@ -332,10 +333,11 @@ $$
 \operatorname{clip}(j-i,k)=\max(-k,\min(k,j-i)).
 $$
 
-Distances beyond $k$ share a class. The first additional term changes
-the edge's weight: the query compares against both key content and
-relative-position type. The second changes the message transmitted:
-the same value may contribute differently depending on direction and distance.
+Offsets at or below $-k$ share row $-k$; offsets at or above $k$
+share row $k$. The key table changes a pair's score before softmax.
+The value table changes the vector that gets multiplied by the
+resulting weight. The same key position can therefore contribute
+a different vector to queries at different positions.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/positions-2026-10-21/shaw-relative-figure1.png|Arrows from x₂ or x₄ illustrate directed relative offsets −1, 2, and the clipped class k]]
 
@@ -406,17 +408,16 @@ against backward propagation.
 A naive implementation creates a separate vector for each position pair,
 forming a $T_qT_kd_h$ intermediate tensor. In §3.3, Shaw et al.
 split the score into the ordinary Q/K product and a relative-representation
-term, reusing relative representations across examples and, with the chosen
-sharing scheme, across heads. Each table contains $2k+1$ vectors,
-not a separate parameter for every pair. Parameter sharing and
-intermediate-tensor materialization are distinct implementation choices.
+term. Their implementation shares relative vectors across sequences and heads.
+A kernel might expand those vectors for all pairs at once, but that intermediate
+tensor still comes from only $2k+1$ trainable vectors per table.
 
 <a id="t5-relative-position-bias-one-scalar-per-bucket-and-head"></a>
 
 ## T5 position bias
 
-T5's encoder and decoder self-attention receive a learned scalar
-position bias for each head:
+T5 gives each head a learned scalar for each distance bucket. It adds
+that scalar to the self-attention scores in both encoder and decoder:
 
 $$
 \begin{aligned}
@@ -447,8 +448,10 @@ With 32 buckets and maximum distance 128, the boundaries differ:
   Distances 0–7 are exact within each direction. Positive $j-i$
   adds 16 to the bucket number.
 
-Offset zero belongs to bucket 0. The causal bucket function also
-returns 0 for future positions; a separate causal mask forbids them.
+Offset zero belongs to bucket 0. In the encoder, bucket 16 is unused:
+the smallest positive offset is 1, which maps to $16+1=17$.
+In the decoder, future keys map to bucket 0 but the causal mask
+sets their weights to zero.
 
 The two rightmost columns give encoder buckets for keys to the left and right.
 
@@ -463,9 +466,9 @@ The two rightmost columns give encoder buckets for keys to the left and right.
 | 128 | 31 | 15 | 31 |
 | 512 | 31 | 15 | 31 |
 
-Large-distance intervals come from the logarithm of distance divided
-by the boundary of the exact region. The resulting bucket is clipped
-to the final class. The code adapts the
+For decoder distance 32, the exact region ends just before 16.
+The logarithmic branch gives $16+\lfloor16\log(32/16)/\log(128/16)\rfloor=21$.
+The general calculation caps the result at bucket 31. The code adapts the
 [Transformers v4.57.1 function](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/t5/modeling_t5.py#L400-L446)
 under Apache-2.0. Small distances are temporarily clamped in the unused
 logarithmic branch to avoid evaluating $\log0$; bucket numbers are unchanged.
@@ -532,8 +535,8 @@ torch.testing.assert_close(table.weight.grad[31], expected_far)
 Take keys at distances 1, 128, and 512, with zero content scores.
 The selected buckets are 1, 31, and 31. The first head assigns bias $-1$ to bucket 31,
 giving weights approximately $(0.576117,0.211942,0.211942)$.
-The second head assigns $+1$ to the same bucket and gives both
-distant keys more weight.
+With bias $+1$ in the second head, the weights are
+$(0.155362,0.422319,0.422319)$, so each distant key now outweighs the near one.
 
 Distances 128 and 512 receive the same position bias. If their content
 scores differ, their final weights can still differ. The coarse grouping
@@ -553,16 +556,16 @@ tables when both stacks use the mechanism with the same number of heads.
 
 ## RoPE: rotating queries and keys
 
-The preceding methods add position to either embeddings or scores.
-RoPE transforms already projected Q/K: each coordinate pair rotates
-by an angle proportional to position. V is not rotated.
+Take the key for `we` and the query for `know`.
+[CS336, slides 31–32](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_03.pdf#page=31)
+places those words first at positions 0 and 1, then at 2 and 3. Hold the
+query and key vectors fixed for this comparison. In either case,
+`we` is one step to the left of `know`.
 
-The design starts from a constraint: shifting both positions while holding
-the input vectors fixed should not change their score.
-[CS336 Lecture 3, slides 30–35](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_03.pdf#page=30)
-develops this requirement from the mixed terms of absolute encodings
-to the geometry of rotations. Rotating both vectors by the same
-additional angle preserves their dot product.
+RoPE uses the position to set a rotation angle after the Q and K projections.
+Moving both positions two steps right rotates both vectors by the same
+additional angle, so the angle between them, and hence the dot product,
+stays the same. V is unchanged.
 
 The standard rotation of a two-coordinate column is
 
@@ -603,10 +606,11 @@ The second line uses $R_i^\top=R_{-i}$ and angle composition
 $R_{-i}R_j=R_{j-i}$. After adding $c$ to both indices,
 $(j+c)-(i+c)$ is unchanged.
 
-This property assumes fixed incoming Q/K and a consistently transformed
-mask. Adding new predecessors to the text changes context and token
-representations; that is more than relabeling two indices. Nor does the
-identity show that one score recovers an arbitrary distance.
+This identity holds for fixed Q and K. Adding `of course` to the input
+can change those vectors in later layers, since the tokens can now read
+additional keys. A single rotated dot product also cannot identify the
+distance uniquely: its value depends on Q and K, and the trigonometric
+functions are periodic.
 
 ### A numerical RoPE example
 
@@ -624,7 +628,7 @@ $\|q'\|^2=5$ and $\|k'\|^2=25$. Reversing the rotation direction
 by mistake produces $+2$ rather than $-2$. A zero result or identical
 Q/K vectors could conceal this sign error.
 
-A head of width $d_h$ uses $d_h/2$ pairs. For
+Rotating all coordinates of a head with even width $d_h$ gives $d_h/2$ pairs. For
 $r=0,\ldots,d_h/2-1$, their frequencies are
 
 $$
@@ -693,8 +697,10 @@ all four outputs even though it computes them simultaneously.
 Rotating a cached $k_j'$ by $j$ again would replace its angle $j$
 with $2j$. The final query would then have scores
 $\cos(3-2j)/\sqrt2$ and output $2.5$, rather than $3.061223$.
-Resetting a new query's position to zero is a different error: cached
-keys retain their angles, but the query compares with them as position 0.
+Resetting only the query to position zero leaves the cached key angles
+$0,1,2,3$ intact. The scores now run from $\cos0/\sqrt2$ to $\cos3/\sqrt2$,
+the reverse of the correct row. Softmax reverses the weights too, giving
+an output of $1.938777$.
 
 The following code rotates the entire head using adjacent coordinate pairs.
 Positions may be shared as `[T]` or match every leading input axis.
@@ -793,19 +799,13 @@ torch.testing.assert_close(double_rotated, torch.full_like(double_rotated, 2.5))
 print("double-rotated cache output:", double_rotated.item())
 ```
 
-The full pass and cached evaluation of its last query give the same
-output. Assigning the query position 0 again changes its relative angles
-to the stored keys. Those keys are already rotated and must not be
-rotated twice. Position semantics and causal access remain separate conditions.
-
-In the stepwise loop, each query reads the entire accumulated cache;
-there are no future keys yet. That single query row therefore needs
-no additional causal mask. If positions 2 and 3 are processed together,
-the first may read keys 0–2 and the second keys 0–3. Their mask rows
-are `1110` and `1111`, as in the preceding chapter's rectangular
-example. RoPE positions and the mask are specified separately.
-The code checks one attention layer with given projections and no dropout,
-not a complete language-model generation implementation.
+A single decoding query can read the entire filled cache in this loop:
+there are no future keys yet. When positions 2 and 3 are processed together,
+the cache already includes key 3 for that call. Mask row `1110` hides it
+from query 2, and row `1111` lets query 3 read it. This is the
+[[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes|rectangular mask from the preceding chapter]].
+Rotating Q and K cannot replace it. The code checks one attention layer
+with given projections and no dropout.
 
 Two further implementation choices are independent:
 
@@ -965,9 +965,47 @@ T5 instead looks up bucket 3; choosing bias $-0.50$ changes the score
 alone. At one radian per position, RoPE gives $qR_{-3}k^\top=2\sin3$,
 while ALiBi with slope $0.25$ subtracts $0.25\cdot3$.
 
-The table compares one entry of the score row and its corresponding
-value. With only this key available, its weight would be 1 in every
-method. A weight comparison needs the scores of other permitted keys.
+<a id="positional-two-key-row"></a>
+
+A score alone cannot determine a weight: if B is the only allowed key,
+it gets weight 1. Now let A read its own key as well, with no other
+keys visible. Set Shaw's additions and T5's bias at offset zero to
+zero. For each method, compute the two scores $s_B,s_A$, then the
+weight of B and the head's output:
+
+$$
+\begin{aligned}
+w_B&=\frac{1}{1+\exp(s_A-s_B)},\\
+z&=(1-w_B)\,v_A+w_B\,v_B.
+\end{aligned}
+$$
+
+Here $v_A$ and $v_B$ are the vectors that enter the weighted sum,
+including any adjustments to the values. With the learned table,
+$s_A=5/\sqrt2$; with Shaw's method, $s_A=4/\sqrt2$. The previous
+table gives $s_A-s_B=2/\sqrt2$ for both, so B has the same weight.
+But the learned table mixes $(2,1)$ and $(1,1)$, while Shaw mixes
+$(2,0)$ and $(0,2)$.
+
+| Method | Weight of B | Head output |
+| --- | ---: | --- |
+| Learned table | 0.1956 | $(1.8044,1)$ |
+| Sinusoidal | 0.4908 | $(0.9764,0.4310)$ |
+| Shaw | 0.1956 | $(1.6089,0.3911)$ |
+| T5 | 0.0110 | $(1.9780,0.0110)$ |
+| RoPE | 0.0673 | $(1.8654,0.0673)$ |
+| ALiBi | 0.0272 | $(1.9457,0.0272)$ |
+
+To reproduce the other rows, use $\|(2+\sin5,\cos5)\|^2/\sqrt2\approx0.823286$
+for the sinusoidal self-score. T5 gives $4$ without scaling or bias,
+and ALiBi gives $4/\sqrt2$ because the self-distance penalty is zero.
+
+T5, RoPE, and ALiBi mix the same two values, $(2,0)$ and $(0,1)$,
+with different weights. Under RoPE, the query and its own key rotate
+by the same angle, so their dot product stays at 4. Only the comparison
+with B changes. The numbers follow from the projections and biases
+chosen here; they do not rank the methods by how much they generally
+discount distant keys.
 
 <a id="comparing-the-methods"></a>
 
@@ -1008,10 +1046,14 @@ frequencies differently: with $d_h=4$, changing base 10000 to 40000
 changes $(1,0.01)$ to $(1,0.005)$, whereas dividing indices by four
 gives effective frequencies $(0.25,0.0025)$. These are not interchangeable.
 
-Compressing indices also reduces the phase separation between neighbors.
-Checkpoint compatibility and training on longer data require separate checks.
-[[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|The long-context chapter]]
-continues the discussion of context-extension methods.
+Dividing indices by four also divides neighboring tokens' phase
+difference by four. Positions 16,000 and 16,001 now use coordinates
+4000 and 4000.25 for the rotation, but they still occupy two cache
+entries. [Chen et al., Figure 1](https://arxiv.org/html/2306.15595v2#S1.F1)
+shows this compression from 4,096 positions into a range of 2,048.
+The paper's LLaMA results used fine-tuning; they do not follow from
+the angle calculation alone. [[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|The long-context chapter]]
+examines this figure and other ways to change the frequencies.
 
 A successful needle-in-a-haystack example tests one context length and
 one answer position. To see where quality changes, measure it across
@@ -1022,25 +1064,28 @@ lengths, positions, and multiple task types.
 
 <a id="practical-errors-that-shapes-do-not-reveal"></a>
 
-- During cached generation, a new token needs an absolute `position_id`
-  continuing after the cached keys, not zero again.
-- In left-padded batches, real-token positions must follow the training
-  convention. A tensor row index is not always its `position_id`.
-- RoPE implementations differ in coordinate pairing (`rotate_half`
-  or interleaved), base, and scaling. A checkpoint mismatch can preserve
-  shapes while giving incorrect results.
-- T5 bucket modes differ for bidirectional encoders and causal decoders.
-  Their class numbers encode directions and exact distances differently.
-- Padding masks, causal masks, and positional biases can all enter the
-  logits while serving different purposes. No position method hides padding.
+Consider `[PAD, PAD, a, cat]` in a model that counts only real tokens.
+The positions of `a` and `cat` are 0 and 1, though their tensor columns
+are 2 and 3. The next token, `sleeps`, gets position 2. In standard RoPE,
+shifting all three positions by two leaves their differences unchanged.
+But if the cache holds keys for positions 0 and 1 and `sleeps` uses
+column index 4 as its position, the distances become $(4,3)$ instead
+of $(2,1)$. The shapes of Q and K are unchanged. Padding coordinates
+do not affect this row's output as long as the padding keys are masked.
+
+For a learned absolute table, a common shift changes the selected vectors,
+so even a full pass needs the model's numbering convention. For rotated
+keys already in a cache, the query must also use the same coordinate
+pairing, base, and scaling as the stored keys.
 
 </details>
 
 <a id="where-the-operations-sit-in-a-complete-block"></a>
 
-The [[en/00 Textbook/05 Attention and Transformer/05 The complete Transformer|complete Transformer]]
-uses the original sinusoidal scheme: add the vectors before the first
-layer, then follow the resulting states through encoder and decoder.
+The [[en/00 Textbook/05 Attention and Transformer/05 The complete Transformer|original Transformer]]
+adds sinusoidal vectors once at the input of the encoder and once at
+the input of the decoder. The next chapter follows those states from
+an input sentence to the decoder's prediction of the next translation token.
 
 <a id="sources-and-further-reading"></a>
 
@@ -1052,7 +1097,7 @@ layer, then follow the resulting states through encoder and decoder.
 - Su et al., [RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864): RoPE derivation and experiments.
 - Press, Smith, and Lewis, [Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation](https://arxiv.org/abs/2108.12409): ALiBi.
 - Stanford CS224N, [Self-Attention and Transformers lecture notes](https://web.stanford.edu/class/cs224n/readings/cs224n-self-attention-transformers-2023_draft.pdf): permutation equivariance and relative positions.
-- Zhang et al., [Dive into Deep Learning: Self-Attention and Positional Encoding](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html): executable sinusoidal examples.
+- Zhang et al., [Dive into Deep Learning: Self-Attention and Positional Encoding](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding): executable sinusoidal examples.
 - Stanford CS336, [Lecture 3, slides 30–35](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_03.pdf#page=30): absolute-encoding cross-terms, rotations, and RoPE's position in a layer.
 - Hugging Face, [T5Attention in Transformers v4.57.1](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/t5/modeling_t5.py): exact buckets, sharing, and score scale.
 - Press et al., [pinned ALiBi implementation](https://github.com/ofirpress/attention_with_linear_biases/blob/4b92f28a005ead2567abe2359f633e73e08f3833/fairseq/models/transformer.py#L742-L762): head slopes and cancellation of row constants.

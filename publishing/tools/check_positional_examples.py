@@ -10,10 +10,13 @@ import torch
 
 ROOT=Path(__file__).resolve().parents[2]
 CHAPTER=ROOT/"00 Учебник/05 Attention и Transformer/04 Позиционная информация.md"
+EN_CHAPTER=ROOT/"en/00 Textbook/05 Attention and Transformer/04 Positional information.md"
 SRC=ROOT/"05 Источники/Originals/positional-information-2026-10-21"
 text=CHAPTER.read_text()
+english=EN_CHAPTER.read_text()
 blocks=re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60",text,re.S)
 assert len(blocks)==6
+assert blocks==re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60",english,re.S)
 spaces=[]
 for i,code in enumerate(blocks,1):
  ns={}
@@ -276,5 +279,59 @@ full=(content-m*(qp[:,None]-kp[None,:])).masked_fill(~allowed,-torch.inf)
 column=(content+m*kp).masked_fill(~allowed,-torch.inf)
 torch.testing.assert_close(full.softmax(-1),column.softmax(-1))
 print("PASS ALiBi source slopes, exact weights/ratio and row-constant equivalence for rectangular cache")
+
+# One permitted past key and the current key: compute the two tables' common row.
+# Vectors are in order [B at position 2, A at position 5].
+p=torch.tensor([2,5])
+x=torch.tensor([[0.,1.],[2.,0.]],dtype=dtype)
+table=x+torch.tensor([[1.,0.],[0.,1.]],dtype=dtype)
+sines=x+sinusoidal(p,2)
+offset=p-p[-1]
+shaw_key=x+torch.tensor([[1.,0.],[0.,0.]],dtype=dtype)
+shaw_value=x+torch.tensor([[0.,1.],[0.,0.]],dtype=dtype)
+rotated=spaces[4]["apply_rope"](x,p)
+scale=math.sqrt(2)
+assert bucket(offset,False).tolist()==[3,0]
+rows=[
+ (table @ table[-1] / scale, table),
+ (sines @ sines[-1] / scale, sines),
+ (shaw_key @ x[-1] / scale, shaw_value),
+ (x @ x[-1] + x.new_tensor([-.5,0.]),x),
+ (rotated @ rotated[-1] / scale,x),
+ (x @ x[-1] / scale + slopes(8)[1]*offset.to(dtype),x),
+]
+def published_row(row,values):
+ weights=row.softmax(0)
+ assert math.isclose(weights[0].item(),1/(1+math.exp(float(row[1]-row[0]))))
+ result=weights@values
+ return f"| {weights[0]:.4f} | $({result[0]:.4f},{result[1]:.4f})$ |"
+for chapter in (text,english):
+ comparison=chapter.split('id="positional-two-key-row"',1)[1]
+ number_rows=re.findall(r"\| 0\.\d{4} \| \$\([^\n]+?\)\$ \|",comparison)
+ expected=[published_row(scores,values) for scores,values in rows]
+ expected[0]=expected[0].replace(",1.0000)",",1)")
+ assert number_rows==expected,(number_rows,expected)
+ assert "0.823286" in comparison
+torch.testing.assert_close(rows[0][0].softmax(0),rows[2][0].softmax(0))
+assert math.isclose(rows[0][0].softmax(0)[0].item(),.19557031749304313)
+assert not torch.allclose(rows[0][1],rows[2][1])
+assert math.isclose(rows[4][0][1].item(),4/scale)
+print("PASS all six two-key scores, normalized weights and outputs in both texts")
+
+# The positive half of the T5 encoder has no bucket for +0.
+assert 16 not in bucket(torch.arange(-2048,2049),True).unique().tolist()
+assert "0.155362,0.422319,0.422319" in english and "0.155362,0.422319,0.422319" in text
+torch.testing.assert_close(spaces[3]["weights"][1],
+                           torch.tensor([.15536240349696362,.4223187982515182,.4223187982515182],dtype=dtype))
+p=torch.arange(4,dtype=dtype)
+reset_weights=(p.cos()/scale).softmax(-1)
+torch.testing.assert_close(reset_weights,weights[-1].flip(0))
+reset_out=reset_weights@torch.arange(1.,5.,dtype=dtype)
+assert f"{reset_out:.6f}"=="1.938777"
+assert "1.938777" in english and "1.938777" in text
+pad_keys=torch.tensor([0,1])
+torch.testing.assert_close(2-pad_keys,4-(pad_keys+2))
+assert (4-pad_keys).tolist()==[4,3] and (2-pad_keys).tolist()==[2,1]
+print("PASS unused T5 bucket 16, reversed RoPE scores on query reset and left padding position example")
 print("torch_version",torch.__version__)
 print("chapter_sha256",hashlib.sha256(CHAPTER.read_bytes()).hexdigest())

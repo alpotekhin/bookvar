@@ -1,0 +1,341 @@
+{
+  "date": "2026-12-01",
+  "scope": "Thirtieth main-route chapter: full reading and revision in both native editions of the encoder–decoder Transformer, using one source sentence and tracing a BOS query through vocabulary projection, loss, training and generation.",
+  "files": [
+    {
+      "source": "00 Учебник/05 Attention и Transformer/03 Полный Transformer.md",
+      "before_sha256": "b7c952329257a2010012abb0fa3803bdcdd6843a192230440a951db45e34a09d",
+      "after_sha256": "55e32b2dafcc65e80c0fef8d937d1aac4dbb5de4dd39110252d2863abf831aff",
+      "changes": [
+        {
+          "old": "Энкодер получает `кот спит`, а декодер начинает перевод с маркера `<BOS>`. В первой строке декодера ещё нет слова `the`, но она уже может обращаться к обеим позициям исходной фразы. Из верхнего слоя энкодера декодер получает по одному вектору на позицию. Он использует эти векторы на каждом шаге: когда предсказывает `the`, когда продолжает `the cat` и когда выбирает `<EOS>`.\n\nОдно слово здесь считаем одним токеном. Обозначения Q, K и V введены в [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|главе о self-attention]], а причинная маска — в [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров|главе о масках и головах]].\n\n",
+          "new": "Пусть нужно перевести `кот спит`. Энкодер читает всю исходную фразу\nи возвращает по одному вектору на позицию. У декодера первый вход —\nтолько `<BOS>`. Слово `the` модель должна предсказать, но запрос для\nэтой позиции уже может прочитать `кот` и `спит`. После выбора `the`\nисточник остаётся прежним, а префикс декодера становится\n`<BOS> the`. Так повторяем до `<EOS>`.\n\nВ этом примере слово считаем одним токеном. В\n[[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|главе о self-attention]]\nи [[00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров|главе о масках]]\nмы вычисляли выход головы. Сейчас одна такая голова читает исходную\nфразу, а в конце стека нужен другой результат: распределение по словарю.\n\n"
+        },
+        {
+          "old": "*Оригинальный Transformer. Читайте правый блок снизу вверх:\nсдвинутый перевод → причинное self-attention → cross-attention → FFN.\nВ средний блок внимания входят три стрелки: две из энкодера (K и V)\nи одна из декодера (Q). Выходная проекция и softmax находятся над стеком,\nа не внутри каждого слоя. Ashish Vaswani и соавторы,",
+          "new": "*Слева энкодер читает исходную фразу. Справа внизу — префикс перевода.\nВ среднем подслое правого блока запрос приходит снизу из декодера;\nдва входа слева идут от энкодера и дают ключи и значения. Проекция\nна словарь и softmax находятся над всем правым стеком.\nAshish Vaswani и соавторы,"
+        },
+        {
+          "old": "Пусть `кот` и `спит` имеют номера 3 и 4, EOS — 2, а PAD — 0.\nНа вход энкодера подаём `[3,4,2,0]`. Декодер использует тот же словарь,\nно нумерует позиции своего входа с нуля независимо от энкодера.\nДля общего словаря $V$ таблица $E\\in\\mathbb R^{|V|\\times d}$ хранит\nобучаемый вектор каждого токена. Выбор строк для входа `[B,T]`\nдаёт тензор `[B,T,d]`. В Transformer 2017 года к масштабированному\nэмбеддингу прибавляется фиксированный синусоидальный вектор:\n\n",
+          "new": "Присвоим `кот` и `спит` номера 3 и 4, `<EOS>` — 2, а `<PAD>` — 0.\nНа вход энкодера подаём `[3,4,2,0]`. Маркер конца входит в исходную\nпоследовательность; последняя строка лишь дополняет её до нужной длины.\nЭнкодер и декодер начинают отсчёт позиций с нуля каждый в своём тексте.\nПри общем словаре $V$ таблица $E\\in\\mathbb R^{|V|\\times d}$ хранит\nвектор на токен: по индексам формы `[B,T]` выбираются строки формы\n`[B,T,d]`. В [Transformer 2017 года, `3.4–3.5](https://arxiv.org/html/1706.03762v7#S3.SS4)\nмы сначала масштабируем строки и только затем прибавляем к ним\nсинусоидальные позиционные векторы:\n\n"
+        },
+        {
+          "old": "В полном немаскированном self-attention без позиционных признаков\nперестановка входных строк переставляет выходные строки тем же образом.\nПричинная маска уже нарушает эту симметрию: позиции имеют разные префиксы.\nПроверка симметрии, обучаемые позиции,\nShaw, T5, RoPE и ALiBi разобраны в\n[[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/04 Позиционная информация|предыдущей главе]].\n\n",
+          "new": "В [[00 Учебник/05 Attention и Transformer/04 Позиционная информация|предыдущей главе]]\nмы сравнили разные способы учесть порядок токенов. Здесь используем\nименно тот, что показан на рис. 1: складываем эмбеддинг и синусоидальный\nвектор на входе, а не поворачиваем Q и K в каждом слое, как в RoPE.\n\n"
+        },
+        {
+          "old": "В первом слое вектор слова `кот` получает сведения от `спит` через self-attention. Затем полносвязная сеть (feed-forward network, FFN) обрабатывает уже полученный вектор. Для `спит` она делает те же вычисления с теми же весами, но на другом входе. После обоих подслоёв сохраняется по одной строке ширины $d$ на токен. В следующем слое внимания запросы, ключи и значения строятся из этих новых строк, а не заново из словарных эмбеддингов.",
+          "new": "В первом слое энкодера запрос для `кот` читает в том числе ключ `спит`.\nРезультат внимания прибавляется к строке `кот`, нормализуется и поступает\nв полносвязную сеть (feed-forward network, FFN). Для `спит` работает\nта же FFN с теми же весами, но на другом входном векторе; заново читать\nсоседнюю строку ей не нужно. После обоих подслоёв остаётся по одной\nстроке ширины $d$ на токен. Из этих строк следующий слой строит Q, K и V."
+        },
+        {
+          "old": "Результат $M=H^{(N)}$ имеет форму `[B,T_src,d]`.\nДлина исходной фразы сохраняется: энкодер не сжимает её в один вектор,\nкак фиксированный контекст раннего Seq2Seq. Все строки $M$ остаются\nдоступны вниманию декодера.",
+          "new": "После последнего слоя получаем память $M=H^{(N)}$ формы `[B,T_src,d]`.\nВ нашем примере это `[1,4,8]`: ширина 8, четыре строки, из которых\nдекодер может читать три (два слова и EOS). Каждая доступная строка\nпо-прежнему соответствует своей позиции, но её вектор уже зависит от\nдругих позиций исходной фразы. В\n[[00 Учебник/04 RNN, LSTM и Seq2Seq/03 Seq2Seq и bottleneck фиксированного вектора|раннем Seq2Seq]]\nдекодер получал один общий вектор. Здесь он заново выбирает смесь\nстрок памяти для каждого запроса."
+        },
+        {
+          "old": "мы сначала масштабируем строки и только затем прибавляем к ним",
+          "new": "сначала масштабируются строки, а затем к ним прибавляются"
+        },
+        {
+          "old": "У Transformer Base шесть энкодер-блоков и шесть декодер-блоков,\n$d=512$, восемь голов ширины 64 и FFN ширины 2048.\nБлоки одинаково устроены, но имеют **разные параметры**.\nПовторное применение одного объекта `Block` разделило бы веса\nмежду глубинами; обычный стек создаёт отдельные экземпляры.",
+          "new": "У Transformer Base по шесть блоков в энкодере и декодере,\nширина состояния $d=512$, восемь голов по 64 координаты и FFN ширины 2048.\nВнутри одного стека блоки устроены одинаково, но у каждого свои матрицы.\nВ коде на каждый слой создаётся отдельный объект. Если шесть раз вызвать\nодин и тот же `Block`, все шесть шагов будут использовать одни веса."
+        },
+        {
+          "old": "Подслой возвращает по одной поправке на входную позицию. Обозначим поправку в позиции с входом $x$ через $F(x)$; в слое внимания она может зависеть и от соседних позиций. Остаточная связь складывает два вектора. Например, для $x=(1,2,3,4)$ и $F(x)=(0,1,0,-1)$ сумма равна $(1,3,3,3)$.",
+          "new": "В блоке Add & Norm сначала складываются входная строка $x$ и результат\nподслоя в той же позиции. Обозначим результат через $F(x)$, хотя\nвнимание может использовать для его вычисления и соседние строки.\nЕсли $x=(1,2,3,4)$, а $F(x)=(0,1,0,-1)$, остаточная сумма равна $(1,3,3,3)$."
+        },
+        {
+          "old": "В исходной модели LayerNorm получает эту сумму. При $\\gamma=1$, $\\beta=0$ и малом $\\epsilon$ она превращает $(1,3,3,3)$ в $(-1.7321,0.5774,0.5774,0.5774)$. Среднее и дисперсия вычисляются внутри каждой строки, без смешивания позиций или примеров. Для строки $x$ на входе нормализации:\n\n",
+          "new": "В исходной модели LayerNorm нормализует эту сумму. Среднее равно $2.5$:\nпосле его вычитания получаем $(-1.5,0.5,0.5,0.5)$. Среднее квадратов\nэтих отклонений равно $0.75$. При $\\gamma=1$, $\\beta=0$ и малом $\\epsilon$\nделение на $\\sqrt{0.75}$ даёт $(-1.7321,0.5774,0.5774,0.5774)$.\nДля произвольной строки на входе нормализации:\n\n"
+        },
+        {
+          "old": "Параметры $\\gamma,\\beta$ обучаются; нормализация не фиксирует навсегда\nмасштаб и сдвиг признаков.",
+          "new": "Вычисления идут по координатам одной строки, без соседних токенов.\nОбучаемые $\\gamma,\\beta$ после нормализации снова задают масштаб и сдвиг\nкаждой координаты."
+        },
+        {
+          "old": "В программе ниже `nn.LayerNorm` стоит после остаточного сложения, как на рис. 1; код руководства использует другой порядок.",
+          "new": "Ниже используется [nn.LayerNorm](https://docs.pytorch.org/docs/2.14/generated/torch.nn.LayerNorm.html)\nс дисперсией по всем $d$ координатам и $\\epsilon$ под корнем, после\nостаточного сложения. Как и на рис. 1, но не как в коде руководства."
+        },
+        {
+          "old": "[D2L, Transformer](https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html#positionwise-feed-forward-networks).",
+          "new": "[D2L v1.0.3, Positionwise Feed-Forward Networks](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/transformer.md#positionwise-feed-forward-networks)."
+        },
+        {
+          "old": "\n```python\nimport torch\nimport torch.nn.functional as F\n\nx = torch.tensor([[1., -2.], [-1., 2.]], requires_grad=True)\nw1 = torch.tensor([[1., -1., 0.], [0., 1., 1.]])\nb1 = torch.tensor([0., 1., 0.])\nw2 = torch.tensor([[1., 2.], [3., 4.], [5., 6.]])\nu = x @ w1 + b1\ny = u.relu() @ w2\ntorch.testing.assert_close(y, torch.tensor([[1., 2.], [22., 28.]]))\ny[0].sum().backward()\ntorch.testing.assert_close(x.grad, torch.tensor([[3., 0.], [0., 0.]]))\nprint(u.detach(), y.detach(), x.grad)\n```\n",
+          "new": "\n<details>\n<summary>Проверка FFN в PyTorch</summary>\n\n```python\nimport torch\nimport torch.nn.functional as F\n\nx = torch.tensor([[1., -2.], [-1., 2.]], requires_grad=True)\nw1 = torch.tensor([[1., -1., 0.], [0., 1., 1.]])\nb1 = torch.tensor([0., 1., 0.])\nw2 = torch.tensor([[1., 2.], [3., 4.], [5., 6.]])\nu = x @ w1 + b1\ny = u.relu() @ w2\ntorch.testing.assert_close(y, torch.tensor([[1., 2.], [22., 28.]]))\ny[0].sum().backward()\ntorch.testing.assert_close(x.grad, torch.tensor([[3., 0.], [0., 0.]]))\nprint(u.detach(), y.detach(), x.grad)\n```\n\n</details>\n"
+        },
+        {
+          "old": "\n```python\nimport math\nimport torch\n\nq = torch.tensor([[1., 0.], [0., math.sqrt(2)*math.log(3)]],\n                 dtype=torch.float64)\nk = torch.tensor([[math.sqrt(2)*math.log(2), 0.],\n                  [0., 1.], [100., 100.]], dtype=q.dtype)\nv = torch.tensor([[2., 0.], [0., 3.], [100., 100.]], dtype=q.dtype)\nscores = (q @ k.T / math.sqrt(2)).masked_fill(\n    torch.tensor([[False, False, True]]), -torch.inf)\na = scores.softmax(-1)\ncontext = a @ v\ntorch.testing.assert_close(a, torch.tensor(\n    [[2/3, 1/3, 0.], [1/4, 3/4, 0.]], dtype=q.dtype))\ntorch.testing.assert_close(context, torch.tensor(\n    [[4/3, 1.], [1/2, 9/4]], dtype=q.dtype))\nprint(a, context)\n```\n",
+          "new": "\n<details>\n<summary>Проверка двух строк cross-attention в PyTorch</summary>\n\n```python\nimport math\nimport torch\n\nq = torch.tensor([[1., 0.], [0., math.sqrt(2)*math.log(3)]],\n                 dtype=torch.float64)\nk = torch.tensor([[math.sqrt(2)*math.log(2), 0.],\n                  [0., 1.], [100., 100.]], dtype=q.dtype)\nv = torch.tensor([[2., 0.], [0., 3.], [100., 100.]], dtype=q.dtype)\nscores = (q @ k.T / math.sqrt(2)).masked_fill(\n    torch.tensor([[False, False, True]]), -torch.inf)\na = scores.softmax(-1)\ncontext = a @ v\ntorch.testing.assert_close(a, torch.tensor(\n    [[2/3, 1/3, 0.], [1/4, 3/4, 0.]], dtype=q.dtype))\ntorch.testing.assert_close(context, torch.tensor(\n    [[4/3, 1.], [1/2, 9/4]], dtype=q.dtype))\nprint(a, context)\n```\n\n</details>\n"
+        },
+        {
+          "old": "остаточного сложения. Как и на рис. 1, но не как в коде руководства.",
+          "new": "остаточного сложения, как на рис. 1."
+        },
+        {
+          "old": "запросом было предыдущее состояние\nдекодера. Здесь в каждой целевой позиции запрос строится после причинного\nself-attention по уже известным токенам перевода. В обоих случаях ключи\nи значения берутся из представлений источника, а не из перевода.",
+          "new": "запрос строился из состояния рекуррентного декодера. В Transformer\nэто строка после причинного self-attention и первого Add & Norm.\nКлючи и значения для cross-attention в обоих случаях получаются\nиз представлений исходного текста."
+        },
+        {
+          "old": "Матрица оценок имеет форму $T_{tgt}\\times T_{src}$.\nОна отвечает на вопрос, какие исходные позиции участвуют в каждой\nцелевой строке. Каждый декодер-блок имеет собственные $W_K,W_V$:\nпамять $M$ общая, её проекции не обязаны совпадать между слоями.",
+          "new": "В матрице оценок $T_{tgt}$ строк и $T_{src}$ столбцов.\nSoftmax идёт по столбцам: у каждого запроса своя смесь строк источника.\nВо все блоки декодера поступает одна и та же память $M$, но каждый блок\nприменяет к ней свои $W_K,W_V$. Поэтому в разных блоках ключи и\nзначения обычно различаются."
+        },
+        {
+          "old": "В программе сверим это на первом запросе. Энкодер получает `кот спит <EOS> <PAD>`; он возвращает память формы `[1,4,8]`. Запрос к ней в первой строке декодера получен из `<BOS>`. В первой голове первого слоя веса четырёх исходных позиций до обучения равны $(0.433724, 0.248209, 0.318067, 0)$. Прямой вклад строки PAD нулевой при любых её значениях. EOS источника в этом примере — действительный токен, поэтому третью строку можно читать. Это распределение весов по **позициям источника**. Распределение по **токенам словаря** появляется позже, из выхода последнего блока.\n\n",
+          "new": "<a id=\"transformer-bos-source-weights\"></a>\n\n### Первый запрос декодера\n\nНачнём с единственной строки `<BOS>`. В self-attention каждой из\nдвух голов доступен только собственный ключ, поэтому его вес равен 1.\nВ cross-attention тот же запрос после первого Add & Norm уже сравнивается\nс четырьмя ключами исходной фразы. Это тензор весов `[1,2,1,4]`:\nодин пример, две головы, один запрос и четыре ключевые позиции.\n\nВ первой голове первого блока для `кот`, `спит`, `<EOS>` и `<PAD>`\nполучаются веса $(0.433724,0.248209,0.318067,0)$ до обучения.\nПервые координаты трёх доступных векторов V равны $0.335768$,\n$-0.188351$ и $0.208437$. Умножая каждую координату на вес её позиции,\nполучаем первую координату выхода головы:\n\n$$\n\\begin{aligned}\nc_0 &\\approx 0.433724\\cdot0.335768\\\\\n    &\\quad-0.248209\\cdot0.188351\\\\\n    &\\quad+0.318067\\cdot0.208437=0.165177.\n\\end{aligned}\n$$\n\nУ этой головы четыре выходные координаты. Вторая голова вычисляет\nсвои четыре; обе строки соединяются и проецируются обратно в ширину 8.\nРезультат ещё пройдёт остаточное сложение, нормализацию, FFN и следующий\nблок декодера. Вес $0.433724$ относится к исходному `кот`, а не к\nвероятности какого-либо слова перевода.\n\nЕсли в памяти заменить все координаты строки `<PAD>` на 10000 и\nоставить маску прежней, логиты не изменятся. Если же при том же входе\n`<BOS>` заменить доступный `спит` (ID 4) на токен с ID 9, меняется\nи вектор `кот` на выходе энкодера, и логит `the`: вместо $-4.961152$\nполучится $-4.565564$. Это проверка того, какие входы влияют на вычисление,\nа не качества перевода.\n\n"
+        },
+        {
+          "old": "$z_i=h_iW_{out}+b_{out}$ к каждой строке\n$h_i$ последнего блока декодера. Столбцы $W_{out}$ соответствуют токенам\nсловаря. Softmax нормирует логиты одной строки по этим токенам. Строка\n`<BOS>` даёт вероятности первого токена перевода, строка `cat` —\nвероятности продолжения префикса `<BOS> the cat`.",
+          "new": "$z_i=h_iW_{out}+b_{out}$ к каждой строке\n$h_i$ последнего блока декодера. Весов внимания здесь уже нет: каждый\nстолбец $W_{out}$ даёт логит одного токена словаря. В примере получается\nдесять логитов из каждой строки ширины 8. Softmax по этим десяти числам\nдаёт распределение по словарю. Для строки `<BOS>` это распределение\nпервого токена; для строки `cat` — продолжения `<BOS> the cat`."
+        },
+        {
+          "old": "В исходной статье одна матрица разделяется между входной таблицей,\nцелевой таблицей и выходной проекцией при общем словаре.\nТогда $W_{out}=E^\\top$; градиенты от всех использований складываются.\nСовпадение размера матриц само по себе ещё не означает разделения:\nв коде это должен быть один объект-параметр, а не две копии чисел.",
+          "new": "При общем словаре [Vaswani et al., `3.4](https://arxiv.org/html/1706.03762v7#S3.SS4)\nиспользуют одну матрицу $E$ в трёх местах: в эмбеддингах энкодера,\nв эмбеддингах декодера и в выходной проекции $W_{out}=E^\\top$.\nПри обратном проходе все три вклада в градиент складываются.\nВ коде `head.weight = emb.weight` связывает один параметр, а\nкопия с теми же числами обучалась бы отдельно."
+        },
+        {
+          "old": "Softmax идёт по столбцам: у каждого запроса своя смесь строк источника.",
+          "new": "Softmax нормирует каждую строку по исходным позициям, поэтому у каждого\nзапроса своя смесь строк источника."
+        },
+        {
+          "old": "В cross-attention тот же запрос после первого Add & Norm уже сравнивается\nс четырьмя ключами исходной фразы.",
+          "new": "После первого Add & Norm cross-attention берёт обновлённую строку,\nстроит новый запрос и сравнивает его с четырьмя ключами источника."
+        },
+        {
+          "old": "Обучающий пример содержит правильный перевод целиком. Вход декодера и цели получаются из него двумя срезами: у входа отбрасываем последний токен, у целей — первый. Такой режим называют обучением с подстановкой правильного префикса (teacher forcing). В",
+          "new": "При обучении заранее известен перевод `the cat sleeps`. Добавим к нему\n`<BOS>` и `<EOS>`. Для входа декодера берём все токены, кроме последнего,\nа для целей — все, кроме первого. Так в каждую строку подаём предыдущий\nтокен из эталонного перевода. Эта подстановка называется teacher forcing. В"
+        },
+        {
+          "old": "Во всех слоях декодера причинные связи сохраняются.\nFFN и LayerNorm работают по одной позиции и не добавляют связей с будущим.\nCross-attention читает только исходный текст, поэтому тоже не открывает\nбудущие токены перевода. Все четыре распределения можно вычислить параллельно\nи обучать по сумме или среднему их потерь.",
+          "new": "Даже из последующих слоёв в строку `cat` не попадёт `sleeps`.\nSelf-attention снова применяет ту же маску, FFN и LayerNorm работают\nв пределах строки, а cross-attention читает исходный текст, не перевод.\nПоскольку четыре входные строки уже известны, один проход даёт четыре\nраспределения для обучения."
+        },
+        {
+          "old": "В примере с общим словарём из десяти токенов память имеет форму `[1,4,8]`, вход декодера — `[1,5]`, cross-attention — `[1,2,5,4]`, логиты — `[1,5,10]`. Для каждой из четырёх целей `the cat sleeps <EOS>` берём вероятность правильного токена в соответствующей строке. Например, в строке BOS логит `the` до обучения равен $-4.961152$. После softmax по десяти классам получаем $p(\\texttt{the})\\approx5.619617\\cdot10^{-5}$, откуда первая потеря $-\\ln p=9.786662$.\n\n",
+          "new": "Дополнение до пяти строк даёт вход декодера `[1,5]`,\ncross-attention — `[1,2,5,4]`, логиты — `[1,5,10]`.\nВ строке `<BOS>` из предыдущего расчёта логит `the` равен $-4.961152$.\nЛогарифм суммы экспонент всех десяти логитов равен $4.825510$.\nПри вычислении $\\log p$ вычитаем его из логита `the`. Получается\n$\\log p\\approx-9.786662$, то есть $p\\approx5.619617\\cdot10^{-5}$.\nЭто вероятность по словарю; в её знаменателе нет весов cross-attention.\nДля правильной цели `the` первая потеря равна $-\\log p=9.786662$.\n\n"
+        },
+        {
+          "old": "Градиент запроса первого энкодер-блока показывает путь от ошибки перевода\nчерез декодер и cross-attention в энкодер. Проверять только\n`head.weight.grad` недостаточно: выходной слой мог бы обучаться даже\nпри случайно отсоединённой памяти. Один уменьшающий потерю шаг\nне означает, что модель научилась переводить или обобщать.\n\n",
+          "new": "Если перед декодером вызвать `M.detach()`, он получит те же числа:\nлогиты и потеря совпадут. Но обратный проход остановится на памяти.\nДо первого шага обучения без `detach()` норма градиента матрицы\nзапросов первого энкодер-блока равна $0.836143$; после отсоединения\nпамяти эта матрица вовсе не получает градиент. Выходная проекция\nполучает его в обоих случаях, поэтому `head.weight.grad` один\nне подтверждает, что энкодер обучается. Это проверка маршрута\nградиента; снижение потери на одной паре не говорит о качестве перевода.\n\n"
+        },
+        {
+          "old": "При генерации декодер начинает с BOS. Он выбирает токен по последней строке выхода и добавляет его к входу для следующего вызова.",
+          "new": "При генерации начнём с `<BOS>` и возьмём распределение из последней\nстроки. Если выбрано `the`, следующий вход — `<BOS> the`. Эталонный\nперевод в этот цикл больше не подаётся."
+        },
+        {
+          "old": "Кэш сокращает повторные вычисления; следующий неизвестный токен всё равно\nзависит от только что выбранного. Ни маска, ни параллельное обучение\nне превращают обычную авторегрессионную генерацию в один проход.\nВ примере `decode` пересчитывает весь префикс, без кэша.",
+          "new": "Кеш убирает повторный расчёт K и V, но для следующего запроса всё\nравно нужно сначала выбрать токен. В учебной программе `encode` вызывается\nодин раз, а `decode` не хранит K/V и пересчитывает весь префикс."
+        },
+        {
+          "old": "BERT оставляет стек энкодера:\n\n- полное двунаправленное self-attention;\n- представления токенов, сегментов и обучаемые позиционные представления;\n- masked language modeling;\n- в оригинале также next sentence prediction.\n\nПри MLM выбирается 15% WordPieces; из них 80% заменяются на `[MASK]`, 10% — на\nслучайный токен, 10% остаются неизменными. Функция потерь считается по выбранным позициям.\nBERT не является авторегрессионным генератором: задача предобучения учит его\nвосстанавливать скрытые части, а не продолжать префикс слева направо\n([Devlin et al., §3–3.1](https://arxiv.org/pdf/1810.04805v2#page=3)).\n\n",
+          "new": "Если подать BERT `the [MASK] sleeps`, запрос из скрытой позиции\nвидит слова слева и справа. Для этого достаточно двунаправленного\nэнкодера. На входе складываются эмбеддинги токена, сегмента и\nобучаемой позиции. Для задачи masked language modeling выбирают\n15% WordPieces и считают потерю в этих позициях: 80% выбранных\nтокенов заменяют на `[MASK]`, 10% — на случайные, остальные оставляют.\nВ оригинале была также задача next sentence prediction.\nПредобучение таким способом восстанавливает скрытый токен по контексту\nс обеих сторон, а не продолжает префикс\n([Devlin et al., `3–3.1](https://arxiv.org/pdf/1810.04805v2#page=3)).\n\n"
+        },
+        {
+          "old": "LLaMA сохраняет causal decoder, но меняет детали:\n\n- pre-normalization с RMSNorm;\n- RoPE вместо абсолютных позиционных представлений;\n- SwiGLU вместо ReLU FFN;\n- отсутствие смещений в ряде линейных слоёв;\n- grouped-query attention в поздних версиях Llama.\n\nLLaMA 1 использовала multi-head attention. GQA в более поздних выпусках\nне является свойством самой первой версии. Изменения описаны в\n[Touvron et al., §2.2–2.4](https://arxiv.org/pdf/2302.13971v1#page=3);\nотсутствие смещений и проекции Q/K/V с одинаковым числом голов видны в\n[коде первого выпуска](https://github.com/meta-llama/llama/blob/1076b9c51c77ad06e9d7ba8a4c6df775741732bd/llama/model.py).\n\n",
+          "new": "LLaMA 1 оставляет причинное self-attention, но переносит нормализацию\nперед подслоями и использует RMSNorm вместо LayerNorm. Позиции\nзадаются поворотом Q и K (RoPE), а в FFN используется SwiGLU. В\n[коде первого выпуска](https://github.com/meta-llama/llama/blob/1076b9c51c77ad06e9d7ba8a4c6df775741732bd/llama/model.py)\nвидно, что проекции Q, K и V не имеют смещений и используют\nодинаковое число голов. Это MHA, а не GQA из более поздних Llama.\nОписание блока даёт [Touvron et al., §2.2–2.4](https://arxiv.org/pdf/2302.13971v1#page=3).\n\n"
+        },
+        {
+          "old": "а затем — с набором выпущенных моделей. Этот набор показывает\nраспространённые решения, но не заменяет контролируемую ablation.",
+          "new": "а затем с выпущенными моделями. По этому сравнению видно, где стоит\nнормализация в каждом блоке. Оценить результат её переноса можно,\nобучив модели с разным порядком операций при прочих равных."
+        },
+        {
+          "old": "- [Transformer Explainer](https://poloclub.github.io/transformer-explainer/)",
+          "new": "- [Transformer Explainer](https://poloclub.github.io/transformer-explainer/) — визуализация причинной GPT-2, без отдельного энкодера."
+        },
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "A=\\operatorname{softmax}(S_{\\mathrm{masked}}),\\qquad\n\\widetilde A=\\frac{M\\odot A}{q},\\qquad\nO=\\widetilde A V.",
+          "new": "\\begin{aligned}\nA&=\\operatorname{softmax}(S_{\\mathrm{masked}}),\\\\\n\\widetilde A&=\\frac{M\\odot A}{q},\\\\\nO&=\\widetilde A V.\n\\end{aligned}"
+        },
+        {
+          "old": "For $A=(0.8,0.2,0)$ and $q=0.5$, enumerate the two allowed positions:\n\n| Retained positions | Dropped weights | Row sum | Output for $V=(2,6,99)^T$ |",
+          "new": "For $A=(0.8,0.2,0)$, $q=0.5$, and values $V=(2,6,99)^T$, the four\npossible masks give these results:\n\n| Kept | Weights | Sum | Output |"
+        },
+        {
+          "old": "before adding the unmodified skip input:\n\n$$\ny=\\operatorname{LN}\\!\\left(x+\\frac{m\\odot F(x)}q\\right)\n\\quad\\text{(original post-norm block).}\n$$",
+          "new": "before adding the unmodified skip input. For the original post-norm block:\n\n$$\ny=\\operatorname{LN}\\!\\left(x+\\frac{m\\odot F(x)}q\\right).\n$$"
+        },
+        {
+          "old": "| Слой | Работа | Шаги | Путь |\n|---|---:|---:|---:|\n| self-attention | $O(T^2d)$ | $O(1)$ | $O(1)$ |\n| Рекуррентный | $O(Td^2)$ | $O(T)$ | $O(T)$ |\n| Свёртка с dilation | $O(kTd^2)$ | $O(1)$ | $O(\\log_k T)$ |",
+          "new": "| Слой | Работа | Шаги / путь |\n|---|---:|---:|\n| Self-attention | $O(T^2d)$ | $O(1)$ / $O(1)$ |\n| Рекуррентный | $O(Td^2)$ | $O(T)$ / $O(T)$ |\n| Свёртка с dilation | $O(kTd^2)$ | $O(1)$ / $O(\\log_k T)$ |"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/05 Attention and Transformer/05 The complete Transformer.md",
+      "before_sha256": "e0ba0c9413fedbbd0d6fb580afa96d70f979184a7d7c4c9e025fffe11394ad6d",
+      "after_sha256": "c1e45a6c13a7e5ab48460f0db9117b48714ba9bed2af4066d60b1cc7f152b1bf",
+      "changes": [
+        {
+          "old": "The encoder receives `кот спит`, and the decoder starts the translation with `<BOS>`. Its first row does not contain `the` yet, but it can already read both positions of the source phrase. The top encoder layer supplies one vector per source position. The decoder uses those vectors when it predicts `the`, when it continues `the cat`, and when it selects `<EOS>`.\n\nHere each word stands for one token. The [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|self-attention chapter]] defines Q, K, and V. The [[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров|chapter on masks and heads]] explains causal masking.\n\n",
+          "new": "Take the source sentence `кот спит` (“the cat sleeps”). The encoder\nreads the whole sentence and returns one vector per source position.\nThe decoder starts with only `<BOS>`. It has not generated `the` yet,\nbut the query at `<BOS>` can already read both source words. If it\nchooses `the`, the source stays fixed and the next decoder input is\n`<BOS> the`. This repeats until `<EOS>`.\n\nTreat each word here as one token. The\n[[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|self-attention]]\nand [[00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров|masking]]\nchapters followed the output of one head. Here a head reads the source,\nbut the decoder stack must ultimately produce a distribution over\nvocabulary tokens.\n\n"
+        },
+        {
+          "old": "*The original Transformer. Read the right-hand block from bottom to top:\nshifted target → causal self-attention → cross-attention → FFN. Three\narrows enter the middle attention block: two from the encoder (K and V)\nand one from the decoder (Q). The output projection and softmax sit\nabove the stack, not inside each layer. Ashish Vaswani et al.,",
+          "new": "*The source enters on the left; the target prefix enters at bottom right.\nIn the middle sublayer on the right, the input from below supplies the\nquery. The two inputs from the encoder supply the keys and values.\nThe vocabulary projection and softmax sit above the entire decoder stack.\nAshish Vaswani et al.,"
+        },
+        {
+          "old": "Give `кот` and `спит` IDs 3 and 4, EOS ID 2, and PAD ID 0. The encoder\nreceives `[3,4,2,0]`. The decoder uses the same vocabulary but numbers\nits input positions separately, starting at zero. For a shared vocabulary\n$V$, the table $E\\in\\mathbb R^{|V|\\times d}$ stores a learned vector for\neach token. Looking up rows for input `[B,T]` yields `[B,T,d]`. The\n2017 Transformer adds a fixed sinusoidal vector to the scaled embedding:\n\n",
+          "new": "Give `кот` and `спит` IDs 3 and 4, `<EOS>` ID 2, and `<PAD>` ID 0.\nThe encoder receives `[3,4,2,0]`. EOS belongs to the source sequence;\nthe last row only pads it. The encoder and decoder count positions\nindependently, starting at zero in each sequence. With a shared vocabulary\n$V$, table $E\\in\\mathbb R^{|V|\\times d}$ stores one vector per token:\nindices of shape `[B,T]` select rows of shape `[B,T,d]`.\nThe [original Transformer, ``3.4–3.5](https://arxiv.org/html/1706.03762v7#S3.SS4)\nscales the token embeddings before adding their sinusoidal position vectors:\n\n"
+        },
+        {
+          "old": "In full, unmasked self-attention without position features, permuting\ninput rows permutes output rows in the same way. A causal mask already\nbreaks this symmetry: positions have different prefixes. The symmetry check, learned positions, Shaw, T5, RoPE, and\nALiBi are covered in the\n[[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/04 Позиционная информация|previous chapter]].\n\n",
+          "new": "The [[en/00 Textbook/05 Attention and Transformer/04 Positional information|previous chapter]]\ncompared several ways of turning positions into attention features.\nFigure 1 uses the sinusoidal scheme: add a position vector at the input\nrather than rotate Q and K inside each layer as RoPE does.\n\n"
+        },
+        {
+          "old": "In the first layer, self-attention lets the vector for `кот` pick up information from `спит`. The feed-forward network (FFN) then transforms that vector. It uses the same weights for `спит`, but on a different input. Both sublayers return one row of width $d$ per token. The next attention layer projects its queries, keys, and values from these new rows rather than from the original token embeddings.",
+          "new": "In the first encoder layer, the query for `кот` can read the key for\n`спит`. Attention adds an update to the `кот` row, and LayerNorm passes\nthe result to the feed-forward network (FFN). The FFN processes the\n`спит` row with the same weights but on its own input. It never needs\nto read another row. Each sublayer preserves one row of width $d$ per\ntoken. The next layer derives Q, K, and V from the updated rows."
+        },
+        {
+          "old": "The result $M=H^{(N)}$ has shape `[B,T_src,d]`. Source length is preserved:\nthe encoder does not compress the phrase into a single vector like the\nfixed context of early Seq2Seq. All rows of $M$ remain available to\ndecoder attention.",
+          "new": "The top encoder produces memory $M=H^{(N)}$ of shape `[B,T_src,d]`.\nIn this example it is `[1,4,8]`: four rows of width 8. The decoder\ncan read three of them, for the two words and EOS. Each readable row\nstill belongs to one source position, but its vector already depends on\nother positions in the source.\n[[00 Учебник/04 RNN, LSTM и Seq2Seq/03 Seq2Seq и bottleneck фиксированного вектора|Early Seq2Seq]]\ngave the decoder a single fixed vector. This decoder chooses a new\nmixture of memory rows for each query."
+        },
+        {
+          "old": "Attention adds an update to the `кот` row, and LayerNorm passes\nthe result to the feed-forward network (FFN).",
+          "new": "The block adds the attention output to the `кот` row and normalizes\nthe sum before applying the feed-forward network (FFN)."
+        },
+        {
+          "old": "Transformer Base has six encoder blocks and six decoder blocks, $d=512$,\neight heads of width 64, and FFN width 2048. Blocks have the same structure\nbut **different parameters**. Repeatedly applying one `Block` object\nwould share weights across depth; an ordinary stack creates separate instances.",
+          "new": "Transformer Base uses six blocks in each stack, model width $d=512$,\neight heads of width 64, and an FFN of width 2048. Blocks in a stack\nfollow the same design but have their own matrices. The code creates\na separate object for each layer. Calling the same `Block` six times\nwould use the same weights at every depth."
+        },
+        {
+          "old": "Each sublayer returns one update vector per input position. Write $F(x)$ for the update at a position with input vector $x$; attention can also use other positions to compute it. The residual connection adds the two vectors. For example, $x=(1,2,3,4)$ and $F(x)=(0,1,0,-1)$ give $(1,3,3,3)$.",
+          "new": "Add & Norm first adds an input row $x$ to the sublayer output at that\nposition. Write that output as $F(x)$, even though attention can use\nother rows to compute it. If $x=(1,2,3,4)$ and $F(x)=(0,1,0,-1)$,\nthe residual sum is $(1,3,3,3)$."
+        },
+        {
+          "old": "In the original model, LayerNorm receives this sum. With $\\gamma=1$, $\\beta=0$, and small $\\epsilon$, it maps $(1,3,3,3)$ to $(-1.7321,0.5774,0.5774,0.5774)$. The mean and variance are computed within each row, without mixing positions or examples. For a row $x$ entering LayerNorm:\n\n",
+          "new": "The original model normalizes that sum. Its mean is $2.5$, leaving\ndeviations $(-1.5,0.5,0.5,0.5)$. The mean squared deviation is $0.75$.\nWith $\\gamma=1$, $\\beta=0$, and small $\\epsilon$, dividing by $\\sqrt{0.75}$\ngives $(-1.7321,0.5774,0.5774,0.5774)$. For any row entering LayerNorm:\n\n"
+        },
+        {
+          "old": "are learned: normalization does not permanently fix the features' scale\nand offset.",
+          "new": "are learned and can scale and shift each coordinate after normalization.\nNo other token's row enters this calculation."
+        },
+        {
+          "old": "The example below uses `nn.LayerNorm` after the residual addition, matching Figure 1.",
+          "new": "The example uses [nn.LayerNorm](https://docs.pytorch.org/docs/2.14/generated/torch.nn.LayerNorm.html)\nwith variance over all $d$ coordinates and $\\epsilon$ inside the root.\nIt normalizes after residual addition, as in Figure 1."
+        },
+        {
+          "old": "[D2L, Transformer](https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html#positionwise-feed-forward-networks).",
+          "new": "[D2L v1.0.3, Positionwise Feed-Forward Networks](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/transformer.md#positionwise-feed-forward-networks)."
+        },
+        {
+          "old": "\n```python\nimport torch\nimport torch.nn.functional as F\n\nx = torch.tensor([[1., -2.], [-1., 2.]], requires_grad=True)\nw1 = torch.tensor([[1., -1., 0.], [0., 1., 1.]])\nb1 = torch.tensor([0., 1., 0.])\nw2 = torch.tensor([[1., 2.], [3., 4.], [5., 6.]])\nu = x @ w1 + b1\ny = u.relu() @ w2\ntorch.testing.assert_close(y, torch.tensor([[1., 2.], [22., 28.]]))\ny[0].sum().backward()\ntorch.testing.assert_close(x.grad, torch.tensor([[3., 0.], [0., 0.]]))\nprint(u.detach(), y.detach(), x.grad)\n```\n",
+          "new": "\n<details>\n<summary>Checking the FFN in PyTorch</summary>\n\n```python\nimport torch\nimport torch.nn.functional as F\n\nx = torch.tensor([[1., -2.], [-1., 2.]], requires_grad=True)\nw1 = torch.tensor([[1., -1., 0.], [0., 1., 1.]])\nb1 = torch.tensor([0., 1., 0.])\nw2 = torch.tensor([[1., 2.], [3., 4.], [5., 6.]])\nu = x @ w1 + b1\ny = u.relu() @ w2\ntorch.testing.assert_close(y, torch.tensor([[1., 2.], [22., 28.]]))\ny[0].sum().backward()\ntorch.testing.assert_close(x.grad, torch.tensor([[3., 0.], [0., 0.]]))\nprint(u.detach(), y.detach(), x.grad)\n```\n\n</details>\n"
+        },
+        {
+          "old": "\n```python\nimport math\nimport torch\n\nq = torch.tensor([[1., 0.], [0., math.sqrt(2)*math.log(3)]],\n                 dtype=torch.float64)\nk = torch.tensor([[math.sqrt(2)*math.log(2), 0.],\n                  [0., 1.], [100., 100.]], dtype=q.dtype)\nv = torch.tensor([[2., 0.], [0., 3.], [100., 100.]], dtype=q.dtype)\nscores = (q @ k.T / math.sqrt(2)).masked_fill(\n    torch.tensor([[False, False, True]]), -torch.inf)\na = scores.softmax(-1)\ncontext = a @ v\ntorch.testing.assert_close(a, torch.tensor(\n    [[2/3, 1/3, 0.], [1/4, 3/4, 0.]], dtype=q.dtype))\ntorch.testing.assert_close(context, torch.tensor(\n    [[4/3, 1.], [1/2, 9/4]], dtype=q.dtype))\nprint(a, context)\n```\n",
+          "new": "\n<details>\n<summary>Checking both cross-attention rows in PyTorch</summary>\n\n```python\nimport math\nimport torch\n\nq = torch.tensor([[1., 0.], [0., math.sqrt(2)*math.log(3)]],\n                 dtype=torch.float64)\nk = torch.tensor([[math.sqrt(2)*math.log(2), 0.],\n                  [0., 1.], [100., 100.]], dtype=q.dtype)\nv = torch.tensor([[2., 0.], [0., 3.], [100., 100.]], dtype=q.dtype)\nscores = (q @ k.T / math.sqrt(2)).masked_fill(\n    torch.tensor([[False, False, True]]), -torch.inf)\na = scores.softmax(-1)\ncontext = a @ v\ntorch.testing.assert_close(a, torch.tensor(\n    [[2/3, 1/3, 0.], [1/4, 3/4, 0.]], dtype=q.dtype))\ntorch.testing.assert_close(context, torch.tensor(\n    [[4/3, 1.], [1/2, 9/4]], dtype=q.dtype))\nprint(a, context)\n```\n\n</details>\n"
+        },
+        {
+          "old": "used the previous decoder state as\nits query. Here each target position forms its query after causal\nself-attention over the known target tokens. In both cases the keys\nand values come from the source representations.",
+          "new": "used a recurrent decoder state to form its query. In the Transformer,\nthe query comes from a target row after masked self-attention and\nthe first Add & Norm. In both models, the keys and values in\ncross-attention come from the source representations."
+        },
+        {
+          "old": "The score matrix has shape $T_{tgt}\\times T_{src}$. It determines which\nsource positions contribute to each target row. Every decoder block has\nits own $W_K,W_V$: memory $M$ is shared, but its projections need not be\nthe same across layers.",
+          "new": "The score matrix has $T_{tgt}$ rows and $T_{src}$ columns. Softmax runs\nover columns, so each target query gets its own mixture of source rows.\nEvery decoder block receives the same memory $M$ but applies its own\n$W_K,W_V$, so the projected keys and values generally differ across blocks."
+        },
+        {
+          "old": "The implementation lets us check this for the first query. The encoder receives `кот спит <EOS> <PAD>` and returns memory of shape `[1,4,8]`. The first decoder row queries it using the state built from `<BOS>`. Before training, the four source weights in the first head of the first decoder layer are $(0.433724, 0.248209, 0.318067, 0)$. The PAD row makes no direct contribution, regardless of its values. The source EOS is a real token in this example, so the third row can be read. These weights are over **source positions**. The probabilities over **vocabulary tokens** come later, from the final decoder block's output.\n\n",
+          "new": "<a id=\"transformer-bos-source-weights\"></a>\n\n### The decoder's first query\n\nStart with only `<BOS>`. Each of the two self-attention heads has one\nallowed key, so its weight is 1. After the first Add & Norm, the\ncross-attention query can compare itself with four source keys. The weight\ntensor is `[1,2,1,4]`: one example, two heads, one query, and four\nkey positions.\n\nBefore training, the first head of the first decoder block gives\n`кот`, `спит`, `<EOS>`, and `<PAD>` weights\n$(0.433724,0.248209,0.318067,0)$. The first coordinates of the three\nvisible value vectors are $0.335768$, $-0.188351$, and $0.208437$.\nTheir weighted sum gives the first output coordinate of that head:\n\n$$\n\\begin{aligned}\nc_0 &\\approx 0.433724\\cdot0.335768\\\\\n    &\\quad-0.248209\\cdot0.188351\\\\\n    &\\quad+0.318067\\cdot0.208437=0.165177.\n\\end{aligned}\n$$\n\nEach head produces four coordinates. The two vectors are concatenated\nand projected back to width 8. The result still has to pass through\nresidual addition, normalization, the FFN, and the next decoder block.\nThe weight $0.433724$ belongs to the source position `кот`; it is not\nthe probability of a translation token.\n\nSet every coordinate of the `<PAD>` memory row to 10000 without changing\nthe mask, and the logits stay the same. Instead replace the visible\n`спит` (ID 4) with token ID 9, leaving `<BOS>` fixed. The encoder's\noutput at `кот` changes, and the logit for `the` moves from $-4.961152$\nto $-4.565564$. This checks which inputs the computation depends on.\nIt does not measure translation quality.\n\n"
+        },
+        {
+          "old": "the last decoder block. Each column of $W_{out}$ corresponds to a vocabulary\ntoken, so softmax normalizes the row over those tokens. The `<BOS>` row\ngives probabilities for the first token; the `cat` row gives probabilities\nfor the continuation of `<BOS> the cat`.",
+          "new": "the last decoder block. Each column of $W_{out}$ gives one vocabulary\nlogit. In the example every width-8 row gives ten logits, and softmax\nnormalizes them over the vocabulary, not over positions. The `<BOS>`\nrow gives probabilities for the first token; the `cat` row predicts\nwhat follows `<BOS> the cat`."
+        },
+        {
+          "old": "In the original paper, one matrix is shared between the source table,\ntarget table, and output projection when using a shared vocabulary.\nThen $W_{out}=E^\\top$, and gradients from every use add together.\nEqual matrix dimensions do not themselves establish sharing: the code\nmust use one parameter object, not two copies of its numbers.",
+          "new": "With a shared vocabulary, [Vaswani et al., `3.4](https://arxiv.org/html/1706.03762v7#S3.SS4)\nuse one matrix $E$ for the source embeddings, target embeddings, and output\nprojection $W_{out}=E^\\top$. Backpropagation adds the three contributions\nto its gradient. In the code, `head.weight = emb.weight` ties the\nparameters; a copy with the same entries would train separately."
+        },
+        {
+          "old": "The score matrix has $T_{tgt}$ rows and $T_{src}$ columns. Softmax runs\nover columns, so each target query gets its own mixture of source rows.",
+          "new": "The score matrix has $T_{tgt}$ rows and $T_{src}$ columns. Softmax\nnormalizes each row over the source positions, so each query gets\nits own mixture of source rows."
+        },
+        {
+          "old": "A training example contains the complete reference translation. Two slices give the decoder inputs and the targets: drop the last token for the inputs and the first token for the targets. This is teacher forcing: each prediction uses the reference prefix. In",
+          "new": "During training we know the reference translation `the cat sleeps`.\nAdd `<BOS>` and `<EOS>`. The decoder inputs are all but the last token;\nthe targets are all but the first. Each row thus receives the previous\ntoken from the reference translation. This is teacher forcing. In"
+        },
+        {
+          "old": "All decoder layers preserve causal connections. The FFN and LayerNorm\nact on one position and add no future connections. Cross-attention reads\nonly the source, so it does not expose future translation tokens either.\nAll four distributions can be computed in parallel and trained using\nthe sum or mean of their losses.",
+          "new": "The `cat` row cannot learn the input `sleeps` later in the stack\neither. Every self-attention layer applies the same causal mask, the\nFFN and LayerNorm operate within a row, and cross-attention reads\nthe source, not the translation. All four input rows are known,\nso one forward pass gives all four distributions for training."
+        },
+        {
+          "old": "In the example with a shared ten-token vocabulary, memory has shape `[1,4,8]`, the decoder input has shape `[1,5]`, cross-attention has shape `[1,2,5,4]`, and logits have shape `[1,5,10]`. For each of the four targets, `the cat sleeps <EOS>`, we take the correct token's probability from its row. Before training the `<BOS>` row gives `the` a logit of $-4.961152$. Softmax over ten classes gives $p(\\texttt{the})\\approx5.619617\\cdot10^{-5}$, so the first loss is $-\\ln p=9.786662$.\n\n",
+          "new": "With padding, the decoder input has shape `[1,5]`, the cross-attention\nweights have shape `[1,2,5,4]`, and the logits have shape `[1,5,10]`.\nReturn to the `<BOS>` row. The logit for `the` is $-4.961152$ and\nthe log-sum-exp over all ten logits is $4.825510$. Subtracting the\nlatter gives $\\log p\\approx-9.786662$, or $p\\approx5.619617\\cdot10^{-5}$.\nThis distribution is over the vocabulary; cross-attention weights\nare not in its denominator. The first target is `the`, so its loss\nis $-\\log p=9.786662$.\n\n"
+        },
+        {
+          "old": "A gradient for the first encoder block's query projection demonstrates\nthe path from translation error through the decoder and cross-attention\ninto the encoder. Checking only `head.weight.grad` is insufficient:\nthe output layer could train even if memory had accidentally been detached.\nOne loss-reducing step does not mean that the model has learned to\ntranslate or generalize.\n\n",
+          "new": "Passing `M.detach()` to the decoder leaves its input values unchanged,\nso it gives the same logits and loss. Backpropagation stops at memory.\nBefore the first update, the gradient norm of the first encoder block's\nquery matrix is $0.836143$ with the memory attached. With detached memory,\nthe matrix receives no gradient at all. The output projection receives\na gradient in both cases, so `head.weight.grad` alone does not establish\nthat the encoder is training. This checks the gradient path, not whether\nthe model translates new inputs after a loss-reducing step.\n\n"
+        },
+        {
+          "old": "At inference, the decoder starts with BOS. It uses the last row of its output to select a token and appends that token before the next call.",
+          "new": "At inference start with `<BOS>` and use the distribution in the last\noutput row. If it selects `the`, the next input is `<BOS> the`.\nThis loop does not receive a reference translation."
+        },
+        {
+          "old": "Caching reduces repeated computation; the next unknown token still\ndepends on the token just selected. Neither masking nor parallel\ntraining makes ordinary autoregressive generation a single pass. The example uses no cache: `decode` recomputes the entire prefix.",
+          "new": "Caching avoids computing those K and V vectors again, but the next\nquery still needs the token just selected. The toy program calls `encode`\nonce and does not cache K/V inside `decode`, so it recomputes the prefix."
+        },
+        {
+          "old": "BERT retains the encoder stack:\n\n- full bidirectional self-attention;\n- token, segment, and learned position representations;\n- masked language modeling;\n- next sentence prediction in the original model.\n\nMLM selects 15% of WordPieces; 80% of the selected pieces become `[MASK]`,\n10% become random tokens, and 10% stay unchanged. The loss is computed\nat selected positions. BERT is not an autoregressive generator:\npre-training reconstructs hidden pieces rather than continuing a prefix\nfrom left to right ([Devlin et al., §3–3.1](https://arxiv.org/pdf/1810.04805v2#page=3)).\n\n",
+          "new": "In `the [MASK] sleeps`, BERT's query at the masked position can read\nthe words on both sides. A bidirectional encoder suffices. Its inputs\ncombine token, segment, and learned position embeddings. Masked language\nmodeling selects 15% of WordPieces and scores predictions at those positions.\nOf the selected tokens, 80% become `[MASK]`, 10% become random tokens,\nand the remaining 10% stay unchanged. The original model also uses\nnext sentence prediction. This training objective recovers hidden\ntokens from both sides rather than continuing a prefix\n([Devlin et al., ``3–3.1](https://arxiv.org/pdf/1810.04805v2#page=3)).\n\n"
+        },
+        {
+          "old": "LLaMA retains a causal decoder while changing its details:\n\n- pre-normalization with RMSNorm;\n- RoPE instead of absolute position representations;\n- SwiGLU instead of a ReLU FFN;\n- no bias in several linear layers;\n- grouped-query attention in later Llama releases.\n\nLLaMA 1 used multi-head attention. GQA in later releases is not a property\nof the first version. The changes are described in\n[Touvron et al., §2.2–2.4](https://arxiv.org/pdf/2302.13971v1#page=3);\nthe absence of biases and equal Q/K/V head counts are visible in the\n[first release's code](https://github.com/meta-llama/llama/blob/1076b9c51c77ad06e9d7ba8a4c6df775741732bd/llama/model.py).\n\n",
+          "new": "LLaMA 1 keeps causal self-attention, but puts RMSNorm before each\nsublayer rather than LayerNorm after the residual addition. Position\nenters through RoPE on Q and K, and the FFN uses SwiGLU. The\n[first release's code](https://github.com/meta-llama/llama/blob/1076b9c51c77ad06e9d7ba8a4c6df775741732bd/llama/model.py)\nuses bias-free projections with the same number of Q, K, and V heads.\nThis is MHA; later Llama releases use GQA.\nSee [Touvron et al., §§2.2–2.4](https://arxiv.org/pdf/2302.13971v1#page=3)\nfor the block design.\n\n"
+        },
+        {
+          "old": "then with a collection of released models. The collection shows common\nchoices, but does not replace a controlled ablation.",
+          "new": "then with released models. The slides show where each model places its\nnormalization. To measure the effect of moving it, train otherwise\nmatched models with the two operation orders."
+        },
+        {
+          "old": "- [Transformer Explainer](https://poloclub.github.io/transformer-explainer/)",
+          "new": "- [Transformer Explainer](https://poloclub.github.io/transformer-explainer/) — a visualization of causal GPT-2, which has no separate encoder."
+        },
+        {
+          "old": "canonical_revision: \"b7c952329257a2010012abb0fa3803bdcdd6843a192230440a951db45e34a09d\"",
+          "new": "canonical_revision: \"165c82fe0394f3f7919058e2453518bff6f0cd3479829d91e336298aa4c10022\""
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-21\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "canonical_revision: \"165c82fe0394f3f7919058e2453518bff6f0cd3479829d91e336298aa4c10022\"",
+          "new": "canonical_revision: \"55e32b2dafcc65e80c0fef8d937d1aac4dbb5de4dd39110252d2863abf831aff\""
+        },
+        {
+          "old": "A=\\operatorname{softmax}(S_{\\mathrm{masked}}),\\qquad\n\\widetilde A=\\frac{M\\odot A}{q},\\qquad\nO=\\widetilde A V.",
+          "new": "\\begin{aligned}\nA&=\\operatorname{softmax}(S_{\\mathrm{masked}}),\\\\\n\\widetilde A&=\\frac{M\\odot A}{q},\\\\\nO&=\\widetilde A V.\n\\end{aligned}"
+        },
+        {
+          "old": "For $A=(0.8,0.2,0)$ and $q=0.5$, enumerate the two allowed positions:\n\n| Retained positions | Dropped weights | Row sum | Output for $V=(2,6,99)^T$ |",
+          "new": "For $A=(0.8,0.2,0)$, $q=0.5$, and values $V=(2,6,99)^T$, the four\npossible masks give these results:\n\n| Kept | Weights | Sum | Output |"
+        },
+        {
+          "old": "before adding the unmodified skip input:\n\n$$\ny=\\operatorname{LN}\\!\\left(x+\\frac{m\\odot F(x)}q\\right)\n\\quad\\text{(original post-norm block).}\n$$",
+          "new": "before adding the unmodified skip input. For the original post-norm block:\n\n$$\ny=\\operatorname{LN}\\!\\left(x+\\frac{m\\odot F(x)}q\\right).\n$$"
+        },
+        {
+          "old": "| Layer | Work | Steps | Path |\n|---|---:|---:|---:|\n| self-attention | $O(T^2d)$ | $O(1)$ | $O(1)$ |\n| recurrent | $O(Td^2)$ | $O(T)$ | $O(T)$ |\n| dilated convolution | $O(kTd^2)$ | $O(1)$ | $O(\\log_k T)$ |",
+          "new": "| Layer | Work | Steps / path |\n|---|---:|---:|\n| Self-attention | $O(T^2d)$ | $O(1)$ / $O(1)$ |\n| Recurrent | $O(Td^2)$ | $O(T)$ / $O(T)$ |\n| Dilated convolution | $O(kTd^2)$ | $O(1)$ / $O(\\log_k T)$ |"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Vaswani et al., Figure 1 and §§3.1–3.5: post-norm, the three attention paths, decoder input offset, independent FFN at each position, shared input/output matrix, and sinusoidal inputs; §5.4 and §6.1 distinguish the published dropout, label smoothing and beam search from the toy experiment.",
+      "Jay Alammar, The Illustrated Transformer, original encoder/stack, residual, logit and decoding figures: compare each caption to the exact original graphic and preserve the publisher's animation frames.",
+      "Harvard NLP, The Annotated Transformer: Encoder and Decoder Stacks (including SublayerConnection), Attention, Batches and Masking, Label Smoothing and Greedy Decoding; distinguish pre-norm and custom standard deviation from Figure 1.",
+      "D2L v1.0.3, Positionwise Feed-Forward Networks; the public D2L URL redirects and was replaced with the edition-specific section. PyTorch 2.14 LayerNorm and CrossEntropyLoss define the reference formulas for the toy code.",
+      "CS336 Spring 2026 Lecture 3, slides 2–9, and Assignment 1 §3.5, pages 26–27: preserve the MIT excerpt and compare the modern pre-norm causal block with the original translator; architecture adoption is not a controlled training comparison.",
+      "Devlin et al., §§3–3.1; Radford et al. GPT-1 §§3.1 and 4.1 and pinned train.py block, GPT-2 §§2.3 and 3.8; Touvron et al. §§2.2–2.4 and first LLaMA model.py: resolve which attention paths and normalizations are actually used."
+    ],
+    "worked_example": "Trace the initial TinyTranslation model with CPU float64 and seed 7. A single BOS has one permitted self key; its first cross head mixes three source values and gives coordinate 0.165177. The final decoder output gives the logit -4.961152 for 'the' and vocabulary logsumexp 4.825510, hence 9.786662 loss. A masked PAD memory change leaves logits invariant; changing a visible word changes the other source state and the 'the' logit. Detaching the unchanged memory stops encoder gradients (query-matrix norm 0.836143 before detach) while the output matrix still gets gradients.",
+    "preserved": "All six standalone Python blocks are byte-identical to both original chapters. The English dropout review was kept in both editions, with mathematical expressions and table headers reflowed at mobile width. The CS336 licensed quotation, six Alammar originals, the original Vaswani Figure 1, all other existing display equations and all explicit anchors are preserved. Two optional code blocks are folded to keep the main reading path linear. Existing source/readability boundaries and greedy EOS trace retained.",
+    "verification": "Full RU/EN read followed by a prose and source/derivation pass. PyTorch 2.14.1 executed all six shared programs. The checker now selects examples by their defined names, compares both tutorial blocks with native PyTorch including gradients, and independently verifies the initial BOS weight mixture, vocabulary normalization, source/PAD interventions, and the unchanged forward with stopped gradients after detach. The six Alammar illustrations and Figure 1 from Vaswani match their original bytes; all 334 animation frames decode. Local build: 2137 pages, zero broken internal links, 896 publication and 398 rendered-output tests passed. Chrome checked RU/EN at 390 and 1440 px: seven images, 15 display formulas, all tables without horizontal overflow, responsive originals, source link and 3× zoom for Figure 1, navigation from positional information through to the architecture comparison. Six Python examples, the CS336 quotation and the earlier anchors match their pinned original bytes."
+  }
+}

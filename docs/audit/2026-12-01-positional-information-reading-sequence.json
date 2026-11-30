@@ -1,0 +1,362 @@
+{
+  "date": "2026-12-01",
+  "scope": "Twenty-ninth main-route chapter: full reading and revision in both native editions, from permutation and absolute positions through Shaw, T5, RoPE, ALiBi and the transition to the complete Transformer.",
+  "files": [
+    {
+      "source": "00 Учебник/05 Attention и Transformer/04 Позиционная информация.md",
+      "before_sha256": "4d458ed18bbe0fa5eeb9c2625fea5c0bcdea8d5d0fbf09b47e1dfbba3047e9ac",
+      "after_sha256": "0ee59b223be10dcaf708595e474326f205cd009e86a5c1c5abf648f0287199fa",
+      "changes": [
+        {
+          "old": "В `John loves Mary` и `Mary loves John` одни и те же токены, но\nразные отношения между словами. Если у немаскированного self-attention нет\nпозиционных признаков, перестановка входных строк лишь переставит его\nвыходы: каждый токен сохранит свой вектор. Причинная маска уже отличает\nпрошлое от будущего, но явно не задаёт расстояние до доступного ключа.\n\nПусть значения равны $(1,3,7)$, а каждый запрос усредняет свой префикс.\nВыходы равны $(1,2,11/3)$. После разворота входа получаются\n$(7,5,11/3)$, а разворот прежних выходов дал бы $(11/3,2,1)$.\nДаже без позиционных векторов причинное усреднение зависит от порядка входов.\n\n",
+          "new": "В `John loves Mary` и `Mary loves John` одни и те же слова, но меняются\nподлежащее и дополнение. Без позиционных признаков и маски запрос от `John`\nв обоих случаях сравнивается с теми же ключами. Меняется порядок столбцов\nв строке весов, но вместе с ключами переставляются и значения. Выход для\n`John` остаётся прежним.\n\n[[00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров|Причинная маска]]\nделает порядок заметным: при перестановке меняется состав префикса.\nПусть значения равны $(1,3,7)$, а оценки всех разрешённых ключей одинаковы.\nВторая позиция усредняет 1 и 3, поэтому выходы равны $(1,2,11/3)$.\nЕсли подать $(7,3,1)$, вторая позиция усреднит 7 и 3, и получатся\n$(7,5,11/3)$ вместо переставленных старых выходов $(11/3,2,1)$.\nПри этом последний запрос даёт один и тот же вес и предыдущему ключу,\nи ключу двумя позициями раньше. Маска открывает оба ключа, но не\nразличает расстояния до них при равных оценках.\n\n"
+        },
+        {
+          "old": "У модели нет отдельного признака «первый» или «третий»:\nтокен сохраняет своё представление с тем же набором соседей.",
+          "new": "Значения переставляются вместе со столбцами весов. Поэтому выход,\nпосчитанный для одного и того же токена, не меняется."
+        },
+        {
+          "old": "$M_{ij}$ задаёт ограничения доступа: причинную маску и маску заполнителей.\nПозиционный метод меняет вход $x_i$, оценки $s_{ij}$ или векторы,\nиз которых вычисляется внимание. Например, RoPE поворачивает только\nзапросы и ключи, а метод Шоу может добавлять поправку также к значению.\n\n",
+          "new": "У запрещённого ключа $M_{ij}=-\\infty$, поэтому после softmax его вес\nравен нулю. Изменить сравнение двух разрешённых токенов можно иначе:\nприбавить позиционный вектор к $x_i$ до проекций, изменить Q и K\nперед скалярным произведением или добавить число к $s_{ij}$.\nМетод Шоу даёт ещё один вариант: поправку к $v_j$ для конкретного запроса.\nВ конце главы эти способы сравним на [[#positional-two-key-row|одной строке весов]].\n\n"
+        },
+        {
+          "old": "Если строка выделена в памяти, но ни разу не участвовала\nв обучении, её числа существуют, однако полезная позиционная геометрия\nдля неё не выучена.",
+          "new": "Строка, которую ни разу не выбирали по индексу, не получает градиент\nот функции потерь через это обращение к таблице."
+        },
+        {
+          "old": "При единичных проекциях Q/K\nскалярное произведение запроса 0 и ключа 1 равно 3.",
+          "new": "Пусть проекции Q, K и V тождественны, а оба ключа доступны.\nТогда скалярное произведение запроса 0 и ключа 1 равно 3."
+        },
+        {
+          "old": "Если V тоже является единичной проекцией, выход равен $(1.804430,1)$.",
+          "new": "Эти веса умножают строки $h_0,h_1$, поэтому выход равен $(1.804430,1)$."
+        },
+        {
+          "old": "Проверка backward показывает нулевой градиент у двух неиспользованных строк.\nЭто учебный слой с единичными проекциями, без dropout и нормализации;\nдополнительные операции конкретной архитектуры разбираются дальше.",
+          "new": "Поэтому у двух оставшихся строк градиент нулевой. В этой проверке\nнормализация и dropout отключены: градиент проходит через Q, K и V\nнепосредственно к сумме эмбеддинга и позиционного вектора."
+        },
+        {
+          "old": "![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-25-31/d2l-sinusoidal-curves.svg|Синус и косинус показаны для быстрой и медленной пар координат на 60 позициях]]\n\n*Координаты 6–9 при ширине кодирования 32, показанные на 60 позициях.\nКоординаты 6 и 7 колеблются быстрее, чем 8 и 9; внутри каждой пары\nсинус и косинус сдвинуты по фазе. Источник: Zhang et al., [Dive into Deep Learning,\n§11.6](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html),\nлицензия [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-25-31/d2l-positional-heatmap.svg|Строки соответствуют позициям, столбцы — координатам с разной частотой]]\n\n*Тот же сигнал в матричном виде: строки — 60 позиций, столбцы — 32 координаты.\nСлева фаза быстро меняется от строки к строке; справа на том же диапазоне\nвиден лишь небольшой участок медленного колебания. Источник: Zhang et al.,\n[Dive into Deep Learning,\n§11.6](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html),\nлицензия [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*\n\n",
+          "new": "![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-25-31/d2l-sinusoidal-curves.svg|Синус и косинус показаны для быстрой и медленной пар координат на 60 позициях]]\n\n*Координаты 6–9 при ширине кодирования 32, показанные на 60 позициях.\nКоординаты 6 и 7 колеблются быстрее, чем 8 и 9; внутри каждой пары\nсинус и косинус сдвинуты по фазе. Источник: Zhang et al., [Dive into Deep Learning,\n§11.6 версии 1.0.3](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding),\nлицензия [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-25-31/d2l-positional-heatmap.svg|Строки соответствуют позициям, столбцы — координатам с разной частотой]]\n\n*Тот же сигнал в матричном виде: строки — 60 позиций, столбцы — 32 координаты.\nСлева фаза быстро меняется от строки к строке; справа на том же диапазоне\nвиден лишь небольшой участок медленного колебания. Источник: Zhang et al.,\n[Dive into Deep Learning,\n§11.6 версии 1.0.3](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding),\nлицензия [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*\n\n"
+        },
+        {
+          "old": "  Encoding](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html)",
+          "new": "  Encoding](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding)"
+        },
+        {
+          "old": "Оно зависит только от разности индексов.\nОднако attention получает сумму содержания и позиции и применяет\nобучаемые проекции. Четыре слагаемых из предыдущего примера\nникуда не исчезают: свойство чистых PE не делает весь attention\nавтоматически инвариантным к общему сдвигу.",
+          "new": "Для $d=4$ пары позиций 0–1 и 2–3 дают одно и то же произведение:\n$\\cos1+\\cos(0.01)\\approx1.540252$. Это расчёт двух позиционных векторов\nбез эмбеддингов и проекций. В attention, даже при тождественных проекциях,\nостаются смешанные слагаемые: например, произведение эмбеддинга токена\nв одной позиции и позиционного вектора другого токена. При сдвиге\nпозиционный вектор меняется, а эмбеддинг остаётся прежним."
+        },
+        {
+          "old": "Расстояния дальше $k$ получают общий класс. Первое дополнительное слагаемое\nменяет **вес связи**: запрос сравнивается не только с содержанием ключа, но и с\nтипом относительного положения. Второе меняет **передаваемое сообщение**:\nодинаковое значение может внести различный вклад в зависимости от направления и\nдальности связи.\n\n",
+          "new": "Все смещения $j-i\\le -k$ используют строку $-k$, а смещения\n$j-i\\ge k$ используют строку $k$. Для одной пары токенов таблица\nпоправок к ключу меняет оценку перед softmax. Таблица поправок к\nзначению меняет вектор, который затем умножается на полученный вес.\nПоэтому ключ в позиции $j$ может передать разные векторы двум запросам\nиз разных позиций.\n\n"
+        },
+        {
+          "old": "и, при выбранном sharing, между головами.\nТаблицы содержат по $2k+1$ векторов, а не отдельные параметры для всех пар.\nПолитика sharing и материализация промежуточных тензоров — отдельные\nрешения реализации.",
+          "new": "и, в реализации из статьи, между головами. Эти вычисления используют\nодни и те же $2k+1$ обучаемых векторов из каждой таблицы. Векторы\nможно собрать для всех пар сразу, но число параметров таблицы от\nдлины последовательности всё равно не зависит."
+        },
+        {
+          "old": "В T5 позиционный сигнал self-attention encoder и decoder задаётся\nобучаемой скалярной добавкой для каждой головы:",
+          "new": "T5 добавляет к оценкам self-attention одно обученное число на класс\nрасстояний и голову. Такую поправку получают и энкодер, и декодер:"
+        },
+        {
+          "old": "Нулевое смещение имеет номер 0.\nФункция causal-bucket возвращает 0 и для будущих позиций:\nих запрещает отдельная причинная маска, а не номер bucket.",
+          "new": "Нулевое смещение имеет номер 0. Класс 16 у энкодера остаётся\nпустым: сдвиг на 16 применяется только при положительном расстоянии,\nа минимальное из них равно 1 и даёт класс 17. В декодере будущие\nключи при разбиении попадают в класс 0, но их вес зануляет маска."
+        },
+        {
+          "old": "Большие интервалы получаются из логарифма отношения расстояния к границе\nточной области, после чего номер ограничивается последним классом.",
+          "new": "В декодере ниже граница точной области равна 16. Для расстояния 32\nлогарифмическая ветвь даёт $16+\\lfloor16\\log(32/16)/\\log(128/16)\\rfloor=21$.\nОбщий расчёт ограничивает результат последним классом, 31."
+        },
+        {
+          "old": "Вторая имеет bias $+1$ для того же класса и сильнее учитывает оба дальних ключа.",
+          "new": "У второй головы добавка $+1$ меняет веса на\n$(0.155362,0.422319,0.422319)$: теперь каждый дальний ключ весит\nбольше ближайшего."
+        },
+        {
+          "old": "В предыдущих схемах позиция добавлялась к эмбеддингу либо к оценке связи.\nRoPE преобразует уже спроецированные Q/K:\nкаждая пара координат поворачивается на угол, пропорциональный позиции.\nV остаётся без поворота.\n\nВ RoPE ставится условие: общий сдвиг двух позиций при неизменных\nвходных векторах не должен менять их оценку. На\n[слайдах 30–35 CS336 Lecture 3](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_03.pdf#page=30)\nэто требование ведёт от смешанных слагаемых абсолютных кодов\nк общей геометрии поворотов.\nЕсли оба вектора повернуть дополнительно на одинаковый угол,\nих взаимное скалярное произведение сохранится.\n\n",
+          "new": "Пусть запрос для `know` читает ключ `we`. На\n[слайдах 31–32 CS336](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_03.pdf#page=31)\nэта пара стоит сначала в позициях 0 и 1, затем в позициях 2 и 3.\nПока держим содержимое запроса и ключа фиксированным. Было бы удобно,\nесли бы в обеих парах позиционная часть вычисления давала одинаковый\nрезультат: `we` в обоих случаях находится на один шаг левее.\n\nВ RoPE позиция задаёт угол поворота уже спроецированных Q и K.\nЕсли обе позиции увеличить на два, оба вектора получат один и тот же\nдобавочный поворот, а угол между ними не изменится. Значения V остаются\nпрежними. Благодаря этому порядок влияет на веса, не добавляя\nпозиционный вектор к значениям.\n\n"
+        },
+        {
+          "old": "Это свойство фиксированных входящих Q/K и согласованной маски.\nЕсли к тексту добавлены новые предшественники, изменятся контекст\nи представления токенов; это уже не просто замена двух индексов.\nУтверждение также не означает, что RoPE восстанавливает произвольное\nрасстояние по одному числу.",
+          "new": "Равенство относится к сравнению фиксированных Q и K. Если в начало\nфразы добавить `of course`, запросы в новых слоях могут измениться:\nдругие ключи теперь доступны для чтения. К тому же скалярное\nпроизведение с поворотом не позволяет однозначно восстановить\nрасстояние: оно зависит от Q и K, а синус и косинус периодичны."
+        },
+        {
+          "old": "Для головы ширины $d_h$ используются $d_h/2$ пар.",
+          "new": "Если поворачивать все координаты головы чётной ширины $d_h$,\nполучится $d_h/2$ пар."
+        },
+        {
+          "old": "Обнуление позиции нового запроса — другая ошибка: ключи сохраняют свои\nуглы, но запрос сравнивается с ними как токен из позиции 0.",
+          "new": "Если же обнулить только позицию запроса, у ключей сохранятся углы\n$0,1,2,3$, а запрос перестанет быть повёрнутым. Оценки будут идти\nв обратном порядке относительно правильной строки: от $\\cos0/\\sqrt2$\nдо $\\cos3/\\sqrt2$. Веса тоже развернутся, и выход станет $1.938777$."
+        },
+        {
+          "old": "Полный проход и чтение последнего запроса из cache дают один и тот же выход.\nПовторное присвоение запросу позиции 0 меняет его относительные углы\nс уже сохранёнными ключами. В самом cache находятся ключи,\nкоторые уже были повёрнуты: вращать их второй раз не нужно.\nСмысл позиции и причинное правило доступа остаются отдельными условиями.\n\nВ пошаговом цикле каждый запрос читает весь накопленный cache:\nбудущих ключей в нём ещё нет. Поэтому для единственной строки запроса\nне нужна дополнительная причинная маска. Если позиции 2 и 3 обрабатываются\nвместе, первый из этих запросов должен читать ключи 0–2, второй — 0–3.\nМаска блока имеет строки `1110` и `1111`, как в прямоугольном случае\nпредыдущей главы. Позиции для RoPE и маска здесь заданы отдельно.\nКод проверяет один слой внимания с заранее известными проекциями,\nбез dropout; это не полная реализация генерации языковой модели.\n\n",
+          "new": "В пошаговом цикле к моменту запроса в кеше нет будущих ключей.\nОдна строка поэтому может прочитать весь заполненный кеш. Если позиции\n2 и 3 обрабатываются вместе, кеш для этого вызова уже включает ключ 3.\nМаска `1110` скрывает его от запроса 2, а маска `1111` оставляет\nего доступным для запроса 3. Как и в\n[[00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров#прямоугольная-маска-и-позиции-в-kv-cache|предыдущей главе]],\nформа маски определяется позициями запросов и ключей. Поворот Q и K\nне заменяет эту маску. Код проверяет один слой с готовыми проекциями,\nбез dropout.\n\n"
+        },
+        {
+          "old": "В таблице вычислена одна ячейка строки оценок и соответствующий\nвектор значения. Если разрешён только этот ключ, его вес во всех\nвариантах равен единице. Для сравнения самих весов нужны оценки\nостальных доступных ключей.\n\n",
+          "new": "<a id=\"positional-two-key-row\"></a>\n\nОдной оценки мало: если доступен только B, весь вес достанется ему.\nРазрешим запросу A читать также собственный ключ, оставив доступными\nтолько эти две позиции. Для смещения 0 положим поправки Шоу и T5\nравными нулю. Теперь для каждого метода сначала считаем две оценки,\n$s_B$ и $s_A$, а затем вес B и выход головы:\n\n$$\nw_B=\\frac{1}{1+\\exp(s_A-s_B)},\\qquad\nz=(1-w_B)\\,v_A+w_B\\,v_B.\n$$\n\nЗдесь $v_A,v_B$ обозначают векторы, уже готовые к взвешиванию,\nс поправками к значениям там, где они есть. Например, у обучаемой\nтаблицы $s_A=5/\\sqrt2$, а у метода Шоу $s_A=4/\\sqrt2$.\nИз предыдущей таблицы видно, что в обоих случаях\n$s_A-s_B=2/\\sqrt2$. Значит, вес B одинаков. Суммы при этом разные:\nу таблицы взвешиваются $(2,1)$ и $(1,1)$, у Шоу — $(2,0)$ и $(0,2)$.\n\n| Метод | Вес B | Выход головы |\n| --- | ---: | --- |\n| Таблица | 0.195570 | $(1.804430,1)$ |\n| Синусоиды | 0.490802 | $(0.976399,0.430996)$ |\n| Shaw | 0.195570 | $(1.608859,0.391141)$ |\n| T5 | 0.010987 | $(1.978026,0.010987)$ |\n| RoPE | 0.067304 | $(1.865391,0.067304)$ |\n| ALiBi | 0.027161 | $(1.945678,0.027161)$ |\n\nУ T5, RoPE и ALiBi суммируются одни и те же значения $(2,0)$ и $(0,1)$,\nно с разными весами. У RoPE запрос и собственный ключ поворачиваются\nодинаково, поэтому их произведение остаётся равным 4. Меняется только\nего сравнение с B. Эти числа следуют из выбранных здесь проекций и\nпоправок: они не показывают, что один позиционный метод обычно сильнее\nдругого ослабляет дальние ключи.\n\n"
+        },
+        {
+          "old": "После сжатия индексов расстояние между соседями в фазе тоже уменьшается.\nСовместимость с checkpoint и обучение на длинных данных проверяются отдельно.\nПодробные способы расширения контекста продолжаются в\n[[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|главе о длинном контексте]].",
+          "new": "При делении индексов на 4 между соседями остаётся четверть прежней\nразности углов. Кроме того, все токены остаются в последовательности:\nпозиции 16 000 и 16 001 получают углы, соответствующие координатам\n4000 и 4000.25, но по-прежнему занимают две строки в кеше. На\n[рисунке 1 статьи Chen et al.](https://arxiv.org/html/2306.15595v2#S1.F1)\nтакое сжатие показано при переходе с 2048 на 4096 токенов. Результаты\nдля LLaMA получены после дообучения; из пересчёта углов они не следуют.\nРазбор рисунка и других способов изменения частот есть в\n[[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание#Position Interpolation уменьшение координат|главе о длинном контексте]]."
+        },
+        {
+          "old": "- При генерации с cache новый токен должен получить абсолютный `position_id`,\n  продолжающий уже закэшированные ключи, а не снова ноль.\n- В батче с левыми заполнителями позиции настоящих токенов должны согласовываться\n  с правилом, использованным при обучении; индекс строки тензора не всегда равен `position_id`.\n- Реализации RoPE различаются порядком сопряжённых координат (`rotate_half`,\n  interleaved layout), `base` и scaling. Несовпадение с checkpoint даёт\n  корректные формы и неправильное качество.\n- Режим функции T5 buckets различается для двунаправленного encoder и causal decoder.\n  Нельзя переносить номера классов из одного режима в другой:\n  они по-разному кодируют направления и точные расстояния.\n- Padding mask, causal mask и positional bias складываются с logits, но имеют\n  разные смыслы. Ни один позиционный метод не делает padding невидимым.\n\n",
+          "new": "Возьмём строку `[PAD, PAD, a, cat]`. Если модель нумерует только\nреальные токены, то `a` и `cat` получают позиции 0 и 1, хотя их\nстолбцы в тензоре имеют индексы 2 и 3. После этой строки новый\nтокен `sleeps` получает позицию 2. Согласованно сдвинуть позиции\nвсех трёх токенов на два в обычном RoPE можно: разности останутся\nпрежними. Но если ключи `a` и `cat` уже повёрнуты в позициях 0 и 1,\nа запросу `sleeps` присвоить индекс столбца 4, расстояния изменятся\nс $(2,1)$ на $(4,3)$. Размеры Q и K останутся правильными.\nПозиции заполнителей не имеют значения для этой строки внимания,\nесли соответствующие ключи закрыты маской.\n\nДля обучаемой абсолютной таблицы общий сдвиг меняет выбранные\nвекторы, поэтому и при полном проходе нужно соблюдать схему нумерации\nмодели. Для уже записанного кеша с RoPE дополнительно важны порядок\nпар координат, база и масштабирование: Q и K должны использовать\nодну схему поворота.\n\n"
+        },
+        {
+          "old": "В [[00 Учебник/05 Attention и Transformer/03 Полный Transformer|следующей главе]]\nсобираем исходный Transformer: синусоидальные векторы прибавляются\nодин раз перед первым слоем, а дальше позиционный сигнал проходит\nчерез слои вместе с остальными признаками.",
+          "new": "В [[00 Учебник/05 Attention и Transformer/03 Полный Transformer|исходном Transformer]]\nсинусоидальные векторы прибавляются к эмбеддингам перед первым слоем\nэнкодера и перед первым слоем декодера. В следующей главе проследим,\nкак энкодер обрабатывает исходную фразу и как декодер использует\nего выход, чтобы выбрать следующий токен перевода."
+        },
+        {
+          "old": "У T5, RoPE и ALiBi суммируются одни и те же значения $(2,0)$ и $(0,1)$,\nно с разными весами.",
+          "new": "Строки можно восстановить по оценке собственного ключа: для синусоид\nэто $\\|(2+\\sin5,\\cos5)\\|^2/\\sqrt2\\approx0.823286$, для T5 это $4$\nбез деления и без позиционной добавки, для ALiBi это $4/\\sqrt2$\nсо штрафом $0$ на нулевом расстоянии.\n\nУ T5, RoPE и ALiBi суммируются одни и те же значения $(2,0)$ и $(0,1)$,\nно с разными весами."
+        },
+        {
+          "old": "#Position Interpolation уменьшение координат|главе о длинном контексте",
+          "new": "#Position Interpolation: уменьшение координат|главе о длинном контексте"
+        },
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-11-30"
+        },
+        {
+          "old": "В конце главы эти способы сравним на [[#positional-two-key-row|одной строке весов]].",
+          "new": "В конце главы эти способы сравним на [одной строке весов](#positional-two-key-row)."
+        },
+        {
+          "old": "[[00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров#прямоугольная-маска-и-позиции-в-kv-cache|предыдущей главе]],",
+          "new": "[[00 Учебник/05 Attention и Transformer/Masking, multi-head и формы тензоров|предыдущей главе]],"
+        },
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "Пока держим содержимое запроса и ключа фиксированным. Было бы удобно,\nесли бы в обеих парах позиционная часть вычисления давала одинаковый\nрезультат: `we` в обоих случаях находится на один шаг левее.",
+          "new": "При сравнении оставим сами векторы Q и K прежними. Требование RoPE:\nобщий сдвиг не должен менять их оценку. В обоих случаях `we`\nнаходится на один шаг левее `know`."
+        },
+        {
+          "old": "w_B=\\frac{1}{1+\\exp(s_A-s_B)},\\qquad\nz=(1-w_B)\\,v_A+w_B\\,v_B.",
+          "new": "\\begin{aligned}\nw_B&=\\frac{1}{1+\\exp(s_A-s_B)},\\\\\nz&=(1-w_B)\\,v_A+w_B\\,v_B.\n\\end{aligned}"
+        },
+        {
+          "old": "| Таблица | 0.195570 | $(1.804430,1)$ |",
+          "new": "| Таблица | 0.1956 | $(1.8044,1)$ |"
+        },
+        {
+          "old": "| Синусоиды | 0.490802 | $(0.976399,0.430996)$ |",
+          "new": "| Синусоиды | 0.4908 | $(0.9764,0.4310)$ |"
+        },
+        {
+          "old": "| Shaw | 0.195570 | $(1.608859,0.391141)$ |",
+          "new": "| Shaw | 0.1956 | $(1.6089,0.3911)$ |"
+        },
+        {
+          "old": "| T5 | 0.010987 | $(1.978026,0.010987)$ |",
+          "new": "| T5 | 0.0110 | $(1.9780,0.0110)$ |"
+        },
+        {
+          "old": "| RoPE | 0.067304 | $(1.865391,0.067304)$ |",
+          "new": "| RoPE | 0.0673 | $(1.8654,0.0673)$ |"
+        },
+        {
+          "old": "| ALiBi | 0.027161 | $(1.945678,0.027161)$ |",
+          "new": "| ALiBi | 0.0272 | $(1.9457,0.0272)$ |"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/05 Attention and Transformer/04 Positional information.md",
+      "before_sha256": "2721ad635e9738a56a3bd612882272ef4a31f95d1c2a7dc5a7c9b0dd60aa14f9",
+      "after_sha256": "62ec7283e108fe33dbbc8d11bd7d07081a0b961d0ecd2c5f15eb2379aa7c8271",
+      "changes": [
+        {
+          "old": "Without positional features, full self-attention gives a token the\nsame output when its input row moves but the set of input rows stays\nthe same. Thus the representations follow the same tokens in\n`John loves Mary` and `Mary loves John`, although the sentences mean\ndifferent things. A causal mask already distinguishes past from\nfuture; it does not explicitly give a distance to an allowed key.\n\nA prefix average makes the effect of the mask explicit. Let the values be\n$(1,3,7)$, with each query averaging its accessible prefix.\nThe outputs are $(1,2,11/3)$. Reversing the input gives $(7,5,11/3)$,\nwhereas reversing the original outputs gives $(11/3,2,1)$.\nEven without position vectors, the causal average depends on input order.\n\n",
+          "new": "The same words occur in `John loves Mary` and `Mary loves John`, but the\nsubject and object swap. Without a mask or positional features, John's\nquery is compared with the same keys in both sentences. The columns of\nthe weight row move with their corresponding values, so the output for\nJohn does not change.\n\nAn ordinary [[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes|causal mask]]\ndoes make order matter. Suppose the values are $(1,3,7)$ and the scores of\nall permitted keys are equal. The second query averages 1 and 3, giving\noutputs $(1,2,11/3)$. Reversing the inputs makes the second query average\n7 and 3. The new outputs are $(7,5,11/3)$, rather than the old outputs in\nreverse order, $(11/3,2,1)$. The last query still gives equal weight to\na key one step back and a key two steps back. The mask permits both,\nand nothing in this row tells softmax to give them different weights.\n\n"
+        },
+        {
+          "old": "The model has no\nseparate “first” or “third” feature: a token retains its representation\nwhen surrounded by the same set of neighbors.",
+          "new": "The values move with those columns, leaving the weighted sum for each\ntoken unchanged."
+        },
+        {
+          "old": "$M_{ij}$ encodes access restrictions from causal and padding masks.\nA position method can change the input $x_i$, the score $s_{ij}$, or\nthe vectors used by attention. RoPE rotates queries and keys alone;\nShaw's method can also add a vector to the value.\n\n",
+          "new": "For a forbidden key, $M_{ij}=-\\infty$ makes its softmax weight zero.\nFor keys that remain available, there are several points where position\ncan change the calculation: the input $x_i$, the projected query and key,\nor the score $s_{ij}$. Shaw's method can also change the value used by a\nparticular query. The [[#positional-two-key-row|two-key calculation]] below\ntraces all six methods through softmax and the weighted sum.\n\n"
+        },
+        {
+          "old": "An allocated row that is never used during training has numerical values,\nbut has learned no useful positional geometry.",
+          "new": "A row never selected by a position ID receives no loss gradient through\nthat lookup."
+        },
+        {
+          "old": "With identity Q/K projections, query 0 and key 1\nhave dot product $3$.",
+          "new": "Both keys are visible and the Q, K, and V projections are the identity.\nThe dot product of query 0 and key 1 is $3$."
+        },
+        {
+          "old": "If the V projection is also the identity,\nthe output is $(1.804430,1)$.",
+          "new": "The weights multiply $h_0$ and $h_1$, giving output $(1.804430,1)$."
+        },
+        {
+          "old": "Backward propagation gives zero gradient for the two unused rows.\nThis teaching example uses identity projections without dropout or\nnormalization; later chapters cover each architecture's additional operations.",
+          "new": "The two unused rows have zero gradient. With no normalization or dropout,\nthe gradient reaches each selected input sum through Q, K, and V."
+        },
+        {
+          "old": "![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-25-31/d2l-sinusoidal-curves.svg|Sine and cosine curves show the fast and slow coordinate pairs over 60 positions]]\n\n*Coordinates 6–9 of a width-32 encoding over 60 positions. Coordinates 6\nand 7 oscillate faster than 8 and 9; each sine/cosine pair has a phase\noffset. Source: Zhang et al., [Dive into Deep Learning, §11.6](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html),\n[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-25-31/d2l-positional-heatmap.svg|Rows are positions and columns are coordinates; the patterns change at different speeds]]\n\n*The same signal as a matrix: 60 position rows and 32 coordinate columns.\nPhase changes rapidly between rows on the left; the same interval covers\nonly a small part of a slow oscillation on the right. Source: Zhang et al.,\n[Dive into Deep Learning, §11.6](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html),\n[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*\n\n",
+          "new": "![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-25-31/d2l-sinusoidal-curves.svg|Sine and cosine curves show the fast and slow coordinate pairs over 60 positions]]\n\n*Coordinates 6–9 of a width-32 encoding over 60 positions. Coordinates 6\nand 7 oscillate faster than 8 and 9; each sine/cosine pair has a phase\noffset. Source: Zhang et al., [Dive into Deep Learning, §11.6 in v1.0.3](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding),\n[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/source-audit-25-31/d2l-positional-heatmap.svg|Rows are positions and columns are coordinates; the patterns change at different speeds]]\n\n*The same signal as a matrix: 60 position rows and 32 coordinate columns.\nPhase changes rapidly between rows on the left; the same interval covers\nonly a small part of a slow oscillation on the right. Source: Zhang et al.,\n[Dive into Deep Learning, §11.6 in v1.0.3](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding),\n[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*\n\n"
+        },
+        {
+          "old": "- Zhang et al., [Dive into Deep Learning: Self-Attention and Positional Encoding](https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html): executable sinusoidal examples.",
+          "new": "- Zhang et al., [Dive into Deep Learning: Self-Attention and Positional Encoding](https://github.com/d2l-ai/d2l-en/blob/v1.0.3/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.md#positional-encoding): executable sinusoidal examples."
+        },
+        {
+          "old": "It depends only on the difference between their indices.\nAttention, however, receives sums of content and position and applies\nlearned projections. The four terms from the preceding example remain:\nthe property of pure PE vectors does not make the whole attention\noperation invariant to a common shift.",
+          "new": "At width four, positions 0 and 1 give the same product as positions 2\nand 3: $\\cos1+\\cos(0.01)\\approx1.540252$. That calculation uses only\nposition vectors. After we add token embeddings, even identity projections\ngive terms that compare one token's embedding with the other token's\nposition vector. A shift changes the position vector but not the embedding."
+        },
+        {
+          "old": "Distances beyond $k$ share a class. The first additional term changes\nthe edge's weight: the query compares against both key content and\nrelative-position type. The second changes the message transmitted:\nthe same value may contribute differently depending on direction and distance.\n\n",
+          "new": "Offsets at or below $-k$ share row $-k$; offsets at or above $k$\nshare row $k$. The key table changes a pair's score before softmax.\nThe value table changes the vector that gets multiplied by the\nresulting weight. The same key position can therefore contribute\na different vector to queries at different positions.\n\n"
+        },
+        {
+          "old": "term, reusing relative representations across examples and, with the chosen\nsharing scheme, across heads. Each table contains $2k+1$ vectors,\nnot a separate parameter for every pair. Parameter sharing and\nintermediate-tensor materialization are distinct implementation choices.",
+          "new": "term. Their implementation shares relative vectors across sequences and heads.\nA kernel might expand those vectors for all pairs at once, but that intermediate\ntensor still comes from only $2k+1$ trainable vectors per table."
+        },
+        {
+          "old": "T5's encoder and decoder self-attention receive a learned scalar\nposition bias for each head:",
+          "new": "T5 gives each head a learned scalar for each distance bucket. It adds\nthat scalar to the self-attention scores in both encoder and decoder:"
+        },
+        {
+          "old": "Offset zero belongs to bucket 0. The causal bucket function also\nreturns 0 for future positions; a separate causal mask forbids them.",
+          "new": "Offset zero belongs to bucket 0. In the encoder, bucket 16 is unused:\nthe smallest positive offset is 1, which maps to $16+1=17$.\nIn the decoder, future keys map to bucket 0 but the causal mask\nsets their weights to zero."
+        },
+        {
+          "old": "Large-distance intervals come from the logarithm of distance divided\nby the boundary of the exact region. The resulting bucket is clipped\nto the final class.",
+          "new": "For decoder distance 32, the exact region ends just before 16.\nThe logarithmic branch gives $16+\\lfloor16\\log(32/16)/\\log(128/16)\\rfloor=21$.\nThe general calculation caps the result at bucket 31."
+        },
+        {
+          "old": "The second head assigns $+1$ to the same bucket and gives both\ndistant keys more weight.",
+          "new": "With bias $+1$ in the second head, the weights are\n$(0.155362,0.422319,0.422319)$, so each distant key now outweighs the near one."
+        },
+        {
+          "old": "The preceding methods add position to either embeddings or scores.\nRoPE transforms already projected Q/K: each coordinate pair rotates\nby an angle proportional to position. V is not rotated.\n\nThe design starts from a constraint: shifting both positions while holding\nthe input vectors fixed should not change their score.\n[CS336 Lecture 3, slides 30–35](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_03.pdf#page=30)\ndevelops this requirement from the mixed terms of absolute encodings\nto the geometry of rotations. Rotating both vectors by the same\nadditional angle preserves their dot product.\n\n",
+          "new": "Take the key for `we` and the query for `know`.\n[CS336, slides 31–32](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_03.pdf#page=31)\nplaces those words first at positions 0 and 1, then at 2 and 3. Hold the\nquery and key vectors fixed for this comparison. In either case,\n`we` is one step to the left of `know`.\n\nRoPE uses the position to set a rotation angle after the Q and K projections.\nMoving both positions two steps right rotates both vectors by the same\nadditional angle, so the angle between them, and hence the dot product,\nstays the same. V is unchanged.\n\n"
+        },
+        {
+          "old": "This property assumes fixed incoming Q/K and a consistently transformed\nmask. Adding new predecessors to the text changes context and token\nrepresentations; that is more than relabeling two indices. Nor does the\nidentity show that one score recovers an arbitrary distance.",
+          "new": "This identity holds for fixed Q and K. Adding `of course` to the input\ncan change those vectors in later layers, since the tokens can now read\nadditional keys. A single rotated dot product also cannot identify the\ndistance uniquely: its value depends on Q and K, and the trigonometric\nfunctions are periodic."
+        },
+        {
+          "old": "A head of width $d_h$ uses $d_h/2$ pairs. For",
+          "new": "Rotating all coordinates of a head with even width $d_h$ gives $d_h/2$ pairs. For"
+        },
+        {
+          "old": "Resetting a new query's position to zero is a different error: cached\nkeys retain their angles, but the query compares with them as position 0.",
+          "new": "Resetting only the query to position zero leaves the cached key angles\n$0,1,2,3$ intact. The scores now run from $\\cos0/\\sqrt2$ to $\\cos3/\\sqrt2$,\nthe reverse of the correct row. Softmax reverses the weights too, giving\nan output of $1.938777$."
+        },
+        {
+          "old": "The full pass and cached evaluation of its last query give the same\noutput. Assigning the query position 0 again changes its relative angles\nto the stored keys. Those keys are already rotated and must not be\nrotated twice. Position semantics and causal access remain separate conditions.\n\nIn the stepwise loop, each query reads the entire accumulated cache;\nthere are no future keys yet. That single query row therefore needs\nno additional causal mask. If positions 2 and 3 are processed together,\nthe first may read keys 0–2 and the second keys 0–3. Their mask rows\nare `1110` and `1111`, as in the preceding chapter's rectangular\nexample. RoPE positions and the mask are specified separately.\nThe code checks one attention layer with given projections and no dropout,\nnot a complete language-model generation implementation.\n\n",
+          "new": "A single decoding query can read the entire filled cache in this loop:\nthere are no future keys yet. When positions 2 and 3 are processed together,\nthe cache already includes key 3 for that call. Mask row `1110` hides it\nfrom query 2, and row `1111` lets query 3 read it. This is the\n[[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes#rectangular-masks-and-kv-cache-positions|rectangular mask from the preceding chapter]].\nRotating Q and K cannot replace it. The code checks one attention layer\nwith given projections and no dropout.\n\n"
+        },
+        {
+          "old": "The table compares one entry of the score row and its corresponding\nvalue. With only this key available, its weight would be 1 in every\nmethod. A weight comparison needs the scores of other permitted keys.\n\n",
+          "new": "<a id=\"positional-two-key-row\"></a>\n\nA score alone cannot determine a weight: if B is the only allowed key,\nit gets weight 1. Now let A read its own key as well, with no other\nkeys visible. Set Shaw's additions and T5's bias at offset zero to\nzero. For each method, compute the two scores $s_B,s_A$, then the\nweight of B and the head's output:\n\n$$\nw_B=\\frac{1}{1+\\exp(s_A-s_B)},\\qquad\nz=(1-w_B)\\,v_A+w_B\\,v_B.\n$$\n\nHere $v_A$ and $v_B$ are the vectors that enter the weighted sum,\nincluding any adjustments to the values. With the learned table,\n$s_A=5/\\sqrt2$; with Shaw's method, $s_A=4/\\sqrt2$. The previous\ntable gives $s_A-s_B=2/\\sqrt2$ for both, so B has the same weight.\nBut the learned table mixes $(2,1)$ and $(1,1)$, while Shaw mixes\n$(2,0)$ and $(0,2)$.\n\n| Method | Weight of B | Head output |\n| --- | ---: | --- |\n| Learned table | 0.195570 | $(1.804430,1)$ |\n| Sinusoidal | 0.490802 | $(0.976399,0.430996)$ |\n| Shaw | 0.195570 | $(1.608859,0.391141)$ |\n| T5 | 0.010987 | $(1.978026,0.010987)$ |\n| RoPE | 0.067304 | $(1.865391,0.067304)$ |\n| ALiBi | 0.027161 | $(1.945678,0.027161)$ |\n\nT5, RoPE, and ALiBi mix the same two values, $(2,0)$ and $(0,1)$,\nwith different weights. Under RoPE, the query and its own key rotate\nby the same angle, so their dot product stays at 4. Only the comparison\nwith B changes. The numbers follow from the projections and biases\nchosen here; they do not rank the methods by how much they generally\ndiscount distant keys.\n\n"
+        },
+        {
+          "old": "Compressing indices also reduces the phase separation between neighbors.\nCheckpoint compatibility and training on longer data require separate checks.\n[[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|The long-context chapter]]\ncontinues the discussion of context-extension methods.",
+          "new": "Dividing indices by four also divides neighboring tokens' phase\ndifference by four. Positions 16,000 and 16,001 now use coordinates\n4000 and 4000.25 for the rotation, but they still occupy two cache\nentries. [Chen et al., Figure 1](https://arxiv.org/html/2306.15595v2#S1.F1)\nshows this compression from 4,096 positions into a range of 2,048.\nThe paper's LLaMA results used fine-tuning; they do not follow from\nthe angle calculation alone. [[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|The long-context chapter]]\nexamines this figure and other ways to change the frequencies."
+        },
+        {
+          "old": "- During cached generation, a new token needs an absolute `position_id`\n  continuing after the cached keys, not zero again.\n- In left-padded batches, real-token positions must follow the training\n  convention. A tensor row index is not always its `position_id`.\n- RoPE implementations differ in coordinate pairing (`rotate_half`\n  or interleaved), base, and scaling. A checkpoint mismatch can preserve\n  shapes while giving incorrect results.\n- T5 bucket modes differ for bidirectional encoders and causal decoders.\n  Their class numbers encode directions and exact distances differently.\n- Padding masks, causal masks, and positional biases can all enter the\n  logits while serving different purposes. No position method hides padding.\n\n",
+          "new": "Consider `[PAD, PAD, a, cat]` in a model that counts only real tokens.\nThe positions of `a` and `cat` are 0 and 1, though their tensor columns\nare 2 and 3. The next token, `sleeps`, gets position 2. In standard RoPE,\nshifting all three positions by two leaves their differences unchanged.\nBut if the cache holds keys for positions 0 and 1 and `sleeps` uses\ncolumn index 4 as its position, the distances become $(4,3)$ instead\nof $(2,1)$. The shapes of Q and K are unchanged. Padding coordinates\ndo not affect this row's output as long as the padding keys are masked.\n\nFor a learned absolute table, a common shift changes the selected vectors,\nso even a full pass needs the model's numbering convention. For rotated\nkeys already in a cache, the query must also use the same coordinate\npairing, base, and scaling as the stored keys.\n\n"
+        },
+        {
+          "old": "The [[en/00 Textbook/05 Attention and Transformer/05 The complete Transformer|complete Transformer]]\nuses the original sinusoidal scheme: add the vectors before the first\nlayer, then follow the resulting states through encoder and decoder.",
+          "new": "The [[en/00 Textbook/05 Attention and Transformer/05 The complete Transformer|original Transformer]]\nadds sinusoidal vectors once at the input of the encoder and once at\nthe input of the decoder. The next chapter follows those states from\nan input sentence to the decoder's prediction of the next translation token."
+        },
+        {
+          "old": "T5, RoPE, and ALiBi mix the same two values, $(2,0)$ and $(0,1)$,\nwith different weights.",
+          "new": "To reproduce the other rows, use $\\|(2+\\sin5,\\cos5)\\|^2/\\sqrt2\\approx0.823286$\nfor the sinusoidal self-score. T5 gives $4$ without scaling or bias,\nand ALiBi gives $4/\\sqrt2$ because the self-distance penalty is zero.\n\nT5, RoPE, and ALiBi mix the same two values, $(2,0)$ and $(0,1)$,\nwith different weights."
+        },
+        {
+          "old": "canonical_revision: \"4d458ed18bbe0fa5eeb9c2625fea5c0bcdea8d5d0fbf09b47e1dfbba3047e9ac\"",
+          "new": "canonical_revision: \"a3f1634876ec9eee2032d583e9bc8e1f69b1a3661223a6a4b8a9f4a07ac651fc\""
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-21\"",
+          "new": "translation_reviewed: \"2026-11-30\""
+        },
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-11-30"
+        },
+        {
+          "old": "particular query. The [[#positional-two-key-row|two-key calculation]] below",
+          "new": "particular query. The [two-key calculation](#positional-two-key-row) below"
+        },
+        {
+          "old": "[[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes#rectangular-masks-and-kv-cache-positions|rectangular mask from the preceding chapter]].",
+          "new": "[[en/00 Textbook/05 Attention and Transformer/03 Masking, multi-head attention, and tensor shapes|rectangular mask from the preceding chapter]]."
+        },
+        {
+          "old": "canonical_revision: \"a3f1634876ec9eee2032d583e9bc8e1f69b1a3661223a6a4b8a9f4a07ac651fc\"",
+          "new": "canonical_revision: \"9ed60fa96c178b7b44453bb0f207e51924662c296c395956a48dfa2e9278a7c7\""
+        },
+        {
+          "old": "canonical_revision: \"9ed60fa96c178b7b44453bb0f207e51924662c296c395956a48dfa2e9278a7c7\"",
+          "new": "canonical_revision: \"2039662a1377d8b225438a6f902052c83e741edce19b03cd72816d18010ed3ce\""
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-30\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "w_B=\\frac{1}{1+\\exp(s_A-s_B)},\\qquad\nz=(1-w_B)\\,v_A+w_B\\,v_B.",
+          "new": "\\begin{aligned}\nw_B&=\\frac{1}{1+\\exp(s_A-s_B)},\\\\\nz&=(1-w_B)\\,v_A+w_B\\,v_B.\n\\end{aligned}"
+        },
+        {
+          "old": "canonical_revision: \"2039662a1377d8b225438a6f902052c83e741edce19b03cd72816d18010ed3ce\"",
+          "new": "canonical_revision: \"0ee59b223be10dcaf708595e474326f205cd009e86a5c1c5abf648f0287199fa\""
+        },
+        {
+          "old": "| Learned table | 0.195570 | $(1.804430,1)$ |",
+          "new": "| Learned table | 0.1956 | $(1.8044,1)$ |"
+        },
+        {
+          "old": "| Sinusoidal | 0.490802 | $(0.976399,0.430996)$ |",
+          "new": "| Sinusoidal | 0.4908 | $(0.9764,0.4310)$ |"
+        },
+        {
+          "old": "| Shaw | 0.195570 | $(1.608859,0.391141)$ |",
+          "new": "| Shaw | 0.1956 | $(1.6089,0.3911)$ |"
+        },
+        {
+          "old": "| T5 | 0.010987 | $(1.978026,0.010987)$ |",
+          "new": "| T5 | 0.0110 | $(1.9780,0.0110)$ |"
+        },
+        {
+          "old": "| RoPE | 0.067304 | $(1.865391,0.067304)$ |",
+          "new": "| RoPE | 0.0673 | $(1.8654,0.0673)$ |"
+        },
+        {
+          "old": "| ALiBi | 0.027161 | $(1.945678,0.027161)$ |",
+          "new": "| ALiBi | 0.0272 | $(1.9457,0.0272)$ |"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Vaswani et al., §3.5: input sums at the two stacks, the fixed sinusoidal grid, linear relation at fixed offsets and the limits of the translation comparison.",
+      "D2L v1.0.3, Positional Encoding, Absolute and Relative Positional Information: inspect the saved PyTorch D2L plots and compare the angle-addition calculation; link the older section rather than its live redirect.",
+      "Shaw et al., §3.1–3.3 and Figure 1: the clip rule, distinct learned key/value tables, sharing across heads/examples and the split score computation.",
+      "Raffel et al., §2.1, and Transformers v4.57.1 lines 400–446 and 529–562: learned per-head bias, sharing in a stack, causal mask boundary and the code's encoder/decoder buckets.",
+      "Stanford CS336 Spring 2026 Lecture 3, slides 30–35 (local source PDF): the shifted we/know pair provides the narrative into RoFormer v5 §3.1–3.2 and §3.4.2–3.4.3, Figure 1.",
+      "Press et al., §3 and §4.2, Figure 5 and pinned ALiBi slope implementation: fixed logit bias, geometric slopes, and the controlled extrapolation result.",
+      "Chen et al., §2.3 and Figure 1: index scaling versus unscaled extrapolation, with context-length evaluation after fine-tuning; the original licensed figure remains in the long-context chapter."
+    ],
+    "worked_example": "Compare the same query at position 5 and two legal keys at positions 2 and 5 for all six schemes. A learned table and Shaw assign weight 0.195570 to the past key but emit different vectors; T5, RoPE and ALiBi retain identical values and use different weights. Keep the unmasked permutation proof and confirm the distinction from a fixed causal prefix average. Check one T5 logarithmic bucket by hand and use numbers to distinguish the zero-position RoPE query from a double-rotated key cache. Explain left-padding column indices using an explicit inconsistent shift.",
+    "preserved": "All six Python programs (byte-identical across the two editions), the pre-existing display equations, explicit anchors, all six source embeds and their original content/licensing were retained. No practice page or replacement drawing added. Both adjacent textbook chapters are linked.",
+    "verification": "Full RU/EN read followed by a separate prose and explanation pass. PyTorch 2.14.1 executed the six shared standalone programs; independent checks verify both editions' six-row normalized comparison at full precision before rounding, T5 bucket 16 and both heads, the 1.938777 RoPE reset, left-padding offsets, and the previous gradient and masking controls. All six source images matched pinned bytes or pixels of their PDF originals; the Alammar schematic is partial in the original rather than clipped by site CSS. Local build: 2137 pages, zero broken internal links; 896 publication and 398 rendered-output tests passed. Chrome checked both editions at 390 and 1440 px: six images loaded, 20 display formulas without errors or overflow, the two-key table fitted the content column, the RoFormer viewer zoomed and panned at 3×, the cache deep link opened the disclosure, and navigation continued from masks to the complete Transformer."
+  }
+}

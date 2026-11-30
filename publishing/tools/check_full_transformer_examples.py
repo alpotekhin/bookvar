@@ -10,12 +10,12 @@ import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT / "00 Учебник/05 Attention и Transformer/03 Полный Transformer.md"
+EN_CHAPTER = ROOT / "en/00 Textbook/05 Attention and Transformer/05 The complete Transformer.md"
 text = CHAPTER.read_text()
-# Preserve the original standalone model checks; the added dropout example is
-# executed by check_structured_dropout_examples.py against both live locales.
-model_text = re.sub(r"<!-- BEGIN REVIEW: Transformer dropout 2026-10-29 -->.*?<!-- END REVIEW: Transformer dropout 2026-10-29 -->", "", text, flags=re.S)
-blocks = re.findall(r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60", model_text, re.S)
-assert len(blocks) == 5
+english = EN_CHAPTER.read_text()
+code_fence = r"\x60\x60\x60python\n(.*?)\n\x60\x60\x60"
+blocks = re.findall(code_fence, text, re.S)
+assert len(blocks) == 6 and blocks == re.findall(code_fence, english, re.S)
 spaces = []
 torch.set_num_threads(1)
 for i, code in enumerate(blocks, 1):
@@ -23,6 +23,11 @@ for i, code in enumerate(blocks, 1):
     exec(compile(code, f"{CHAPTER}:block{i}", "exec"), ns)
     spaces.append(ns)
     print("PASS standalone published block", i)
+
+def example(symbol):
+    matches = [ns for ns in spaces if symbol in ns]
+    assert len(matches) == 1, symbol
+    return matches[0]
 
 dtype = torch.float64
 x = torch.tensor([1., 2., 3., 4.], dtype=dtype)
@@ -33,23 +38,23 @@ post = F.layer_norm(3*x, (4,), eps=1e-12)
 pre = x+2*ln
 torch.testing.assert_close(post, ln)
 assert not torch.allclose(post, pre)
-ff = spaces[0]
+ff = example("w1")
 torch.testing.assert_close(ff["u"], torch.tensor([[1., -2., -2.], [-1., 4., 2.]]))
 changed = ff["x"].detach().clone()
 changed[1] += 7
 torch.testing.assert_close(((changed@ff["w1"]+ff["b1"]).relu()@ff["w2"])[0], ff["y"][0])
-cross = spaces[1]
+cross = example("context")
 sdpa = F.scaled_dot_product_attention(
     cross["q"], cross["k"], cross["v"], attn_mask=torch.tensor([[True, True, False]]))
 torch.testing.assert_close(sdpa, cross["context"])
-head = spaces[2]
+head = example("smooth_ce")
 assert math.isclose(head["loss"].item(), .34901221676818633)
 assert math.isclose(head["smooth_ce"].item(), .5490122167681863)
 torch.testing.assert_close(head["smooth_ce"]-head["smooth_kl"],
                            -(head["soft_target"]*head["soft_target"].log()).sum())
 print("PASS worked FFN, norm layout, rectangular cross-attention, CE/KL and gradients")
 
-n = spaces[3]
+n = example("TinyTranslation")
 def copy_mha(dst, src):
     with torch.no_grad():
         dst.in_proj_weight.copy_(torch.cat([src.q.weight, src.k.weight, src.v.weight]))
@@ -215,7 +220,7 @@ print("PASS full translation graph: four targets, tied weights, all prefixes, no
 print("PASS tokenwise CE, valid-target denominator, ignored rows versus PAD class, tied gradient sum and detached-memory negative control")
 print("loss", n["loss"].item(), "->", n["new_loss"].item())
 
-m = spaces[4]
+m = example("TinyCausalLM")
 norm = m["RMSNorm"](4, eps=1e-12).double()
 torch.testing.assert_close(norm(x), x/math.sqrt(7.5))
 nx = torch.randn(2, 3, 4, dtype=dtype, requires_grad=True)
@@ -294,4 +299,60 @@ with torch.no_grad():
     torch.testing.assert_close(changed[0, 0], joined[0, 0])
     assert (changed[0, 4] - joined[0, 4]).abs().max() > 1e-8
 print("PASS shared phrase: separate encoder/target paths vs one causal stream")
+
+# Re-create the initial encoder–decoder, not the model after one or 80 updates.
+torch.manual_seed(7)
+probe = n["TinyTranslation"]().double().eval()
+src, ids, labels = n["src"], n["decoder_ids"], n["labels"]
+bos = ids[:, :1]
+with torch.no_grad():
+    memory, valid = probe.encode(src)
+    assert memory.shape == (1, 4, 8) and valid.tolist() == [[True, True, True, False]]
+    x = probe.embed(bos)
+    layer = probe.dec[0]
+    update = layer.self_attn(x, x, x, torch.ones((1, 1, 1, 1), dtype=torch.bool))
+    torch.testing.assert_close(layer.self_attn.last_weights, torch.ones((1, 2, 1, 1), dtype=dtype))
+    u = layer.n1(x + update)
+    attn = layer.cross_attn
+    mixed = attn(u, memory, memory, valid[:, None, None, :])
+    q, k, v = attn.q(u)[0, 0, :4], attn.k(memory)[0, :3, :4], attn.v(memory)[0, :3, :4]
+    weights = (k @ q / math.sqrt(4)).softmax(-1)
+    assert attn.last_weights.shape == (1, 2, 1, 4)
+    torch.testing.assert_close(weights, attn.last_weights[0, 0, 0, :3])
+    assert attn.last_weights[0, 0, 0, 3].item() == 0
+    assert [f"{i:.6f}" for i in v[:, 0]] == ["0.335768", "-0.188351", "0.208437"]
+    assert f"{weights @ v[:, 0]:.6f}" == "0.165177"
+    assert mixed.shape == (1, 1, 8)
+    logits = probe.decode(bos, memory, valid)
+    assert logits.shape == (1, 1, 10)
+    logsumexp = logits[0, 0].logsumexp(0)
+    assert f"{logsumexp:.6f}" == "4.825510"
+    assert f"{logits[0, 0, 5]:.6f}" == "-4.961152"
+    assert f"{logsumexp-logits[0, 0, 5]:.6f}" == "9.786662"
+    pad_control = memory.clone()
+    pad_control[:, 3] = 10000.
+    torch.testing.assert_close(probe.decode(bos, pad_control, valid), logits)
+    changed_source = src.clone()
+    changed_source[0, 1] = 9
+    new_memory, new_valid = probe.encode(changed_source)
+    assert not torch.allclose(new_memory[0, 0], memory[0, 0])
+    changed_logits = probe.decode(bos, new_memory, new_valid)
+    assert f"{changed_logits[0, 0, 5]:.6f}" == "-4.565564"
+
+memory, valid = probe.encode(src)
+logits = probe.decode(ids, memory, valid)
+loss = F.cross_entropy(logits.flatten(0, 1), labels.flatten(), ignore_index=0)
+wq = probe.enc[0].attn.q.weight
+gwq = torch.autograd.grad(loss, wq)[0]
+assert f"{gwq.norm():.6f}" == "0.836143"
+detached_logits = probe.decode(ids, memory.detach(), valid)
+torch.testing.assert_close(detached_logits, logits)
+detached_loss = F.cross_entropy(detached_logits.flatten(0, 1), labels.flatten(), ignore_index=0)
+torch.testing.assert_close(detached_loss, loss)
+off, head_grad = torch.autograd.grad(detached_loss, (wq, probe.head.weight), allow_unused=True)
+assert off is None and torch.count_nonzero(head_grad) > 0
+for body in (text, english):
+    for value in ("0.165177", "4.825510", "-4.565564", "0.836143"):
+        assert value in body, value
+print("PASS first BOS row through cross-attention and vocabulary projection, source and detach controls")
 print("PASS chapter SHA256", hashlib.sha256(CHAPTER.read_bytes()).hexdigest())
