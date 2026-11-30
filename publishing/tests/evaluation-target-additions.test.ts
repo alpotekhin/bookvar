@@ -8,7 +8,8 @@ const root = resolve(import.meta.dirname, '../..');
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 const journal = JSON.parse(read('docs/audit/2026-10-31-evaluation-target-additions.json'));
-const row = journal.files[0], current = read(row.source);
+const row = journal.files[0], live = read(row.source);
+const current = beforeTopicConsolidation(live, row.source, root, '2026-11-30-ensembles-editorial-pass.json');
 const stop = '2026-10-31-ensembles-additions.json';
 const prior = beforeTopicConsolidation(current, row.source, root, stop);
 
@@ -45,5 +46,14 @@ describe('evaluation target-transform source addition', () => {
     expect(original).toContain(quote);
     expect(current).toContain('CC BY 4.0. Original English excerpt; not translated.');
     expect(journal.sourceComparison.fullyRead).toHaveLength(6);
+  });
+
+  it('retains the existing evaluations and uses the original additional figure', () => {
+    const fences = (s: string) => [...s.matchAll(/^```python\n([\s\S]*?)^```\s*$/gm)].map(m => m[1]);
+    const images = (s: string) => [...s.matchAll(/!\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)].map(m => m[1]);
+    expect(fences(live)).toEqual(fences(current));
+    expect(images(live).filter(path => !path.endsWith('sklearn-decision-threshold-comparison.png'))).toEqual(images(current));
+    expect(images(live)).toHaveLength(17);
+    expect(sha(readFileSync(resolve(root, '00 Учебник/Assets/Figures/curated/classical-ml-evaluation/sklearn-decision-threshold-comparison.png')))).toBe('9b9fa1a68c524c8cc1d398579cd00a2625b866cfaae9e387a2f4098df3fce0ec');
   });
 });

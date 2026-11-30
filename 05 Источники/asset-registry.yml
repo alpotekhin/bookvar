@@ -45,6 +45,382 @@ course_asset_defaults:
     metadata_status: verified
     provenance_confirmation: user-confirmed-open-materials
 assets:
+  - id: curated-sklearn-decision-threshold-comparison-9b9fa1a68c52
+    asset: 00 Учебник/Assets/Figures/curated/classical-ml-evaluation/sklearn-decision-threshold-comparison.png
+    title: "Comparison of the cut-off point for the vanilla and tuned GBDT model"
+    author: "The scikit-learn developers"
+    source_url: https://scikit-learn.org/1.9/auto_examples/model_selection/plot_cost_sensitive_learning.html#tuning-the-decision-threshold
+    source_image_url: https://scikit-learn.org/1.9/_images/sphx_glr_plot_cost_sensitive_learning_002.png
+    source_code_url: https://github.com/scikit-learn/scikit-learn/blob/1.9.1/examples/model_selection/plot_cost_sensitive_learning.py
+    sha256: 9b9fa1a68c524c8cc1d398579cd00a2625b866cfaae9e387a2f4098df3fce0ec
+    dimensions_px: [2100, 600]
+    license: BSD-3-Clause
+    license_url: https://github.com/scikit-learn/scikit-learn/blob/1.9.1/COPYING
+    license_notice: site/public/licenses/scikit-learn-1.9.1-BSD-3-Clause.txt
+    license_sha256: 50d6a9d340f19ab355609917993114daf5f47e3161067bcf34955bbd05cd9cb0
+    modifications: "Unchanged published scikit-learn 1.9.1 gallery output; all three panels."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-30"
+    used_in:
+      - 00 Учебник/01 Классическое машинное обучение/05 Оценивание, кросс-валидация и выбор порога.md
+  - id: curated-sklearn-random-forest-oob-16478c170018
+    asset: 00 Учебник/Assets/Figures/curated/classical-ml-ensembles/sklearn-random-forest-oob.png
+    title: "OOB Errors for Random Forests"
+    author: "The scikit-learn developers"
+    source_url: https://scikit-learn.org/1.9/auto_examples/ensemble/plot_ensemble_oob.html
+    source_image_url: https://scikit-learn.org/1.9/_images/sphx_glr_plot_ensemble_oob_001.png
+    source_code_url: https://github.com/scikit-learn/scikit-learn/blob/1.9.1/examples/ensemble/plot_ensemble_oob.py
+    sha256: 16478c1700186251195d4b59c0585ff837bf14d35ac3769e79f46d78eed1da51
+    dimensions_px: [640, 480]
+    license: BSD-3-Clause
+    license_url: https://github.com/scikit-learn/scikit-learn/blob/1.9.1/COPYING
+    license_notice: site/public/licenses/scikit-learn-1.9.1-BSD-3-Clause.txt
+    license_sha256: 50d6a9d340f19ab355609917993114daf5f47e3161067bcf34955bbd05cd9cb0
+    modifications: "Unchanged published scikit-learn 1.9.1 gallery output."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/01 Классическое машинное обучение/04 Bagging, random forest и gradient boosting.md
+  - id: curated-sklearn-pruning-accuracy-708528ac52ee
+    asset: 00 Учебник/Assets/Figures/curated/classical-ml-trees/sklearn-pruning-accuracy.png
+    title: "Accuracy vs alpha for training and testing sets"
+    author: "The scikit-learn developers"
+    source_url: https://scikit-learn.org/1.9/auto_examples/tree/plot_cost_complexity_pruning.html#accuracy-vs-alpha-for-training-and-testing-sets
+    source_image_url: https://scikit-learn.org/1.9/_images/sphx_glr_plot_cost_complexity_pruning_003.png
+    source_code_url: https://github.com/scikit-learn/scikit-learn/blob/1.9.1/examples/tree/plot_cost_complexity_pruning.py
+    sha256: 708528ac52ee0e6f6157d7ae8f4acb6ce223e2af1b47d95573635791bcd4bbb3
+    dimensions_px: [640, 480]
+    license: BSD-3-Clause
+    license_url: https://github.com/scikit-learn/scikit-learn/blob/1.9.1/COPYING
+    license_notice: site/public/licenses/scikit-learn-1.9.1-BSD-3-Clause.txt
+    license_sha256: 50d6a9d340f19ab355609917993114daf5f47e3161067bcf34955bbd05cd9cb0
+    modifications: "Unchanged published scikit-learn 1.9.1 gallery output."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/01 Классическое машинное обучение/03 Деревья решений.md
+  - id: curated-sklearn-multinomial-ovr-boundaries-6cc803c0eb78
+    asset: 00 Учебник/Assets/Figures/curated/classical-ml-linear/sklearn-multinomial-ovr-boundaries.png
+    title: "Decision boundaries of multinomial and one-vs-rest logistic regression"
+    author: "The scikit-learn developers"
+    source_url: https://scikit-learn.org/1.9/auto_examples/linear_model/plot_logistic_multinomial.html#decision-boundaries-visualization
+    source_image_url: https://scikit-learn.org/1.9/_images/sphx_glr_plot_logistic_multinomial_002.png
+    source_code_url: https://github.com/scikit-learn/scikit-learn/blob/1.9.1/examples/linear_model/plot_logistic_multinomial.py
+    sha256: 6cc803c0eb78a3f61efeb56c191eb2bdb7c3163ee04c92aded9252cfaae87858
+    dimensions_px: [1200, 500]
+    license: BSD-3-Clause
+    license_url: https://github.com/scikit-learn/scikit-learn/blob/1.9.1/COPYING
+    license_notice: site/public/licenses/scikit-learn-1.9.1-BSD-3-Clause.txt
+    license_sha256: 50d6a9d340f19ab355609917993114daf5f47e3161067bcf34955bbd05cd9cb0
+    modifications: "Unchanged published scikit-learn 1.9.1 gallery output; both original panels."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/01 Классическое машинное обучение/02 Линейная регрессия и классификация.md
+  - id: curated-sklearn-target-encoder-cross-validation-7dcd241c9c2c
+    asset: 00 Учебник/Assets/Figures/curated/classical-ml-pipeline/sklearn-target-encoder-cross-validation.svg
+    title: "Cross fitting in TargetEncoder.fit_transform"
+    author: "The scikit-learn developers"
+    source_url: https://scikit-learn.org/1.9/modules/preprocessing.html#target-encoder
+    source_image_url: https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.9.1/doc/images/target_encoder_cross_validation.svg
+    source_render_url: https://scikit-learn.org/1.9/_images/target_encoder_cross_validation.svg
+    sha256: 7dcd241c9c2cbb4e3e09eca78358ad74f3a6c05fe403874ff7b69a6ed1508ba6
+    dimensions_px: [472, 237]
+    license: BSD-3-Clause
+    license_url: https://github.com/scikit-learn/scikit-learn/blob/1.9.1/COPYING
+    license_notice: site/public/licenses/scikit-learn-1.9.1-BSD-3-Clause.txt
+    license_sha256: 50d6a9d340f19ab355609917993114daf5f47e3161067bcf34955bbd05cd9cb0
+    modifications: "Unchanged SVG; bytes match both the 1.9.1 repository and the rendered documentation."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/01 Классическое машинное обучение/01 Задача обучения и predictive pipeline.md
+  - id: curated-blevins-zettlemoyer-bi-encoder-fig1-7a811bd9dec8
+    asset: 00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/blevins-zettlemoyer-bi-encoder-fig1.png
+    title: "Gloss-informed bi-encoder, Figure 1"
+    author: "Terra Blevins and Luke Zettlemoyer"
+    source_url: https://aclanthology.org/2020.acl-main.95/
+    source_image_url: https://aclanthology.org/2020.acl-main.95.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 7a811bd9dec88b4c8a90b2298dcdb1f7bde351bc484f7b979188524c7016afa8
+    source_pdf_sha256: 479fa80256790dfea6553fb2884c60580e179aa193c94e140f6baaf824b9d0c9
+    source_page: 3
+    dimensions_px: [1555,563]
+    crop_px: [467,232,1555,563]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Extracts the complete schematic and its labels without visual changes."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md
+  - id: curated-blevins-zettlemoyer-plant-tsne-fig2-e279b141cd81
+    asset: 00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/blevins-zettlemoyer-plant-tsne-fig2.png
+    title: "Contextual embeddings of plant, Figure 2"
+    author: "Terra Blevins and Luke Zettlemoyer"
+    source_url: https://aclanthology.org/2020.acl-main.95/
+    source_image_url: https://aclanthology.org/2020.acl-main.95.pdf#page=7
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: e279b141cd813cb5b5ae7087be6e1e5032c73d3054f9924d01e6ac01b3012711
+    source_pdf_sha256: 479fa80256790dfea6553fb2884c60580e179aa193c94e140f6baaf824b9d0c9
+    source_page: 7
+    dimensions_px: [1866,582]
+    crop_px: [337,252,1866,582]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Extracts both panels and the entire original legend. The legend credits WordNet definitions."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md
+  - id: curated-hewitt-liang-selectivity-fig2-8817b349e3f3
+    asset: 00 Учебник/Assets/Figures/curated/interpretability-2026-11-22/hewitt-liang-selectivity-fig2.png
+    title: "Probe selectivity, Figure 2"
+    author: "John Hewitt and Percy Liang"
+    source_url: https://aclanthology.org/D19-1275/
+    source_image_url: https://aclanthology.org/D19-1275.pdf#page=2
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 8817b349e3f364654e69fccf351e0f3b4b767673c3f559e2e8e59f74360434e5
+    source_pdf_sha256: 557f5d7dc18b17d641c9e54c91c0071b00612f9ec051fc788bcc7117f4d194d0
+    source_page: 2
+    dimensions_px: [1020,771]
+    crop_px: [356,299,1020,771]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Extracts the complete plot and legend without visual modification."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md
+      - en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md
+  - id: curated-belrose-tuned-lens-fig2-8de29129b8a8
+    asset: 00 Учебник/Assets/Figures/curated/interpretability-2026-11-22/belrose-tuned-lens-fig2.png
+    title: "Tuned lens and logit lens, Figure 2 v6"
+    author: "Nora Belrose, Igor Ostrovsky, Lev McKinney, Zach Furman, Logan Smith, Danny Halawi, Stella Biderman, and Jacob Steinhardt"
+    source_url: https://arxiv.org/abs/2303.08112v6
+    source_image_url: https://arxiv.org/pdf/2303.08112v6#page=2
+    rights_evidence: https://arxiv.org/abs/2303.08112v6
+    sha256: 8de29129b8a8e44ae8f8158e5c66686326d31cf4e019f5616f0d68ea0c973994
+    source_pdf_sha256: 641bbdb6e070ace8c029d19f536cab67fa928d2b56af621482a42a0c3c349faa
+    source_page: 2
+    dimensions_px: [1017,1225]
+    crop_px: [1650,359,1017,1225]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Extracts the complete labeled schematic without visual modification."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md
+      - en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md
+  - id: curated-yeo-activation-patching-fig1-86ee1cfb1754
+    asset: 00 Учебник/Assets/Figures/curated/interpretability-2026-11-22/yeo-activation-patching-fig1.png
+    title: "Activation patching, Figure 1"
+    author: "Wei Jie Yeo, Ranjan Satapathy, and Erik Cambria"
+    source_url: https://aclanthology.org/2025.emnlp-main.529/
+    source_image_url: https://aclanthology.org/2025.emnlp-main.529.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 86ee1cfb1754727a94b70f0decd8c472cd2c4a6de95e6fd71d28f404b90a6570
+    source_pdf_sha256: 707d45f7cd9c65a1ff3110b87501997c176bc90a7069ed5ef4111be7c4d2caf4
+    source_page: 3
+    dimensions_px: [2145,1249]
+    crop_px: [349,322,2145,1249]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Extracts the complete two-run schematic with original labels."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md
+      - en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md
+  - id: curated-gao-reconstruction-and-loss-fig5b-5370c22769bf
+    asset: 00 Учебник/Assets/Figures/curated/interpretability-2026-11-22/gao-reconstruction-and-loss-fig5b.png
+    title: "Normalized MSE versus delta cross-entropy, Figure 5(b) v1"
+    author: "Leo Gao, Tom Dupré la Tour, Henk Tillman, Gabriel Goh, Rajan Troll, Alec Radford, Ilya Sutskever, Jan Leike, and Jeffrey Wu"
+    source_url: https://arxiv.org/abs/2406.04093v1
+    source_image_url: https://arxiv.org/pdf/2406.04093v1#page=5
+    rights_evidence: https://arxiv.org/abs/2406.04093v1
+    sha256: 5370c22769bfa2a5404db34f61439a206ff2a866101199a76ca223d4e59231e6
+    source_pdf_sha256: af4f4901be724a4f1874b1dda311ecaea3c38dba3586bc61aec4b207b08a3352
+    source_page: 5
+    dimensions_px: [915,671]
+    crop_px: [1575,369,915,671]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Extracts right panel (b) with original axes and legend."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md
+      - en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md
+  - id: curated-hu-rst-fig3c-300f0f7bad27
+    asset: 00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/hu-rst-fig3c.png
+    title: "RST parsing tree, Figure 3(c)"
+    author: "Xinyu Hu and Xiaojun Wan"
+    source_url: https://aclanthology.org/2023.emnlp-main.857/
+    source_image_url: https://aclanthology.org/2023.emnlp-main.857.pdf#page=4
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 300f0f7bad27704aabac44cde54f42e9f45d03e61149a6398325511072b10dd5
+    source_pdf_sha256: 1a2cb5d8b8a3cc9024aca4b85c7bc34e5390b4453d8871814bd9d14c059f8f7a
+    source_page: 4
+    dimensions_px: [1017, 671]
+    crop_px: [1451, 329, 1017, 671]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Excerpts Figure 3 panel (c) only; the tree and its labels are unchanged."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md
+  - id: curated-mohiuddin-neural-entity-grid-fig1-a0990753044c
+    asset: 00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/mohiuddin-neural-entity-grid-fig1.png
+    title: "Neural entity grid, Figure 1"
+    author: "Tasnim Mohiuddin, Shafiq Joty, and Dat Tien Nguyen"
+    source_url: https://aclanthology.org/P18-1052/
+    source_image_url: https://aclanthology.org/P18-1052.pdf#page=4
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: a0990753044c9076cd85eac869077f98283f98a9dc9129039833d22af129041a
+    source_pdf_sha256: f572f9103916d718f8305ae791bea236041ce12f7c553b93666202659e165cbc
+    source_page: 4
+    dimensions_px: [1045, 438]
+    crop_px: [326, 286, 1045, 438]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Complete labeled figure cropped from the PDF at -scale-to 3920; no redraw."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md
+  - id: curated-cao-schema-dst-fig1-9de23c513cad
+    asset: 00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/cao-schema-dst-fig1.png
+    title: "Schema, conversation and state across three user turns, Figure 1"
+    author: "Jie Cao and Yi Zhang"
+    source_url: https://aclanthology.org/2021.naacl-main.62/
+    source_image_url: https://aclanthology.org/2021.naacl-main.62.pdf#page=1
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 9de23c513cad7bfa02b0a47a53a4e2a1ed894e6e7e4d17ca0b75b7164c2a493b
+    source_pdf_sha256: 0539d91cfa5fe0b7c23ac78d8b822ba26d43ffde5be735201674723b0e68a894
+    source_page: 1
+    dimensions_px: [1021, 1359]
+    crop_px: [1425, 991, 1021, 1359]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Complete labeled figure cropped from the PDF at -scale-to 3920; no redraw."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/17 Tools и Agents/00a Структура диалога.md
+      - en/00 Textbook/17 Tools and Agents/00a Conversation structure.md
+  - id: curated-heck-trippy-fig2-88c4721798d5
+    asset: 00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/heck-trippy-fig2.png
+    title: "TripPy architecture, Figure 2"
+    author: "Michael Heck, Carel van Niekerk, Nurul Lubis, Christian Geishauser, Hsien-Chin Lin, Marco Moresi, and Milica Gašić"
+    source_url: https://aclanthology.org/2020.sigdial-1.4/
+    source_image_url: https://aclanthology.org/2020.sigdial-1.4.pdf#page=4
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 88c4721798d5228858aaa96ff778672ecbcde3f2086b8a292a480f04b92bb3e7
+    source_pdf_sha256: fd86f352832d4c8b3cb2b1e69897f550195b4131bf602c0f71bf87103641315b
+    source_page: 4
+    dimensions_px: [2110, 906]
+    crop_px: [327, 282, 2110, 906]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Complete labeled figure cropped from the PDF at -scale-to 3920; no redraw."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/17 Tools и Agents/00a Структура диалога.md
+      - en/00 Textbook/17 Tools and Agents/00a Conversation structure.md
+  - id: curated-he-span-graph-fig1-3ef4ae1ae963
+    asset: 00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-span-graph-fig1.png
+    title: "Span-graph and BIO encodings for SRL, Figure 1"
+    author: "Luheng He, Kenton Lee, Omer Levy, and Luke Zettlemoyer"
+    source_url: https://aclanthology.org/P18-2058/
+    source_image_url: https://aclanthology.org/P18-2058.pdf#page=1
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 3ef4ae1ae963e295e5f8c4dc3bcfb0de5cfcaf4e02c1996abd7f4885b7e8a474
+    source_pdf_sha256: 3c0ca7a7f1b833ab100c478b3ad3773f08d55c40667b6b6e8abcbd5800ff854b
+    source_page: 1
+    dimensions_px: [949, 614]
+    crop_px: [1494, 1055, 949, 614]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
+  - id: curated-ouchi-span-scores-fig1-164f99b2f55c
+    asset: 00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/ouchi-span-scores-fig1.png
+    title: "BiLSTM-span model for SRL, Figure 1"
+    author: "Hiroki Ouchi, Hiroyuki Shindo, and Yuji Matsumoto"
+    source_url: https://aclanthology.org/D18-1191/
+    source_image_url: https://aclanthology.org/D18-1191.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 164f99b2f55cceff343f51708fa10eb6d7256881f5e23d79df2b412c1d8d4bde
+    source_pdf_sha256: e98ca79ab32ec03eb23314c25370283b925c48fc87f03612e47f560be5024af2
+    source_page: 3
+    dimensions_px: [1060, 1095]
+    crop_px: [1460, 294, 1060, 1095]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
   - id: curated-popov-grad-tts-fig2-94b099cc9d87
     asset: 00 Учебник/Assets/Figures/curated/speech-synthesis-2026-11-22/popov-grad-tts-fig2.png
     title: "Grad-TTS inference, Figure 2"
@@ -1028,7 +1404,7 @@ assets:
     provenance_confirmation: "source-license-verified"
     rights_status: "source-license-verified"
     modifications: "Original image copied byte-for-byte; no crop, redraw or relabelling."
-    used_in: ["00 Учебник/11 Pre-training и Scaling/43 Scaling laws.md", "00 Учебник/_index.md", "en/00 Textbook/_index.md"]
+    used_in: ["00 Учебник/11 Pre-training и Scaling/43 Scaling laws.md", "02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md", "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]
     dimensions_px: [1058,536]
   - id: "curated-scaling-isoflop-98769023cbf1"
     asset: "00 Учебник/Assets/Figures/curated/scaling-isoflop-2026-11-09/distributions.svg"
@@ -1406,7 +1782,7 @@ assets:
     rights_status: "source-license-verified"
     metadata_status: "verified"
     used_in: ["00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM.md", "en/00 Textbook/16 Multimodal Models/64f Evaluation, failure modes, and VLM serving.md"]
-  - {"id":"curated-gpt-history-tajima-ffn-e8c8f485f507","asset":"00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/tajima-figure1-ffn.svg","author":"Yukito Tajima, Nakamasa Inoue, Yusuke Sekikawa, Ikuro Sato, Rio Yokota","title":"Masked Gated Linear Unit, Figure 1: comparison of FFNs","source_url":"https://arxiv.org/abs/2506.23225v1","figure_url":"https://arxiv.org/html/2506.23225v1#S1.F1","source_image_url":"https://arxiv.org/html/2506.23225v1/fig_swimlu_v2.svg","sha256":"e8c8f485f507726c232e1a659346b9a7c4ae242e4d6f5991e8c4f18c674f9df7","source_asset_sha256":"e8c8f485f507726c232e1a659346b9a7c4ae242e4d6f5991e8c4f18c674f9df7","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"https://arxiv.org/html/2506.23225v1","modifications":"Complete original author SVG, byte-for-byte. Panels (a) and (b) illustrate the historical comparison; panel (c) is the paper's separate SwiMGLU method.","derivation":"source-svg-copy","source_viewbox":[0,0,422.89,129.495],"metadata_status":"verified","provenance_confirmation":"source-license-verified","last_verified":"2026-11-09","used_in":["00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md","en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md","00 Учебник/_index.md","en/00 Textbook/_index.md","00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual.md","00 Учебник/09 Dense FFN и Mixture of Experts/01 Dense FFN — token-wise вычисление, expansion и gating.md"]}
+  - {"id":"curated-gpt-history-tajima-ffn-e8c8f485f507","asset":"00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/tajima-figure1-ffn.svg","author":"Yukito Tajima, Nakamasa Inoue, Yusuke Sekikawa, Ikuro Sato, Rio Yokota","title":"Masked Gated Linear Unit, Figure 1: comparison of FFNs","source_url":"https://arxiv.org/abs/2506.23225v1","figure_url":"https://arxiv.org/html/2506.23225v1#S1.F1","source_image_url":"https://arxiv.org/html/2506.23225v1/fig_swimlu_v2.svg","sha256":"e8c8f485f507726c232e1a659346b9a7c4ae242e4d6f5991e8c4f18c674f9df7","source_asset_sha256":"e8c8f485f507726c232e1a659346b9a7c4ae242e4d6f5991e8c4f18c674f9df7","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"https://arxiv.org/html/2506.23225v1","modifications":"Complete original author SVG, byte-for-byte. Panels (a) and (b) illustrate the historical comparison; panel (c) is the paper's separate SwiMGLU method.","derivation":"source-svg-copy","source_viewbox":[0,0,422.89,129.495],"metadata_status":"verified","provenance_confirmation":"source-license-verified","last_verified":"2026-11-09","used_in":["00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md","en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md","02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md","en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md","00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual.md","00 Учебник/09 Dense FFN и Mixture of Experts/01 Dense FFN — token-wise вычисление, expansion и gating.md"]}
   - {"id":"curated-geva-ffn-vocabulary-eda7dfb34974","asset":"00 Учебник/Assets/Figures/curated/ffn-2026-11-13/geva-ffn-vocabulary.svg","title":"Transformer Feed-Forward Layers Build Predictions by Promoting Concepts in the Vocabulary Space, Figure 1","author":"Mor Geva, Avi Caciularu, Kevin Ro Wang, Yoav Goldberg","source_url":"https://arxiv.org/html/2203.14680v1","figure_url":"https://arxiv.org/html/2203.14680v1#S1.F1","source_image_url":"https://arxiv.org/html/2203.14680v1/ffn_predictive_space.svg","sha256":"eda7dfb34974a12ff3a837da9a57ae933c5d915cba3b8d1d0664bd6d38b5a67e","source_asset_sha256":"eda7dfb34974a12ff3a837da9a57ae933c5d915cba3b8d1d0664bd6d38b5a67e","bytes":144286,"source_viewbox":[0,0,243,290],"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence_url":"https://arxiv.org/html/2203.14680v1","derivation":"source-svg-copy","modifications":"Complete source SVG copied byte-for-byte; no cropping, relabeling, or redraw.","metadata_status":"verified","rights_status":"source-license-verified","provenance_confirmation":"source-license-verified","last_verified":"2026-11-13","used_in":["00 Учебник/09 Dense FFN и Mixture of Experts/01 Dense FFN — token-wise вычисление, expansion и gating.md"]}
   - {"id":"course-original-m-04c1dd673b6b","asset":"Assets/Sources/Scikit-learn MOOC/figures/clustering_quiz_kmeans_not_scaled.svg","author":"INRIA scikit-learn MOOC contributors","source_url":"https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/jupyter-book/clustering/clustering_quiz_m4_01.md","source_image_url":"https://raw.githubusercontent.com/INRIA/scikit-learn-mooc/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/clustering_quiz_kmeans_not_scaled.svg","commit":"0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6","sha256":"04c1dd673b6b7690a0bc9e7c06358a43ec7b38e64c7cac401180bb9cf37ec2c8","source_asset_sha256":"04c1dd673b6b7690a0bc9e7c06358a43ec7b38e64c7cac401180bb9cf37ec2c8","bytes":42985,"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence_url":"https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE","license_evidence_sha256":"f5b745ef98087f531e719ee8ca6a96809444573ecc7173c6fa68eaad39b3cc3f","derivation":"source-svg-copy","modifications":"Complete, byte-identical original from the pinned course commit. No asset relocation or transformation.","metadata_status":"verified","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","last_verified":"2026-11-09","used_in":["00 Учебник/01 Классическое машинное обучение/06 Кластеризация и её ограничения.md","05 Источники/Courses/Scikit-learn MOOC/jupyter-book/clustering/clustering_quiz_m4_01.md.md"],"byte_identical_registered_aliases":["00 Учебник/Assets/Figures/curated/selection-metric-2026-11-04/mooc-kmeans-not-scaled.svg"]}
   - {"id":"course-original-m-bd2aae6c6eca","asset":"Assets/Sources/Scikit-learn MOOC/figures/clustering_quiz_kmeans_scaled.svg","author":"INRIA scikit-learn MOOC contributors","source_url":"https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/jupyter-book/clustering/clustering_quiz_m4_01.md","source_image_url":"https://raw.githubusercontent.com/INRIA/scikit-learn-mooc/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/clustering_quiz_kmeans_scaled.svg","commit":"0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6","sha256":"bd2aae6c6eca8e5951324b268c312dc52263a697e7de1d7b3040bc3df2310694","source_asset_sha256":"bd2aae6c6eca8e5951324b268c312dc52263a697e7de1d7b3040bc3df2310694","bytes":42307,"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence_url":"https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE","license_evidence_sha256":"f5b745ef98087f531e719ee8ca6a96809444573ecc7173c6fa68eaad39b3cc3f","derivation":"source-svg-copy","modifications":"Complete, byte-identical original from the pinned course commit. No asset relocation or transformation.","metadata_status":"verified","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","last_verified":"2026-11-09","used_in":["00 Учебник/01 Классическое машинное обучение/06 Кластеризация и её ограничения.md","05 Источники/Courses/Scikit-learn MOOC/jupyter-book/clustering/clustering_quiz_m4_01.md.md"],"byte_identical_registered_aliases":["00 Учебник/Assets/Figures/curated/selection-metric-2026-11-04/mooc-kmeans-scaled.svg"]}
@@ -1484,8 +1860,8 @@ assets:
     rights_status: "source-license-verified"
     metadata_status: "verified"
     last_verified: "2026-11-11"
-    used_in: ["00 Учебник/_index.md","en/00 Textbook/_index.md"]
-  - {"id":"curated-gpt-route-lu-figure2-415635674ddf","asset":"00 Учебник/Assets/Figures/curated/gpt-route-2026-11-13/lu22-figure2-prompt-order.png","title":"Training sample permutations for in-context learning (Figure 2)","author":"Yao Lu, Max Bartolo, Alastair Moore, Sebastian Riedel and Pontus Stenetorp","source_url":"https://aclanthology.org/2022.acl-long.556/","source_image_url":"https://arxiv.org/pdf/2104.08786v2#page=2","figure_url":"https://arxiv.org/html/2104.08786v2#S2.F2","source_asset":"05 Источники/Originals/gpt-route-2026-11-11/lu-et-al-2104.08786v2.pdf","source_asset_sha256":"7a5b89546628145d6a55e44d75ddd5dc989cc1d8ef92212533fb4833c2f36ebf","source_page":2,"render_dpi":360,"render_page_size_px":[2977,4210],"crop_box_px":[1525,360,2620,727],"dimensions_px":[1095,367],"sha256":"415635674ddf512108848bf3513ba69699fd9527d47889c5ddda399de85e83ef","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"05 Источники/Originals/gpt-route-2026-11-11/lu-et-al-2104.08786v2.html","license_evidence_sha256":"dbf720a81fab8167aa1070f9e64d0b61e945a29fc2176c09e915ef13a2ac1a82","license_evidence_url":"https://arxiv.org/html/2104.08786v2","modifications":"Full author diagram at 360 dpi; surrounding prose and caption excluded. No redraw or relabeling.","derivation":"pdf-page-render-crop","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-13","used_in":["00 Учебник/_index.md","en/00 Textbook/_index.md"]}
+    used_in: ["02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md","en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]
+  - {"id":"curated-gpt-route-lu-figure2-415635674ddf","asset":"00 Учебник/Assets/Figures/curated/gpt-route-2026-11-13/lu22-figure2-prompt-order.png","title":"Training sample permutations for in-context learning (Figure 2)","author":"Yao Lu, Max Bartolo, Alastair Moore, Sebastian Riedel and Pontus Stenetorp","source_url":"https://aclanthology.org/2022.acl-long.556/","source_image_url":"https://arxiv.org/pdf/2104.08786v2#page=2","figure_url":"https://arxiv.org/html/2104.08786v2#S2.F2","source_asset":"05 Источники/Originals/gpt-route-2026-11-11/lu-et-al-2104.08786v2.pdf","source_asset_sha256":"7a5b89546628145d6a55e44d75ddd5dc989cc1d8ef92212533fb4833c2f36ebf","source_page":2,"render_dpi":360,"render_page_size_px":[2977,4210],"crop_box_px":[1525,360,2620,727],"dimensions_px":[1095,367],"sha256":"415635674ddf512108848bf3513ba69699fd9527d47889c5ddda399de85e83ef","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"05 Источники/Originals/gpt-route-2026-11-11/lu-et-al-2104.08786v2.html","license_evidence_sha256":"dbf720a81fab8167aa1070f9e64d0b61e945a29fc2176c09e915ef13a2ac1a82","license_evidence_url":"https://arxiv.org/html/2104.08786v2","modifications":"Full author diagram at 360 dpi; surrounding prose and caption excluded. No redraw or relabeling.","derivation":"pdf-page-render-crop","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-13","used_in":["02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md","en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]}
   - id: "curated-gpt-route-pile-figure2-ba6562096ae1"
     asset: "00 Учебник/Assets/Figures/curated/gpt-route-2026-11-14/pile-gpt2-gpt3-figure2.png"
     title: "The Pile — GPT-2/3 test bits per byte (Figure 2)"
@@ -1505,7 +1881,7 @@ assets:
     provenance_confirmation: "source-license-verified"
     rights_status: "source-license-verified"
     last_verified: "2026-11-14"
-    used_in: ["00 Учебник/_index.md", "en/00 Textbook/_index.md"]
+    used_in: ["02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md", "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]
   - id: "curated-gpt-history-zhao-figure4-73663ba1da6f"
     asset: "00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/zhao21c-figure4.png"
     title: "Majority label and recency biases in GPT-3 (Figure 4)"
@@ -1530,7 +1906,7 @@ assets:
     rights_status: "source-license-verified"
     metadata_status: "verified"
     last_verified: "2026-11-10"
-    used_in: ["00 Учебник/_index.md", "en/00 Textbook/_index.md"]
+    used_in: ["02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md", "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]
   - id: "curated-gpt-history-zhao-figure5-e711ada6fc3f"
     asset: "00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/zhao21c-figure5.png"
     title: "Positive-class scores for 25 sentiment test inputs (Figure 5)"
@@ -1556,7 +1932,7 @@ assets:
     rights_status: "source-license-verified"
     metadata_status: "verified"
     last_verified: "2026-11-13"
-    used_in: ["00 Учебник/_index.md", "en/00 Textbook/_index.md"]
+    used_in: ["02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md", "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]
   - id: "curated-gpt-history-zhao-figure2-a398a8c85dd7"
     asset: "00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/zhao21c-figure2.png"
     title: "Accuracy Across Training Sets and Permutations (Figure 2)"
@@ -1585,8 +1961,8 @@ assets:
   - {"id":"curated-normalization-uva-std-001-62cce2bdb87c","asset":"00 Учебник/Assets/Figures/curated/normalization-originals-2026-11-09/uva-activation-std-001.svg","title":"Activation distributions with fixed std 0.01","author":"Phillip Lippe","source_url":"https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial4/Optimization_and_Initialization.ipynb","source_image_url":"https://uvadlc-notebooks.readthedocs.io/en/latest/_images/tutorial_notebooks_tutorial4_Optimization_and_Initialization_27_0.svg","commit":"c7d9e18f42fee53bc8925f08ec2358371b1e9200","source_asset":"05 Источники/Originals/normalization-originals-2026-11-09/uva-tutorial4.ipynb","source_asset_sha256":"89517153cf67fb903e8a5a18230ae0bc6c027b7d299f53f5181d6d527b422a84","source_cell_index":27,"source_output_index":0,"source_viewbox":[0,0,891.305,215.434219],"sha256":"62cce2bdb87c36b292b81a48a4cd8943af2ed274cbc962a4efb3961982c3e978","license":"MIT","license_url":"https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/LICENSE.md","license_evidence":"site/public/licenses/uvadlc-c7d9e18f-MIT.txt","license_evidence_sha256":"bc760ea73079016ab58ddb9ade0ea6e822dc1ba801b8e26c9d0eadb68e564735","public_license_copy":"site/public/licenses/uvadlc-c7d9e18f-MIT.txt","modifications":"Exact saved original SVG output, also byte-identical to the published course SVG. No rerun, crop, labels, or colors changed.","derivation":"notebook-output-extraction","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-09","used_in":["00 Учебник/01 Основы нейронных сетей/05 Инициализация, нормализация и residual connections.md"]}
   - {"id":"curated-normalization-uva-std-01-6861d8e8ed28","asset":"00 Учебник/Assets/Figures/curated/normalization-originals-2026-11-09/uva-activation-std-01.svg","title":"Activation distributions with fixed std 0.1","author":"Phillip Lippe","source_url":"https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial4/Optimization_and_Initialization.ipynb","source_image_url":"https://uvadlc-notebooks.readthedocs.io/en/latest/_images/tutorial_notebooks_tutorial4_Optimization_and_Initialization_29_0.svg","commit":"c7d9e18f42fee53bc8925f08ec2358371b1e9200","source_asset":"05 Источники/Originals/normalization-originals-2026-11-09/uva-tutorial4.ipynb","source_asset_sha256":"89517153cf67fb903e8a5a18230ae0bc6c027b7d299f53f5181d6d527b422a84","source_cell_index":29,"source_output_index":0,"source_viewbox":[0,0,897.422031,215.434219],"sha256":"6861d8e8ed28675a19c76469b7cf06fddd2ce48bcebefa6ca5a7a27499226099","license":"MIT","license_url":"https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/LICENSE.md","license_evidence":"site/public/licenses/uvadlc-c7d9e18f-MIT.txt","license_evidence_sha256":"bc760ea73079016ab58ddb9ade0ea6e822dc1ba801b8e26c9d0eadb68e564735","public_license_copy":"site/public/licenses/uvadlc-c7d9e18f-MIT.txt","modifications":"Exact saved original SVG output, also byte-identical to the published course SVG. No rerun, crop, labels, or colors changed.","derivation":"notebook-output-extraction","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-09","used_in":["00 Учебник/01 Основы нейронных сетей/05 Инициализация, нормализация и residual connections.md"]}
   - {"id":"curated-normalization-uva-fan-in-8f34fc231bdf","asset":"00 Учебник/Assets/Figures/curated/normalization-originals-2026-11-09/uva-activation-fan-in.svg","title":"Activation distributions with variance 1/fan-in","author":"Phillip Lippe","source_url":"https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial4/Optimization_and_Initialization.ipynb","source_image_url":"https://uvadlc-notebooks.readthedocs.io/en/latest/_images/tutorial_notebooks_tutorial4_Optimization_and_Initialization_32_1.svg","commit":"c7d9e18f42fee53bc8925f08ec2358371b1e9200","source_asset":"05 Источники/Originals/normalization-originals-2026-11-09/uva-tutorial4.ipynb","source_asset_sha256":"89517153cf67fb903e8a5a18230ae0bc6c027b7d299f53f5181d6d527b422a84","source_cell_index":32,"source_output_index":1,"source_viewbox":[0,0,891.305,215.434219],"sha256":"8f34fc231bdf4d1dad776001aecfc2d8405bcdd3e551a46216d7f36a9fb47357","license":"MIT","license_url":"https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/LICENSE.md","license_evidence":"site/public/licenses/uvadlc-c7d9e18f-MIT.txt","license_evidence_sha256":"bc760ea73079016ab58ddb9ade0ea6e822dc1ba801b8e26c9d0eadb68e564735","public_license_copy":"site/public/licenses/uvadlc-c7d9e18f-MIT.txt","modifications":"Exact saved original SVG output, also byte-identical to the published course SVG. No rerun, crop, labels, or colors changed.","derivation":"notebook-output-extraction","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-09","used_in":["00 Учебник/01 Основы нейронных сетей/05 Инициализация, нормализация и residual connections.md"]}
-  - {"id":"curated-gpt-history-pan-figure1-d1c1293d0138","asset":"00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/pan-icl-figure1.png","title":"Three settings for testing in-context learning (Figure 1)","author":"Jane Pan, Tianyu Gao, Howard Chen and Danqi Chen","source_url":"https://aclanthology.org/2023.findings-acl.527/","source_image_url":"https://aclanthology.org/2023.findings-acl.527.pdf#page=1","source_asset":"05 Источники/Papers/Source PDFs/pan-acl2023-what-icl-learns.pdf","source_asset_sha256":"441a84b4a4782a07c0a71c183632269b9157dcdb504ffed9766f10d2bc29cc6c","source_page":1,"render_dpi":360,"render_page_size_px":[2977,4210],"crop_box_px":[1545,1050,2603,2063],"dimensions_px":[1058,1013],"sha256":"d1c1293d0138dfc5554b2fcb33930faffb61e4d03a79b02f40ab19759222235a","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence_url":"https://aclanthology.org/faq/copyright/","modifications":"Cropped the complete original figure from the ACL proceedings PDF. Running text and the typeset caption are excluded; no redraw, rescaling or relabeling.","derivation":"pdf-page-render-crop","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-09","used_in":["00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md","en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md","00 Учебник/_index.md","en/00 Textbook/_index.md"]}
-  - {"id":"curated-gpt-history-pan-figure2-f08610e63e52","asset":"00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/pan-icl-figure2.png","title":"In-context accuracy by model size and demonstration count (Figure 2)","author":"Jane Pan, Tianyu Gao, Howard Chen and Danqi Chen","source_url":"https://aclanthology.org/2023.findings-acl.527/","source_image_url":"https://aclanthology.org/2023.findings-acl.527.pdf#page=3","source_asset":"05 Источники/Papers/Source PDFs/pan-acl2023-what-icl-learns.pdf","source_asset_sha256":"441a84b4a4782a07c0a71c183632269b9157dcdb504ffed9766f10d2bc29cc6c","source_page":3,"render_dpi":360,"render_page_size_px":[2977,4210],"crop_box_px":[443,350,2540,1795],"dimensions_px":[2097,1445],"sha256":"f08610e63e52eec5c66001f6fe3f25254fe82b849455beab0e4d3f526f8846c6","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence_url":"https://aclanthology.org/faq/copyright/","modifications":"Cropped the complete original figure from the ACL proceedings PDF. Running text and the typeset caption are excluded; no redraw, rescaling or relabeling.","derivation":"pdf-page-render-crop","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-09","used_in":["00 Учебник/_index.md","en/00 Textbook/_index.md","00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md","en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md"]}
+  - {"id":"curated-gpt-history-pan-figure1-d1c1293d0138","asset":"00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/pan-icl-figure1.png","title":"Three settings for testing in-context learning (Figure 1)","author":"Jane Pan, Tianyu Gao, Howard Chen and Danqi Chen","source_url":"https://aclanthology.org/2023.findings-acl.527/","source_image_url":"https://aclanthology.org/2023.findings-acl.527.pdf#page=1","source_asset":"05 Источники/Papers/Source PDFs/pan-acl2023-what-icl-learns.pdf","source_asset_sha256":"441a84b4a4782a07c0a71c183632269b9157dcdb504ffed9766f10d2bc29cc6c","source_page":1,"render_dpi":360,"render_page_size_px":[2977,4210],"crop_box_px":[1545,1050,2603,2063],"dimensions_px":[1058,1013],"sha256":"d1c1293d0138dfc5554b2fcb33930faffb61e4d03a79b02f40ab19759222235a","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence_url":"https://aclanthology.org/faq/copyright/","modifications":"Cropped the complete original figure from the ACL proceedings PDF. Running text and the typeset caption are excluded; no redraw, rescaling or relabeling.","derivation":"pdf-page-render-crop","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-09","used_in":["00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md","en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md","02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md","en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]}
+  - {"id":"curated-gpt-history-pan-figure2-f08610e63e52","asset":"00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/pan-icl-figure2.png","title":"In-context accuracy by model size and demonstration count (Figure 2)","author":"Jane Pan, Tianyu Gao, Howard Chen and Danqi Chen","source_url":"https://aclanthology.org/2023.findings-acl.527/","source_image_url":"https://aclanthology.org/2023.findings-acl.527.pdf#page=3","source_asset":"05 Источники/Papers/Source PDFs/pan-acl2023-what-icl-learns.pdf","source_asset_sha256":"441a84b4a4782a07c0a71c183632269b9157dcdb504ffed9766f10d2bc29cc6c","source_page":3,"render_dpi":360,"render_page_size_px":[2977,4210],"crop_box_px":[443,350,2540,1795],"dimensions_px":[2097,1445],"sha256":"f08610e63e52eec5c66001f6fe3f25254fe82b849455beab0e4d3f526f8846c6","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence_url":"https://aclanthology.org/faq/copyright/","modifications":"Cropped the complete original figure from the ACL proceedings PDF. Running text and the typeset caption are excluded; no redraw, rescaling or relabeling.","derivation":"pdf-page-render-crop","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-09","used_in":["02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md","en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md","00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md","en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md"]}
   - {"id":"curated-maxout-goujon-figure6-805648ec858c","asset":"00 Учебник/Assets/Figures/curated/maxout-regions-2026-11-09/goujon-maxout-figure6.png","title":"Maxout surface and input partition (Figure 6, Maxout column)","author":"Alexis Goujon, Arian Etemadi and Michael Unser","source_url":"https://bigwww.epfl.ch/publications/goujon2401.html","source_image_url":"https://bigwww.epfl.ch/publications/goujon2401.pdf#page=7","source_asset":"05 Источники/Papers/Source PDFs/goujon2401-regions.pdf","source_asset_sha256":"edf5093e34353a64d99a30aa67f5eb3e0529986de14b744f5cbac0aa6d937eb1","source_page":7,"render_dpi":460,"render_page_size_px":[3478,4745],"crop_box_px":[1372,320,2028,1272],"dimensions_px":[656,952],"sha256":"805648ec858ce2d4e28904d6660d7862a8a578ce1b29e676d6310af65cbc9268","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence_url":"https://bigwww.epfl.ch/publications/goujon2401.pdf#page=1","modifications":"Complete original Maxout column of Figure 6, retaining the surface, the input partition and their label; neighboring columns and typeset caption omitted. No redraw, relabeling or rescaling.","derivation":"pdf-page-render-crop","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","metadata_status":"verified","last_verified":"2026-11-09","used_in":["00 Учебник/01 Основы нейронных сетей/02 Функции активации.md"]}
   - id: "curated-gpt-history-gulordava-figure1-ab-653bf6ed32a1"
     asset: "00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/gulordava-figure1-ab.png"
@@ -2063,7 +2439,7 @@ assets:
     last_verified: "2026-10-26"
     used_in: ["00 Учебник/04 RNN, LSTM и Seq2Seq/01 RNN и BPTT.md"]
   - {"id":"curated-http-vllm-engine-bf641ddd64c2","asset":"00 Учебник/Assets/Figures/curated/http-lifecycle-2026-10-26/vllm-llm-engine.png","author":"vLLM contributors","source_url":"https://github.com/vllm-project/vllm/blob/b8b302cde434df8c9289a2b465406b47ebab1c2d/docs/design/arch_overview.md#llm-engine","source_image_url":"https://raw.githubusercontent.com/vllm-project/vllm/b8b302cde434df8c9289a2b465406b47ebab1c2d/docs/assets/design/arch_overview/llm_engine.excalidraw.png","commit":"b8b302cde434df8c9289a2b465406b47ebab1c2d","source_asset":"05 Источники/Originals/edls-http-2026-10-26/vllm-llm-engine.png","source_asset_sha256":"bf641ddd64c294e72fdd50243603ca15e8d19827104add4a71c77cb93dc2d73b","sha256":"bf641ddd64c294e72fdd50243603ca15e8d19827104add4a71c77cb93dc2d73b","dimensions_px":[1874,1178],"source_page_snapshot":"05 Источники/Originals/edls-http-2026-10-26/vllm-architecture.md","source_page_sha256":"8f75acf566551a276c9546b61fe9461d79824632e62f8d05609ba7f840b67a43","license":"Apache-2.0","license_url":"https://github.com/vllm-project/vllm/blob/b8b302cde434df8c9289a2b465406b47ebab1c2d/LICENSE","license_evidence":"05 Источники/Originals/edls-http-2026-10-26/vllm-LICENSE.txt","license_evidence_sha256":"c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4","derivation":"source-raster-copy","modifications":"Complete original PNG from pinned v0.11.0 documentation; no crop, redraw, translation, resampling or recompression. Historical LLMEngine/AsyncLLMEngine interface overview, not a current V1 process-placement claim.","metadata_status":"verified","provenance_confirmation":"source-license-verified","last_verified":"2026-10-26","used_in":["06 Практика/14a HTTP streaming и жизненный цикл запроса.md"]}
-  - {"id":"curated-edls-neural-hf-kv-cache-44931e339df5","asset":"00 Учебник/Assets/Figures/curated/edls-neural-kv-2026-10-26/hf-kv-cache.png","author":"Rémi Ouazan Reboul, Arthur Zucker, Luc Georges / Hugging Face","source_url":"https://huggingface.co/blog/continuous_batching#kv-cache","source_image_url":"https://huggingface.co/datasets/huggingface/documentation-images/resolve/c8c3cf72b3b724ce734259e4a086d30618a9198b/blog/continuous_batching/kv_cache.png","commit":"c8c3cf72b3b724ce734259e4a086d30618a9198b","source_asset":"00 Учебник/Assets/Figures/curated/edls-neural-kv-2026-10-26/hf-kv-cache.png","source_asset_sha256":"44931e339df5ebc418385dcb1880a75da44eeeaf5c4ae3a6aab853d8916bd680","sha256":"44931e339df5ebc418385dcb1880a75da44eeeaf5c4ae3a6aab853d8916bd680","dimensions_px":[1348,466],"source_page_snapshot":"05 Источники/Originals/inference-practice-2026-10-26/hf-continuous-batching.md","source_page_sha256":"2a0f647d8a09056d5775611237c5d9b1242b113f9179f8405566760213b7a605","license":"CC BY-NC-SA 4.0","license_url":"https://creativecommons.org/licenses/by-nc-sa/4.0/","license_evidence":"05 Источники/Originals/scheduling-2026-10-25/hf-images-README.md","license_evidence_sha256":"5e6a73b7ff47813e90e2ed21d14807256b2e89fa55e5075ec69fdf01cde801ce","derivation":"source-raster-copy","modifications":"Complete original PNG bytes, token labels, head-suppressed diagram and legend retained. No crop, redraw, translation, resampling or recompression.","metadata_status":"verified","provenance_confirmation":"source-license-verified","last_verified":"2026-10-26","used_in":["06 Практика/14 Собрать минимальный inference engine.md","00 Учебник/_index.md","en/00 Textbook/_index.md","00 Учебник/07 Анатомия современной LLM/02 Современный decoder block.md"]}
+  - {"id":"curated-edls-neural-hf-kv-cache-44931e339df5","asset":"00 Учебник/Assets/Figures/curated/edls-neural-kv-2026-10-26/hf-kv-cache.png","author":"Rémi Ouazan Reboul, Arthur Zucker, Luc Georges / Hugging Face","source_url":"https://huggingface.co/blog/continuous_batching#kv-cache","source_image_url":"https://huggingface.co/datasets/huggingface/documentation-images/resolve/c8c3cf72b3b724ce734259e4a086d30618a9198b/blog/continuous_batching/kv_cache.png","commit":"c8c3cf72b3b724ce734259e4a086d30618a9198b","source_asset":"00 Учебник/Assets/Figures/curated/edls-neural-kv-2026-10-26/hf-kv-cache.png","source_asset_sha256":"44931e339df5ebc418385dcb1880a75da44eeeaf5c4ae3a6aab853d8916bd680","sha256":"44931e339df5ebc418385dcb1880a75da44eeeaf5c4ae3a6aab853d8916bd680","dimensions_px":[1348,466],"source_page_snapshot":"05 Источники/Originals/inference-practice-2026-10-26/hf-continuous-batching.md","source_page_sha256":"2a0f647d8a09056d5775611237c5d9b1242b113f9179f8405566760213b7a605","license":"CC BY-NC-SA 4.0","license_url":"https://creativecommons.org/licenses/by-nc-sa/4.0/","license_evidence":"05 Источники/Originals/scheduling-2026-10-25/hf-images-README.md","license_evidence_sha256":"5e6a73b7ff47813e90e2ed21d14807256b2e89fa55e5075ec69fdf01cde801ce","derivation":"source-raster-copy","modifications":"Complete original PNG bytes, token labels, head-suppressed diagram and legend retained. No crop, redraw, translation, resampling or recompression.","metadata_status":"verified","provenance_confirmation":"source-license-verified","last_verified":"2026-10-26","used_in":["06 Практика/14 Собрать минимальный inference engine.md","02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md","en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md","00 Учебник/07 Анатомия современной LLM/02 Современный decoder block.md"]}
   - id: "curated-jax-batch-scaling-latency-41122908289a"
     asset: "00 Учебник/Assets/Figures/curated/mbu-review-2026-10/jax-batch-scaling-latency.png"
     author: "Jacob Austin and JAX Scaling Book coauthors"
@@ -3706,7 +4082,7 @@ assets:
     derivation: "pdf-crop"
     rights_status: "source-license-verified"
     modifications: "Complete Figure 2, all six plots, axes, legend and English caption extracted at 360 dpi; no redraw, translated labels, or rescaling."
-    used_in: ["00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md", "Papers/LLaMA.md", "Concepts/Architectures/LLaMA.md", "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md", "00 Учебник/_index.md", "en/00 Textbook/_index.md"]
+    used_in: ["00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md", "Papers/LLaMA.md", "Concepts/Architectures/LLaMA.md", "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md", "02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md", "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]
   - id: "curated-llama-7c66471bec6b"
     asset: "00 Учебник/Assets/Figures/curated/llama-2026-10-22/cs336-model-overview.png"
     sha256: "7c66471bec6ba90df14554817efc383de455d7e104616618bac1dfbe65eb3080"
@@ -3765,8 +4141,8 @@ assets:
       - "00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md"
       - "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md"
       - "00 Учебник/07 Анатомия современной LLM/02 Современный decoder block.md"
-      - "00 Учебник/_index.md"
-      - "en/00 Textbook/_index.md"
+      - "02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md"
+      - "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"
   - id: "curated-llama-bc8c87fb2b8e"
     asset: "00 Учебник/Assets/Figures/curated/llama-2026-10-22/llama1-training-loss.png"
     sha256: "bc8c87fb2b8ecb54dd235a0276ec1bc4c26ddc198d0804858525372e33fbaeb9"
@@ -3791,7 +4167,7 @@ assets:
     derivation: "pdf-crop"
     rights_status: "source-license-verified"
     modifications: "Complete Figure 1 plot, axes and legend extracted at 360 dpi without redraw or rescaling; original English caption reproduced as text next to the figure."
-    used_in: ["00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md", "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md", "00 Учебник/_index.md", "en/00 Textbook/_index.md"]
+    used_in: ["00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md", "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md", "02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md", "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]
   - id: "curated-bert-training-51701ce575d3"
     asset: "00 Учебник/Assets/Figures/curated/bert-family-2026-10-22/bert-figure1.png"
     sha256: "51701ce575d355fdd4a5f1cf5e509e8e176502c8e4ef46202a5a805a2495e3e1"
@@ -8497,8 +8873,8 @@ assets:
       - "00 Учебник/07 Анатомия современной LLM/05 Transformer с нуля — формы, параметры и стоимость.md"
       - "00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md"
       - "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md"
-      - "00 Учебник/_index.md"
-      - "en/00 Textbook/_index.md"
+      - "02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md"
+      - "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"
   - id: "curated-gpt2-6c608bc2633d"
     asset: "00 Учебник/Assets/Figures/curated/gpt2-2026-10-22/gpt2-self-attention-qkv-3-2.png"
     sha256: "6c608bc2633dd7ce6a4c3469fc63d0e900632ee0caf3c99298f5a666e300888b"
@@ -8561,8 +8937,8 @@ assets:
     used_in:
       - "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык.md"
       - "Concepts/Architectures/GPT-3.md"
-      - "00 Учебник/_index.md"
-      - "en/00 Textbook/_index.md"
+      - "02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md"
+      - "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"
   - id: curated-gpt-30-c356d842c1c0
     asset: 00 Учебник/Assets/Figures/curated/gpt-30/gpt2-token-embeddings-wte-2.png
     sha256: c356d842c1c04784f35afacf0090511d687c8f52f9c9548338a30115dc646d89
@@ -11459,8 +11835,8 @@ assets:
     rights_status: source-license-verified
     last_verified: 2026-11-14
     used_in:
-      - 00 Учебник/_index.md
-      - en/00 Textbook/_index.md
+      - 02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md
+      - en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md
   - id: curated-gpt2-liu-translation-prefix-48b93d385b09
     asset: 00 Учебник/Assets/Figures/curated/gpt-coqa-2026-11-11/liu22-figure3-translation-prefix.png
     title: "What Makes Good In-Context Examples for GPT-3?, Figure 3"
@@ -12234,7 +12610,7 @@ assets:
     license_evidence: 05 Источники/Originals/norm-gating-2026-10-22/pmlr-license-agreement.html
     license_evidence_sha256: 1c8123a6c840ca2752e383f0924fa23ba38552140a2cc54f69ea9df5acfcdd3d
     modifications: Original PMLR Figure 1 with complete English caption; exact PDF crop, no redraw or translation.
-    used_in: ["00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual.md", "00 Учебник/01 Основы нейронных сетей/05 Инициализация, нормализация и residual connections.md", "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык.md", "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/05 GPT-2 — zero-shot through language.md", "00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md", "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md", "00 Учебник/_index.md", "en/00 Textbook/_index.md"]
+    used_in: ["00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual.md", "00 Учебник/01 Основы нейронных сетей/05 Инициализация, нормализация и residual connections.md", "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык.md", "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/05 GPT-2 — zero-shot through language.md", "00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md", "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md", "02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md", "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]
     derivation: pdf-page-render-crop
     provenance_confirmation: source-license-verified
     metadata_status: verified
@@ -14983,8 +15359,8 @@ assets:
       - "00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md"
       - "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md"
       - "00 Учебник/07 Анатомия современной LLM/04 RoPE.md"
-      - "00 Учебник/_index.md"
-      - "en/00 Textbook/_index.md"
+      - "02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md"
+      - "en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"
   - id: curated-positional-alibi-ade378177ac2
     asset: "00 Учебник/Assets/Figures/curated/positions-2026-10-21/alibi-original.jpeg"
     author: "Ofir Press, Noah A. Smith, Mike Lewis"
@@ -15032,8 +15408,8 @@ assets:
     provenance_confirmation: cs224n-2023-course-permission
     last_verified: 2026-11-14
     used_in:
-      - 00 Учебник/_index.md
-      - en/00 Textbook/_index.md
+      - 02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md
+      - en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md
   - id: curated-gpt1-cs224n-decoder-classifier-c68a1e607ec6
     asset: 00 Учебник/Assets/Figures/curated/gpt1-pretraining-2026-11-10/cs224n-decoder-classifier.png
     author: Christopher Manning, Stanford CS224N
@@ -15058,8 +15434,8 @@ assets:
     provenance_confirmation: cs224n-2023-course-permission
     last_verified: 2026-11-13
     used_in:
-      - 00 Учебник/_index.md
-      - en/00 Textbook/_index.md
+      - 02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md
+      - en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/04 GPT-1 — generative pre-training.md
   - id: curated-gpt1-bert-gpt-elmo-figure3-d837358953dc
@@ -23052,8 +23428,8 @@ assets:
     modifications: "Original Figure 1 copied unchanged; no crop, redraw, or translation."
     used_in:
       - 00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание.md
-      - 00 Учебник/_index.md
-      - en/00 Textbook/_index.md
+      - 02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md
+      - en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md
       - 00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md
       - "en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture.md"
       - "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning.md"
@@ -23748,8 +24124,8 @@ assets:
     derivation: source-svg-copy
     modifications: Original D2L SVG preserved byte-for-byte as source for full PNG rendering; no crop or redraw.
     used_in:
-      - 00 Учебник/_index.md
-      - en/00 Textbook/_index.md
+      - 02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md
+      - en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md
       - 00 Учебник/Assets/Figures/curated/ntp-review-2026-10/NOTICE.md
       - 00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры.md
     metadata_status: verified
@@ -24258,7 +24634,7 @@ assets:
     review_note: Existing chapter figure; underlying paper attribution in scaling-review-2026-10/NOTICE.md. No independent permission inferred.
     last_verified: 2026-10-13
   - {"id":"curated-scaling-jmlr-repetition-00868d33b07b","author":"Niklas Muennighoff et al.","title":"Scaling Data-Constrained Language Models — Figure 1","source_url":"https://jmlr.org/papers/v26/24-1000.html","source_image_url":"https://jmlr.org/papers/volume26/24-1000/24-1000.pdf#page=2","source_asset":"05 Источники/Papers/Source PDFs/muennighoff-24-1000.pdf","source_asset_sha256":"3e14dd572c42489f23bf6ffb741e0e9a686863c34704f5215c3e4dd39fc35502","source_page":2,"render_dpi":360,"render_page_size_px":[3060,3960],"crop_box_px":[425,438,2645,1563],"dimensions_px":[2220,1125],"sha256":"00868d33b07b44cc29e9db5e94119fd84bef8adc37eafd3165a549a07898225f","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"https://jmlr.org/papers/volume26/24-1000/24-1000.pdf#page=1","provenance_confirmation":"source-license-verified","derivation":"pdf-page-render-crop","modifications":"Both original panels, axes and legends rendered at 360 dpi. Only paper margins, caption and neighboring text are outside the crop.","asset":"00 Учебник/Assets/Figures/curated/scaling-source-2026-11-10/repeated-data-jmlr-figure1.png","metadata_status":"verified","last_verified":"2026-11-10","used_in":["00 Учебник/11 Pre-training и Scaling/43 Scaling laws.md"]}
-  - {"id":"curated-gpt-route-muennighoff-figure10-b12e4dcd113f","author":"Niklas Muennighoff et al.","title":"Scaling Data-Constrained Language Models — Figure 10","source_url":"https://jmlr.org/papers/v26/24-1000.html","source_image_url":"https://jmlr.org/papers/volume26/24-1000/24-1000.pdf#page=14","source_asset":"05 Источники/Papers/Source PDFs/muennighoff-24-1000.pdf","source_asset_sha256":"3e14dd572c42489f23bf6ffb741e0e9a686863c34704f5215c3e4dd39fc35502","source_page":14,"render_dpi":360,"render_page_size_px":[3060,3960],"crop_box_px":[445,445,2625,1430],"dimensions_px":[2180,985],"sha256":"b12e4dcd113ffd6d8add76b69c37cedcda8548603bd3d44ffffdef0d745ca3de","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"https://jmlr.org/papers/volume26/24-1000/24-1000.pdf#page=1","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","derivation":"pdf-page-render-crop","modifications":"Both author panels and the shared legend, cropped at 360 dpi. Page header, original caption and surrounding prose excluded. No redraw or relabeling.","asset":"00 Учебник/Assets/Figures/curated/gpt-route-2026-11-13/muennighoff-jmlr-figure10.png","metadata_status":"verified","last_verified":"2026-11-13","used_in":["00 Учебник/_index.md","en/00 Textbook/_index.md"]}
+  - {"id":"curated-gpt-route-muennighoff-figure10-b12e4dcd113f","author":"Niklas Muennighoff et al.","title":"Scaling Data-Constrained Language Models — Figure 10","source_url":"https://jmlr.org/papers/v26/24-1000.html","source_image_url":"https://jmlr.org/papers/volume26/24-1000/24-1000.pdf#page=14","source_asset":"05 Источники/Papers/Source PDFs/muennighoff-24-1000.pdf","source_asset_sha256":"3e14dd572c42489f23bf6ffb741e0e9a686863c34704f5215c3e4dd39fc35502","source_page":14,"render_dpi":360,"render_page_size_px":[3060,3960],"crop_box_px":[445,445,2625,1430],"dimensions_px":[2180,985],"sha256":"b12e4dcd113ffd6d8add76b69c37cedcda8548603bd3d44ffffdef0d745ca3de","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"https://jmlr.org/papers/volume26/24-1000/24-1000.pdf#page=1","provenance_confirmation":"source-license-verified","rights_status":"source-license-verified","derivation":"pdf-page-render-crop","modifications":"Both author panels and the shared legend, cropped at 360 dpi. Page header, original caption and surrounding prose excluded. No redraw or relabeling.","asset":"00 Учебник/Assets/Figures/curated/gpt-route-2026-11-13/muennighoff-jmlr-figure10.png","metadata_status":"verified","last_verified":"2026-11-13","used_in":["02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md","en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md"]}
   - id: curated-scaling-finite-data-breakdown-chart-809739c21bcd
     asset: 00 Учебник/Assets/Figures/curated/scaling-review-2026-10/finite-data-breakdown-chart.png
     author: Tatsunori Hashimoto and Stanford CS336 course staff; underlying chart authors listed in NOTICE.md

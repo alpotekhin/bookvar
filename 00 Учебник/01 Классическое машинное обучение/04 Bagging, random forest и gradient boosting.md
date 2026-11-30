@@ -2,22 +2,29 @@
 title: Bagging, random forest и gradient boosting
 type: textbook-chapter
 status: canonical
-last_updated: 2026-10-31
+last_updated: 2026-11-30
+reference_terms:
+  - label: "Покрытие out-of-bag в случайном лесе"
+    label_en: "Out-of-bag coverage in random forests"
+    anchor: oob-coverage
+  - label: "Поиск разбиений по гистограмме"
+    label_en: "Histogram-based split search"
+    anchor: histogram-statistics-and-a-scan-over-bins
 primary_sources:
   - https://inria.github.io/scikit-learn-mooc/ensemble/ensemble_module_intro.html
   - https://scikit-learn.org/stable/modules/ensemble.html
   - https://xgboost.readthedocs.io/en/stable/tutorials/model.html
+  - https://scikit-learn.org/1.9/auto_examples/ensemble/plot_ensemble_oob.html
 ---
 
 # Bagging, random forest и gradient boosting
 
-Небольшое изменение обучающей выборки может изменить порог у корня
-дерева, а вместе с ним все последующие ветви. Вместо выбора одного
-из таких деревьев можно сохранить несколько и объединить их прогнозы.
-
-При bagging каждое дерево обучают отдельно на своей случайной выборке,
-а затем усредняют ответы. В boosting деревья обучают последовательно:
-следующее дерево выбирают с учётом ошибок уже построенной модели.
+В предыдущей главе один порог разделил десять объектов на две группы.
+Если повторить обучение на других строках, может измениться уже корень
+дерева, а вместе с ним и прогнозы в листьях. Bagging использует этот
+разброс: обучает несколько деревьев на разных выборках и объединяет
+их ответы. Бустинг строит деревья в заданном порядке: каждое следующее
+добавляет поправку к прогнозу всего ансамбля.
 
 ## Bagging
 
@@ -33,7 +40,7 @@ $C$ один раз, $B$ и $D$ отсутствуют.
 Количество строк осталось равным пяти, но состав и веса изменились.
 Другой набор выборов может дать другое дерево.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/bootstrap-sample.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/bootstrap-sample.png|Синие кольца отмечают строки, выбранные при bootstrap; часть точек осталась без кольца.]]
 
 *Реальная bootstrap-выборка из примера курса: чёрные точки показывают исходные наблюдения, синие кольца отмечают выбранные. Повторные попадания накладываются друг на друга; часть точек остаётся без кольца. Оригинал: авторы scikit-learn MOOC,
 [Bagging](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html),
@@ -55,14 +62,14 @@ $$
 <details>
 <summary>Пример курса: три дерева и их средний прогноз</summary>
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/bagging-three-trees.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/bagging-three-trees.png|Три дерева на разных bootstrap-выборках дают ступени с разными границами.]]
 
 *Три дерева обучены на разных bootstrap-выборках одних и тех же 30 наблюдений. Ступени различаются там, где изменился состав обучающих объектов. Оригинал: авторы scikit-learn MOOC,
 [Bagging](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html),
 [рисунок](https://inria.github.io/scikit-learn-mooc/_images/aa2883cee12aed2a188a999cf379dc876ac90dad773b9870ca12f448cc464129.png),
 [CC BY 4.0](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE). Без изменений.*
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/bagging-three-average.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/bagging-three-average.png|Сплошная красная линия показывает средний прогноз трёх отдельных деревьев.]]
 
 *К трём отдельным прогнозам добавлена красная сплошная линия среднего. Сама функция среднего, как и конечная сумма деревьев, остаётся кусочно-постоянной. Широкий оригинал с легендой можно увеличить в просмотрщике. Оригинал: авторы scikit-learn MOOC,
 [Bagging](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html),
@@ -71,7 +78,7 @@ $$
 
 </details>
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/bagging-hundred-average.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/bagging-hundred-average.png|Сто отдельных ступенчатых прогнозов показаны пунктиром, их среднее — сплошной линией.]]
 
 *Сто деревьев из следующего примера курса: полупрозрачные пунктирные линии показывают отдельные прогнозы, оранжевая сплошная линия показывает среднее. На участках с большим расхождением деревьев усреднение сглаживает различия. Оригинал: авторы scikit-learn MOOC,
 [Bagging](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html),
@@ -83,12 +90,13 @@ $$
 Конечное среднее кусочно-постоянных функций тоже кусочно-постоянно;
 просто границы разных деревьев находятся в разных местах.
 
-### Bagging a complete pipeline
+<a id="bagging-a-complete-pipeline"></a>
 
-*Original English excerpts and figure: Inria, scikit-learn MOOC,
+### Bagging всего конвейера
+
+*Оригинальные цитаты и рисунок: Inria, scikit-learn MOOC,
 [Bagging complex pipelines](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/python_scripts/ensemble_bagging.py),
-[CC BY 4.0](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE).
-The aggregation and preprocessing-state checks below are Bookvar additions.*
+[CC BY 4.0](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE).*
 
 Scikit-learn implements the bagging procedure as a **meta-estimator**, that is,
 an estimator that wraps another estimator: it takes a base model that is
@@ -97,16 +105,16 @@ cloned several times and trained independently on each bootstrap sample.
 Even if here we used a decision tree as a base model, nothing prevents us from
 using any other type of model.
 
-In the course's polynomial example, each cloned estimator contains three
-steps: `MinMaxScaler`, `PolynomialFeatures(degree=4, include_bias=False)`
-and `Ridge(alpha=1e-10)`. Fitting a clone first learns its own minimum and
-maximum from its bootstrap sample. The transformed training values lie
-between zero and one, so their powers through degree four also lie in
-that interval. The ridge model fits coefficients for those four columns.
-At prediction time, each pipeline applies its saved transformation and
-returns one number; bagging averages those numbers.
+В примере курса базовый конвейер состоит из `MinMaxScaler`,
+`PolynomialFeatures(degree=4, include_bias=False)` и
+`Ridge(alpha=1e-10)`. Каждый экземпляр `MinMaxScaler` находит минимум
+и максимум в своей bootstrap-выборке. После масштабирования значения
+обучающего столбца лежат от 0 до 1, как и их степени с первой по
+четвёртую. По этим четырём столбцам подбирают коэффициенты Ridge.
+При прогнозе каждый конвейер применяет своё сохранённое
+преобразование и возвращает одно число. Эти числа усредняют.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/mooc-bagging-polynomial.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/mooc-bagging-polynomial.png|Пунктирные полиномы обучены на разных bootstrap-выборках; оранжевая линия показывает среднее.]]
 
 *Inria, scikit-learn MOOC, [original notebook output](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html#bagging-complex-pipelines),
 [CC BY 4.0](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE).
@@ -150,18 +158,16 @@ for fitted, indices in zip(poly_bag.estimators_, poly_bag.estimators_samples_):
 print(len(poly_bag.estimators_), poly_predictions.shape)  # 100, (100, 3)
 ```
 
-The data construction and model settings follow the course; the image
-is its published output, not a plot regenerated by this check. The smooth
-orange curve comes from averaging polynomials. Averaging trees leaves
-the piecewise-constant function described above.
+Гладкая оранжевая кривая получается при усреднении полиномов. Если
+усреднить конечное число деревьев, прогноз по-прежнему будет состоять
+из ступеней.
 
-Putting preprocessing outside `BaggingRegressor` would fit that step
-once, rather than once per bootstrap. Ordinary outer cross-validation can
-still be isolated if the whole procedure is fitted on each training fold.
-For an OOB interpretation, however, excluding a row from a tree's draw
-does not exclude its influence on a preprocessor already fitted on all
-rows. The scope of the fitted pipeline determines which data each stage
-has seen.
+Если вынести масштабирование за пределы `BaggingRegressor`, минимум
+и максимум вычислят один раз для всех базовых моделей. Это допустимо
+при обычной кросс-валидации, если всю процедуру заново обучать внутри
+каждого обучающего фолда. Для оценки внутри ансамбля ситуация другая:
+строка может не попасть в выборку дерева, но задать максимум общего
+масштабировщика. Тогда она уже участвовала в подготовке его входа.
 
 ### Усреднение вероятностей и голосование
 
@@ -188,17 +194,19 @@ $0{,}51$, $0{,}51$ и $0{,}01$. По отдельности два дерева 
 
 ## Почему разнообразие деревьев влияет на результат
 
-Независимое обучение означает, что дерево не использует прогнозы
-остальных деревьев. Общая исходная выборка всё же связывает их ошибки:
-сильный признак, пропущенная зависимость или ошибка в данных
-могут одинаково повлиять на все модели.
+Зафиксируем объект $x$ и исходную обучающую таблицу. Если для каждого
+дерева независимо выбирать строки и признаки, то при фиксированной
+таблице прогнозы в точке $x$ независимы. Если взять другую таблицу
+и вырастить лес заново, прогнозы многих деревьев могут измениться
+в одну сторону. Например, если в исходной таблице не оказалось редкого
+случая, его не будет и ни в одной её bootstrap-выборке. В
+[статье Бреймана](https://doi.org/10.1023/A:1010933404324) независим
+случайный выбор при построении каждого дерева; из этого не следует,
+что деревья ошибаются на разных объектах.
 
-Для расчёта рассмотрим фиксированный объект $x$.
-Пусть ошибка каждого обученного дерева относительно истинного
-среднего ответа имеет дисперсию $\sigma^2$,
-а ковариация каждой пары равна $\rho\sigma^2$.
-Это упрощённая модель разброса прогнозов при изменении обучения.
-Тогда
+Пусть при повторном выборе обучающей таблицы и выращивании деревьев
+дисперсия каждого прогноза в точке $x$ равна $\sigma^2$,
+а ковариация любой пары равна $\rho\sigma^2$. Тогда
 
 $$
 \begin{aligned}
@@ -222,10 +230,11 @@ $$
 | 100 | 0,208 | 0,802 |
 | Предел при $B\to\infty$ | 0,200 | 0,800 |
 
-Добавление деревьев снижает разброс, связанный с их различиями.
-Общее смещение прогнозов оно не обязано уменьшать.
-Если каждое дерево систематически ошибается в одну сторону,
-дисперсия среднего может быть небольшой при большой средней ошибке.
+При одинаковой дисперсии отдельных деревьев и большом $B$ средний
+прогноз леса с $\rho=0{,}2$ меняется при повторном обучении меньше,
+чем у леса с $\rho=0{,}8$. Он всё равно может быть смещён:
+дисперсия описывает разброс при повторном обучении, а не разность
+между средним прогнозом и истинным ответом.
 
 ## Random forest
 
@@ -243,11 +252,10 @@ $$
 | Левый ребёнок первого дерева | стаж, долг |
 | Корень второго дерева | возраст, стаж |
 
-Это пример возможного случайного выбора, а не протокол обучения
-конкретного датасета. Если доход обычно даёт лучший порог,
-в последнем узле выбрать его нельзя: он не вошёл в рассматриваемый набор.
-Деревья получают возможность использовать другие зависимости
-и меньше повторяют одну и ту же структуру.
+Допустим, доход даёт наилучший порог у корня первого дерева.
+У второго корня доход в набор не попал. Если по возрасту или стажу
+есть допустимое разбиение, выбирают лучшее из них. Так даже у деревьев
+с похожими bootstrap-выборками могут получиться разные первые ветви.
 
 Слишком маленький набор может ухудшить и отдельные деревья,
 и весь лес: полезные признаки редко попадают в поиск.
@@ -289,8 +297,8 @@ $$
 В примере $A,A,C,E,E$ дерево может независимо оценить объекты $B$ и $D$,
 но не должно участвовать в OOB-прогнозе объектов $A,C,E$.
 
-Вероятность не выбрать фиксированный объект за один выбор равна
-$1-1/n$. При $n$ независимых выборах
+При равновероятном выборе вероятность не взять конкретную строку
+равна $1-1/n$. Для bootstrap-выборки из $n$ независимых выборов
 
 $$
 q_n=(1-1/n)^n.
@@ -307,11 +315,36 @@ OOB-прогноз объекта усредняет только деревья
 этот объект оказался OOB. При $n=100$ и ста деревьях ожидаемое
 число таких деревьев равно $100(0{,}99)^{100}\approx36{,}6$.
 Остальные деревья этот объект видели и для его OOB-оценки не используются.
-Если деревьев мало, некоторые объекты могут вообще не получить
-OOB-прогноза.
 
-Код показывает отбор таких деревьев на двадцати объектах.
-Он использует данные учебного примера, а не данные рисунков курса.
+<a id="oob-coverage"></a>
+
+### Сколько объектов получат OOB-прогноз
+
+Для одного объекта вероятность остаться без OOB-ответа после $B$
+независимых bootstrap-выборок равна $(1-q_n)^B$: для этого строка
+должна попасть в обучающие данные всех деревьев. При $n=100$ и
+$B=5$ вероятность составляет около $0{,}1024$, то есть в среднем
+примерно 10 из 100 строк не получат оценки. Считать нулевой вектор
+ответом классификатора здесь нельзя. Перед сравнением OOB-ошибки
+проверяют, для какой доли строк нашлось хотя бы одно дерево,
+которое не видело эту строку при обучении.
+
+На 500 синтетических объектах scikit-learn сравнивает три варианта
+`max_features`. Для `"sqrt"` OOB-ошибка падает с $11{,}4\%$ при 15
+деревьях до $5{,}6\%$ при 100. Следующие пять деревьев поднимают её
+до $5{,}8\%$. Если по этой кривой выбирать размер леса, разумнее искать
+участок, после которого изменения малы, а не считать минимум в одной
+точке гарантией качества.
+
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/sklearn-random-forest-oob.png|Три кривые OOB-ошибки для разных max_features. У леса с квадратным корнем ошибка падает от 11,4% при 15 деревьях до 5,6% при 100 и затем колеблется вблизи этого значения.]]
+
+*The scikit-learn developers, [OOB Errors for Random Forests](https://scikit-learn.org/1.9/auto_examples/ensemble/plot_ensemble_oob.html),
+[исходный рисунок](https://scikit-learn.org/1.9/_images/sphx_glr_plot_ensemble_oob_001.png), [BSD-3-Clause](/licenses/scikit-learn-1.9.1-BSD-3-Clause.txt).
+Оригинальный график scikit-learn 1.9.1. По вертикали доля ошибок в OOB-прогнозах, по горизонтали число деревьев.*
+
+Ниже на двадцати строках подсчитаем для каждой строки число деревьев,
+у которых она осталась вне обучения. Деление суммы прогнозов на этот
+счётчик воспроизводит `oob_prediction_` у `BaggingRegressor`.
 
 ```python
 import numpy as np
@@ -408,7 +441,7 @@ $\alpha=\tfrac12\log3$.
 `AdaBoostClassifier` scikit-learn использует SAMME,
 а приведённый выше вывод относится к классической бинарной форме.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/ensemble-boosting1.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/ensemble-boosting1.svg|Вертикальная граница оставляет несколько кругов в области квадратов.]]
 
 *Качественная иллюстрация курса: после первой вертикальной границы справа остаются неверно классифицированные круги. Их больший размер показывает усиленное внимание к ошибкам, без указания точных численных весов. Оригинал: авторы scikit-learn MOOC,
 [Boosting — slides](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/slides/boosting.md),
@@ -418,14 +451,14 @@ $\alpha=\tfrac12\log3$.
 <details>
 <summary>Следующие уточнения границы в схеме курса</summary>
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/ensemble-boosting2.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/ensemble-boosting2.svg|Следующая горизонтальная граница оставляет ошибку на одном квадрате.]]
 
 *Горизонтальная граница отделяет верхние круги, но наверху остаётся квадрат другого класса. Увеличенный квадрат показывает оставшуюся ошибку. Оригинал: авторы scikit-learn MOOC,
 [Boosting — slides](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/slides/boosting.md),
 [рисунок](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/boosting2.svg),
 [CC BY 4.0](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE). Без изменений.*
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/ensemble-boosting3.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/ensemble-boosting3.svg|Ещё одно вертикальное разбиение отделяет оставшийся квадрат.]]
 
 *Дополнительная вертикальная граница позволяет отделить оставшийся квадрат. Это поясняющая схема последовательных исправлений, а не журнал точных шагов обученного AdaBoostClassifier. Оригинал: авторы scikit-learn MOOC,
 [Boosting — slides](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/slides/boosting.md),
@@ -541,37 +574,37 @@ $\sum_i(c-y_i)$. Приравнивая её нулю, получаем сред
 Поэтому ручной пример начинается с $F_0=4$, а не с нуля.
 Начальная константа остаётся частью прогноза после добавления деревьев.
 
-Эта запись объясняет первый порядок обучения.
-Алгоритмы могут отдельно оптимизировать коэффициент шага
-или значения в найденных листьях по исходной функции потерь.
-Шаги второго порядка разобраны ниже.
+Здесь направление поправки определяется первой производной. Для
+других потерь кроме квадратичной средний псевдоостаток в листе
+не обязательно даёт лучшую константу. Её можно уточнить по самой
+потере или по её приближению со второй производной.
 
 В оригинальном примере курса первые два рисунка показывают
 именно регрессию на остатках. Его первая модель имеет глубину 3,
 вторая глубину 5; это другая выборка, не четыре точки ручного примера.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-initial-plot.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-initial-plot.png|Ступени первого дерева и вертикальные остатки до наблюдаемых ответов.]]
 
 *Первое дерево приближает исходную цель. Вертикальные красные отрезки показывают разность между наблюдаемыми целями и его прогнозом. Авторы scikit-learn MOOC,
 [Gradient-boosting decision tree](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html),
 [исходный рисунок](https://inria.github.io/scikit-learn-mooc/_images/9a116965bb8133ee4bfe4d8d67625b2e52709f10e94cf871655ba041d8f50cd5.png),
 [CC BY 4.0](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE). Область графика выделена без перерисовки; его легенда сохранена отдельно ниже.*
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-initial-legend.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-initial-legend.png|Легенда к графику первого дерева и его остатков.]]
 
 *Исходная легенда предыдущего графика. Авторы scikit-learn MOOC,
 [страница и пояснение](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html),
 [рисунок целиком](https://inria.github.io/scikit-learn-mooc/_images/9a116965bb8133ee4bfe4d8d67625b2e52709f10e94cf871655ba041d8f50cd5.png),
 [CC BY 4.0](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE). Только выделение области оригинала.*
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-residual-plot.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-residual-plot.png|Ступени второго дерева приближают остатки первого дерева.]]
 
 *Второе дерево обучено предсказывать остатки первого. Цели на этом графике — прежние ошибки, поэтому вертикальная шкала изменилась. Красные отрезки теперь показывают ещё не исправленную часть этих ошибок. Авторы scikit-learn MOOC,
 [Gradient-boosting decision tree](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html),
 [исходный рисунок](https://inria.github.io/scikit-learn-mooc/_images/a4a3778869152286bcd5c54c53631d208f0896259b4486841ded4f0f91dfaff2.png),
 [CC BY 4.0](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE). Область графика выделена без перерисовки; его легенда сохранена отдельно ниже.*
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-residual-legend.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-residual-legend.png|Легенда к графику дерева, обученного на остатках.]]
 
 *Исходная легенда предыдущего графика. Авторы scikit-learn MOOC,
 [страница и пояснение](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html),
@@ -588,14 +621,14 @@ $\sum_i(c-y_i)$. Приравнивая её нулю, получаем сред
 <details>
 <summary>Оба исходных рисунка целиком, с первоначальным расположением легенд</summary>
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-initial-residuals.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-initial-residuals.png|Полный график первого дерева и его остатков с исходной легендой.]]
 
 *Полный исходный график первого дерева и его остатков. Оригинал: авторы scikit-learn MOOC,
 [Gradient-boosting decision tree](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html),
 [рисунок](https://inria.github.io/scikit-learn-mooc/_images/9a116965bb8133ee4bfe4d8d67625b2e52709f10e94cf871655ba041d8f50cd5.png),
 [CC BY 4.0](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/LICENSE). Без изменений.*
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-fit-residuals.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/gradient-fit-residuals.png|Полный график обучения второго дерева на остатках с исходной легендой.]]
 
 *Полный исходный график обучения второго дерева на остатках первого. Оригинал: авторы scikit-learn MOOC,
 [Gradient-boosting decision tree](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html),
@@ -604,7 +637,7 @@ $\sum_i(c-y_i)$. Приравнивая её нулю, получаем сред
 
 </details>
 
-Ручной пример воспроизводится двумя обучениями пней:
+Два дерева глубины 1 воспроизводят расчёт:
 
 ```python
 X_boost = np.arange(1, 5).reshape(-1, 1)
@@ -769,7 +802,9 @@ print(newton_model.predict_proba(X_boost)[:, 1])
 
 <span id="histogram-gradient-boosting"></span>
 
-## Histogram boosting и вычислительный компромисс
+<a id="histogram-boosting-и-вычислительный-компромисс"></a>
+
+## Гистограммный поиск разбиений
 
 При точном поиске разбиения числового признака рассматривают
 границы между его различными значениями.
@@ -789,51 +824,52 @@ print(newton_model.predict_proba(X_boost)[:, 1])
 Границы интервалов оценивают на обучающих данных;
 при прогнозе используют уже выбранное преобразование.
 
-### Histogram statistics and a scan over bins
+<a id="histogram-statistics-and-a-scan-over-bins"></a>
 
-The [XGBoost tutorial](https://xgboost.readthedocs.io/en/stable/tutorials/model.html#learn-the-tree-structure)
-shows how sorting a feature makes it possible to evaluate successive
-thresholds by moving the boundary from left to right and updating both
-partitions' totals. A histogram method
-accumulates the same kind of statistics into bins first, then moves whole
-bins across the candidate threshold.
+### Как перемещают границу между интервалами
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/xgboost-split-scan.png]]
+На рисунке из [документации XGBoost](https://xgboost.readthedocs.io/en/stable/tutorials/model.html#learn-the-tree-structure)
+порог перемещают по отсортированным строкам, как в
+[[00 Учебник/01 Классическое машинное обучение/03 Деревья решений#Перебор порогов по отсортированному столбцу|разборе CART]].
+У CART мы переносили счётчики классов. Здесь вместе со строкой
+переносят градиент и вторую производную. В гистограммном поиске
+порог перемещают сразу через весь интервал, по которому эти величины
+уже просуммированы.
+
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/xgboost-split-scan.png|Пять строк отсортированы по значению признака. Слева от порога находятся строки 1 и 4.]]
 
 *XGBoost contributors, [Introduction to Boosted Trees](https://xgboost.readthedocs.io/en/stable/tutorials/model.html#learn-the-tree-structure),
 [original image](https://github.com/dmlc/web-data/blob/934cb2a0110c3c86a5849166bd29c5d097de5003/xgboost/model/split_find.png),
 [Apache 2.0](https://github.com/dmlc/web-data/blob/934cb2a0110c3c86a5849166bd29c5d097de5003/LICENSE).
-Unchanged source image. The five observations are ordered by one feature;
-at the illustrated boundary, $G_L=g_1+g_4$ and $G_R=g_2+g_3+g_5$.
-Second derivatives $h_i$ travel with the same observations. This figure
-shows the ordered scan, not the six-row binned example below.*
+На исходном рисунке пять строк отсортированы по одному признаку.
+При показанном пороге $G_L=g_1+g_4$ и $G_R=g_2+g_3+g_5$.
+Вторые производные $h_i$ суммируют по тем же строкам.*
 
-Consider six observations with bin indices $(0,0,1,1,2,2)$ and binary
-targets $(0,0,1,1,0,1)$. Let all current logits be zero, so $p_i=1/2$.
-For binary cross-entropy, $g_i=p_i-y_i$ and $h_i=p_i(1-p_i)=1/4$.
-Summing within each bin gives
+Пусть шесть объектов уже распределены по интервалам $(0,0,1,1,2,2)$;
+их метки $(0,0,1,1,0,1)$. Текущие логиты равны нулю, поэтому $p_i=1/2$.
+Для двоичной кросс-энтропии $g_i=p_i-y_i$, а $h_i=p_i(1-p_i)=1/4$.
+Сложим производные внутри каждого интервала:
 
-| Bin | Targets | $G_b$ | $H_b$ |
+| Интервал | Метки | $G_b$ | $H_b$ |
 |---:|---|---:|---:|
 | 0 | 0, 0 | 1 | 0.5 |
 | 1 | 1, 1 | −1 | 0.5 |
 | 2 | 0, 1 | 0 | 0.5 |
 
-The parent has $G=0$ and $H=1.5$. With no leaf-value or split penalty,
-the boundary after bin 0 has $G_L=1$, $H_L=0.5$, $G_R=-1$, $H_R=1$.
-Its gain in the quadratic approximation is
+До разбиения $G=0$ и $H=1{,}5$. После порога за нулевым интервалом
+$G_L=1$, $H_L=0{,}5$, $G_R=-1$, $H_R=1$. Без штрафов квадратичное
+приближение даёт выигрыш
 
 $$
 \frac12\left(\frac{1^2}{0.5}+\frac{(-1)^2}{1}
               -\frac{0^2}{1.5}\right)=1.5.
 $$
 
-Moving bin 1 to the left changes the left statistics to $G_L=0$,
-$H_L=1$ and the right statistics to $G_R=0$, $H_R=0.5$.
-Both leaf corrections are zero, so this second boundary has zero gain.
-The first boundary is preferred. Its leaf values are $-2$ on the left
-and $+1$ on the right; a learning rate would scale these corrections
-before they are added to the current logits.
+Перенесём интервал 1 влево: $G_L$ станет равен 0, $H_L=1$,
+а справа $G_R=0$, $H_R=0{,}5$. Оба листа дадут нулевую поправку,
+поэтому второй порог ничего не выигрывает. При первом пороге
+поправки равны $-2$ слева и $+1$ справа: прежде чем прибавить их
+к текущим логитам, умножаем их на шаг бустинга.
 
 ```python
 bin_index = np.array([0, 0, 1, 1, 2, 2])
@@ -853,23 +889,19 @@ for boundary in [0, 1]:
 print(hist_G, hist_H, hist_gains)  # [1, -1, 0], [0.5, 0.5, 0.5], [1.5, 0]
 ```
 
-The [LightGBM speed-and-memory explanation](https://github.com/microsoft/LightGBM/blob/39ae188ac3ce62001c455d4dae1ea9622798a9fa/docs/Features.rst)
-also uses histogram subtraction. For any feature, a parent's histogram
-equals the sum of its two children's histograms, because every parent
-observation enters exactly one child. Once the smaller child's histogram
-has been built from its rows, the other histogram can be obtained by
-subtracting it from the parent's. In this example, the first child's
-gradient histogram is $(1,0,0)$, so the second is
-$(1,-1,0)-(1,0,0)=(0,-1,0)$. Hessian sums obey the same identity.
-Constructing a histogram still visits rows; scanning or subtracting
-completed histograms visits bins. This is the distinction between the
-$O(n)$ accumulation and the $O(B)$ scan for one feature in one node.
+В [LightGBM](https://github.com/microsoft/LightGBM/blob/39ae188ac3ce62001c455d4dae1ea9622798a9fa/docs/Features.rst)
+после разбиения обходят строки меньшего из двух новых узлов.
+Строки большего уже учтены в гистограмме родителя: её достаточно
+уменьшить на гистограмму малого узла. У нашего левого листа градиенты
+по интервалам равны $(1,0,0)$, у правого получаем
+$(1,-1,0)-(1,0,0)=(0,-1,0)$. Суммы вторых производных вычитаются
+так же. Для одного признака построение по $n$ строкам требует $O(n)$
+операций, а вычитание и проход по готовой гистограмме из $B$
+интервалов требуют $O(B)$.
 
-The numerical example is a Bookvar calculation using the preceding
-second-order objective. It does not claim to reproduce a complete
-XGBoost or LightGBM training run.
+<a id="what-binning-can-discard"></a>
 
-### What binning can discard
+### Какие разбиения теряются при округлении признака
 
 Объединение значений одного интервала исключает некоторые разбиения.
 Рассмотрим один признак и заведомо грубое разбиение
@@ -932,54 +964,50 @@ LightGBM и CatBoost имеют свои способы роста, выбора
 Варианты реализации:
 [scikit-learn, Histogram-Based Gradient Boosting](https://scikit-learn.org/stable/modules/ensemble.html#histogram-based-gradient-boosting).
 
-### Choosing which leaf to split
+<a id="choosing-which-leaf-to-split"></a>
 
-Selecting the best threshold inside a leaf and selecting the next leaf
-to expand are separate decisions. The LightGBM documentation illustrates
-two growth orders.
+### Как выбирают лист для следующего разбиения
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/lightgbm-level-wise.png]]
+У каждого листа можно найти свой лучший порог. Если разрешено сделать
+ещё только одно разбиение, нужно также решить, какой лист разделить.
+На двух рисунках LightGBM показаны разные порядки роста.
 
-*Microsoft and the LightGBM developers,
-[Leaf-wise (Best-first) Tree Growth](https://lightgbm.readthedocs.io/en/stable/Features.html#leaf-wise-best-first-tree-growth),
-[MIT license](https://github.com/microsoft/LightGBM/blob/39ae188ac3ce62001c455d4dae1ea9622798a9fa/LICENSE).
-Unchanged original: level-wise expansion processes leaves at the current
-depth before proceeding deeper. The illustrated tree expands both sides.*
-
-![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/lightgbm-leaf-wise.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/lightgbm-level-wise.png|Рост по уровням: для перехода на новый уровень разделены листья на обеих сторонах дерева.]]
 
 *Microsoft and the LightGBM developers,
 [Leaf-wise (Best-first) Tree Growth](https://lightgbm.readthedocs.io/en/stable/Features.html#leaf-wise-best-first-tree-growth),
 [MIT license](https://github.com/microsoft/LightGBM/blob/39ae188ac3ce62001c455d4dae1ea9622798a9fa/LICENSE).
-Unchanged original: successive arrows show one selected leaf being split,
-so one branch can grow while another remains shallow.*
+При росте по уровням сначала рассматривают листья текущей глубины.
+На рисунке успели разделить листья с обеих сторон. Без изменений.*
+
+![[00 Учебник/Assets/Figures/curated/classical-ml-ensembles/lightgbm-leaf-wise.png|Рост по выигрышу: следующие разбиения удлиняют одну ветвь, а другая остаётся короткой.]]
+
+*Microsoft and the LightGBM developers,
+[Leaf-wise (Best-first) Tree Growth](https://lightgbm.readthedocs.io/en/stable/Features.html#leaf-wise-best-first-tree-growth),
+[MIT license](https://github.com/microsoft/LightGBM/blob/39ae188ac3ce62001c455d4dae1ea9622798a9fa/LICENSE).
+Стрелки показывают порядок разбиений. На каждом шаге делят один лист,
+поэтому ветви могут расти с разной скоростью. Без изменений.*
 
 *Original documentation excerpt.* LightGBM grows trees leaf-wise (best-first).
 It will choose the leaf with max delta loss to grow.
 
-For a schematic four-leaf budget, suppose the root has already split.
-The left leaf offers gain 4 and the right leaf gain 0.1. Best-first growth
-splits the left leaf, producing two new candidates with gains 2 and 0.5.
-There are now three leaves. The next split uses gain 2 rather than
-returning to the shallow right leaf, reaching four leaves and a deepest
-path of length three. A complete depth-two expansion would instead
-spend that last split on the right branch. These gain values illustrate
-the ordering rule; they are not measurements on a fitted dataset.
+Пусть корень уже разделён, а бюджет всего дерева — четыре листа.
+Придуманные выигрыши для левого и правого листьев равны 4 и 0,1.
+При росте по лучшему выигрышу сначала делится левый лист; пусть у
+его детей лучшие выигрыши 2 и 0,5. Из трёх доступных листьев делим
+тот, у которого выигрыш 2. Получаем четыре листа и путь длиной три.
+При полном росте по уровням последнее разбиение сделали бы справа,
+и глубина осталась бы равна двум.
 
-A level-wise algorithm need not split pure or otherwise ineligible
-leaves, and a maximum depth does not itself impose symmetry. Conversely,
-best-first growth can produce a balanced tree when the gains favour
-it. The growth order determines which candidate is considered next;
-leaf-count, depth and minimum-data constraints determine which
-expansions are allowed. Neither greedy order guarantees the globally
-best tree or better accuracy on unseen data.
+Рост по уровням может пропускать чистые листья и листья, для которых
+нет допустимых разбиений. Рост по наибольшему выигрышу тоже может
+дать симметричное дерево, если выигрыши большие с обеих сторон.
+Порядок задаёт, какого кандидата пробуют следующим. Допустимость
+по-прежнему определяют глубина и ограничения на размер листа.
 
-LightGBM retains leaf-wise growth when `max_depth` is set: that parameter
-adds a depth constraint without changing the selection rule. This also
-explains why a depth limit and a leaf budget are not interchangeable.
-For example, four leaves can form a depth-two balanced tree or a
-depth-three asymmetric tree. The earlier decision-tree chapter shows
-an actual dataset with both shallow pure leaves and deeper mixed branches.
+В LightGBM `max_depth` исключает слишком глубокие разбиения,
+но порядок по выигрышу остаётся. При бюджете из четырёх листьев
+могут получиться деревья глубины 2 и 3, как в примере выше.
 
 <span id="bagging-и-boosting--не-одно-и-то-же"></span>
 
@@ -1033,7 +1061,9 @@ $(2,2,6,6)$ с MSE 1, а при шаге $1/2$ получилась MSE 2.
 Последовательность шагов при этом сохраняется;
 это не превращает алгоритм в независимое усреднение деревьев.
 
-## Практическая настройка и диагностика
+<a id="практическая-настройка-и-диагностика"></a>
+
+## Как выбрать число шагов бустинга
 
 Для выбора числа итераций можно следить за потерями
 на обучающей и валидационной частях.
@@ -1075,7 +1105,9 @@ $1{,}0$, $0{,}8$, $0{,}7$, $0{,}71$, $0{,}72$.
 а лучший результат на одном наборе данных не устанавливает
 постоянный порядок качества всех алгоритмов.
 
-## Практика и первоисточники
+<a id="практика-и-первоисточники"></a>
+
+## Источники
 
 Исходные notebook и слайды сохранены на английском языке:
 

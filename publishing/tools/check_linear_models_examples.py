@@ -7,7 +7,9 @@ import hashlib
 import re
 import numpy as np
 from scipy.special import expit, softmax
+from sklearn.datasets import make_blobs
 from sklearn.linear_model import LinearRegression, Ridge, RidgeCV, LogisticRegression, Lasso
+from sklearn.multiclass import OneVsRestClassifier
 from sklearn.model_selection import GridSearchCV, KFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
@@ -16,10 +18,25 @@ ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT / "00 Учебник/01 Классическое машинное обучение/02 Линейная регрессия и классификация.md"
 chapter_text = CHAPTER.read_text()
 blocks = re.findall(r"```python\n(.*?)```", chapter_text, re.S)
-assert len(blocks) == 5
+assert len(blocks) == 6
 scope = {}
 for i, code in enumerate(blocks):
     exec(compile(code, f"{CHAPTER}:python-{i+1}", "exec"), scope)
+
+# The same scores yield different outputs for exclusive classes and labels.
+np.testing.assert_allclose(scope["one_class"], [12/19, 6/19, 1/19])
+np.testing.assert_allclose(scope["topic_probs"], [4/5, 2/3, 1/4])
+np.testing.assert_allclose(expit(scope["topic_scores"][0] - scope["topic_scores"][1]), 2/3)
+np.testing.assert_allclose(softmax(scope["topic_scores"][:2])[0], 2/3)
+
+# Reproduce only the two in-sample accuracy labels in the source figure.
+plot_X, plot_y = make_blobs(n_samples=1000, centers=[[-5, 0], [0, 1.5], [5, -1]],
+                            random_state=40)
+plot_X = plot_X @ [[.4, .2], [-.4, 1.2]]
+joint_plot = LogisticRegression().fit(plot_X, plot_y)
+ovr_plot = OneVsRestClassifier(LogisticRegression()).fit(plot_X, plot_y)
+np.testing.assert_allclose([joint_plot.score(plot_X, plot_y), ovr_plot.score(plot_X, plot_y)],
+                           [.995, .976])
 
 # A standardized model and its raw-coordinate form are the same fitted score.
 np.testing.assert_allclose(scope["raw_weights"], [.4, -.5])
@@ -179,6 +196,9 @@ for gamma in [0.,2.,6.,10.]:
     costs = np.array([objective(w) for w in grid])
     assert objective(optimum) <= costs.min()+1e-12
 np.testing.assert_allclose(Lasso(alpha=1/3).fit(z[:,None], y).coef_, [1.])
+for gamma in [6., 8.]:
+    assert -6 - gamma < 0 <= -6 + gamma
+    assert Lasso(alpha=gamma/(2*len(y))).fit(z[:,None], y).coef_[0] == 0
 assert (1.5/100)**2 == 1.5**2/10000
 
 # An inner RidgeCV after scaling cannot refit that earlier scaler per fold.
@@ -202,6 +222,6 @@ GridSearchCV(
     {"ridge__alpha":[.1,1.]}, cv=cv, scoring="neg_mean_squared_error"
 ).fit(data,targets)
 np.testing.assert_allclose(RecordingScaler.means, [101.,1.,101.,1.,51.])
-assert len(re.findall(r"!\[\[", chapter_text)) == 17
-print("PASS: 5 published blocks, standardized/raw score equivalence, additive bins/joint features, rank-deficient predictions and residuals, OLS, logistic/softmax gradients, XOR, penalties, inner-fold isolation, 17 figures")
+assert len(re.findall(r"!\[\[", chapter_text)) == 18
+print("PASS: 6 published blocks, standardized/raw score equivalence, additive bins/joint features, rank-deficient predictions and residuals, OLS, logistic/softmax gradients, multiclass and multilabel outputs, recovered OVR figure labels, XOR, ridge and exact Lasso zeros, inner-fold isolation, 18 figures")
 print("chapter sha256:", hashlib.sha256(CHAPTER.read_bytes()).hexdigest())

@@ -5,6 +5,17 @@ import { resolve } from 'node:path';
 const defaultRoot = resolve(import.meta.dirname, '../..');
 const hash = text => createHash('sha256').update(text).digest('hex');
 const journals = [
+  '2026-11-30-sentiment-lexicons-additions.json',
+  '2026-11-30-classical-ml-evaluation-editorial-pass.json',
+  '2026-11-30-ensembles-editorial-pass.json',
+  '2026-11-22-decision-trees-editorial-pass.json',
+  '2026-11-22-linear-models-editorial-pass.json',
+  '2026-11-22-classical-ml-entry-editorial-pass.json',
+  '2026-11-22-gpt-comparison-atlas-move.json',
+  '2026-11-22-word-senses-editorial-pass.json',
+  '2026-11-22-interpretability-editorial-pass.json',
+  '2026-11-22-discourse-dialogue-editorial-pass.json',
+  '2026-11-22-semantic-roles-editorial-pass.json',
   '2026-11-22-speech-synthesis-editorial-pass.json',
   '2026-11-22-speech-recognition-editorial-pass.json',
   '2026-11-22-question-answering-editorial-pass.json',

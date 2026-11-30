@@ -1,0 +1,209 @@
+{
+  "date": "2026-11-22",
+  "scope": "Bilingual chapter on word senses, after PropBank roles and before T5. Only transitions and edition checksums change in neighboring chapters.",
+  "sources": [
+    "https://wordnet.princeton.edu/",
+    "https://web.stanford.edu/~jurafsky/slp3/I.pdf",
+    "https://aclanthology.org/E17-1010/",
+    "https://aclanthology.org/D19-1355/",
+    "https://aclanthology.org/2020.acl-main.95/"
+  ],
+  "figures": [
+    {
+      "file": "blevins-zettlemoyer-bi-encoder-fig1.png",
+      "chapter": "textbook/models/word-senses",
+      "author": "Terra Blevins and Luke Zettlemoyer",
+      "source": "https://aclanthology.org/2020.acl-main.95.pdf#page=3",
+      "license": "CC BY 4.0",
+      "sha256": "7a811bd9dec88b4c8a90b2298dcdb1f7bde351bc484f7b979188524c7016afa8",
+      "source_pdf_sha256": "479fa80256790dfea6553fb2884c60580e179aa193c94e140f6baaf824b9d0c9",
+      "crop_px": [
+        467,
+        232,
+        1555,
+        563
+      ],
+      "modification": "Extracts the complete schematic and its labels without visual changes."
+    },
+    {
+      "file": "blevins-zettlemoyer-plant-tsne-fig2.png",
+      "chapter": "textbook/models/word-senses",
+      "author": "Terra Blevins and Luke Zettlemoyer",
+      "source": "https://aclanthology.org/2020.acl-main.95.pdf#page=7",
+      "license": "CC BY 4.0",
+      "sha256": "e279b141cd813cb5b5ae7087be6e1e5032c73d3054f9924d01e6ac01b3012711",
+      "source_pdf_sha256": "479fa80256790dfea6553fb2884c60580e179aa193c94e140f6baaf824b9d0c9",
+      "crop_px": [
+        337,
+        252,
+        1866,
+        582
+      ],
+      "modification": "Extracts both panels and the entire original legend. The legend credits WordNet definitions."
+    }
+  ],
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md",
+      "created": true,
+      "after_sha256": "34200e113d01c27b9ecffe1499013c48df7c6b09ce5b559dfcef710a8efe9300",
+      "changes": []
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md",
+      "before_sha256": "7cd864bce662946518b50a6caa7158230e95c272724d016a3eb936e21005c513",
+      "after_sha256": "fc09e8bf14280a707b3f8a6d8e024f9e0b283121bf0cb459d81e55a941dbf1ee",
+      "changes": [
+        {
+          "old": "next: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer]]\"",
+          "new": "next: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте]]\""
+        },
+        {
+          "old": "**Далее:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 и текстовые задачи в одном формате]].",
+          "new": "**Далее:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]]. В PropBank мы уже выбирали значение предиката вместе с его набором ролей. Теперь разберём выбор значения как отдельную задачу."
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+      "before_sha256": "264700fe8aab8fcac9f997f884a482c28036be92c8eeb8e25dc5886d16629315",
+      "after_sha256": "0db0fc5b877acf0da29b7be95b65a78700d2f7f7375ba109f00ae31eb8a5a154",
+      "changes": [
+        {
+          "old": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]\"",
+          "new": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте]]\""
+        },
+        {
+          "old": "**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]].",
+          "new": "**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]]."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md",
+      "before_sha256": "9850ed253ce8554927fc6df50881da6aeb70bdc1b269521f6d1246a7d4936914",
+      "after_sha256": "af9d635f0c2974ac6777b72e0fd97f7010e682c309d7f0c20a34ef1097a172b8",
+      "changes": [
+        {
+          "old": "canonical_revision: \"7cd864bce662946518b50a6caa7158230e95c272724d016a3eb936e21005c513\"",
+          "new": "canonical_revision: \"fc09e8bf14280a707b3f8a6d8e024f9e0b283121bf0cb459d81e55a941dbf1ee\""
+        },
+        {
+          "old": "next: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer]]\"",
+          "new": "next: \"[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте]]\""
+        },
+        {
+          "old": "**Next:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 and text-to-text tasks]].",
+          "new": "**Next:** [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]]. In PropBank, choosing a predicate sense gives us a set of roles. The next chapter treats sense selection as a task of its own."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+      "before_sha256": "18c3c308f2e10b888f1eca0c919cf7bb6a0bf1951c8f30adfece807f0c0a683a",
+      "after_sha256": "62712cbea0c5494be3feb4213de60b2c0d7271f0bb325c9ad78cc82b67adb386",
+      "changes": [
+        {
+          "old": "canonical_revision: \"264700fe8aab8fcac9f997f884a482c28036be92c8eeb8e25dc5886d16629315\"",
+          "new": "canonical_revision: \"0db0fc5b877acf0da29b7be95b65a78700d2f7f7375ba109f00ae31eb8a5a154\""
+        },
+        {
+          "old": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]\"",
+          "new": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте]]\""
+        },
+        {
+          "old": "**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]].",
+          "new": "**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]]."
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/_index.md",
+      "before_sha256": "78647bf50b11e55d4ed8f6113967c1634dcb20f2b969edc459cba8f455b4f343",
+      "after_sha256": "6bc3038c0e3fef16e3f27b70b59027443c874de29203f762dbe0544253e46828",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]]",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]]"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/_index.md",
+      "before_sha256": "5bab421ac6e5c94e0835078eafb28025cf944ba856473e002292c58467825b8b",
+      "after_sha256": "8412edc2a67d068ff72c1a90b3f8349f1669c5a9b3ebc19bac9a1fc599223dec",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]] · **EN**"
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "1c1672120992a9dc62ffe0d3107e4d0fec8c2be2b60a46d3d15a5388d539988d",
+      "after_sha256": "bb371e34ed0b1feecfcd3781bf55d68364e7f753fad0257dbd99d067382bc134",
+      "changes": [
+        {
+          "old": "      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+          "new": "      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md\n        route: textbook/models/word-senses\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md"
+        },
+        {
+          "old": "                route: textbook/models/semantic-role-labeling\n              - label: T5 — text-to-text Transformer",
+          "new": "                route: textbook/models/semantic-role-labeling\n              - label: Значения слов в контексте\n                label_en: Word senses in context\n                route: textbook/models/word-senses\n              - label: T5 — text-to-text Transformer"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "5722cdfed96dafa2017e934b6320cfe4b71f7f3cc479ae69d9a2aaa06dabc78a",
+      "after_sha256": "001542601cdabe3623fdc2280bafe78273265184d59088ac27557448718fe00b",
+      "changes": [
+        {
+          "old": "assets:\n  - id: curated-hewitt-liang-selectivity-fig2-8817b349e3f3",
+          "new": "assets:\n  - id: curated-blevins-zettlemoyer-bi-encoder-fig1-7a811bd9dec8\n    asset: 00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/blevins-zettlemoyer-bi-encoder-fig1.png\n    title: \"Gloss-informed bi-encoder, Figure 1\"\n    author: \"Terra Blevins and Luke Zettlemoyer\"\n    source_url: https://aclanthology.org/2020.acl-main.95/\n    source_image_url: https://aclanthology.org/2020.acl-main.95.pdf#page=3\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 7a811bd9dec88b4c8a90b2298dcdb1f7bde351bc484f7b979188524c7016afa8\n    source_pdf_sha256: 479fa80256790dfea6553fb2884c60580e179aa193c94e140f6baaf824b9d0c9\n    source_page: 3\n    dimensions_px: [1555,563]\n    crop_px: [467,232,1555,563]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Extracts the complete schematic and its labels without visual changes.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md\n  - id: curated-blevins-zettlemoyer-plant-tsne-fig2-e279b141cd81\n    asset: 00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/blevins-zettlemoyer-plant-tsne-fig2.png\n    title: \"Contextual embeddings of plant, Figure 2\"\n    author: \"Terra Blevins and Luke Zettlemoyer\"\n    source_url: https://aclanthology.org/2020.acl-main.95/\n    source_image_url: https://aclanthology.org/2020.acl-main.95.pdf#page=7\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: e279b141cd813cb5b5ae7087be6e1e5032c73d3054f9924d01e6ac01b3012711\n    source_pdf_sha256: 479fa80256790dfea6553fb2884c60580e179aa193c94e140f6baaf824b9d0c9\n    source_page: 7\n    dimensions_px: [1866,582]\n    crop_px: [337,252,1866,582]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Extracts both panels and the entire original legend. The legend credits WordNet definitions.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md\n  - id: curated-hewitt-liang-selectivity-fig2-8817b349e3f3"
+        }
+      ]
+    },
+    {
+      "source": "01 Справочник/_index.md",
+      "before_sha256": "515a6ea641d5f2b74d91f13608d67017d7ff09092a629db7739d0765c3bb3f4f",
+      "after_sha256": "78f10c8c9bddcb85ae17322a984056582890462ed58dfcfaac2115bb3dab33ea",
+      "changes": [
+        {
+          "old": "### Transformer и первые языковые модели\n\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Извлечение информации из документов]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-mentions|Границы упоминаний и идентификаторы объектов]]",
+          "new": "### Transformer и первые языковые модели\n\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-inventory|Лемма, значение и синсет WordNet]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-baselines|Наиболее частое значение и упрощённый алгоритм Леска]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-context|Контекстные векторы и прототипы значений]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-gloss|GlossBERT и двухэнкодерная модель BEM]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-eval|Оценивание редких и невиденных значений]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Извлечение информации из документов]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-mentions|Границы упоминаний и идентификаторы объектов]]"
+        }
+      ]
+    },
+    {
+      "source": "en/01 Reference/_index.md",
+      "before_sha256": "0fddde3e930b24a414db237543098fc03149ccb2184b34c823550d5e89d6d8eb",
+      "after_sha256": "ece38e3ba259c2f6381a40cb2822e5ffbc1fcfb17eb64e1ebc4d85aab7b14c87",
+      "changes": [
+        {
+          "old": "- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна|Three Transformer architectures]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна#decoder-only-next-token|Decoder-only — masking and next-token prediction]]\n\n### Modern LLMs, attention, and MoE",
+          "new": "- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна|Three Transformer architectures]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна#decoder-only-next-token|Decoder-only — masking and next-token prediction]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-inventory|Lemma, sense, and WordNet synset]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-baselines|Most frequent sense and simplified Lesk]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-context|Contextual embeddings and sense prototypes]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-gloss|GlossBERT and the BEM bi-encoder]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-eval|Evaluating rare and unseen senses]]\n\n### Modern LLMs, attention, and MoE"
+        }
+      ]
+    }
+  ],
+  "added_sources": [
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md",
+      "sha256": "4d7a39eed2256b89a72aa2befe7348285fe9d37e3c97a79f9180c77e9fac9d1b",
+      "canonical": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md",
+      "route": "textbook/models/word-senses",
+      "status": "current",
+      "en_body_read": true,
+      "outstanding_expansions": []
+    }
+  ],
+  "verification": {
+    "explanation": "Both drafts were read in full. The same noun connects candidate inventories, overlap failures, contextual representations, two forms of gloss scoring, and the rare-sense evaluation split. Toy calculations are separated from published results.",
+    "style": "The introduction begins with two concrete occurrences. Headings name the actual steps; citations and original figures appear where each method is explained.",
+    "examples": "Both editions run the same code: overlap scores 2/0, 0/2, 1/2; the two-candidate loss 0.598; overall accuracy 90% versus 92% in the frequency example.",
+    "site": "Both rendered reading routes match the local 100-chapter core and both Obsidian contents pages. All 100 canonical source receipts match exactly or through verified navigation-only edits for the new chapter. The final build generated 2129 pages. There were 388 passing output checks, 43 passing affected source tests after the final wording changes, and no broken internal links.",
+    "visual": "Inspected the full original figures and both rendered editions at widths of 390 and 1440 px. Both figures loaded without horizontal overflow. The original labels and legend are available in the viewer, with 4× zoom, horizontal pan, attribution, source file and reset to fit. Checked the formula, overlap table and collapsible calculation."
+  }
+}

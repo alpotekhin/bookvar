@@ -1,0 +1,203 @@
+{
+  "date": "2026-11-22",
+  "scope": "Semantic roles after information extraction. PropBank and FrameNet, per-predicate BIO, scoring complete spans, joint prediction and evaluation. Neighboring chapters changed only for navigation.",
+  "sources": [
+    "https://web.stanford.edu/~jurafsky/slp3/22.pdf §§ 22.1–22.6",
+    "https://github.com/propbank/propbank-frames/blob/c66e0ccf28b53f00051b187db83e937b5bee2e32/frames/give.xml give.01",
+    "https://aclanthology.org/P18-2058/ §§ 1–4 and Figure 1",
+    "https://aclanthology.org/D18-1191/ §§ 2–3, Figure 1 and Appendix A",
+    "https://aclanthology.org/2020.lrec-1.734/ RuPB",
+    "https://aclanthology.org/faq/copyright/ ACL 2016+ CC BY 4.0"
+  ],
+  "figures": [
+    {
+      "file": "he-span-graph-fig1.png",
+      "author": "Luheng He, Kenton Lee, Omer Levy, and Luke Zettlemoyer",
+      "source": "https://aclanthology.org/P18-2058.pdf#page=1",
+      "license": "CC BY 4.0",
+      "sha256": "3ef4ae1ae963e295e5f8c4dc3bcfb0de5cfcaf4e02c1996abd7f4885b7e8a474",
+      "source_pdf_sha256": "3c0ca7a7f1b833ab100c478b3ad3773f08d55c40667b6b6e8abcbd5800ff854b",
+      "crop_px": [
+        1494,
+        1055,
+        949,
+        614
+      ]
+    },
+    {
+      "file": "ouchi-span-scores-fig1.png",
+      "author": "Hiroki Ouchi, Hiroyuki Shindo, and Yuji Matsumoto",
+      "source": "https://aclanthology.org/D18-1191.pdf#page=3",
+      "license": "CC BY 4.0",
+      "sha256": "164f99b2f55cceff343f51708fa10eb6d7256881f5e23d79df2b412c1d8d4bde",
+      "source_pdf_sha256": "e98ca79ab32ec03eb23314c25370283b925c48fc87f03612e47f560be5024af2",
+      "crop_px": [
+        1460,
+        294,
+        1060,
+        1095
+      ]
+    }
+  ],
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md",
+      "created": true,
+      "after_sha256": "7cd864bce662946518b50a6caa7158230e95c272724d016a3eb936e21005c513",
+      "changes": []
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md",
+      "before_sha256": "ad9a00cbb0b6986fc450b347c2b72c968f498d7ee8a29a555cf5911692c8c4d6",
+      "after_sha256": "1d71c10d4d96ceb4ba1365523749123d8ceec31cd5c73567964641cf5feecdc3",
+      "changes": [
+        {
+          "old": "next: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer]]\"",
+          "new": "next: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]\""
+        },
+        {
+          "old": "**Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 и задачи как преобразование текста]].",
+          "new": "**Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]]."
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+      "before_sha256": "5e1afc0a3a78243b161f4317d7cf77b68510b0dbc9d29b41944abb3914733545",
+      "after_sha256": "264700fe8aab8fcac9f997f884a482c28036be92c8eeb8e25dc5886d16629315",
+      "changes": [
+        {
+          "old": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов]]\"",
+          "new": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]\""
+        },
+        {
+          "old": "**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Извлечение информации из документов]].",
+          "new": "**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]]."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03c Information extraction from documents.md",
+      "before_sha256": "ad30ab91985230818b32baa4a2e1404b0be4dad4901bd99d301b7ca6a4a7a42d",
+      "after_sha256": "74d7e659daae31ad0774bb698490c1763532b15ff534d6fd24a13d8069a36f66",
+      "changes": [
+        {
+          "old": "**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 and text-to-text tasks]].",
+          "new": "**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]]."
+        },
+        {
+          "old": "canonical_revision: \"ad9a00cbb0b6986fc450b347c2b72c968f498d7ee8a29a555cf5911692c8c4d6\"",
+          "new": "canonical_revision: \"1d71c10d4d96ceb4ba1365523749123d8ceec31cd5c73567964641cf5feecdc3\""
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+      "before_sha256": "92504fc25d8efc4861cdcfe9a23fb56cb1fbe82a771eb5583aa598ea83f08161",
+      "after_sha256": "18c3c308f2e10b888f1eca0c919cf7bb6a0bf1951c8f30adfece807f0c0a683a",
+      "changes": [
+        {
+          "old": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов]]\"",
+          "new": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей]]\""
+        },
+        {
+          "old": "**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]].",
+          "new": "**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]]."
+        },
+        {
+          "old": "canonical_revision: \"5e1afc0a3a78243b161f4317d7cf77b68510b0dbc9d29b41944abb3914733545\"",
+          "new": "canonical_revision: \"264700fe8aab8fcac9f997f884a482c28036be92c8eeb8e25dc5886d16629315\""
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "b0c2dd67cace11110836a7151afc04eda139a5d5c13d28edacad76757d0bfa71",
+      "after_sha256": "6732279ff03179ccd7e277ee8eac512bb56f4e204741747fe355ac9a8416dca1",
+      "changes": [
+        {
+          "old": "        route: textbook/models/information-extraction\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+          "new": "        route: textbook/models/information-extraction\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n        route: textbook/models/semantic-role-labeling\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md"
+        },
+        {
+          "old": "                route: textbook/models/information-extraction\n              - label: T5 — text-to-text Transformer",
+          "new": "                route: textbook/models/information-extraction\n              - label: Разметка семантических ролей\n                label_en: Semantic role labeling\n                route: textbook/models/semantic-role-labeling\n              - label: T5 — text-to-text Transformer"
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/_index.md",
+      "before_sha256": "83b0a676063e2e82bc59bfc5d18105a4b8d01c2617faf69dfd5446fb8cc09b81",
+      "after_sha256": "d582d7d58277590b597b6954eb552454c3992dc632d8e936edc883b25d5ca78e",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Извлечение информации из документов]]",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Извлечение информации из документов]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]]"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/_index.md",
+      "before_sha256": "2774d935dc6172e54afb1d9cfc25ea81a868b335b8b63fd58c300ec420d42ee1",
+      "after_sha256": "9e25a1e5b376c9a4b5f7e0794010d3319a1d8b065d8319caaa1302bd86707cd5",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]] · **EN**",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "66be9c470cc9c2ff73952b87bfb996724d3eebb0faadc307a3869d5d73a0be08",
+      "after_sha256": "04e4135caf8e29f22a9c37f5464269ec478245ee6ee4181587e8d03bbcb8240a",
+      "changes": [
+        {
+          "old": "assets:\n  - id: curated-popov-grad-tts-fig2-94b099cc9d87",
+          "new": "assets:\n  - id: curated-he-span-graph-fig1-3ef4ae1ae963\n    asset: 00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-span-graph-fig1.png\n    title: \"Span-graph and BIO encodings for SRL, Figure 1\"\n    author: \"Luheng He, Kenton Lee, Omer Levy, and Luke Zettlemoyer\"\n    source_url: https://aclanthology.org/P18-2058/\n    source_image_url: https://aclanthology.org/P18-2058.pdf#page=1\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 3ef4ae1ae963e295e5f8c4dc3bcfb0de5cfcaf4e02c1996abd7f4885b7e8a474\n    source_pdf_sha256: 3c0ca7a7f1b833ab100c478b3ad3773f08d55c40667b6b6e8abcbd5800ff854b\n    source_page: 1\n    dimensions_px: [949, 614]\n    crop_px: [1494, 1055, 949, 614]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-ouchi-span-scores-fig1-164f99b2f55c\n    asset: 00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/ouchi-span-scores-fig1.png\n    title: \"BiLSTM-span model for SRL, Figure 1\"\n    author: \"Hiroki Ouchi, Hiroyuki Shindo, and Yuji Matsumoto\"\n    source_url: https://aclanthology.org/D18-1191/\n    source_image_url: https://aclanthology.org/D18-1191.pdf#page=3\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 164f99b2f55cceff343f51708fa10eb6d7256881f5e23d79df2b412c1d8d4bde\n    source_pdf_sha256: e98ca79ab32ec03eb23314c25370283b925c48fc87f03612e47f560be5024af2\n    source_page: 3\n    dimensions_px: [1060, 1095]\n    crop_px: [1460, 294, 1060, 1095]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-popov-grad-tts-fig2-94b099cc9d87"
+        }
+      ]
+    },
+    {
+      "source": "01 Справочник/_index.md",
+      "before_sha256": "e72065c03d5d2a06ebc95f398eb66bbb2837dde028e20d3c98c1391ec6c328c4",
+      "after_sha256": "11fcb36f59792b593fd90152280b47839f14b0e07bc46038299ff0aea5c282b2",
+      "changes": [
+        {
+          "old": "- [[00 Учебник/05 Attention и Transformer/03 Полный Transformer|Полный Transformer: энкодер и декодер]]\n  - [[00 Учебник/05 Attention и Transformer/03 Полный Transformer#transformer-dropout|Attention, residual and embedding dropout]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|Распознавание именованных сущностей]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей#ner-bio|BIO (IOB2): границы и типы именованных сущностей]]",
+          "new": "- [[00 Учебник/05 Attention и Transformer/03 Полный Transformer|Полный Transformer: энкодер и декодер]]\n  - [[00 Учебник/05 Attention и Transformer/03 Полный Transformer#transformer-dropout|Attention, residual and embedding dropout]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Разметка семантических ролей]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-frames|PropBank и FrameNet: предикат, значение и роли]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-bio|BIO-разметка аргументов заданного предиката]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-spans|Поиск границ аргумента и оценка его роли]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-evaluation|Оценивание разметки семантических ролей]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|Распознавание именованных сущностей]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей#ner-bio|BIO (IOB2): границы и типы именованных сущностей]]"
+        }
+      ]
+    },
+    {
+      "source": "en/01 Reference/_index.md",
+      "before_sha256": "671f93750199b232c372d46111e8120ab7a70d5ffd59b28efe1f90a1cc57f0d1",
+      "after_sha256": "8361231a91aefee3e8efa7db57e60d1c5fc70ae3ee477bffa965634e3db073eb",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-generation|Generative question answering and Fusion-in-Decoder]]\n- [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|Self-attention: Q, K, and V]] · **EN**\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: the text-to-text Transformer]] · **EN**\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**",
+          "new": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-generation|Generative question answering and Fusion-in-Decoder]]\n- [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|Self-attention: Q, K, and V]] · **EN**\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-frames|PropBank and FrameNet: predicates, senses, and roles]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-bio|BIO tags for a given predicate]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-spans|Scoring and selecting argument spans]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-evaluation|Evaluation of semantic role labeling]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: the text-to-text Transformer]] · **EN**\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**"
+        }
+      ]
+    }
+  ],
+  "added_sources": [
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md",
+      "sha256": "9850ed253ce8554927fc6df50881da6aeb70bdc1b269521f6d1246a7d4936914",
+      "canonical": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md",
+      "route": "textbook/models/semantic-role-labeling",
+      "status": "current",
+      "en_body_read": true,
+      "outstanding_expansions": []
+    }
+  ],
+  "verification": {
+    "explanation": "Active and passive voice keep the `give.01` role identities while the surface spans change. The same sentence illustrates BIO and exact-match evaluation, while two source examples show overlap across predicates and per-role score normalization.",
+    "style": "Read both chapters and worked through the table, figure captions, model comparison and failure cases.",
+    "example": "Ran the shared Python listing: 66 candidate spans, 3 strict matches out of 4, F1=0.75. Rejected the correct-role span with a missing determiner.",
+    "site": "Root build: 2121 pages, 862 publication cases passed (13 archive-dependent skips), 385 rendered-output and 94 site cases passed, zero broken internal routes, files or fragments. The two Markdown contents pages match the manifest's 96-chapter core route; rendered previous and next links match all 164 textbook owners in both locales.",
+    "visual": "Checked both editions at 390 and 1440 px with both exact ACL images, rendered math, table widths, previous and next links, and no fallback banner. Inspected the span graph in the mobile reader and the score matrix on desktop; verified the 4× figure viewer, scroll extent, source credit, original link and fit reset.",
+    "open": "The current SLP comparison also identifies discourse coherence and conversation structure. They are outside this chapter."
+  }
+}

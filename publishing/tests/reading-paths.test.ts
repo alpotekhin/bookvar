@@ -41,6 +41,19 @@ describe('independent reader paths', () => {
     for (const source of ['05 Источники/lecture.md', 'en/05 Sources/lecture.md'])
       expect(readerTitle(source, '1. Introduction')).toBe('1. Introduction');
   });
+  it('lists the same core route in both Obsidian contents pages', () => {
+    const root = resolve(import.meta.dirname, '../..');
+    const book = loadManifest(resolve(root, 'publishing/navigation.yml')).sections.find(s => s.id === 'textbook')!;
+    const main = readingPaths(book).find(path => path.id === 'main')!;
+    const sources = new Map(book.pages.map(page => [page.route, page.source]));
+    for (const file of ['00 Учебник/_index.md', 'en/00 Textbook/_index.md']) {
+      const contents = readFileSync(resolve(root, file), 'utf8');
+      const core = contents.split(/\n## (?:Основной курс|Core course)\n/)[1].split(/\n## /)[0];
+      const entries = [...core.matchAll(/^- \[\[(?:02 Areas\/ML & DL\/)?([^|#\]]+)(?:\|[^\]]+)?\]\]/gm)]
+        .map(match => match[1] + '.md');
+      expect(entries, file).toEqual(main.routes.map(route => sources.get(route)));
+    }
+  });
   it('keeps explicit in-text navigation on the same path as the site buttons', () => {
     const root = resolve(import.meta.dirname, '../..');
     const book = loadManifest(resolve(root, 'publishing/navigation.yml')).sections.find(s => s.id === 'textbook')!;
@@ -75,7 +88,7 @@ describe('independent reader paths', () => {
     const target = (link: string) => link.replace(/^\[\[/, '').split(/[|#]/)[0]
       .replace(/\]\]$/, '').replace(/^02 Areas\/ML & DL\//, '').replace(/\.md$/, '');
     const paths = readingPaths(book);
-    expect(paths.find(p => p.id === 'main')!.routes).toHaveLength(95);
+    expect(paths.find(p => p.id === 'main')!.routes).toHaveLength(100);
     expect(paths).toHaveLength(11);
     for (const path of paths) for (const [i, route] of path.routes.entries()) {
       const page = book.pages.find(p => p.route === route)!;

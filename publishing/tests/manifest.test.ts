@@ -236,7 +236,7 @@ describe('loadManifest', () => {
     expect([...sidebarRoutes].sort()).toEqual(textbook.pages.map((page) => page.route).sort());
     const paths = readingPaths(textbook);
     const main = paths.find(path => path.id === 'main')!.routes;
-    expect(main).toHaveLength(95);
+    expect(main).toHaveLength(100);
     expect(paths.filter(path => path.id !== 'main')).toHaveLength(10);
     expect(main.slice(main.indexOf('textbook/models/gpt-1'), main.indexOf('textbook/models/gpt-1') + 4))
       .toEqual(['textbook/models/gpt-1', 'textbook/models/gpt-2', 'textbook/models/gpt-3',
@@ -261,13 +261,25 @@ describe('loadManifest', () => {
     expect(readingNeighbours(paths, 'textbook/models/document-classification')?.next)
       .toBe('textbook/models/information-extraction');
     expect(readingNeighbours(paths, 'textbook/models/information-extraction')?.next)
+      .toBe('textbook/models/semantic-role-labeling');
+    expect(readingNeighbours(paths, 'textbook/models/semantic-role-labeling')?.next)
+      .toBe('textbook/models/word-senses');
+    expect(readingNeighbours(paths, 'textbook/models/word-senses')?.prev)
+      .toBe('textbook/models/semantic-role-labeling');
+    expect(readingNeighbours(paths, 'textbook/models/word-senses')?.next)
       .toBe('textbook/models/t5');
     expect(readingNeighbours(paths, 'textbook/models/t5')?.next)
       .toBe('textbook/models/machine-translation');
     expect(readingNeighbours(paths, 'textbook/models/machine-translation')?.next)
       .toBe('textbook/models/summarization');
     expect(readingNeighbours(paths, 'textbook/models/summarization')?.next)
+      .toBe('textbook/models/discourse-coherence');
+    expect(readingNeighbours(paths, 'textbook/models/discourse-coherence')?.next)
       .toBe('textbook/models/question-answering');
+    expect(readingNeighbours(paths, 'textbook/multimodal/unified-sequence-chameleon')?.next)
+      .toBe('textbook/agents/conversation-structure');
+    expect(readingNeighbours(paths, 'textbook/agents/conversation-structure')?.next)
+      .toBe('textbook/agents/module-map');
     expect(readingNeighbours(paths, 'textbook/models/question-answering')?.next)
       .toBe('textbook/models/gpt-1');
     expect(readingNeighbours(paths, 'textbook/multimodal/video-audio-omni')?.next)

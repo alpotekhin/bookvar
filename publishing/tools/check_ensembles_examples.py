@@ -5,6 +5,7 @@ import hashlib
 import re
 import numpy as np
 from scipy.special import expit, softmax, logsumexp
+from sklearn.datasets import make_classification
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import (
     BaggingRegressor, RandomForestRegressor, RandomForestClassifier,
@@ -52,6 +53,25 @@ assert [0,0,2,4,4].count(0) == 2
 np.testing.assert_allclose(np.mean([0 not in draw for draw in draws]), (4/5)**5)
 np.testing.assert_allclose(np.mean([len(set(draw)) for draw in draws]), 3.3616)
 np.testing.assert_allclose(100*(.99**100), 36.60323412732292)
+np.testing.assert_allclose((1-.99**100)**5, .1024083848334251)
+
+# Reproduce the three values discussed alongside the original gallery plot.
+gallery_X, gallery_y = make_classification(
+    n_samples=500, n_features=25, n_clusters_per_class=1,
+    n_informative=15, random_state=123,
+)
+gallery_forest = RandomForestClassifier(
+    warm_start=True, oob_score=True, max_features="sqrt", random_state=123
+)
+gallery_errors = {}
+for n in range(15, 106, 5):
+    gallery_forest.set_params(n_estimators=n).fit(gallery_X, gallery_y)
+    if n in (15, 100, 105):
+        votes = gallery_forest.oob_decision_function_
+        np.testing.assert_allclose(votes.sum(axis=1), 1.)
+        gallery_errors[n] = np.count_nonzero(votes.argmax(axis=1) != gallery_y)
+        np.testing.assert_allclose(gallery_errors[n] / len(gallery_y), 1 - gallery_forest.oob_score_)
+assert gallery_errors == {15: 57, 100: 28, 105: 29}
 assert np.mean([2,5,8]) == 5 and np.mean([8,9,10]) == 9
 probs = np.array([.51,.51,.01])
 assert (probs > .5).sum() == 2 and probs.mean() < .5
@@ -259,10 +279,10 @@ for iteration,value in enumerate(losses,start=1):
     if stale == 2:
         break
 assert iteration == 5 and best_iteration == 3
-assert len(re.findall(r"!\[\[", CHAPTER.read_text())) == 17
+assert len(re.findall(r"!\[\[", CHAPTER.read_text())) == 18
 print("PASS: 5 published blocks; cloned pipeline/scaler states; exact bootstrap/OOB; variance; forest feature scopes;"
       " AdaBoost weights; boosting trajectory; CE gradient/Hessian; Newton leaves;"
       " optimal squared-error and imbalanced BCE intercepts; zero initialization;"
       " multiclass trees; binning limit; histogram scan/subtraction; best-first order;"
-      " stump interactions; stopping vs best iteration; 17 figures.")
+      " stump interactions; stopping vs best iteration; OOB coverage and three original gallery points; 18 figures.")
 print(f"Chapter SHA-256: {hashlib.sha256(CHAPTER.read_bytes()).hexdigest()}")

@@ -1,8 +1,12 @@
 ---
-title: Задача обучения и predictive pipeline
+title: Задача обучения и конвейер предсказания
 type: textbook-chapter
 status: canonical
-last_updated: 2026-10-31
+last_updated: 2026-11-22
+reference_terms:
+  - label: "Кодирование по целевой переменной и кросс-фиттинг"
+    label_en: "Target encoding and cross-fitting"
+    anchor: target-encoding-cross-fitting
 primary_sources:
   - https://github.com/INRIA/scikit-learn-mooc/tree/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6
   - https://scikit-learn.org/stable/common_pitfalls.html
@@ -11,9 +15,10 @@ primary_sources:
   - https://scikit-learn.org/stable/modules/generated/sklearn.impute.SimpleImputer.html
   - https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html
   - https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.Pipeline.html#sklearn.pipeline.Pipeline.fit
+  - https://scikit-learn.org/1.9/modules/preprocessing.html#target-encoder
 ---
 
-# Задача обучения и predictive pipeline
+# Задача обучения и конвейер предсказания
 
 Служба поддержки хочет заранее находить клиентов, которые могут уйти
 в следующие 30 дней. К моменту предсказания известны длительность договора,
@@ -95,12 +100,18 @@ $X\in\mathbb R^{n\times d}$, а вектор ответов — $y\in\{0,1\}^n$.
 клиентов. Подробные схемы разобраны в
 [[00 Учебник/00 Математические и ML-основания/05 Train, validation и test|главе о train, validation и test]].
 
-## Inspecting the data before fitting a model
+<a id="inspecting-the-data-before-fitting-a-model"></a>
 
-*The following excerpts retain the English of Inria's scikit-learn MOOC,
+## Проверка данных на примере Adult Census
+
+До обучения по распределениям признаков ищут пропуски, обрезанные
+значения и подозрительные повторения. В курсе Inria для этого
+используют реальный набор Adult Census. Задача здесь другая:
+по данным переписи нужно определить категорию дохода.
+
+*Оригинальные фрагменты и рисунки: Inria, scikit-learn MOOC,
 [First look at our dataset](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/python_scripts/01_tabular_data_exploration.py),
-CC BY 4.0. They concern Adult Census, not the invented customer table above.
-The two figures are original outputs from the course's published notebook.*
+CC BY 4.0. Текст курса сохранён на английском.*
 
 Before building a predictive model, it is a good idea to look at the data:
 
@@ -112,7 +123,7 @@ Let's look at the distribution of individual features, to get some insights
 about the data. We can start by plotting histograms, note that this only
 works for features containing numerical values:
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-adult-histograms.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-adult-histograms.png|Гистограммы числовых столбцов Adult Census: рабочая неделя чаще всего составляет 40 часов, доходы и потери от капитала сосредоточены около нуля.]]
 
 *Inria, scikit-learn MOOC,
 [Visual inspection of the data](https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html#visual-inspection-of-the-data),
@@ -131,29 +142,27 @@ We can already make a few comments about some of the variables:
   working hours at the time of the data collection;
 * most values of `"capital-gain"` and `"capital-loss"` are close to zero.
 
-*Bookvar note on the course's next checks.* The notebook compares
-`education` with `education-num` using a cross-tabulation. Each education
-label corresponds to one numeric code, and each code to one label in
-this dataset: `1st-4th` corresponds to 2 and `Some-college` to 10.
-The columns encode the same information. Removing the numeric copy
-does not remove an independent observation about education. This
-one-to-one relation is stronger than a large correlation coefficient;
-correlated columns need not be interchangeable.
+По таблице сопряжённости в том же уроке видно, что `education`
+и `education-num` кодируют одну и ту же категорию. Например,
+`1st-4th` соответствует 2, а `Some-college` — 10. Числовой
+столбец можно удалить без потери информации о категории.
+Высокая корреляция сама по себе такого вывода не даёт.
 
-The published `sex` counts are 32,650 Male and 16,192 Female. They describe
-the collected dataset, not the composition of the US population. An
-aggregate prediction score alone cannot establish equal error rates
-across these groups. The notebook links to [Fairlearn](https://fairlearn.org)
-for group-wise assessment; no model or fairness experiment is being
-claimed from the counts themselves.
+В таблице 32 650 записей с меткой Male и 16 192 с Female.
+Это состав выборки переписи, а не оценка состава населения.
+Общая точность не показывает, одинаково ли модель ошибается
+в этих группах. Для оценки по группам авторы ссылаются на
+[Fairlearn](https://fairlearn.org).
 
-*Original MOOC explanation resumes.* Another way to inspect the data is to
+*Продолжение оригинального текста курса.*
+
+Another way to inspect the data is to
 do a `pairplot` and show how each variable differs according to our target,
 i.e. `"class"`. Plots along the diagonal show the distribution of individual
 variables for each `"class"`. The plots on the off-diagonal can reveal
 interesting interactions between variables.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-adult-pairplot.png]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-adult-pairplot.png|Матрица диаграмм Adult Census для возраста, образования и рабочих часов. Два класса дохода перекрываются, в том числе на панели возраст и рабочее время.]]
 
 *Inria, scikit-learn MOOC,
 [Visual inspection of the data](https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html#visual-inspection-of-the-data),
@@ -162,20 +171,16 @@ Original published pairplot of age, education-num and hours-per-week
 for the first 5,000 rows, with income classes distinguished in the legend.
 Downloaded unchanged on 2026-10-31; not a Bookvar experiment.*
 
-*Bookvar reading of the plot.* In the hours-per-week versus age panel,
-people older than 27 who work more than 40 hours include both income
-classes. Those two conditions do not determine the answer. The course
-draws a possible hand-written rule and compares the mixed region with
-regions dominated by one class. It does not establish that the visually
-chosen cutoffs are optimal or that they will work on new observations.
-The [full worked plot and code](https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html#creating-decision-rules-by-hand)
-are retained in the source lesson; learned thresholds are developed
-in [[00 Учебник/01 Классическое машинное обучение/03 Деревья решений|the decision-tree chapter]].
+На панели «возраст и рабочие часы» среди людей старше 27 лет,
+которые работают больше 40 часов, видны обе категории дохода.
+Правило с этими порогами можно записать и испытать. По самому
+рисунку нельзя узнать, окажется ли оно удачным на новых данных.
+В [уроке Inria](https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html#creating-decision-rules-by-hand)
+порог выбран вручную; в [[00 Учебник/01 Классическое машинное обучение/03 Деревья решений|главе о деревьях]] его выбирает алгоритм.
 
-Inspect distributions and cross-tabulations on the training data when
-they will inform feature selection or preprocessing choices. Using
-held-out labels to choose a rule would make that rule part of the
-model-selection process, rather than an independent test.
+Если график помогает выбрать признак, правило или способ обработки,
+строим его по обучающей части. Иначе метки из отложенных данных
+повлияют на выбор модели и уже не дадут независимой проверки.
 
 <span id="baseline-задаёт-смысл-метрике"></span>
 
@@ -261,7 +266,7 @@ $(5,0)$ и $(9,0)$, где второе число в паре — метка. �
 гиперпараметр, заданный до `fit`, а сохранённая выборка — состояние,
 полученное при обучении.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-predictor-fit.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-predictor-fit.svg|Обучающие признаки и ответы поступают в алгоритм fit; выходом служит сохранённое состояние модели.]]
 
 *Inria, scikit-learn MOOC,
 [Predictor.fit](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/api_diagram-predictor.fit.svg),
@@ -272,7 +277,7 @@ CC BY 4.0. Алгоритм обучения получает признаки �
 у дерева — выбранные разбиения и значения в листьях. Общий интерфейс
 не означает одинаковый алгоритм обучения.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-predictor-predict.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-predictor-predict.svg|Новые признаки и сохранённое состояние входят в predict; новых ответов на входе нет.]]
 
 *Inria, scikit-learn MOOC,
 [Predictor.predict](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/api_diagram-predictor.predict.svg),
@@ -287,7 +292,7 @@ CC BY 4.0. Для предсказания нужны новые признак�
 Для recall, MAE или иной меры нужно явно вызвать соответствующую функцию
 или задать `scoring` при оценивании.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-predictor-score.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-predictor-score.svg|Модель отвечает по проверочным признакам; проверочные метки используются после предсказания для расчёта метрики.]]
 
 *Inria, scikit-learn MOOC,
 [Predictor.score](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/api_diagram-predictor.score.svg),
@@ -344,7 +349,7 @@ $\sqrt{(1/3)^2+1^2}\approx1{,}054$ до A и $5/3\approx1{,}667$
 и `scale_`. Метод возвращает сам обученный преобразователь,
 а не изменённую таблицу.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-transformer-fit.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-transformer-fit.svg|Fit получает обучающие признаки и сохраняет параметры преобразования.]]
 
 *Inria, scikit-learn MOOC,
 [Transformer.fit](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/api_diagram-transformer.fit.svg),
@@ -356,7 +361,7 @@ $\sqrt{(1/3)^2+1^2}\approx1{,}054$ до A и $5/3\approx1{,}667$
 В нашем примере сохранены среднее стажа 6 и масштаб 3;
 новый стаж 12 преобразуется в 2.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-transform.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-transform.svg|Transform применяет сохранённые параметры к новой таблице и возвращает преобразованные признаки.]]
 
 *Inria, scikit-learn MOOC,
 [Transformer.transform](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/api_diagram-transformer.transform.svg),
@@ -367,7 +372,7 @@ CC BY 4.0. Преобразователь использует сохранён�
 на обучающих данных. Сначала из $(3,9,3,9)$ получаются среднее 6
 и масштаб 3, затем возвращается $(-1,1,-1,1)$.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-transformer-fit-transform.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-transformer-fit-transform.svg|Fit transform оценивает параметры на обучающей таблице и применяет их к этой же таблице.]]
 
 *Inria, scikit-learn MOOC,
 [Transformer.fit_transform](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/api_diagram-transformer.fit_transform.svg),
@@ -615,6 +620,113 @@ for its coefficient. A missing-value marker such as `?` also needs an
 explicit interpretation: the encoder will otherwise treat that string
 as an ordinary category.
 
+
+<a id="target-encoding-cross-fitting"></a>
+
+### Кодирование по целевой переменной
+
+Если у клиентов сотни отделений, one-hot добавит по столбцу на
+отделение. Можно заменить код отделения долей уходов среди его
+клиентов. Для числового ответа вместо доли берут средний ответ.
+Такое преобразование называют *target encoding*. Оно использует
+ответы при обучении, но выдаёт число по одному коду отделения.
+
+Проблема возникает, если считать долю по той же таблице, на которой
+затем обучается классификатор. У единственного клиента отделения B
+метка равна 1. Без сглаживания код B будет равен 1: классификатор
+получит ответ к этой же строке как признак. Для клиентов из отделений,
+представленных одной строкой, такой код может почти безошибочно
+предсказывать обучающие ответы даже тогда, когда номер отделения
+ничего не говорит об уходе.
+
+Чтобы редкие категории меньше зависели от нескольких ответов,
+оценку сдвигают к общей доле уходов. При постоянном коэффициенте
+сглаживания $m$:
+
+$$
+e(c)=\frac{s_c+m\bar y}{n_c+m},
+$$
+
+где $s_c$ — число уходов в категории $c$, $n_c$ — число её строк,
+а $\bar y$ — доля уходов во всей той части данных, по которой
+считается код. При $m=2$ и $\bar y=1/2$ единственная положительная
+строка даёт код $2/3$ вместо 1. Её ответ всё равно участвовал
+в расчёте. Сглаживание уменьшает влияние ответа, но не исключает его.
+
+Для обучающих строк применяют *кросс-фиттинг*: делят обучение на части
+и кодируют каждую только по остальным. На схеме документации пять
+частей. Для `Fold1` средние считают по остальным четырём, отмеченным
+`Train`, а полученные коды подставляют в строки `Fold1`.
+Операцию повторяют для остальных частей и возвращают строки
+в исходный порядок.
+
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/sklearn-target-encoder-cross-validation.svg|Схема кросс-фиттинга из scikit-learn. Слева пять частей исходной таблицы; внутри каждого из пяти проходов одна часть удерживается для подстановки кодов, остальные используются для расчёта. Справа закодированные части собраны обратно.]]
+
+*The scikit-learn developers, [Target Encoder: cross fitting](https://scikit-learn.org/1.9/modules/preprocessing.html#target-encoder),
+[исходный SVG](https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.9.1/doc/images/target_encoder_cross_validation.svg),
+[BSD-3-Clause](/licenses/scikit-learn-1.9.1-BSD-3-Clause.txt).
+Схема из документации версии 1.9.1, без изменений.*
+
+Для расчёта вручную достаточно двух частей. Возьмём четыре учебных
+наблюдения. Слева будут строки $(A,1),(C,0)$, справа —
+$(A,0),(B,1)$, где второе число — ответ. В каждой части общая доля
+уходов равна $1/2$. Для первого A код считаем по правой части.
+Там у A один ответ 0, поэтому при $m=2$ код равен $1/3$.
+Отделения C справа нет, ему подставляем общую долю $1/2$.
+Для второго A используем левую часть, где у A один ответ 1;
+получаем $2/3$. Отделение B слева отсутствует и тоже получает $1/2$.
+
+| Строка и ответ | Код по всей таблице при $m=2$ | Код без своей части |
+| --- | ---: | ---: |
+| A, 1 | $1/2$ | $1/3$ |
+| C, 0 | $1/3$ | $1/2$ |
+| A, 0 | $1/2$ | $2/3$ |
+| B, 1 | $2/3$ | $1/2$ |
+
+У двух строк A закодированные значения различаются: для них
+вычислялись две разные оценки. Для новой строки классификатор
+уже обучен, поэтому можно использовать статистики по всем четырём
+обучающим наблюдениям. Тогда у нового A код будет $1/2$, у
+известного B — $2/3$, у неизвестного D — общая доля $1/2$.
+Ответы новых клиентов не нужны.
+
+```python
+from numpy.testing import assert_allclose
+from sklearn.model_selection import KFold
+from sklearn.preprocessing import TargetEncoder
+
+offices = [["A"], ["C"], ["A"], ["B"]]
+outcomes = [1, 0, 0, 1]
+cv = KFold(n_splits=2)  # [A, C] и [A, B] остаются отдельными частями
+
+naive = TargetEncoder(target_type="binary", smooth=0).fit(offices, outcomes)
+assert_allclose(naive.transform(offices).ravel(), [1/2, 0, 1/2, 1])
+
+office_encoder = TargetEncoder(target_type="binary", smooth=2, cv=cv)
+oof = office_encoder.fit_transform(offices, outcomes)
+assert_allclose(oof.ravel(), [1/3, 1/2, 2/3, 1/2])
+assert_allclose(office_encoder.transform(offices).ravel(), [1/2, 1/3, 1/2, 2/3])
+assert_allclose(office_encoder.transform([["A"], ["B"], ["C"], ["D"]]).ravel(),
+                [1/2, 2/3, 1/3, 1/2])
+print("Training: 1/3, 1/2, 2/3, 1/2; new A, B, C, D: 1/2, 2/3, 1/3, 1/2")
+```
+
+В [`TargetEncoder`](https://scikit-learn.org/1.9/modules/generated/sklearn.preprocessing.TargetEncoder.html)
+`fit_transform(X, y)` возвращает коды для обучения классификатора,
+вычисленные по частям. В сохранённом энкодере остаются статистики
+всего обучения для последующих вызовов `transform`. Поэтому
+`fit(X, y).transform(X)` на тех же обучающих строках вернёт другую
+матрицу: код B снова использует ответ самой строки.
+
+При внешней кросс-валидации энкодер входит в конвейер. На каждом
+разбиении его внутренний кросс-фиттинг выполняется только на
+обучающей части. Наружная проверочная часть преобразуется
+по сохранённым статистикам, без её ответов. Если несколько строк
+принадлежат одному клиенту, исключение одной строки не гарантирует
+независимости: внутренние части нужно строить с учётом групп.
+При прогнозе будущего допустимы только метки, доступные на дату
+прогноза. Случайное разбиение внутренних частей этого не обеспечивает.
+
 ### Объединение числовых и категориальных признаков
 
 `ColumnTransformer` направляет числовые и категориальные столбцы
@@ -622,7 +734,7 @@ as an ordinary category.
 по столбцам. Число строк сохраняется: признаки одного клиента
 должны оставаться в одной строке.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-columns.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-columns.svg|ColumnTransformer подаёт группы столбцов в разные преобразователи и соединяет их выходы по столбцам.]]
 
 *Inria, scikit-learn MOOC,
 [ColumnTransformer](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/api_diagram-columntransformer.svg),
@@ -653,7 +765,7 @@ $$
 Для таких шагов [Pipeline.fit](https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.Pipeline.html#sklearn.pipeline.Pipeline.fit)
 передаёт обучающие ответы также преобразователю.
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-pipeline-fit.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-pipeline-fit.svg|Pipeline.fit обучает преобразователи, затем подаёт обработанные признаки и ответы в алгоритм обучения модели.]]
 
 *Inria, scikit-learn MOOC,
 [Pipeline.fit](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/api_diagram-pipeline.fit.svg),
@@ -662,7 +774,7 @@ CC BY 4.0. Во время обучения преобразования пол�
 Показан случай, когда преобразование не использует ответы, как в нашей
 обработке числовых столбцов и тарифов.*
 
-![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-pipeline-predict.svg]]
+![[00 Учебник/Assets/Figures/curated/classical-ml-pipeline/mooc-pipeline-predict.svg|Pipeline.predict передаёт новую строку через обученные преобразователи и модель, не меняя сохранённого состояния.]]
 
 *Inria, scikit-learn MOOC,
 [Pipeline.predict](https://github.com/INRIA/scikit-learn-mooc/blob/0cc70c41c640578c28eb7fd38d8c1c19e09c8aa6/figures/api_diagram-pipeline.predict.svg),
@@ -919,7 +1031,9 @@ $C_{FP}$ — цена ложной тревоги, $C_{FN}$ — цена про�
 Новая строка должна проходить тот же путь, что и проверочная
 строка в эксперименте.
 
-## Практика и первоисточники
+<a id="практика-и-первоисточники"></a>
+
+## Источники
 
 Основное объяснение интерфейса и преобразований опирается
 на шесть материалов scikit-learn MOOC.

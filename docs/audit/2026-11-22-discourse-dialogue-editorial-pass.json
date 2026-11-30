@@ -1,0 +1,338 @@
+{
+  "date": "2026-11-22",
+  "scope": "Discourse coherence follows summarization and conversation structure precedes tool-using agents. Both are canonical chapters with complete English editions. The neighboring owners keep their explanations and gain new navigation targets.",
+  "sources": [
+    "https://web.stanford.edu/~jurafsky/slp3/25.pdf Sections 25.1–25.4: discourse relations, parsing, entity grids and evaluation",
+    "https://aclanthology.org/J08-1001/ Section 3: grid representation and ranking",
+    "https://aclanthology.org/2023.emnlp-main.857/ Figure 3(c): nucleus, satellite and lists in an RST tree",
+    "https://aclanthology.org/P19-1410/ Sections 2–4: EDU segmentation and top-down parsing",
+    "https://aclanthology.org/P18-1052/ Section 3.1 and Figure 1: role embeddings, temporal convolution and coherence ranking",
+    "https://aclanthology.org/2019.dnd-10.5/ segmentation and relation mapping between RST and PDTB",
+    "https://web.stanford.edu/~jurafsky/slp3/26.pdf Sections 26.1–26.2: turns, acts, grounding, clarification and annotation",
+    "https://aclanthology.org/2021.naacl-main.62/ Section 2 and Figure 1: schema, intents, requested slots and values",
+    "https://aclanthology.org/2020.sigdial-1.4/ Sections 3.1–3.8, Figure 2: slot gates, span heads, inform and state memories",
+    "https://aclanthology.org/2020.nlp4convai-1.13/ Sections 3–5: annotation and state tracking comparisons",
+    "https://aclanthology.org/faq/copyright/ CC BY 4.0 for ACL publications from 2016 onward"
+  ],
+  "figures": [
+    {
+      "file": "hu-rst-fig3c.png",
+      "chapter": "textbook/models/discourse-coherence",
+      "author": "Xinyu Hu and Xiaojun Wan",
+      "source": "https://aclanthology.org/2023.emnlp-main.857.pdf#page=4",
+      "license": "CC BY 4.0",
+      "sha256": "300f0f7bad27704aabac44cde54f42e9f45d03e61149a6398325511072b10dd5",
+      "source_pdf_sha256": "1a2cb5d8b8a3cc9024aca4b85c7bc34e5390b4453d8871814bd9d14c059f8f7a",
+      "crop_px": [
+        1451,
+        329,
+        1017,
+        671
+      ],
+      "modification": "Excerpts Figure 3 panel (c) only; the tree and its labels are unchanged."
+    },
+    {
+      "file": "mohiuddin-neural-entity-grid-fig1.png",
+      "chapter": "textbook/models/discourse-coherence",
+      "author": "Tasnim Mohiuddin, Shafiq Joty, and Dat Tien Nguyen",
+      "source": "https://aclanthology.org/P18-1052.pdf#page=4",
+      "license": "CC BY 4.0",
+      "sha256": "a0990753044c9076cd85eac869077f98283f98a9dc9129039833d22af129041a",
+      "source_pdf_sha256": "f572f9103916d718f8305ae791bea236041ce12f7c553b93666202659e165cbc",
+      "crop_px": [
+        326,
+        286,
+        1045,
+        438
+      ],
+      "modification": "Complete labeled figure cropped from the PDF at -scale-to 3920; no redraw."
+    },
+    {
+      "file": "cao-schema-dst-fig1.png",
+      "chapter": "textbook/agents/conversation-structure",
+      "author": "Jie Cao and Yi Zhang",
+      "source": "https://aclanthology.org/2021.naacl-main.62.pdf#page=1",
+      "license": "CC BY 4.0",
+      "sha256": "9de23c513cad7bfa02b0a47a53a4e2a1ed894e6e7e4d17ca0b75b7164c2a493b",
+      "source_pdf_sha256": "0539d91cfa5fe0b7c23ac78d8b822ba26d43ffde5be735201674723b0e68a894",
+      "crop_px": [
+        1425,
+        991,
+        1021,
+        1359
+      ],
+      "modification": "Complete labeled figure cropped from the PDF at -scale-to 3920; no redraw."
+    },
+    {
+      "file": "heck-trippy-fig2.png",
+      "chapter": "textbook/agents/conversation-structure",
+      "author": "Michael Heck, Carel van Niekerk, Nurul Lubis, Christian Geishauser, Hsien-Chin Lin, Marco Moresi, and Milica Gašić",
+      "source": "https://aclanthology.org/2020.sigdial-1.4.pdf#page=4",
+      "license": "CC BY 4.0",
+      "sha256": "88c4721798d5228858aaa96ff778672ecbcde3f2086b8a292a480f04b92bb3e7",
+      "source_pdf_sha256": "fd86f352832d4c8b3cb2b1e69897f550195b4131bf602c0f71bf87103641315b",
+      "crop_px": [
+        327,
+        282,
+        2110,
+        906
+      ],
+      "modification": "Complete labeled figure cropped from the PDF at -scale-to 3920; no redraw."
+    }
+  ],
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md",
+      "created": true,
+      "after_sha256": "bf90c8973c59c29ab6ebf45f6ba9616ebc7f27e85547b84ee3fc68b01fdd2e39",
+      "changes": []
+    },
+    {
+      "source": "00 Учебник/17 Tools и Agents/00a Структура диалога.md",
+      "created": true,
+      "after_sha256": "bc8b8ec819ce2b2eec180e910445fb99ef31d65a12031fbd1d1174c55b4d5d91",
+      "changes": []
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md",
+      "before_sha256": "2bcfcd3c6452747ff0ceca05ad5f274bd0a7c43b39fc9779edf7e6841246b969",
+      "after_sha256": "7a3f385467420b009cf193c113f326f4b9c346c438101c80fbb768f7b1170366",
+      "changes": [
+        {
+          "old": "next: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы]]\"",
+          "new": "next: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста]]\""
+        },
+        {
+          "old": "**Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|Ответы на вопросы]].",
+          "new": "**Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Связность текста]]."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md",
+      "before_sha256": "fb9b02e76e4f02b462ee04474c5c68e6cdab7cd7624a4d3adc3bb911f19c7d7d",
+      "after_sha256": "e1661f644ec65eed06e4476e395af5085b021c718bf87f5f22e8c536f47f0b16",
+      "changes": [
+        {
+          "old": "**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|Question answering]].",
+          "new": "**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]]."
+        },
+        {
+          "old": "canonical_revision: \"2bcfcd3c6452747ff0ceca05ad5f274bd0a7c43b39fc9779edf7e6841246b969\"",
+          "new": "canonical_revision: \"7a3f385467420b009cf193c113f326f4b9c346c438101c80fbb768f7b1170366\""
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md",
+      "before_sha256": "09ec2334e7f677d69c11d2a1ee58b54c305f119a575313acd542ebfeb547d8d1",
+      "after_sha256": "2eeb1ff39a0c9187ad49d28661fcbf2ec4b81f89a2bdc30b9a91c9ce5cf4ab2f",
+      "changes": [
+        {
+          "old": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста]]\"",
+          "new": "previous: \"[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста]]\""
+        },
+        {
+          "old": "**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]].",
+          "new": "**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Связность текста]]."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/10 Question answering.md",
+      "before_sha256": "dcccd42d40bbb4383f1ff39d01368336f2baf65c8cdfee2480ee8b1a3a9e53d7",
+      "after_sha256": "568fd9ef393869975383c4ade775b321271623182f601dc8159d7c6f951041c7",
+      "changes": [
+        {
+          "old": "**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]].",
+          "new": "**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]]."
+        },
+        {
+          "old": "canonical_revision: \"09ec2334e7f677d69c11d2a1ee58b54c305f119a575313acd542ebfeb547d8d1\"",
+          "new": "canonical_revision: \"2eeb1ff39a0c9187ad49d28661fcbf2ec4b81f89a2bdc30b9a91c9ce5cf4ab2f\""
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon.md",
+      "before_sha256": "bf04d0560f91edfc2a501db1e54119cf6f4ec679764eec524a429ace5521d11e",
+      "after_sha256": "559292fd4da181283532c7e797e97692f87b88c91dd0c3f5d515bfa56d1d2cd8",
+      "changes": [
+        {
+          "old": "  - \"[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]\"",
+          "new": "  - \"[[00 Учебник/17 Tools и Agents/00a Структура диалога]]\""
+        },
+        {
+          "old": "- Назад: [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM|Качество и задержка VLM]]. Далее: [[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля|Инструменты и агенты]].",
+          "new": "- Назад: [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM|Качество и задержка VLM]]. Далее: [[00 Учебник/17 Tools и Agents/00a Структура диалога|Структура диалога]]."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/16 Multimodal Models/64h Chameleon - text and images in one sequence.md",
+      "before_sha256": "340dafe6bda738cbe6812e0b71614b67bfb2be3b9d9f4019a443bb8ebf7f56e8",
+      "after_sha256": "36f970f8837b0fc2adcefc7f13856d688d156a1fff528871794537f1cfe471fe",
+      "changes": [
+        {
+          "old": "  - \"[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]\"",
+          "new": "  - \"[[00 Учебник/17 Tools и Agents/00a Структура диалога]]\""
+        },
+        {
+          "old": "- Previous: [[en/00 Textbook/16 Multimodal Models/64f Evaluation, failure modes, and VLM serving|Evaluating VLMs]]. Next: [[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля|Tools and agents]].",
+          "new": "- Previous: [[en/00 Textbook/16 Multimodal Models/64f Evaluation, failure modes, and VLM serving|Evaluating VLMs]]. Next: [[00 Учебник/17 Tools и Agents/00a Структура диалога|Conversation structure]]."
+        },
+        {
+          "old": "canonical_revision: \"bf04d0560f91edfc2a501db1e54119cf6f4ec679764eec524a429ace5521d11e\"",
+          "new": "canonical_revision: \"559292fd4da181283532c7e797e97692f87b88c91dd0c3f5d515bfa56d1d2cd8\""
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля.md",
+      "before_sha256": "ac221121a2c28509b02705d4550ad9d5c8e73bdd699d87e385ff0f55a4df12ef",
+      "after_sha256": "89debe1d2bfe369fd24163204bb7a291c33363c2f18f5111cdbe3270bbbcd1de",
+      "changes": [
+        {
+          "old": "previous: \"[[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon]]\"",
+          "new": "previous: \"[[00 Учебник/17 Tools и Agents/00a Структура диалога]]\""
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/17 Tools and Agents/00 How agents use tools.md",
+      "before_sha256": "f47548bfbd40378c871bd8af13c0bfde0545c6b74d89b16174e75116b33486a0",
+      "after_sha256": "65e70c8dbd285b2fd7d25dfdc20996a9337b8d3b27c2d5acb1877ba7a91262a4",
+      "changes": [
+        {
+          "old": "previous: \"[[en/00 Textbook/16 Multimodal Models/64h Chameleon - text and images in one sequence]]\"",
+          "new": "previous: \"[[en/00 Textbook/17 Tools and Agents/00a Conversation structure]]\""
+        },
+        {
+          "old": "canonical_revision: \"ac221121a2c28509b02705d4550ad9d5c8e73bdd699d87e385ff0f55a4df12ef\"",
+          "new": "canonical_revision: \"89debe1d2bfe369fd24163204bb7a291c33363c2f18f5111cdbe3270bbbcd1de\""
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/_index.md",
+      "before_sha256": "d582d7d58277590b597b6954eb552454c3992dc632d8e936edc883b25d5ca78e",
+      "after_sha256": "eba0cb2fdde6f6d138238976bd1fd1a2ce5100c7f8332aa3b1c0b114199df024",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Связность текста]]"
+        },
+        {
+          "old": "Нужны генерация, post-training и оценивание языковых моделей. Сначала разбираются вызовы инструментов и управление контекстом, затем память, планирование, приложения и безопасность.\n\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля|Как агент работает с инструментами]]",
+          "new": "Реплики уточняют намерение пользователя и условия задачи. Агент использует это состояние при выборе инструментов и проверяет, что действия дали нужный результат.\n\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/00a Структура диалога|Структура диалога]]\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля|Как агент работает с инструментами]]"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/_index.md",
+      "before_sha256": "9e25a1e5b376c9a4b5f7e0794010d3319a1d8b065d8319caaa1302bd86707cd5",
+      "after_sha256": "87244b29dbfcf64a332fefaf4dd42645278f55c50d86fe2323b2d001bbc74e14",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]] · **EN**"
+        },
+        {
+          "old": "Prerequisites: generation, post-training, and language-model evaluation. Study tool calls and context management before memory, planning, applications, and security.\n\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля|How agents use tools]] · **EN**",
+          "new": "Turns clarify the user's intent and constraints. An agent uses that state to choose tools and checks whether its actions achieved the requested result.\n\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/00a Структура диалога|Conversation structure]] · **EN**\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля|How agents use tools]] · **EN**"
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "6732279ff03179ccd7e277ee8eac512bb56f4e204741747fe355ac9a8416dca1",
+      "after_sha256": "f0129d35c2b24af20a4d166beb977a9d6e90197b4e41ea83ffe1a6bb9f484db2",
+      "changes": [
+        {
+          "old": "        route: textbook/models/summarization\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md",
+          "new": "        route: textbook/models/summarization\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md\n        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md\n        route: textbook/models/discourse-coherence\n      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md"
+        },
+        {
+          "old": "        route: textbook/multimodal/unified-sequence-chameleon\n      - source: 00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля.md",
+          "new": "        route: textbook/multimodal/unified-sequence-chameleon\n      - source: 00 Учебник/17 Tools и Agents/00a Структура диалога.md\n        source_en: en/00 Textbook/17 Tools and Agents/00a Conversation structure.md\n        route: textbook/agents/conversation-structure\n      - source: 00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля.md"
+        },
+        {
+          "old": "                route: textbook/models/summarization\n              - label: Ответы на вопросы",
+          "new": "                route: textbook/models/summarization\n              - label: Связность текста\n                label_en: Discourse coherence\n                route: textbook/models/discourse-coherence\n              - label: Ответы на вопросы"
+        },
+        {
+          "old": "            label_en: XIII. Tools and agents\n            items:\n              - label: Как агент работает с инструментами",
+          "new": "            label_en: XIII. Tools and agents\n            items:\n              - label: Структура диалога\n                label_en: Conversation structure\n                route: textbook/agents/conversation-structure\n              - label: Как агент работает с инструментами"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "04e4135caf8e29f22a9c37f5464269ec478245ee6ee4181587e8d03bbcb8240a",
+      "after_sha256": "79235d77540a6bd7f4cd401f369d9a9854197d94bd8510acd7cedc68be9449fd",
+      "changes": [
+        {
+          "old": "assets:\n  - id: curated-he-span-graph-fig1-3ef4ae1ae963",
+          "new": "assets:\n  - id: curated-hu-rst-fig3c-300f0f7bad27\n    asset: 00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/hu-rst-fig3c.png\n    title: \"RST parsing tree, Figure 3(c)\"\n    author: \"Xinyu Hu and Xiaojun Wan\"\n    source_url: https://aclanthology.org/2023.emnlp-main.857/\n    source_image_url: https://aclanthology.org/2023.emnlp-main.857.pdf#page=4\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 300f0f7bad27704aabac44cde54f42e9f45d03e61149a6398325511072b10dd5\n    source_pdf_sha256: 1a2cb5d8b8a3cc9024aca4b85c7bc34e5390b4453d8871814bd9d14c059f8f7a\n    source_page: 4\n    dimensions_px: [1017, 671]\n    crop_px: [1451, 329, 1017, 671]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Excerpts Figure 3 panel (c) only; the tree and its labels are unchanged.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md\n  - id: curated-mohiuddin-neural-entity-grid-fig1-a0990753044c\n    asset: 00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/mohiuddin-neural-entity-grid-fig1.png\n    title: \"Neural entity grid, Figure 1\"\n    author: \"Tasnim Mohiuddin, Shafiq Joty, and Dat Tien Nguyen\"\n    source_url: https://aclanthology.org/P18-1052/\n    source_image_url: https://aclanthology.org/P18-1052.pdf#page=4\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: a0990753044c9076cd85eac869077f98283f98a9dc9129039833d22af129041a\n    source_pdf_sha256: f572f9103916d718f8305ae791bea236041ce12f7c553b93666202659e165cbc\n    source_page: 4\n    dimensions_px: [1045, 438]\n    crop_px: [326, 286, 1045, 438]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Complete labeled figure cropped from the PDF at -scale-to 3920; no redraw.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md\n  - id: curated-cao-schema-dst-fig1-9de23c513cad\n    asset: 00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/cao-schema-dst-fig1.png\n    title: \"Schema, conversation and state across three user turns, Figure 1\"\n    author: \"Jie Cao and Yi Zhang\"\n    source_url: https://aclanthology.org/2021.naacl-main.62/\n    source_image_url: https://aclanthology.org/2021.naacl-main.62.pdf#page=1\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 9de23c513cad7bfa02b0a47a53a4e2a1ed894e6e7e4d17ca0b75b7164c2a493b\n    source_pdf_sha256: 0539d91cfa5fe0b7c23ac78d8b822ba26d43ffde5be735201674723b0e68a894\n    source_page: 1\n    dimensions_px: [1021, 1359]\n    crop_px: [1425, 991, 1021, 1359]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Complete labeled figure cropped from the PDF at -scale-to 3920; no redraw.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/17 Tools и Agents/00a Структура диалога.md\n      - en/00 Textbook/17 Tools and Agents/00a Conversation structure.md\n  - id: curated-heck-trippy-fig2-88c4721798d5\n    asset: 00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/heck-trippy-fig2.png\n    title: \"TripPy architecture, Figure 2\"\n    author: \"Michael Heck, Carel van Niekerk, Nurul Lubis, Christian Geishauser, Hsien-Chin Lin, Marco Moresi, and Milica Gašić\"\n    source_url: https://aclanthology.org/2020.sigdial-1.4/\n    source_image_url: https://aclanthology.org/2020.sigdial-1.4.pdf#page=4\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 88c4721798d5228858aaa96ff778672ecbcde3f2086b8a292a480f04b92bb3e7\n    source_pdf_sha256: fd86f352832d4c8b3cb2b1e69897f550195b4131bf602c0f71bf87103641315b\n    source_page: 4\n    dimensions_px: [2110, 906]\n    crop_px: [327, 282, 2110, 906]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Complete labeled figure cropped from the PDF at -scale-to 3920; no redraw.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/17 Tools и Agents/00a Структура диалога.md\n      - en/00 Textbook/17 Tools and Agents/00a Conversation structure.md\n  - id: curated-he-span-graph-fig1-3ef4ae1ae963"
+        }
+      ]
+    },
+    {
+      "source": "01 Справочник/_index.md",
+      "before_sha256": "11fcb36f59792b593fd90152280b47839f14b0e07bc46038299ff0aea5c282b2",
+      "after_sha256": "25d5abdeeff5e3c917aad46c5fbbd52e0d779b01660b07fe493d83c896f00640",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей#ner-constrained-decoding|NER: декодирование допустимой цепочки]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей#ner-span-metrics|Точность и полнота по границам сущностей]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей#ner-nested|Вложенные сущности и классификация фрагментов]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-task|Постановка задачи суммаризации]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-extractive|Извлекающая суммаризация и BERTSum]]",
+          "new": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей#ner-constrained-decoding|NER: декодирование допустимой цепочки]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей#ner-span-metrics|Точность и полнота по границам сущностей]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей#ner-nested|Вложенные сущности и классификация фрагментов]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Связность текста]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-relations|Явные и неявные дискурсивные отношения (PDTB)]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-rst|Дерево RST: сегменты, ядро и сателлит]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-grid|Таблица сущностей и переходы между предложениями]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-evaluation|Оценивание связности текста]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Суммаризация текста]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-task|Постановка задачи суммаризации]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-extractive|Извлекающая суммаризация и BERTSum]]"
+        },
+        {
+          "old": "  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#coding-agent-aci|SWE-agent — команды и обратная связь ACI]]\n  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#web-agent-observation-bound-marks|Set-of-Marks — проверка метки перед действием]]\n  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#osworld-resettable-vm-executable-action-and-final-state-grader|OSWorld — подготовка среды и проверка артефакта]]\n- [[00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты|Формальные доказательства и математические агенты]]\n  - [[00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты#alphaproof-search-vs-ttrl|AlphaProof — бюджет поиска и дообучения]]\n  - [[00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты#lean-proof-acceptance|Lean — проверка постановки и аксиом]]",
+          "new": "  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#coding-agent-aci|SWE-agent — команды и обратная связь ACI]]\n  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#web-agent-observation-bound-marks|Set-of-Marks — проверка метки перед действием]]\n  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#osworld-resettable-vm-executable-action-and-final-state-grader|OSWorld — подготовка среды и проверка артефакта]]\n- [[00 Учебник/17 Tools и Agents/00a Структура диалога|Структура диалога]]\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-turns|Реплики, диалоговые акты и пары высказываний]]\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-grounding|Подтверждение понимания и исправление в диалоге]]\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-state|Намерения, запрошенные поля и состояние диалога]]\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-trippy|Отслеживание состояния и три источника значений в TripPy]]\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-evaluation|Joint goal accuracy и успех диалога]]\n- [[00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты|Формальные доказательства и математические агенты]]\n  - [[00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты#alphaproof-search-vs-ttrl|AlphaProof — бюджет поиска и дообучения]]\n  - [[00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты#lean-proof-acceptance|Lean — проверка постановки и аксиом]]"
+        }
+      ]
+    },
+    {
+      "source": "en/01 Reference/_index.md",
+      "before_sha256": "8361231a91aefee3e8efa7db57e60d1c5fc70ae3ee477bffa965634e3db073eb",
+      "after_sha256": "0404d3b1884e2638d6b6bef95c886b92e4c2277d64780a07fc77c3087c06905c",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa#sentence-order-prediction|ALBERT and sentence-order prediction]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa#electra-replaced-token-detection|ELECTRA and replaced-token detection]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa#debertav3-gradient-disentangling|DeBERTaV3 and gradient-disentangled embedding sharing]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов|Document classification]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-tfidf|TF-IDF and bigrams for text classification]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-linear|Logistic regression and multinomial naive Bayes]]",
+          "new": "  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa#sentence-order-prediction|ALBERT and sentence-order prediction]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa#electra-replaced-token-detection|ELECTRA and replaced-token detection]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa#debertav3-gradient-disentangling|DeBERTaV3 and gradient-disentangled embedding sharing]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-relations|Explicit and implicit discourse relations (PDTB)]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-rst|RST trees: segments, nuclei, and satellites]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-grid|Entity grids and transitions between sentences]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-evaluation|Evaluating discourse coherence]]\n- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов|Document classification]] · **EN**\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-tfidf|TF-IDF and bigrams for text classification]]\n  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-linear|Logistic regression and multinomial naive Bayes]]"
+        },
+        {
+          "old": "  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#coding-agent-aci|SWE-agent — ACI commands and feedback]]\n  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#web-agent-observation-bound-marks|Set-of-Marks — checking a mark before an action]]\n  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#osworld-resettable-vm-executable-action-and-final-state-grader|OSWorld — environment setup and artifact evaluation]]\n- [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|Evaluating agent systems]] · **EN**\n  - [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем#agent-eval-state-side-effects|Agent evaluation — state and side effects]]\n  - [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем#agent-eval-appworld|AppWorld — checking state changes]]",
+          "new": "  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#coding-agent-aci|SWE-agent — ACI commands and feedback]]\n  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#web-agent-observation-bound-marks|Set-of-Marks — checking a mark before an action]]\n  - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#osworld-resettable-vm-executable-action-and-final-state-grader|OSWorld — environment setup and artifact evaluation]]\n- [[00 Учебник/17 Tools и Agents/00a Структура диалога|Conversation structure]] · **EN**\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-turns|Turns, dialogue acts, and adjacency pairs]]\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-grounding|Grounding and repair in conversation]]\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-state|Intents, requested slots, and dialogue state]]\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-trippy|Dialogue state tracking and TripPy's three copy sources]]\n  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-evaluation|Joint goal accuracy and task success]]\n- [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|Evaluating agent systems]] · **EN**\n  - [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем#agent-eval-state-side-effects|Agent evaluation — state and side effects]]\n  - [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем#agent-eval-appworld|AppWorld — checking state changes]]"
+        }
+      ]
+    }
+  ],
+  "added_sources": [
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md",
+      "sha256": "cae1b67e7b6698ba70b5fdef052c359855d9565a9e10ee6492fd77ff459cee05",
+      "canonical": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md",
+      "route": "textbook/models/discourse-coherence",
+      "status": "current",
+      "en_body_read": true,
+      "outstanding_expansions": []
+    },
+    {
+      "source": "en/00 Textbook/17 Tools and Agents/00a Conversation structure.md",
+      "sha256": "4ad616e1a207de2f0abbe139b158c2a7a0268c3a6c406d6f3145560a1cecaa5a",
+      "canonical": "00 Учебник/17 Tools и Agents/00a Структура диалога.md",
+      "route": "textbook/agents/conversation-structure",
+      "status": "current",
+      "en_body_read": true,
+      "outstanding_expansions": []
+    }
+  ],
+  "verification": {
+    "explanation": "A manuscript paragraph separates entity continuity, explicit and implicit relations, and hierarchy. A train-search exchange separates dialogue acts, corrections, requested slots, state values, and execution. Both are worked examples, not model benchmarks.",
+    "style": "Reread all four chapter bodies. Clarified the implicit-relation and sentence-level parser explanations, the endpointing tradeoff, and what the state metric misses.",
+    "examples": "Both Python examples ran in each language edition. Six entity transitions per order yield S→S frequencies 1/6 versus 0. The same correction error yields joint goal accuracy 2/3 and fixed-slot accuracy 8/9.",
+    "site": "After the last prose corrections, 52 affected publication tests passed, the root build generated 2125 pages, 386 rendered-output tests passed, and the built link check found zero broken routes, assets, or fragments. Traversal matches both Obsidian contents pages across the 98-chapter core. The 98 canonical editorial revisions are exact or recoverable through verified bounded deltas.",
+    "visual": "Inspected source crops and rendered examples in both locales at 390 and 1440 px. Both chapters show two figures, working tables and math, and their intended previous/next links. Inspected all four images on the rendered pages and verified the figure viewer's zoom, full scroll extent, attribution, original file link, and fit reset."
+  }
+}

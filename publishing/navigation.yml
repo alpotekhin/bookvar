@@ -114,6 +114,12 @@ sections:
       - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md
         source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03c Information extraction from documents.md
         route: textbook/models/information-extraction
+      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
+        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
+        route: textbook/models/semantic-role-labeling
+      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md
+        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md
+        route: textbook/models/word-senses
       - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md
         source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/07 T5 — text-to-text Transformer.md
         route: textbook/models/t5
@@ -123,6 +129,9 @@ sections:
       - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md
         source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md
         route: textbook/models/summarization
+      - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md
+        source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md
+        route: textbook/models/discourse-coherence
       - source: 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md
         source_en: en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/10 Question answering.md
         route: textbook/models/question-answering
@@ -301,6 +310,9 @@ sections:
         route: textbook/deployment/robustness
       - source: 00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация.md
         route: textbook/evaluation/models-contamination
+      - source: 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md
+        source_en: en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md
+        route: textbook/evaluation/interpretability
       - source: 00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация.md
         route: textbook/evaluation/imbalanced-classification
       - source: 00 Учебник/18 Evaluation и методология/59a Responsible systems.md
@@ -345,6 +357,9 @@ sections:
       - source: 00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon.md
         source_en: en/00 Textbook/16 Multimodal Models/64h Chameleon - text and images in one sequence.md
         route: textbook/multimodal/unified-sequence-chameleon
+      - source: 00 Учебник/17 Tools и Agents/00a Структура диалога.md
+        source_en: en/00 Textbook/17 Tools and Agents/00a Conversation structure.md
+        route: textbook/agents/conversation-structure
       - source: 00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля.md
         source_en: en/00 Textbook/17 Tools and Agents/00 How agents use tools.md
         route: textbook/agents/module-map
@@ -481,6 +496,12 @@ sections:
               - label: Извлечение информации из документов
                 label_en: Information extraction from documents
                 route: textbook/models/information-extraction
+              - label: Разметка семантических ролей
+                label_en: Semantic role labeling
+                route: textbook/models/semantic-role-labeling
+              - label: Значения слов в контексте
+                label_en: Word senses in context
+                route: textbook/models/word-senses
               - label: T5 — text-to-text Transformer
                 route: textbook/models/t5
               - label: Машинный перевод
@@ -489,6 +510,9 @@ sections:
               - label: Суммаризация текста
                 label_en: Text summarization
                 route: textbook/models/summarization
+              - label: Связность текста
+                label_en: Discourse coherence
+                route: textbook/models/discourse-coherence
               - label: Ответы на вопросы
                 label_en: Question answering
                 route: textbook/models/question-answering
@@ -592,6 +616,9 @@ sections:
             items:
               - label: Оценивание моделей и контаминация
                 route: textbook/evaluation/models-contamination
+              - label: Интерпретируемость языковых моделей
+                label_en: Interpreting language models
+                route: textbook/evaluation/interpretability
           - label: XI. Поиск и RAG
             label_en: XI. Retrieval and RAG
             items:
@@ -643,6 +670,9 @@ sections:
           - label: XIII. Инструменты и агенты
             label_en: XIII. Tools and agents
             items:
+              - label: Структура диалога
+                label_en: Conversation structure
+                route: textbook/agents/conversation-structure
               - label: Как агент работает с инструментами
                 label_en: How agents use tools
                 route: textbook/agents/module-map
@@ -678,7 +708,8 @@ sections:
             items:
               - label: Карта модуля и источники
                 route: textbook/classical-ml/index
-              - label: Задача обучения и predictive pipeline
+              - label: Задача обучения и конвейер предсказания
+                label_en: The learning problem and prediction pipeline
                 route: textbook/classical-ml/predictive-pipeline
               - label: Линейная регрессия и классификация
                 route: textbook/classical-ml/linear-models
@@ -926,6 +957,9 @@ sections:
         route: models/families/multimodal
       - source: 02 Атлас моделей/Сравнения/Карта архитектурных линий.md
         route: models/sravneniya/karta-arhitekturnyh-liniy
+      - source: 02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md
+        source_en: en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md
+        route: models/comparisons/gpt-to-llama
       - source: 02 Атлас моделей/Сравнения/Сравнение семейств.md
         route: models/sravneniya/sravnenie-semeystv
       - source: 02 Атлас моделей/Сравнения/Перенос vision encoder между VLM.md

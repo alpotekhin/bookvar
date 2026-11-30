@@ -4,6 +4,8 @@ import hashlib
 import itertools
 import re
 import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +42,27 @@ def children_cost(t):
 expected = [4/9, 2/5, 12/35, 4/15, 2/5, 19/60, 6/35, 3/10, 2/5]
 costs = [children_cost(t) for t in np.arange(1.5, 10)]
 np.testing.assert_allclose(costs, expected)
+
+def scan_thresholds(values, labels):
+    """Compute the same costs by transferring sorted groups between counts."""
+    order = np.argsort(values)
+    left = np.zeros(2, dtype=int)
+    right = np.bincount(labels, minlength=2)
+    candidates = []
+    for i, j in zip(order, order[1:]):
+        left[labels[i]] += 1
+        right[labels[i]] -= 1
+        if values[i] == values[j]:
+            continue
+        n_l, n_r = left.sum(), right.sum()
+        weighted = (n_l - left @ left / n_l + n_r - right @ right / n_r) / len(labels)
+        candidates.append(((values[i]+values[j]) / 2, weighted))
+    return np.array(candidates)
+
+np.testing.assert_allclose(scan_thresholds(X[:, 0], y),
+                           np.c_[np.arange(1.5, 10), expected])
+np.testing.assert_allclose(scan_thresholds(np.array([4, 1, 4, 1, 7]), [1, 0, 0, 1, 1]),
+                           [[2.5, 7/15], [5.5, 2/5]])
 assert np.argmin(costs) == 6
 np.testing.assert_allclose(gini(y), .48)
 np.testing.assert_allclose(.48 - children_cost(7.5), 54/175)
@@ -68,6 +91,26 @@ np.testing.assert_allclose(scope["path"].ccp_alphas, [0, 3/35, 54/175])
 np.testing.assert_allclose(scope["path"].impurities, [0, 6/35, .48])
 assert [DecisionTreeClassifier(random_state=0, ccp_alpha=a).fit(X, y).get_n_leaves()
         for a in [0, .1, .4]] == [4, 2, 1]
+
+# Reproduce the published scikit-learn figure without regenerating its image.
+pruning_x, pruning_x_val, pruning_y, pruning_y_val = train_test_split(
+    *load_breast_cancer(return_X_y=True), random_state=0
+)
+tree_path = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(
+    pruning_x, pruning_y
+)
+piece = tree_path.ccp_alphas
+unpruned = DecisionTreeClassifier(random_state=0).fit(pruning_x, pruning_y)
+selected = DecisionTreeClassifier(random_state=0, ccp_alpha=.015).fit(pruning_x, pruning_y)
+np.testing.assert_allclose(piece[8:10], [.01144366, .01898800], atol=1e-7)
+assert piece[8] < .015 < piece[9]
+assert (unpruned.get_n_leaves(), selected.get_n_leaves()) == (16, 5)
+assert unpruned.score(pruning_x, pruning_y) == 1.
+np.testing.assert_allclose(
+    [unpruned.score(pruning_x_val, pruning_y_val), selected.score(pruning_x, pruning_y),
+     selected.score(pruning_x_val, pruning_y_val)],
+    [126/143, 411/426, 134/143]
+)
 # Independently enumerate all pruned subtrees of the fitted tree.
 def subtrees(node):
     tr = full.tree_
@@ -199,7 +242,8 @@ changed[:, unused] = changed[::-1, unused]
 assert dup.score(changed, targets) == 1
 for before, after in zip(state_before, [dup.tree_.feature, dup.tree_.threshold, dup.tree_.value]):
     np.testing.assert_array_equal(before, after)
-assert len(re.findall(r"!\[\[", text)) == 17
+assert len(re.findall(r"!\[\[", text)) == 18
 print("PASS: 5 published blocks; class order; all splits; XOR; regression/extrapolation; all pruned subtrees;"
-      " asymmetric branch growth; growth limits; feature transformations; weights; NaN; fixed-model permutation; 17 figures.")
+      " threshold scan with ties; published pruning curve; asymmetric branch growth; growth limits;"
+      " feature transformations; weights; NaN; fixed-model permutation; 18 figures.")
 print("chapter sha256:", hashlib.sha256(CHAPTER.read_bytes()).hexdigest())

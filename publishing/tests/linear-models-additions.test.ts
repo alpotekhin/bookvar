@@ -8,8 +8,10 @@ const root = resolve(import.meta.dirname, '../..');
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 const journal = JSON.parse(read('docs/audit/2026-10-31-linear-models-additions.json'));
-const row = journal.files[0], current = read(row.source);
-const prior = beforeTopicConsolidation(current, row.source, root,
+const row = journal.files[0], currentChapter = read(row.source);
+const current = beforeTopicConsolidation(currentChapter, row.source, root,
+  '2026-11-22-classical-ml-entry-editorial-pass.json');
+const prior = beforeTopicConsolidation(currentChapter, row.source, root,
   '2026-10-31-predictive-pipeline-additions.json');
 
 describe('linear-model coordinate and feature-map additions', () => {
@@ -17,7 +19,7 @@ describe('linear-model coordinate and feature-map additions', () => {
     expect(row.before_sha256).toBe('75f92f4704376d7989fcc9be6ac71d53566a4aa8032851798960430a63f4914a');
     expect(sha(current)).toBe(row.after_sha256);
     expect(sha(prior)).toBe(row.before_sha256);
-    expect(() => beforeTopicConsolidation(current + '\nUNREVIEWED\n', row.source, root,
+    expect(() => beforeTopicConsolidation(currentChapter + '\nUNREVIEWED\n', row.source, root,
       '2026-10-31-predictive-pipeline-additions.json')).toThrow();
     const registry = journal.files[1];
     expect(sha(beforeTopicConsolidation(read(registry.source), registry.source, root,

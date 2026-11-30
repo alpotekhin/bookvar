@@ -147,6 +147,7 @@ describe('Stanford CS336 Lecture 17 publication integration', () => {
       'textbook/multimodal/evaluation-serving',
       'textbook/multimodal/diffusion-flow-images',
       multimodalRoute,
+      'textbook/agents/conversation-structure',
       'textbook/agents/module-map',
       'textbook/agents/tool-use'
     ];
@@ -156,7 +157,7 @@ describe('Stanford CS336 Lecture 17 publication integration', () => {
     expect(pageRoutes.slice(pageRoutes.indexOf(expected[0]), pageRoutes.indexOf(expected[0]) + expected.length))
       .toEqual(expected);
     expect(sidebarRoutes.slice(sidebarRoutes.indexOf(multimodalRoute) - 1,
-      sidebarRoutes.indexOf(multimodalRoute) + 3)).toEqual(expected.filter(
+      sidebarRoutes.indexOf(multimodalRoute) + 4)).toEqual(expected.filter(
       route => route !== 'textbook/multimodal/diffusion-flow-images'));
     expect(sidebarRoutes).not.toContain('textbook/multimodal/diffusion-flow-images');
 

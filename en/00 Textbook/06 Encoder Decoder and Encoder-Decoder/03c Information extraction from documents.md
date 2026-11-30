@@ -7,7 +7,7 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md"
 translation_status: current
-canonical_revision: "ad9a00cbb0b6986fc450b347c2b72c968f498d7ee8a29a555cf5911692c8c4d6"
+canonical_revision: "1d71c10d4d96ceb4ba1365523749123d8ceec31cd5c73567964641cf5feecdc3"
 translation_reviewed: "2026-11-22"
 last_updated: 2026-11-22
 last_verified: 2026-11-22
@@ -362,4 +362,4 @@ format: text in, text out.
 - Angel X. Chang and Christopher Manning, [SUTime](https://aclanthology.org/L12-1122/), Sections 2–3: rules and normalization; Sameer Pradhan et al., [Scoring Coreference Partitions of Predicted Mentions](https://aclanthology.org/P14-2006/), Section 2: evaluating gold and predicted mentions.
 
 **Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов|Document classification]] ·
-**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5 and text-to-text tasks]].
+**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]].

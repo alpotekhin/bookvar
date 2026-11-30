@@ -35,6 +35,16 @@ np.testing.assert_allclose(balanced_accuracy_score(y,np.zeros_like(y)),.5)
 for t, tp_expected, fp_expected in [(1,0,0),(.9,1,0),(.6,1,1),(.4,2,1),(.1,2,98)]:
     pred=scores>=t
     assert np.sum((y==1)&pred)==tp_expected and np.sum((y==0)&pred)==fp_expected
+# Tied scores enter together; (0.1, 0.4] is one decision policy here.
+def screen_cost(threshold):
+    pred = scores >= threshold
+    return int(10 * np.sum((y == 1) & ~pred) + np.sum((y == 0) & pred))
+
+assert [screen_cost(t) for t in [1., .9, .6, .4, .1]] == [20, 10, 11, 1, 98]
+for t in (np.nextafter(.1, 1.), .3, .4):
+    np.testing.assert_array_equal(scores >= t, scores >= .4)
+    assert screen_cost(t) == 1
+assert screen_cost(np.nextafter(.4, 1.)) == 11
 pairs = [(a>b)+.5*(a==b) for a in scores[y==1] for b in scores[y==0]]
 assert len(pairs)==196 and sum(pairs)==195
 np.testing.assert_allclose(roc_auc_score(y,scores),195/196)
@@ -140,7 +150,9 @@ finally:
 assert len(fits)==120
 X,yy,result=scope["X"],scope["y"],scope["result"]
 outer=list(StratifiedKFold(3,shuffle=True,random_state=3).split(X,yy))
+differing_decisions = 0
 for fold,(train,test) in enumerate(outer):
+    assert len(train) == 400 and len(test) == 200
     test_rows={tuple(row) for row in X[test]}
     train_rows={tuple(row) for row in X[train]}
     for fitted_rows in fits[fold*40:(fold+1)*40]:
@@ -148,9 +160,13 @@ for fold,(train,test) in enumerate(outer):
         assert rows <= train_rows and not rows & test_rows
     model=result["estimator"][fold]
     pred=model.predict(X[test])
+    original_estimator = model.estimator_
+    np.testing.assert_allclose(model.predict_proba(X[test]), original_estimator.predict_proba(X[test]))
+    differing_decisions += np.count_nonzero(pred != original_estimator.predict(X[test]))
     np.testing.assert_allclose(-result["test_cost"][fold],scope["mean_cost"](yy[test],pred))
     pos_index=list(model.classes_).index(1)
     np.testing.assert_allclose(result["test_auc"][fold],roc_auc_score(yy[test],model.predict_proba(X[test])[:,pos_index]))
+assert differing_decisions > 0
 # Regression units, mean baseline and the special constant-target case.
 truth=np.array([1,2,3]); pred=np.array([1,2,6])
 np.testing.assert_allclose([mean_absolute_error(truth,pred),mean_squared_error(truth,pred),root_mean_squared_error(truth,pred),median_absolute_error(truth,pred),r2_score(truth,pred)],[1,3,np.sqrt(3),0,-3.5])
@@ -199,8 +215,10 @@ np.testing.assert_allclose(np.concatenate([visits[i] for i in draw]).mean(),3/7)
 replicas=[patient_means[list(ix)].mean() for ix in product(range(3),repeat=3)]
 np.testing.assert_allclose(np.quantile(replicas,[.025,.975],method="inverted_cdf"),[-1,.5])
 np.testing.assert_allclose(np.quantile(replicas,[.025,.975]),[-.7111111111111111,.46388888888888874])
+assert len(re.findall(r"!\[\[", CHAPTER.read_text())) == 17
 print("PASS: 3 published blocks; classification, ranking, calibration, costs, CV;"
       " exact temporal gap table; original gallery split indices; grouped stratification limit;"
       " pooled AUC pairs and scale shift; all 120 preprocessing fits; original/log target objectives;"
-      " learned target-transform isolation; regression and 27 paired cluster-bootstrap replicas")
+      " learned target-transform isolation; regression and 27 paired cluster-bootstrap replicas;"
+      " tied threshold interval, identical scores but changed decisions, 17 figures")
 print(f"Chapter SHA-256: {hashlib.sha256(CHAPTER.read_bytes()).hexdigest()}")

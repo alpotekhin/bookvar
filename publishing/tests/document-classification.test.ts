@@ -30,7 +30,7 @@ describe('Document classification', () => {
       [...text.matchAll(/^!\[\[02 Areas\/ML & DL\/([^\]|]+)\|([^\]]+)\]\]/gm)].map(m => [m[1], m[2]]);
     expect(code(ru)).toHaveLength(1);
     expect(code(en)).toEqual(code(ru));
-    expect(formulae(ru)).toHaveLength(1);
+    expect(formulae(ru)).toHaveLength(2);
     expect(formulae(en)).toEqual(formulae(ru));
     expect(execFileSync('python3', ['-c', code(ru)[0]], {encoding: 'utf8'}).trim())
       .toBe('Bigrams: p(positive) = 0.688, 0.356');
@@ -63,5 +63,18 @@ describe('Document classification', () => {
     expect(result(30, 10, 20)).toEqual([40, 0.75, 0.60]);
     expect(ru).toContain('0,75 | 0,60');
     expect(en).toContain('0.75 | 0.60');
+  });
+
+  it('checks the worked lexicon weights and both locale explanations', () => {
+    const normalize = (s: number) => (s / Math.sqrt(s*s + 15)).toFixed(4);
+    expect([3.1, 3.1 + .293, 3.1 * (-.74), 3.1 - 2].map(normalize))
+      .toEqual(['0.6249', '0.6590', '-0.5096', '0.2732']);
+    for (const chapter of [ru, en]) {
+      expect(chapter).toContain('id="doccls-sentiment-lexicons"');
+      expect(chapter).toContain('VADER 3.3.2');
+      expect(chapter).toContain('NRC EmoLex');
+    }
+    expect(ru).toContain('| `awful screen great battery` | 1,100 | 0,2732 |');
+    expect(en).toContain('| `awful screen great battery` | 1.100 | 0.2732 |');
   });
 });

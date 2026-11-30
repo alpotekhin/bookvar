@@ -8,7 +8,8 @@ const root = resolve(import.meta.dirname, '../..');
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 const journal = JSON.parse(read('docs/audit/2026-10-31-decision-trees-additions.json'));
-const row = journal.files[0], current = read(row.source);
+const row = journal.files[0], live = read(row.source);
+const current = beforeTopicConsolidation(live, row.source, root, '2026-11-22-linear-models-editorial-pass.json');
 const stop = '2026-10-31-linear-models-additions.json';
 const prior = beforeTopicConsolidation(current, row.source, root, stop);
 
@@ -52,5 +53,14 @@ describe('decision-tree source explanations and worked additions', () => {
     }
     expect(journal.sourceComparison.fullyRead).toHaveLength(6);
     expect(current).toContain('CC BY 4.0');
+  });
+
+  it('keeps the existing code blocks and source images in the revised chapter', () => {
+    const fences = (s: string) => [...s.matchAll(/^```python\n([\s\S]*?)^```\s*$/gm)].map(m => m[1]);
+    const images = (s: string) => [...s.matchAll(/!\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)].map(m => m[1]);
+    expect(fences(live)).toEqual(fences(current));
+    expect(images(live).filter(path => !path.endsWith('sklearn-pruning-accuracy.png'))).toEqual(images(current));
+    expect(images(live)).toHaveLength(18);
+    expect(sha(readFileSync(resolve(root, '00 Учебник/Assets/Figures/curated/classical-ml-trees/sklearn-pruning-accuracy.png')))).toBe('708528ac52ee0e6f6157d7ae8f4acb6ce223e2af1b47d95573635791bcd4bbb3');
   });
 });

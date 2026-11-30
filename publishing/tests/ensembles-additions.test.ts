@@ -8,7 +8,8 @@ const root = resolve(import.meta.dirname, '../..');
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 const journal = JSON.parse(read('docs/audit/2026-10-31-ensembles-additions.json'));
-const row = journal.files[0], current = read(row.source);
+const row = journal.files[0], live = read(row.source);
+const current = beforeTopicConsolidation(live, row.source, root, '2026-11-22-decision-trees-editorial-pass.json');
 const stop = '2026-10-31-decision-trees-additions.json';
 const prior = beforeTopicConsolidation(current, row.source, root, stop);
 
@@ -56,5 +57,14 @@ describe('ensemble pipeline, histogram and tree-growth additions', () => {
       expect(original).toContain(excerpt);
     }
     expect(journal.sourceComparison.fullyRead).toHaveLength(8);
+  });
+
+  it('retains the existing executable examples and figure sources in the revised chapter', () => {
+    const fences = (s: string) => [...s.matchAll(/^```python\n([\s\S]*?)^```\s*$/gm)].map(m => m[1]);
+    const images = (s: string) => [...s.matchAll(/!\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)].map(m => m[1]);
+    expect(fences(live)).toEqual(fences(current));
+    expect(images(live).filter(path => !path.endsWith('sklearn-random-forest-oob.png'))).toEqual(images(current));
+    expect(images(live)).toHaveLength(18);
+    expect(sha(readFileSync(resolve(root, '00 Учебник/Assets/Figures/curated/classical-ml-ensembles/sklearn-random-forest-oob.png')))).toBe('16478c1700186251195d4b59c0585ff837bf14d35ac3769e79f46d78eed1da51');
   });
 });

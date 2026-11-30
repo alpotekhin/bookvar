@@ -4,14 +4,14 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "bf04d0560f91edfc2a501db1e54119cf6f4ec679764eec524a429ace5521d11e"
+canonical_revision: "559292fd4da181283532c7e797e97692f87b88c91dd0c3f5d515bfa56d1d2cd8"
 translation_reviewed: "2026-11-22"
 translation_of: "00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon.md"
 last_updated: 2026-11-22
 last_verified: 2026-11-22
 previous: "[[en/00 Textbook/16 Multimodal Models/64f Evaluation, failure modes, and VLM serving]]"
 next:
-  - "[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]"
+  - "[[00 Учебник/17 Tools и Agents/00a Структура диалога]]"
 primary_sources:
   - https://arxiv.org/abs/2405.09818v2
   - https://arxiv.org/abs/1711.00937v2
@@ -759,4 +759,4 @@ More codes imply more positions for a fixed image size, not necessarily better d
 - Gafni et al., [Make-A-Scene](https://arxiv.org/abs/2203.13131v1), §§3.2–3.5: reconstruction losses and training with face and object features.
 - [Stanford CS336, Lecture 17](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_17.py#L267) compares Chameleon with VLMs that inject visual features. The Chameleon figures are from the paper cited in the lecture.
 - [Pinned Meta implementation](https://github.com/facebookresearch/chameleon/tree/dbbe47fdbc7a3cc4982ae931fea75e227262e70a/chameleon/inference) and [Transformers 5.20.2 documentation](https://huggingface.co/docs/transformers/v5.20.2/en/model_doc/chameleon).
-- Previous: [[en/00 Textbook/16 Multimodal Models/64f Evaluation, failure modes, and VLM serving|Evaluating VLMs]]. Next: [[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля|Tools and agents]].
+- Previous: [[en/00 Textbook/16 Multimodal Models/64f Evaluation, failure modes, and VLM serving|Evaluating VLMs]]. Next: [[00 Учебник/17 Tools и Agents/00a Структура диалога|Conversation structure]].

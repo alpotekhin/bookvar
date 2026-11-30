@@ -1784,7 +1784,7 @@ function validateCuratedSourceAsset(entry: CuratedAsset, repositoryRoot = root):
       dimensions_px: [1092, 790], derivation: 'pdf-page-render-crop',
       metadata_status: 'verified', rights_status: 'source-permission-verified',
       provenance_confirmation: 'cs224n-2023-course-permission',
-      used_in: ['00 Учебник/_index.md', 'en/00 Textbook/_index.md'],
+      used_in: ['02 Атлас моделей/Сравнения/Декодеры от GPT-1 до LLaMA.md', 'en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md'],
     });
     const path = resolve(repositoryRoot, entry.asset);
     expect(sha256(path)).toBe(entry.sha256);

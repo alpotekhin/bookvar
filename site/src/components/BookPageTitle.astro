@@ -1,5 +1,6 @@
 ---
 import PageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import { historyFragments, historyRoute } from '../lib/gpt-history.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const path = Astro.url.pathname.slice(base.length);
@@ -16,10 +17,40 @@ const decoderHistory = [
   ['LLaMA v1', 'modern-llm/llama-architecture'],
 ];
 const textbook = `${english ? '/en' : ''}/textbook/`;
+const history = `${base}${english ? '/en' : ''}${historyRoute}`;
 const historyStep = decoderHistory.findIndex(([, slug]) => path.replace(/\/$/, '') === textbook + slug);
 ---
 
 <PageTitle />
+{path === textbook && (
+  <>
+    {historyFragments[english ? 'en' : 'ru'].map(id => (
+      <a id={id} class="moved-history-link" data-history-redirect href={`${history}#${id}`}>
+        {english ? 'Open this section in the model comparison' : 'Открыть этот раздел в сравнении моделей'}
+      </a>
+    ))}
+    <script is:inline>
+      function followHistoryFragment() {
+        try {
+          const link = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          if (link?.hasAttribute('data-history-redirect')) {
+            const target = new URL(link.href);
+            target.search = location.search;
+            location.replace(target);
+          }
+        } catch {
+          // An invalid percent escape is not a link to the old appendix.
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', followHistoryFragment, { once: true });
+      } else {
+        followHistoryFragment();
+      }
+      window.addEventListener('hashchange', followHistoryFragment);
+    </script>
+  </>
+)}
 {historyStep !== -1 && (
   <nav class="decoder-history" aria-label={english ? 'From GPT-1 to LLaMA' : 'От GPT-1 к LLaMA'}>
     <ol role="list">
@@ -32,7 +63,7 @@ const historyStep = decoderHistory.findIndex(([, slug]) => path.replace(/\/$/, '
         </li>
       ))}
     </ol>
-    <a href={`${base}${textbook}#gpt-decoder-route-comparison`}>
+    <a href={`${history}#gpt-decoder-route-comparison`}>
       {english ? 'Comparison with source figures' : 'Сравнение с рисунками'}
     </a>
   </nav>
@@ -49,6 +80,7 @@ const historyStep = decoderHistory.findIndex(([, slug]) => path.replace(/\/$/, '
 )}
 
 <style>
+  .moved-history-link:not(:target){display:none}
   .decoder-history{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:1.25rem;row-gap:.2rem;margin-top:.6rem;font-size:var(--sl-text-sm)}
   .decoder-history ol{display:flex;flex-wrap:wrap;gap:.2rem .55rem;list-style:none;padding:0;margin:0}
   .decoder-history li{display:inline-flex;gap:.55rem;white-space:nowrap}

@@ -3,7 +3,7 @@ title: T5 — text-to-text Transformer
 type: textbook-chapter
 status: canonical
 last_updated: 2026-11-21
-previous: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов]]"
+previous: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте]]"
 next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод]]"
 primary_sources:
   - https://jmlr.org/papers/v21/20-074.html
@@ -903,5 +903,5 @@ mT5, ByT5 и FLAN-T5 рассматриваются отдельно в
 - [[02 Areas/ML & DL/02 Атлас моделей/Семейства/T5|Семейство T5]].
 - [[02 Areas/ML & DL/Papers/T5|Подробная заметка о статье и протоколах сравнения]].
 
-**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Извлечение информации из документов]].
+**Назад:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Значения слов в контексте]].
 **Далее:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Машинный перевод]].

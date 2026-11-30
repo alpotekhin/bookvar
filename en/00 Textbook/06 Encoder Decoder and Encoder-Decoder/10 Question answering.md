@@ -7,7 +7,7 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md"
 translation_status: current
-canonical_revision: "09ec2334e7f677d69c11d2a1ee58b54c305f119a575313acd542ebfeb547d8d1"
+canonical_revision: "2eeb1ff39a0c9187ad49d28661fcbf2ec4b81f89a2bdc30b9a91c9ce5cf4ab2f"
 translation_reviewed: "2026-11-22"
 last_updated: 2026-11-22
 last_verified: 2026-11-22
@@ -354,5 +354,5 @@ print("top B; span 5–6; null margin 0.8; partial F1 0.667")
 - Pranav Rajpurkar, Jian Zhang, Konstantin Lopyrev, and Percy Liang, [SQuAD](https://aclanthology.org/D16-1264/), § 6.1; Pranav Rajpurkar, Robin Jia, and Percy Liang, [SQuAD 2.0](https://aclanthology.org/P18-2124/), §§ 2–4: answer spans, unanswerable questions, and evaluation.
 - Gautier Izacard and Edouard Grave, [Fusion-in-Decoder](https://aclanthology.org/2021.eacl-main.74/), § 3: independent encoding and joint reading in the decoder.
 
-**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]].
+**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]].
 **Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение|GPT-1]].

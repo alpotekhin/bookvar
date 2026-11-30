@@ -6,7 +6,7 @@ last_updated: 2026-11-22
 last_verified: 2026-11-22
 previous: "[[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM]]"
 next:
-  - "[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]"
+  - "[[00 Учебник/17 Tools и Agents/00a Структура диалога]]"
 reference_terms:
   - label: Chameleon — текст и изображение в одном ответе
     label_en: Chameleon — text and image in one response
@@ -816,4 +816,4 @@ $64\times64=4096$ кодов вместо 1024. Четыре кадра того
 - Stanford CS336, [Lecture 17: multimodal models, Chameleon](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_17.py#L267). Схема и пример Chameleon взяты из статьи, на которую ссылается лекция.
 - Meta, [закреплённая реализация Chameleon](https://github.com/facebookresearch/chameleon/tree/dbbe47fdbc7a3cc4982ae931fea75e227262e70a/chameleon/inference): `vocab.py`, `image_tokenizer.py`, `chameleon.py`, `logits_processor.py`, `transformer.py`. Использована для проверки id, размеров, масок, guidance и нормализации.
 - Hugging Face, [Chameleon в Transformers](https://huggingface.co/docs/transformers/v5.20.2/en/model_doc/chameleon): границы публичной интеграции; проверено 20 октября 2026 года.
-- Назад: [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM|Качество и задержка VLM]]. Далее: [[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля|Инструменты и агенты]].
+- Назад: [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM|Качество и задержка VLM]]. Далее: [[00 Учебник/17 Tools и Agents/00a Структура диалога|Структура диалога]].

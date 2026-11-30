@@ -4,7 +4,7 @@ type: textbook-chapter
 status: canonical
 last_updated: 2026-11-22
 last_verified: 2026-11-22
-previous: "[[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon]]"
+previous: "[[00 Учебник/17 Tools и Agents/00a Структура диалога]]"
 next: "[[00 Учебник/17 Tools и Agents/65 Tool use — от вызова функции к действию]]"
 primary_sources:
   - https://www.anthropic.com/research/building-effective-agents

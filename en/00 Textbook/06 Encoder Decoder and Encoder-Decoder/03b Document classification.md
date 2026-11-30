@@ -1,18 +1,20 @@
 ---
 title: Document classification
-description: "Follow one classification task from TF-IDF and logistic regression through fastText and BERT."
+description: "One review classification task, from sentiment lexicons and TF-IDF to fastText and BERT."
 type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md"
-canonical_revision: "ce4198c891a166efc1b940abd3d677f01457b1845d392a05b6d65d5f861a9644"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "78445c89da268747ae910a360079cf16125d97cd814bccba11ab6cb801043f5b"
+translation_reviewed: "2026-11-30"
+last_updated: 2026-11-30
+last_verified: 2026-11-30
 reference_terms:
   - label: "TF-IDF and bigrams for text classification"
     anchor: doccls-tfidf
+  - label: "Sentiment lexicons, VADER modifiers, and emotion"
+    anchor: doccls-sentiment-lexicons
   - label: "Logistic regression and multinomial naive Bayes"
     anchor: doccls-linear
   - label: "fastText: averaging feature vectors"
@@ -23,6 +25,10 @@ reference_terms:
     anchor: doccls-evaluation
 primary_sources:
   - https://web.stanford.edu/~jurafsky/slp3/4.pdf
+  - https://web.stanford.edu/~jurafsky/slp3/23.pdf
+  - https://ojs.aaai.org/index.php/ICWSM/article/view/14550
+  - https://github.com/cjhutto/vaderSentiment
+  - https://saifmohammad.com/WebPages/NRC-Emotion-Lexicon.htm
   - https://scikit-learn.org/1.9/modules/feature_extraction.html#tfidf-term-weighting
   - https://aclanthology.org/E17-2068/
   - https://aclanthology.org/N19-1423/
@@ -101,6 +107,56 @@ If no features survive, the vector is zero and a linear model scores
 the input using only its intercept. In cross-validation, fit the
 vectorizer inside each training fold so that the held-out documents
 do not contribute to the statistics.
+
+<a id="doccls-sentiment-lexicons"></a>
+
+## Scoring sentiment with a lexicon
+
+Before collecting labeled reviews, you can start with a lexicon:
+look up each word's score and add the scores in the review.
+The English [VADER lexicon](https://github.com/cjhutto/vaderSentiment)
+assigns $+3.1$ to `great` and $-2.0$ to `awful`. It has no entries
+for `screen` or `battery`. With punctuation removed, both reviews
+sum to $1.1$. Swapping the words changes the sentiment about the
+screen without changing the sum.
+
+VADER adjusts the weights before adding them. In a simple case,
+`very` adds $0.293$ to a positive weight, while `not` just before
+a scored word multiplies its weight by $-0.74$. After applying its
+rules, VADER converts the sum $s$ to its `compound` score:
+
+$$
+\operatorname{compound}(s)=\frac{s}{\sqrt{s^2+15}}.
+$$
+
+| Text | Sum after rules | `compound` |
+| --- | ---: | ---: |
+| `great screen` | 3.100 | 0.6249 |
+| `very great screen` | 3.393 | 0.6590 |
+| `not great screen` | −2.294 | −0.5096 |
+| `great screen awful battery` | 1.100 | 0.2732 |
+| `awful screen great battery` | 1.100 | 0.2732 |
+
+These are outputs from VADER 3.3.2. Its other rules account for
+capitalization, punctuation, and the conjunction `but`.
+`compound` ranges from $-1$ to $1$; it is not a probability.
+For `quasar` the score is zero because the word is missing from
+the lexicon. A zero score alone does not establish neutral sentiment.
+
+To score the screen, first find the phrase about it, then apply
+the lexicon and handle negation within that phrase. The first review
+gives `great screen`; the second gives `awful screen`.
+In `The screen looks fine, until you take it outside`, the second
+clause qualifies the praise, which a word lookup can miss.
+For a new domain or language, check which words the lexicon covers
+and how their meanings shift in those texts.
+
+Polarity and emotion type are distinct labels. `Angry` and `afraid`
+can both express negative sentiment but name different emotions.
+In [NRC EmoLex](https://saifmohammad.com/WebPages/NRC-Emotion-Lexicon.htm),
+a word can be associated with multiple categories, such as fear
+and sadness. Count matches separately for each category. These
+counts describe the words in the text, not the writer's mental state.
 
 <a id="doccls-linear"></a>
 
@@ -281,8 +337,9 @@ whose relevant phrase lies outside the first window.
 
 ## Testing on new reviews
 
-Compare unigram TF-IDF, TF-IDF with bigrams, and BERT on the same
-set of documents. Changing both the split and the model hides
+Compare the lexicon, unigram TF-IDF, TF-IDF with bigrams, and BERT
+on the same documents, with the same screen-sentiment target.
+Changing both the split and the model hides
 the reason for any difference. If a review appears in training
 and is copied or quoted in test data, even a simple model can
 carry over a rare labeled phrase. Group duplicates before splitting.
@@ -319,6 +376,7 @@ cases the model stops distinguishing.
 ## Sources
 
 - Dan Jurafsky and James H. Martin, [Speech and Language Processing, Chapter 4](https://web.stanford.edu/~jurafsky/slp3/4.pdf): multinomial naive Bayes, text classification, and metrics.
+- Dan Jurafsky and James H. Martin, [Speech and Language Processing, Chapter 23](https://web.stanford.edu/~jurafsky/slp3/23.pdf): lexicons for sentiment, emotion, and connotation; C. J. Hutto and Eric Gilbert, [VADER](https://ojs.aaai.org/index.php/ICWSM/article/view/14550): word weights and composition rules.
 - scikit-learn, [TF-IDF weighting](https://scikit-learn.org/1.9/modules/feature_extraction.html#tfidf-term-weighting) and [diagnosing a sparse text classifier](https://scikit-learn.org/stable/auto_examples/text/plot_document_classification_20newsgroups.html).
 - Armand Joulin et al., [Bag of Tricks for Efficient Text Classification](https://aclanthology.org/E17-2068/), §§2–2.2: averaged vectors, n-grams, and the output matrix.
 - Jacob Devlin et al., [BERT](https://aclanthology.org/N19-1423/), §3 and Figure 4b; [D2L, §16.6.1](https://d2l.ai/chapter_natural-language-processing-applications/finetuning-bert.html#single-text-classification): one label per input sequence.

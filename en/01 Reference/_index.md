@@ -17,6 +17,7 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
 
 - [[02 Атлас моделей/_index|Model families and releases]]
 - [[02 Атлас моделей/Сравнения/Сравнение семейств|Family comparisons]]
+- [[en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA|Decoders from GPT-1 to LLaMA]]
 - [[02 Атлас моделей/Timeline|Timeline of models and methods]]
 - [[03 Исследовательские линии/_index|Research comparisons and overviews]]
 
@@ -34,9 +35,15 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
 ### Classical machine learning
 
 - [[00 Учебник/01 Классическое машинное обучение/04 Bagging, random forest и gradient boosting|Bagging, random forests, and gradient boosting]]
+  - [[00 Учебник/01 Классическое машинное обучение/04 Bagging, random forest и gradient boosting#oob-coverage|Out-of-bag coverage in random forests]]
+  - [[00 Учебник/01 Классическое машинное обучение/04 Bagging, random forest и gradient boosting#histogram-statistics-and-a-scan-over-bins|Histogram-based split search]]
 - [[00 Учебник/01 Классическое машинное обучение/06 Кластеризация и её ограничения|Clustering and its limitations]]
 - [[00 Учебник/01 Классическое машинное обучение/03 Деревья решений|Decision trees]]
+  - [[00 Учебник/01 Классическое машинное обучение/03 Деревья решений#cart-threshold-scan|CART threshold search]]
+  - [[00 Учебник/01 Классическое машинное обучение/03 Деревья решений#pruning-validation|Decision tree pruning and ccp_alpha]]
 - [[00 Учебник/01 Классическое машинное обучение/05 Оценивание, кросс-валидация и выбор порога|Evaluation, cross-validation, and threshold selection]]
+  - [[00 Учебник/01 Классическое машинное обучение/05 Оценивание, кросс-валидация и выбор порога#decision-threshold-operating-point|Decision threshold on ROC and PR curves]]
+  - [[00 Учебник/01 Классическое машинное обучение/05 Оценивание, кросс-валидация и выбор порога#nested-cross-validation|Nested cross-validation]]
 - [[00 Учебник/01 Классическое машинное обучение/08 Gaussian mixture и EM|Gaussian mixtures and EM]]
   - [[00 Учебник/01 Классическое машинное обучение/08 Gaussian mixture и EM#gmm-responsibilities|GMM responsibilities]]
   - [[00 Учебник/01 Классическое машинное обучение/08 Gaussian mixture и EM#em-bound|EM lower bound and monotonicity]]
@@ -57,6 +64,9 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/01 Классическое машинное обучение/09 Kernels, SVM и random Fourier features#rbf-c-gamma|RBF C and gamma selection]]
   - [[00 Учебник/01 Классическое машинное обучение/09 Kernels, SVM и random Fourier features#rff-fixed-map-scale|RFF fixed map and gamma scale]]
 - [[00 Учебник/01 Классическое машинное обучение/02 Линейная регрессия и классификация|Linear regression and classification]]
+  - [[00 Учебник/01 Классическое машинное обучение/02 Линейная регрессия и классификация#coefficients-after-standardization|Coefficients after standardization]]
+  - [[00 Учебник/01 Классическое машинное обучение/02 Линейная регрессия и классификация#softmax-ovr-multilabel|Softmax, one-vs-rest, and multilabel predictions]]
+  - [[00 Учебник/01 Классическое машинное обучение/02 Линейная регрессия и классификация#lasso-zero-coefficients|Why Lasso produces zero coefficients]]
 - [[00 Учебник/01 Классическое машинное обучение/00 Карта модуля|Module map and sources]]
 - [[00 Учебник/01 Классическое машинное обучение/07 PCA, t-SNE и UMAP|PCA, t-SNE, and UMAP]]
   - [[00 Учебник/01 Классическое машинное обучение/07 PCA, t-SNE и UMAP#pca-image-basis|PCA image basis]]
@@ -73,6 +83,7 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/01 Классическое машинное обучение/06a Спектральная кластеризация и графовый Laplacian#commute-time|Commute time and the Laplacian pseudoinverse]]
   - [[00 Учебник/01 Классическое машинное обучение/06a Спектральная кластеризация и графовый Laplacian#njw-row-normalization|Ng–Jordan–Weiss row normalization]]
 - [[00 Учебник/01 Классическое машинное обучение/01 Задача обучения и predictive pipeline|The learning problem and prediction pipeline]]
+  - [[00 Учебник/01 Классическое машинное обучение/01 Задача обучения и predictive pipeline#target-encoding-cross-fitting|Target encoding and cross-fitting]]
 
 ### Neural networks and generative models
 
@@ -417,8 +428,14 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa#sentence-order-prediction|ALBERT and sentence-order prediction]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa#electra-replaced-token-detection|ELECTRA and replaced-token detection]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa#debertav3-gradient-disentangling|DeBERTaV3 and gradient-disentangled embedding sharing]]
+- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]] · **EN**
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-relations|Explicit and implicit discourse relations (PDTB)]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-rst|RST trees: segments, nuclei, and satellites]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-grid|Entity grids and transitions between sentences]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста#coherence-evaluation|Evaluating discourse coherence]]
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов|Document classification]] · **EN**
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-tfidf|TF-IDF and bigrams for text classification]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-sentiment-lexicons|Sentiment lexicons, VADER modifiers, and emotion]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-linear|Logistic regression and multinomial naive Bayes]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-fasttext|fastText: averaging feature vectors]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов#doccls-bert|BERT: document classification with CLS]]
@@ -461,6 +478,11 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-metrics|Exact Match and token F1 for question answering]]
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-generation|Generative question answering and Fusion-in-Decoder]]
 - [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|Self-attention: Q, K, and V]] · **EN**
+- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]] · **EN**
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-frames|PropBank and FrameNet: predicates, senses, and roles]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-bio|BIO tags for a given predicate]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-spans|Scoring and selecting argument spans]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей#srl-evaluation|Evaluation of semantic role labeling]]
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5: the text-to-text Transformer]] · **EN**
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|Text summarization]] · **EN**
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-task|Text summarization tasks]]
@@ -473,6 +495,12 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/05 Attention и Transformer/03 Полный Transformer#transformer-dropout|Attention, residual and embedding dropout]]
 - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна|Three Transformer architectures]] · **EN**
   - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/01 Три архитектурных паттерна#decoder-only-next-token|Decoder-only — masking and next-token prediction]]
+- [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]] · **EN**
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-inventory|Lemma, sense, and WordNet synset]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-baselines|Most frequent sense and simplified Lesk]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-context|Contextual embeddings and sense prototypes]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-gloss|GlossBERT and the BEM bi-encoder]]
+  - [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте#wsd-eval|Evaluating rare and unseen senses]]
 
 ### Modern LLMs, attention, and MoE
 
@@ -1663,6 +1691,12 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#coding-agent-aci|SWE-agent — ACI commands and feedback]]
   - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#web-agent-observation-bound-marks|Set-of-Marks — checking a mark before an action]]
   - [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#osworld-resettable-vm-executable-action-and-final-state-grader|OSWorld — environment setup and artifact evaluation]]
+- [[00 Учебник/17 Tools и Agents/00a Структура диалога|Conversation structure]] · **EN**
+  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-turns|Turns, dialogue acts, and adjacency pairs]]
+  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-grounding|Grounding and repair in conversation]]
+  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-state|Intents, requested slots, and dialogue state]]
+  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-trippy|Dialogue state tracking and TripPy's three copy sources]]
+  - [[00 Учебник/17 Tools и Agents/00a Структура диалога#dialogue-evaluation|Joint goal accuracy and task success]]
 - [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|Evaluating agent systems]] · **EN**
   - [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем#agent-eval-state-side-effects|Agent evaluation — state and side effects]]
   - [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем#agent-eval-appworld|AppWorld — checking state changes]]
@@ -1711,6 +1745,12 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
 - [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация|Imbalanced classification]]
   - [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация#imbalance-review-capacity|Review capacity — top-k and tied scores]]
   - [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация#imbalance-selective-labels|Selective labels — auditing missed events]]
+- [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей|Interpreting language models]] · **EN**
+  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-probe|Linear probes and memorization controls]]
+  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-lens|Logit lens and tuned lens: reading an intermediate layer]]
+  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-patching|Activation patching and logit difference]]
+  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-circuits|Induction heads and circuit tests]]
+  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-sae|Sparse autoencoders and reconstruction checks]]
 - [[00 Учебник/19 Deployment, Reliability и MLOps/02 MLOps|MLOps: from an artifact to an observable service]]
   - [[00 Учебник/19 Deployment, Reliability и MLOps/02 MLOps#mlops-point-in-time|Feature store — point-in-time retrieval]]
   - [[00 Учебник/19 Deployment, Reliability и MLOps/02 MLOps#mlops-retraining-cadence|Retraining cadence — staleness and cost]]

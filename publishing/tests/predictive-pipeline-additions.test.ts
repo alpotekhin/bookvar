@@ -9,8 +9,10 @@ const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 const journal = JSON.parse(read('docs/audit/2026-10-31-predictive-pipeline-additions.json'));
 const row = journal.files[0];
-const current = read(row.source);
-const prior = beforeTopicConsolidation(current, row.source, root,
+const chapterNow = read(row.source);
+const current = beforeTopicConsolidation(chapterNow, row.source, root,
+  '2026-11-22-gpt-comparison-atlas-move.json');
+const prior = beforeTopicConsolidation(chapterNow, row.source, root,
   '2026-10-31-generalization-caption-additions.json');
 
 describe('source-first predictive pipeline additions', () => {
@@ -18,7 +20,7 @@ describe('source-first predictive pipeline additions', () => {
     expect(row.before_sha256).toBe('9251873332d9ad4e751c5df2b989794bde0b638f1225f481a2b0ad51fe866075');
     expect(sha(current)).toBe(row.after_sha256);
     expect(sha(prior)).toBe(row.before_sha256);
-    expect(() => beforeTopicConsolidation(current + '\nUNREVIEWED\n', row.source, root,
+    expect(() => beforeTopicConsolidation(chapterNow + '\nUNREVIEWED\n', row.source, root,
       '2026-10-31-generalization-caption-additions.json')).toThrow();
     const registryRow = journal.files[1];
     expect(sha(beforeTopicConsolidation(read(registryRow.source), registryRow.source, root,

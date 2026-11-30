@@ -4,7 +4,7 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "5e1afc0a3a78243b161f4317d7cf77b68510b0dbc9d29b41944abb3914733545"
+canonical_revision: "0db0fc5b877acf0da29b7be95b65a78700d2f7f7375ba109f00ae31eb8a5a154"
 translation_reviewed: "2026-11-21"
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md"
 last_updated: 2026-11-21
@@ -12,7 +12,7 @@ primary_sources:
   - https://jmlr.org/papers/v21/20-074.html
   - https://github.com/google-research/text-to-text-transfer-transformer/tree/42909aa15d1fbd16c69333aa474a00ae8ed9fde4
   - https://github.com/huggingface/transformers/tree/753d61104116eefc8ffc977327b441ee0c8d599f/src/transformers/models/t5
-previous: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов]]"
+previous: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте]]"
 next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод]]"
 ---
 
@@ -869,5 +869,5 @@ T5 instead generates the label as text.
 - [[02 Areas/ML & DL/02 Атлас моделей/Семейства/T5|T5 family]].
 - [[02 Areas/ML & DL/Papers/T5|Detailed paper and comparison-protocol note]].
 
-**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов|Information extraction from documents]].
+**Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте|Word senses in context]].
 **Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]].

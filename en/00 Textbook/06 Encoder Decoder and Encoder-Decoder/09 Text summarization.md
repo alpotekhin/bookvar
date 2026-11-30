@@ -7,7 +7,7 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md"
 translation_status: current
-canonical_revision: "2bcfcd3c6452747ff0ceca05ad5f274bd0a7c43b39fc9779edf7e6841246b969"
+canonical_revision: "7a3f385467420b009cf193c113f326f4b9c346c438101c80fbb768f7b1170366"
 translation_reviewed: "2026-11-22"
 last_updated: 2026-11-22
 last_verified: 2026-11-22
@@ -321,4 +321,4 @@ print(selected, round(requests_probability, 2), round(12 / 19, 3), answer_f1)
 - Alex Wang, Kyunghyun Cho, and Mike Lewis, [QAGS](https://aclanthology.org/2020.acl-main.450/), §§ 3–4: asking the same questions of the source and summary.
 
 **Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|Machine translation]].
-**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|Question answering]].
+**Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]].

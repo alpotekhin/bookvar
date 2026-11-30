@@ -1,0 +1,205 @@
+{
+  "date": "2026-11-22",
+  "scope": "Bilingual interpretability chapter between model evaluation and embeddings. The surrounding chapters retain their material; only their navigation and transitions change.",
+  "sources": [
+    "https://web.stanford.edu/~jurafsky/slp3/10.pdf",
+    "https://aclanthology.org/D19-1275/",
+    "https://arxiv.org/abs/2303.08112v6",
+    "https://aclanthology.org/2025.emnlp-main.529/",
+    "https://arxiv.org/abs/2309.16042",
+    "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+    "https://arxiv.org/abs/2406.04093v1"
+  ],
+  "figures": [
+    {
+      "file": "hewitt-liang-selectivity-fig2.png",
+      "chapter": "textbook/evaluation/interpretability",
+      "author": "John Hewitt and Percy Liang",
+      "source": "https://aclanthology.org/D19-1275.pdf#page=2",
+      "license": "CC BY 4.0",
+      "sha256": "8817b349e3f364654e69fccf351e0f3b4b767673c3f559e2e8e59f74360434e5",
+      "source_pdf_sha256": "557f5d7dc18b17d641c9e54c91c0071b00612f9ec051fc788bcc7117f4d194d0",
+      "crop_px": [
+        356,
+        299,
+        1020,
+        771
+      ],
+      "modification": "Extracts the complete plot and legend without visual modification."
+    },
+    {
+      "file": "belrose-tuned-lens-fig2.png",
+      "chapter": "textbook/evaluation/interpretability",
+      "author": "Nora Belrose, Igor Ostrovsky, Lev McKinney, Zach Furman, Logan Smith, Danny Halawi, Stella Biderman, and Jacob Steinhardt",
+      "source": "https://arxiv.org/pdf/2303.08112v6#page=2",
+      "license": "CC BY 4.0",
+      "sha256": "8de29129b8a8e44ae8f8158e5c66686326d31cf4e019f5616f0d68ea0c973994",
+      "source_pdf_sha256": "641bbdb6e070ace8c029d19f536cab67fa928d2b56af621482a42a0c3c349faa",
+      "crop_px": [
+        1650,
+        359,
+        1017,
+        1225
+      ],
+      "modification": "Extracts the complete labeled schematic without visual modification."
+    },
+    {
+      "file": "yeo-activation-patching-fig1.png",
+      "chapter": "textbook/evaluation/interpretability",
+      "author": "Wei Jie Yeo, Ranjan Satapathy, and Erik Cambria",
+      "source": "https://aclanthology.org/2025.emnlp-main.529.pdf#page=3",
+      "license": "CC BY 4.0",
+      "sha256": "86ee1cfb1754727a94b70f0decd8c472cd2c4a6de95e6fd71d28f404b90a6570",
+      "source_pdf_sha256": "707d45f7cd9c65a1ff3110b87501997c176bc90a7069ed5ef4111be7c4d2caf4",
+      "crop_px": [
+        349,
+        322,
+        2145,
+        1249
+      ],
+      "modification": "Extracts the complete two-run schematic with original labels."
+    },
+    {
+      "file": "gao-reconstruction-and-loss-fig5b.png",
+      "chapter": "textbook/evaluation/interpretability",
+      "author": "Leo Gao, Tom Dupré la Tour, Henk Tillman, Gabriel Goh, Rajan Troll, Alec Radford, Ilya Sutskever, Jan Leike, and Jeffrey Wu",
+      "source": "https://arxiv.org/pdf/2406.04093v1#page=5",
+      "license": "CC BY 4.0",
+      "sha256": "5370c22769bfa2a5404db34f61439a206ff2a866101199a76ca223d4e59231e6",
+      "source_pdf_sha256": "af4f4901be724a4f1874b1dda311ecaea3c38dba3586bc61aec4b207b08a3352",
+      "crop_px": [
+        1575,
+        369,
+        915,
+        671
+      ],
+      "modification": "Extracts right panel (b) with original axes and legend."
+    }
+  ],
+  "files": [
+    {
+      "source": "00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md",
+      "created": true,
+      "after_sha256": "55501d261a417c65393baf9a6fe60bc65181ab8c7587ae43f7f27f9338cd83a6",
+      "changes": []
+    },
+    {
+      "source": "00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация.md",
+      "before_sha256": "df13ba9f55d2e55e4c738e47dfaeff028fdc7a4859759dc35fde58f9cce97cfe",
+      "after_sha256": "77723944d6cc6e75ec0d152af970d7658a5527b9bd10f6a82bf91338e2b7e91b",
+      "changes": [
+        {
+          "old": "next: \"[[00 Учебник/15 Embeddings, Retrieval и RAG/60 Embeddings и metric learning]]\"",
+          "new": "next: \"[[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей]]\""
+        },
+        {
+          "old": "Дальше — [[00 Учебник/15 Embeddings, Retrieval и RAG/60 Embeddings и metric learning|«Embeddings и metric learning»]].\nЕсли ответы зависят от найденных документов, проверять нужно и ответ,\nи то, какие документы были доступны модели. Следующая глава начинает\nс представлений, по которым их ищут.",
+          "new": "Дальше — [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей|интерпретируемость языковых моделей]].\nОдинаковая точность на тесте ещё не говорит, одинаково ли модели\nпришли к ответу. Следующая глава показывает, как это проверить\nпо активациям и по тому, что меняется при вмешательстве."
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/15 Embeddings, Retrieval и RAG/60 Embeddings и metric learning.md",
+      "before_sha256": "ecf59073aa3468813c3b579aa6eb1cb324e3a94b9d036c3acd37bb1dfa0a68f9",
+      "after_sha256": "b2537dbccc938e58a47aca65075b406249b51f0584503987758db779b257fa59",
+      "changes": [
+        {
+          "old": "previous: \"[[00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация]]\"",
+          "new": "previous: \"[[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей]]\""
+        },
+        {
+          "old": "← [[00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация|Оценивание моделей и контаминация]]",
+          "new": "← [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей|Интерпретируемость языковых моделей]]"
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/_index.md",
+      "before_sha256": "eba0cb2fdde6f6d138238976bd1fd1a2ce5100c7f8332aa3b1c0b114199df024",
+      "after_sha256": "78647bf50b11e55d4ed8f6113967c1634dcb20f2b969edc459cba8f455b4f343",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация|Оценивание моделей и контаминация]]",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация|Оценивание моделей и контаминация]]\n- [[02 Areas/ML & DL/00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей|Интерпретируемость языковых моделей]]"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/_index.md",
+      "before_sha256": "87244b29dbfcf64a332fefaf4dd42645278f55c50d86fe2323b2d001bbc74e14",
+      "after_sha256": "5bab421ac6e5c94e0835078eafb28025cf944ba856473e002292c58467825b8b",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация|Model evaluation and contamination]]",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация|Model evaluation and contamination]]\n- [[02 Areas/ML & DL/00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей|Interpreting language models]] · **EN**"
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "f0129d35c2b24af20a4d166beb977a9d6e90197b4e41ea83ffe1a6bb9f484db2",
+      "after_sha256": "1c1672120992a9dc62ffe0d3107e4d0fec8c2be2b60a46d3d15a5388d539988d",
+      "changes": [
+        {
+          "old": "      - source: 00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация.md\n        route: textbook/evaluation/models-contamination",
+          "new": "      - source: 00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация.md\n        route: textbook/evaluation/models-contamination\n      - source: 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md\n        source_en: en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md\n        route: textbook/evaluation/interpretability"
+        },
+        {
+          "old": "                route: textbook/evaluation/models-contamination\n          - label: XI. Поиск и RAG",
+          "new": "                route: textbook/evaluation/models-contamination\n              - label: Интерпретируемость языковых моделей\n                label_en: Interpreting language models\n                route: textbook/evaluation/interpretability\n          - label: XI. Поиск и RAG"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "79235d77540a6bd7f4cd401f369d9a9854197d94bd8510acd7cedc68be9449fd",
+      "after_sha256": "5722cdfed96dafa2017e934b6320cfe4b71f7f3cc479ae69d9a2aaa06dabc78a",
+      "changes": [
+        {
+          "old": "assets:\n  - id: curated-hu-rst-fig3c-300f0f7bad27",
+          "new": "assets:\n  - id: curated-hewitt-liang-selectivity-fig2-8817b349e3f3\n    asset: 00 Учебник/Assets/Figures/curated/interpretability-2026-11-22/hewitt-liang-selectivity-fig2.png\n    title: \"Probe selectivity, Figure 2\"\n    author: \"John Hewitt and Percy Liang\"\n    source_url: https://aclanthology.org/D19-1275/\n    source_image_url: https://aclanthology.org/D19-1275.pdf#page=2\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 8817b349e3f364654e69fccf351e0f3b4b767673c3f559e2e8e59f74360434e5\n    source_pdf_sha256: 557f5d7dc18b17d641c9e54c91c0071b00612f9ec051fc788bcc7117f4d194d0\n    source_page: 2\n    dimensions_px: [1020,771]\n    crop_px: [356,299,1020,771]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Extracts the complete plot and legend without visual modification.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md\n      - en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md\n  - id: curated-belrose-tuned-lens-fig2-8de29129b8a8\n    asset: 00 Учебник/Assets/Figures/curated/interpretability-2026-11-22/belrose-tuned-lens-fig2.png\n    title: \"Tuned lens and logit lens, Figure 2 v6\"\n    author: \"Nora Belrose, Igor Ostrovsky, Lev McKinney, Zach Furman, Logan Smith, Danny Halawi, Stella Biderman, and Jacob Steinhardt\"\n    source_url: https://arxiv.org/abs/2303.08112v6\n    source_image_url: https://arxiv.org/pdf/2303.08112v6#page=2\n    rights_evidence: https://arxiv.org/abs/2303.08112v6\n    sha256: 8de29129b8a8e44ae8f8158e5c66686326d31cf4e019f5616f0d68ea0c973994\n    source_pdf_sha256: 641bbdb6e070ace8c029d19f536cab67fa928d2b56af621482a42a0c3c349faa\n    source_page: 2\n    dimensions_px: [1017,1225]\n    crop_px: [1650,359,1017,1225]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Extracts the complete labeled schematic without visual modification.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md\n      - en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md\n  - id: curated-yeo-activation-patching-fig1-86ee1cfb1754\n    asset: 00 Учебник/Assets/Figures/curated/interpretability-2026-11-22/yeo-activation-patching-fig1.png\n    title: \"Activation patching, Figure 1\"\n    author: \"Wei Jie Yeo, Ranjan Satapathy, and Erik Cambria\"\n    source_url: https://aclanthology.org/2025.emnlp-main.529/\n    source_image_url: https://aclanthology.org/2025.emnlp-main.529.pdf#page=3\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 86ee1cfb1754727a94b70f0decd8c472cd2c4a6de95e6fd71d28f404b90a6570\n    source_pdf_sha256: 707d45f7cd9c65a1ff3110b87501997c176bc90a7069ed5ef4111be7c4d2caf4\n    source_page: 3\n    dimensions_px: [2145,1249]\n    crop_px: [349,322,2145,1249]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Extracts the complete two-run schematic with original labels.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md\n      - en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md\n  - id: curated-gao-reconstruction-and-loss-fig5b-5370c22769bf\n    asset: 00 Учебник/Assets/Figures/curated/interpretability-2026-11-22/gao-reconstruction-and-loss-fig5b.png\n    title: \"Normalized MSE versus delta cross-entropy, Figure 5(b) v1\"\n    author: \"Leo Gao, Tom Dupré la Tour, Henk Tillman, Gabriel Goh, Rajan Troll, Alec Radford, Ilya Sutskever, Jan Leike, and Jeffrey Wu\"\n    source_url: https://arxiv.org/abs/2406.04093v1\n    source_image_url: https://arxiv.org/pdf/2406.04093v1#page=5\n    rights_evidence: https://arxiv.org/abs/2406.04093v1\n    sha256: 5370c22769bfa2a5404db34f61439a206ff2a866101199a76ca223d4e59231e6\n    source_pdf_sha256: af4f4901be724a4f1874b1dda311ecaea3c38dba3586bc61aec4b207b08a3352\n    source_page: 5\n    dimensions_px: [915,671]\n    crop_px: [1575,369,915,671]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Extracts right panel (b) with original axes and legend.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-11-22\"\n    used_in:\n      - 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md\n      - en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md\n  - id: curated-hu-rst-fig3c-300f0f7bad27"
+        }
+      ]
+    },
+    {
+      "source": "01 Справочник/_index.md",
+      "before_sha256": "25d5abdeeff5e3c917aad46c5fbbd52e0d779b01660b07fe493d83c896f00640",
+      "after_sha256": "515a6ea641d5f2b74d91f13608d67017d7ff09092a629db7739d0765c3bb3f4f",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/19 Deployment, Reliability и MLOps/01 ML workflow#workflow-feedback-clocks|Разная задержка обратной связи]]\n  - [[00 Учебник/19 Deployment, Reliability и MLOps/01 ML workflow#workflow-stage-contract|Что передаётся между стадиями]]\n- [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация|Несбалансированная классификация: метрики, пороги и обучение]]\n  - [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация#imbalance-review-capacity|Очередь проверки — top‑k и равные оценки]]",
+          "new": "  - [[00 Учебник/19 Deployment, Reliability и MLOps/01 ML workflow#workflow-feedback-clocks|Разная задержка обратной связи]]\n  - [[00 Учебник/19 Deployment, Reliability и MLOps/01 ML workflow#workflow-stage-contract|Что передаётся между стадиями]]\n- [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей|Интерпретируемость языковых моделей]]\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-probe|Линейный зонд и контроль на запоминание]]\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-lens|Logit lens и tuned lens: считывание со слоя]]\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-patching|Подмена активаций и разность логитов]]\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-circuits|Головы индукции и проверка цепочки вычислений]]\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-sae|Разреженный автоэнкодер и проверка реконструкции]]\n- [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация|Несбалансированная классификация: метрики, пороги и обучение]]\n  - [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация#imbalance-review-capacity|Очередь проверки — top‑k и равные оценки]]"
+        }
+      ]
+    },
+    {
+      "source": "en/01 Reference/_index.md",
+      "before_sha256": "0404d3b1884e2638d6b6bef95c886b92e4c2277d64780a07fc77c3087c06905c",
+      "after_sha256": "0fddde3e930b24a414db237543098fc03149ccb2184b34c823550d5e89d6d8eb",
+      "changes": [
+        {
+          "old": "  - [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация#imbalance-review-capacity|Review capacity — top-k and tied scores]]\n  - [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация#imbalance-selective-labels|Selective labels — auditing missed events]]\n- [[00 Учебник/19 Deployment, Reliability и MLOps/02 MLOps|MLOps: from an artifact to an observable service]]\n  - [[00 Учебник/19 Deployment, Reliability и MLOps/02 MLOps#mlops-point-in-time|Feature store — point-in-time retrieval]]",
+          "new": "  - [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация#imbalance-review-capacity|Review capacity — top-k and tied scores]]\n  - [[00 Учебник/18 Evaluation и методология/59a Несбалансированная классификация#imbalance-selective-labels|Selective labels — auditing missed events]]\n- [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей|Interpreting language models]] · **EN**\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-probe|Linear probes and memorization controls]]\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-lens|Logit lens and tuned lens: reading an intermediate layer]]\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-patching|Activation patching and logit difference]]\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-circuits|Induction heads and circuit tests]]\n  - [[00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей#interp-sae|Sparse autoencoders and reconstruction checks]]\n- [[00 Учебник/19 Deployment, Reliability и MLOps/02 MLOps|MLOps: from an artifact to an observable service]]\n  - [[00 Учебник/19 Deployment, Reliability и MLOps/02 MLOps#mlops-point-in-time|Feature store — point-in-time retrieval]]"
+        }
+      ]
+    }
+  ],
+  "added_sources": [
+    {
+      "source": "en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md",
+      "sha256": "a88bc5ed15fcd56b94936fc4bf8b5ee58315e09ce70823e7cafe366ae16117bd",
+      "canonical": "00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md",
+      "route": "textbook/evaluation/interpretability",
+      "status": "current",
+      "en_body_read": true,
+      "outstanding_expansions": []
+    }
+  ],
+  "verification": {
+    "explanation": "Number agreement connects probes, intermediate readouts, activation patching, and sparse reconstruction. Induction heads illustrate a separately testable circuit. The logit example is hand-constructed, not a model result.",
+    "style": "Read both complete drafts. Kept the agreement example through the causal and reconstruction tests and described each source figure next to the claim it supports.",
+    "examples": "The same Python block in both editions reproduced the normalized recovery scores 0.75, 0.25, and 0, and checked equal reconstruction error with two different output margins.",
+    "site": "Checked 167 topic owners; the 99-chapter main route matches both contents pages and all rendered previous and next links. Publication tests: 871 passed and 13 skipped. Rendered-output tests: 387 passed. Site unit tests: 94 passed. Astro check: no errors or warnings. The build generated 2127 pages and the link checker found no broken internal routes, files, or fragments.",
+    "visual": "Inspected original crops and the rendered figures. Headless Chrome verified both editions at 390 and 1440 px: four decoded figures, working formula and table layout, the collapsible example, and no horizontal page overflow. On the activation patching figure checked 4× zoom, access to the far edge, attribution, original-file link, and reset to fit."
+  }
+}

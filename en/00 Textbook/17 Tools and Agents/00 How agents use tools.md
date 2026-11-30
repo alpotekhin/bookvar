@@ -5,11 +5,11 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля.md"
-canonical_revision: "ac221121a2c28509b02705d4550ad9d5c8e73bdd699d87e385ff0f55a4df12ef"
+canonical_revision: "89debe1d2bfe369fd24163204bb7a291c33363c2f18f5111cdbe3270bbbcd1de"
 translation_reviewed: "2026-11-22"
 last_updated: 2026-11-22
 last_verified: 2026-11-22
-previous: "[[en/00 Textbook/16 Multimodal Models/64h Chameleon - text and images in one sequence]]"
+previous: "[[en/00 Textbook/17 Tools and Agents/00a Conversation structure]]"
 next: "[[00 Учебник/17 Tools и Agents/65 Tool use — от вызова функции к действию]]"
 primary_sources:
   - https://www.anthropic.com/research/building-effective-agents

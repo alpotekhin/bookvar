@@ -15,6 +15,7 @@ import { verifyCourseLibraryOriginals } from './course-library-output.js';
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const distDir = join(rootDir, 'site', 'dist');
 const pagefindDir = join(distDir, 'pagefind');
+const historyComparison = 'models/comparisons/gpt-to-llama/index.html';
 
 interface PagefindResult {
   data(): Promise<{ meta: { title: string }; url: string }>;
@@ -125,7 +126,7 @@ describe('static handbook output', () => {
       expect(html).not.toContain('aria-label="English edition status"');
       expect(html).not.toContain('katex-error');
       expect(html).toContain('class="katex-display"');
-      expect(html).toContain('href="/' + locale + 'textbook/models/summarization/" rel="prev"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/discourse-coherence/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/models/gpt-1/" rel="next"');
       expect(html).toContain('href="/' + locale + 'textbook/models/summarization/#sum-generation"');
       expect(html).toContain('href="/' + locale + 'textbook/rag/full-pipeline/"');
@@ -153,7 +154,7 @@ describe('static handbook output', () => {
       expect(html).not.toContain('katex-error');
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/models/machine-translation/" rel="prev"');
-      expect(html).toContain('href="/' + locale + 'textbook/models/question-answering/" rel="next"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/discourse-coherence/" rel="next"');
       for (const id of ['sum-task', 'sum-extractive', 'sum-generation', 'sum-rouge', 'sum-faithfulness', 'sum-long-documents']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
@@ -204,7 +205,7 @@ describe('static handbook output', () => {
       const contents = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
       expect(contents).toContain('href="/' + locale + route + '/"');
       const index = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
-      const order = ['doccls-tfidf', 'doccls-linear', 'doccls-fasttext', 'doccls-bert', 'doccls-evaluation'];
+      const order = ['doccls-tfidf', 'doccls-sentiment-lexicons', 'doccls-linear', 'doccls-fasttext', 'doccls-bert', 'doccls-evaluation'];
       let prev = -1;
       for (const id of order) {
         const at = html.indexOf('id="' + id + '"');
@@ -216,6 +217,9 @@ describe('static handbook output', () => {
       expect(html).toMatch(/<img[^>]+d2l-bert-one-seq\.svg"[^>]+alt="[^"]+"/);
       expect(html).toContain('great screen awful battery');
       expect(html).toContain(locale ? '0.688' : '0,688');
+      expect(html).toContain(locale ? '0.2732' : '0,2732');
+      expect(html).toContain('not great screen');
+      expect(html).toContain('NRC EmoLex');
       expect(html).toContain('caltech');
     }
   });
@@ -230,7 +234,7 @@ describe('static handbook output', () => {
       expect(html).not.toContain('katex-error');
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/models/document-classification/" rel="prev"');
-      expect(html).toContain('href="/' + locale + 'textbook/models/t5/" rel="next"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/semantic-role-labeling/" rel="next"');
       for (const id of ['ie-mentions', 'ie-coreference', 'ie-linking', 'ie-relations', 'ie-events', 'ie-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
@@ -241,6 +245,83 @@ describe('static handbook output', () => {
       expect(html).toContain('creativecommons.org/licenses/by/4.0/');
       expect(html).toContain('assume_directorship');
       expect(html).toContain('evidence_sentences');
+    }
+  });
+  it('renders discourse coherence and conversation structure at their intended points in both editions', async () => {
+    const chapters = [
+      {
+        route: 'textbook/models/discourse-coherence', prev: 'textbook/models/summarization', next: 'textbook/models/question-answering',
+        anchors: ['coherence-relations', 'coherence-rst', 'coherence-grid', 'coherence-evaluation'],
+        figures: ['hu-rst-fig3c.png', 'mohiuddin-neural-entity-grid-fig1.png'],
+      },
+      {
+        route: 'textbook/agents/conversation-structure', prev: 'textbook/multimodal/unified-sequence-chameleon', next: 'textbook/agents/module-map',
+        anchors: ['dialogue-turns', 'dialogue-grounding', 'dialogue-state', 'dialogue-trippy', 'dialogue-evaluation'],
+        figures: ['cao-schema-dst-fig1.png', 'heck-trippy-fig2.png'],
+      },
+    ];
+    for (const locale of ['', 'en/']) {
+      const index = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      const contents = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      for (const chapter of chapters) {
+        const html = await readFile(join(distDir, locale, chapter.route, 'index.html'), 'utf8');
+        expect(contents).toContain('href="/' + locale + chapter.route + '/"');
+        expect(html).not.toContain('aria-label="English edition status"');
+        expect(html).not.toContain('katex-error');
+        expect(html).toContain('class="katex"');
+        expect(html).toContain('href="/' + locale + chapter.prev + '/" rel="prev"');
+        expect(html).toContain('href="/' + locale + chapter.next + '/" rel="next"');
+        for (const anchor of chapter.anchors) {
+          expect(html).toContain('id="' + anchor + '"');
+          expect(index).toContain('href="/' + locale + chapter.route + '/#' + anchor + '"');
+        }
+        for (const file of chapter.figures) {
+          expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
+        }
+      }
+    }
+  });
+  it('renders word sense examples and both BEM figures in the core reading route', async () => {
+    const route = 'textbook/models/word-senses';
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
+      const index = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      const next = await readFile(join(distDir, locale, 'textbook/models/t5/index.html'), 'utf8');
+      expect(html).not.toContain('aria-label="English edition status"');
+      expect(html).not.toContain('katex-error');
+      expect(html).toContain('class="katex-display"');
+      expect(html).toContain('gloss overlap: 2/0, 0/2, 1/2; plant loss: 0.598; accuracy: 90% vs 92%');
+      expect(html).toContain('href="/' + locale + 'textbook/models/semantic-role-labeling/" rel="prev"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/t5/" rel="next"');
+      expect(next).toContain('href="/' + locale + route + '/" rel="prev"');
+      for (const id of ["wsd-inventory","wsd-baselines","wsd-context","wsd-gloss","wsd-eval"]) {
+        expect(html).toContain('id="' + id + '"');
+        expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
+      }
+      for (const file of ["blevins-zettlemoyer-bi-encoder-fig1.png","blevins-zettlemoyer-plant-tsne-fig2.png"])
+        expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
+    }
+  });
+  it('publishes both semantic-role chapters with the same source figures and subject anchors', async () => {
+    const route = 'textbook/models/semantic-role-labeling';
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
+      const index = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      expect(html).not.toContain('aria-label="English edition status"');
+      expect(html).not.toContain('katex-error');
+      expect(html).toContain('class="katex"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/information-extraction/" rel="prev"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/word-senses/" rel="next"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/information-extraction/#ie-coreference"');
+      for (const id of ['srl-frames', 'srl-bio', 'srl-spans', 'srl-evaluation']) {
+        expect(html).toContain('id="' + id + '"');
+        expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
+      }
+      for (const file of ['he-span-graph-fig1.png', 'ouchi-span-scores-fig1.png']) {
+        expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
+      }
+      expect(html).toContain('https://aclanthology.org/P18-2058.pdf#page=1');
+      expect(html).toContain('https://aclanthology.org/D18-1191.pdf#page=3');
     }
   });
   it('renders the NER chapter between BERT and document classification in both languages', async () => {
@@ -1294,11 +1375,28 @@ describe('static handbook output', () => {
       const positions = steps.map(id => html.indexOf(`id="${id}"`));
       expect(positions.every((position, i) => position > (positions[i - 1] ?? -1))).toBe(true);
       expect(html).toContain('id="что-такое-контаминация"');
-      expect(html).toContain(`href="/${locale}textbook/retrieval/embeddings-metric-learning/"`);
+      expect(html).toContain(`href="/${locale}textbook/evaluation/interpretability/"`);
       expect(html).not.toContain('Основной курс завершён');
       expect(html).not.toContain('katex-error');
       expect(html).not.toContain('<p>![');
       if(locale)expectCanonicalEditionNotice(html);
+    }
+  });
+  it('renders the interpretability chapter and its place in both reading routes', async () => {
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale, 'textbook/evaluation/interpretability/index.html'), 'utf8');
+      for (const anchor of ['interp-probe','interp-lens','interp-patching','interp-circuits','interp-sae'])
+        expect(html).toContain('id="'+anchor+'"');
+      for (const img of ["hewitt-liang-selectivity-fig2.png","belrose-tuned-lens-fig2.png","yeo-activation-patching-fig1.png","gao-reconstruction-and-loss-fig5b.png"])
+        expect(html).toContain(img);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(4);
+      expect(html).toContain('class="katex-display"');
+      expect(html).toContain('probe reads the unused coordinate; recovery: 0.75 / 0.25 / 0');
+      expect(html).toContain('href="/'+locale+'textbook/evaluation/models-contamination/"');
+      expect(html).toContain('href="/'+locale+'textbook/retrieval/embeddings-metric-learning/"');
+      expect(html).not.toContain('katex-error');
+      expect(html).not.toContain('<p>![');
+      expect(html).not.toContain('Written in Russian');
     }
   });
   it('renders Coconut inside TTC, including the native diagram, complete example and mixed-language fallback', async () => {
@@ -1391,7 +1489,7 @@ describe('static handbook output', () => {
       expect(positions.every((pos, i) => pos > (positions[i - 1] ?? -1))).toBe(true);
       expect(chapter).toContain('ANN recall@3');
       expect(chapter).toContain('Recall@3 по разметке');
-      expect(chapter).toContain(`href="/${locale}textbook/evaluation/models-contamination/"`);
+      expect(chapter).toContain(`href="/${locale}textbook/evaluation/interpretability/"`);
       expect(chapter).toContain(`href="/${locale}textbook/retrieval/sparse-dense-hybrid/"`);
       if (locale) expectCanonicalEditionNotice(chapter);
       expect(section).toBeDefined();
@@ -2141,7 +2239,7 @@ describe('static handbook output', () => {
   });
   it('keeps the reading sequence separate from the common course library', async () => {
     const html=await readFile(join(distDir,'textbook/index.html'),'utf8');
-    const curriculum = html.match(/<h2[^>]*id="основной-курс"[\s\S]*?(?=<a id="gpt-decoder-route")/)?.[0];
+    const curriculum = html.match(/<h2[^>]*id="основной-курс"[\s\S]*?(?=<h2[^>]*id="справочные-разделы")/)?.[0];
     expect(curriculum?.match(/<h3\b/g)).toHaveLength(23);
     for(const part of ['Основной курс','Углублённые модули','II. Нейронные сети','IV. Transformer, BERT и T5','Рекомендательные системы'])
       expect(html).toContain(part);
@@ -2196,7 +2294,40 @@ describe('static handbook output', () => {
       }
       checked++;
     }
-    expect(checked).toBe(326);
+    expect(checked).toBe(336);
+  });
+  it('shows the same linear core course in its contents, sidebar and reader entry', async () => {
+    const book = loadManifest(join(rootDir, 'publishing/navigation.yml')).sections.find(s => s.id === 'textbook')!;
+    const core = readingPaths(book).find(path => path.id === 'main')!;
+    for (const [locale, start, end, label] of [
+      ['', 'основной-курс', 'углублённые-модули', core.label],
+      ['en/', 'core-course', 'specialist-modules', core.labelEn],
+    ] as const) {
+      const index = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const expected = core.routes.map(route => '/' + locale + route + '/');
+      const contentsStart = index.indexOf('id="' + start + '"');
+      const contentsEnd = index.indexOf('id="' + end + '"', contentsStart + 1);
+      expect(contentsStart).toBeGreaterThanOrEqual(0);
+      expect(contentsEnd).toBeGreaterThan(contentsStart);
+      const contents = index.slice(contentsStart, contentsEnd);
+      const hrefs = (html: string, pattern: RegExp) =>
+        [...html.matchAll(pattern)].map(match => decodeURI(match[1]));
+      expect(hrefs(contents, /<li>\s*<a\b[^>]*href="([^"]+)"[^>]*>/g)).toEqual(expected);
+      const group = [...index.matchAll(/<details\b[^>]*><summary[^>]*><span[^>]*><span[^>]*>([^<]+)<\/span>/g)]
+        .find(match => match[1] === label)!;
+      expect(group, 'core group in sidebar').toBeDefined();
+      const tail = index.slice(group.index);
+      let depth = 0, sidebarEnd = -1;
+      for (const token of tail.matchAll(/<details\b|<\/details>/g)) {
+        depth += token[0] === '<details' ? 1 : -1;
+        if (depth === 0) { sidebarEnd = token.index; break; }
+      }
+      expect(sidebarEnd).toBeGreaterThan(0);
+      expect(hrefs(tail.slice(0, sidebarEnd), /<a\b[^>]*href="([^"]+)"[^>]*>/g)).toEqual(expected);
+      const guide = await readFile(join(distDir, locale, 'textbook/how-to-use/index.html'), 'utf8');
+      expect(guide).toContain('href="' + expected[0] + '" rel="next"');
+      expect(expected.every(route => !/\/(?:practice|legacy|archive|sources)\//.test(route))).toBe(true);
+    }
   });
   it('renders the complete original GAN/DCGAN reader and four-route gradient explanation in both locales',async()=>{
     const source=await readFile(join(rootDir,'00 Учебник/01 Основы нейронных сетей/09 GAN и DCGAN — генератор и дискриминатор.md'),'utf8');
@@ -4697,14 +4828,31 @@ describe('static handbook output', () => {
   it('opens the four-model decoder route from both home pages', async () => {
     for (const locale of ['', 'en']) {
       const home = await readFile(join(distDir, locale, 'index.html'), 'utf8');
-      const link = home.match(/<a href="([^"]*#gpt-decoder-route)">От GPT-1 к LLaMA<\/a>/)?.[1];
+      const link = home.match(/<a href="([^"]*\/models\/comparisons\/gpt-to-llama\/)">От GPT-1 к LLaMA<\/a>/)?.[1];
       expect(link).toBeDefined();
       const origin = 'https://example.test';
-      const target = new URL(link!, new URL(locale ? '/en/' : '/', origin));
+      const prefix = locale ? '/en' : '';
+      const target = new URL(link!, new URL(prefix + '/', origin));
       expect(target.origin).toBe(origin);
-      expect(target.pathname).toBe(locale ? '/en/textbook/' : '/textbook/');
+      expect(target.pathname).toBe(prefix + '/models/comparisons/gpt-to-llama/');
       const contents = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
-      expect(contents).toContain(`id="${target.hash.slice(1)}"`);
+      const comparison = await readFile(join(distDir, locale, historyComparison), 'utf8');
+      const body = contents.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? '';
+      expect(body).toContain(prefix + '/models/comparisons/gpt-to-llama/');
+      expect(body).toContain(prefix + '/models/sravneniya/sravnenie-semeystv/#llama-qwen-deepseek-worked-comparison');
+      expect(body).not.toContain('d2l-gpt-decoder-original.svg');
+      expect(body).not.toContain('pile-gpt2-gpt3-figure2.png');
+      const aliases = [...contents.matchAll(/<a id="([^"]+)"[^>]*data-history-redirect[^>]*href="([^"]+)"/g)];
+      expect(aliases).toHaveLength(38);
+      expect(aliases.map(a => a[1])).toContain('gpt-route-gpt2');
+      expect(aliases.map(a => a[1])).toContain(locale ? 'one-review-four-generations' : 'один-отзыв-четыре-поколения');
+      for (const [, id, href] of aliases) {
+        expect(decodeURIComponent(href)).toBe(prefix + '/models/comparisons/gpt-to-llama/#' + id);
+        expect(comparison).toContain('id="' + id + '"');
+      }
+      expect(comparison.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(23);
+      const comparisonLinks = [...comparison.matchAll(/href="([^"]+)"/g)].map(match => decodeURIComponent(match[1]));
+      expect(comparisonLinks).toContain(prefix + '/textbook/#' + (locale ? 'curriculum' : 'полный-маршрут'));
     }
   });
   it('shows the decoder history beside each model title in both languages', async () => {
@@ -4723,7 +4871,7 @@ describe('static handbook output', () => {
         const links = [...nav!.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
         expect(links).toEqual([
           ...steps.filter(other => other !== step).map(other => `${base}/${textbook}${other}/`),
-          `${base}/${textbook}#gpt-decoder-route-comparison`,
+          `${base}/${locale}models/comparisons/gpt-to-llama/#gpt-decoder-route-comparison`,
         ]);
       }
       const unrelated = await readFile(join(distDir, textbook, 'models/t5/index.html'), 'utf8');
@@ -4732,7 +4880,7 @@ describe('static handbook output', () => {
   });
   it('compares next-token loss in a common unit using the original Pile plot in both locales', async () => {
     for (const locale of ['', 'en/']) {
-      const index = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const index = await readFile(join(distDir, locale, historyComparison), 'utf8');
       expect(index).toContain('href="#gpt-decoder-route-bpb"');
       const section = index.match(/id="gpt-decoder-route-bpb"[\s\S]*?(?=<a id="gpt-decoder-route-prompt-order")/)?.[0];
       expect(section).toBeDefined();
@@ -4752,7 +4900,7 @@ describe('static handbook output', () => {
   it('links the four causal decoder chapters in sequence after T5',async()=>{
     const modelRoot='/textbook/models/';
     const llama='/textbook/modern-llm/llama-architecture/';
-    const index=await readFile(join(distDir,'textbook/index.html'),'utf8');
+    const index=await readFile(join(distDir,historyComparison),'utf8');
     const intro=index.match(/<h2[^>]*id="от-gpt-1-к-llama"[^>]*>[\s\S]*?(?=<h2\b)/)?.[0];
     expect(intro).toBeDefined();
     const paths=['gpt-1/','gpt-2/','gpt-3/'].map(model=>modelRoot+model);
@@ -4790,7 +4938,7 @@ describe('static handbook output', () => {
     for(const prefix of ['','en/']){
       const comparisonPage=await readFile(join(distDir,prefix,llama.slice(1),'index.html'),'utf8');
       const gpt3Page=await readFile(join(distDir,prefix,paths[2].slice(1),'index.html'),'utf8');
-      const steps=['/textbook/models/bert-roberta-deberta/','/textbook/models/named-entity-recognition/','/textbook/models/document-classification/','/textbook/models/information-extraction/','/textbook/models/t5/','/textbook/models/machine-translation/','/textbook/models/summarization/','/textbook/models/question-answering/',...paths,llama];
+      const steps=['/textbook/models/bert-roberta-deberta/','/textbook/models/named-entity-recognition/','/textbook/models/document-classification/','/textbook/models/information-extraction/','/textbook/models/semantic-role-labeling/','/textbook/models/word-senses/','/textbook/models/t5/','/textbook/models/machine-translation/','/textbook/models/summarization/','/textbook/models/discourse-coherence/','/textbook/models/question-answering/',...paths,llama];
       const localized=steps.map(path=>'/'+prefix+path.slice(1));
       const contents=await readFile(join(distDir,prefix,'textbook/index.html'),'utf8');
       const curriculum=contents.match(/<h2\b[^>]*id="(?:основной-курс|core-course)"[^>]*>[\s\S]*/)?.[0] ?? '';
@@ -4862,7 +5010,7 @@ describe('static handbook output', () => {
   });
   it('shows source figures and separates GPT training, prompting, and evaluation effects', async () => {
     for (const locale of ['', 'en/']) {
-      const html = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const html = await readFile(join(distDir, locale, historyComparison), 'utf8');
       const route = html.match(/<a id="gpt-decoder-route-comparison"><\/a>[\s\S]*?(?=<a id="gpt-decoder-route-end")/)?.[0];
       expect(route).toBeDefined();
       expect(html).toContain('href="#gpt-decoder-route-evidence"');
@@ -4890,7 +5038,7 @@ describe('static handbook output', () => {
   });
   it('shows the original threshold plot and distinguishes label calibration from model accuracy', async () => {
     for (const locale of ['', 'en/']) {
-      const html = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const html = await readFile(join(distDir, locale, historyComparison), 'utf8');
       expect(html).toContain('href="#gpt-decoder-route-calibration"');
       const section = html.match(/<a id="gpt-decoder-route-calibration"><\/a>[\s\S]*?(?=<a id="gpt-decoder-route-end")/)?.[0];
       expect(section).toBeDefined();
@@ -5015,7 +5163,7 @@ describe('static handbook output', () => {
     const figure = 'd2l-gpt-decoder-original.svg';
     const source = 'https://d2l.ai/chapter_attention-mechanisms-and-transformers/large-pretraining-transformers.html#fig-gpt-decoder-only';
     for (const prefix of ['', '/en']) {
-      const html = await readFile(join(distDir, prefix, book, 'index.html'), 'utf8');
+      const html = await readFile(join(distDir, prefix, historyComparison), 'utf8');
       const route = html.match(/<a id="gpt-decoder-route-comparison"><\/a>[\s\S]*?(?=<a id="gpt-decoder-route-end")/)?.[0];
       expect(route).toBeDefined();
       const sentiment = route!.match(/id="gpt-decoder-route-sentiment"[\s\S]*?(?=<a id="gpt-decoder-route-architecture")/)?.[0];
@@ -5199,11 +5347,9 @@ describe('static handbook output', () => {
         const page = await readFile(join(distDir, prefix, book, path, 'index.html'), 'utf8');
         expect(page).toContain(`id="${id}"`);
       }
-      expect(html.indexOf('id="gpt-decoder-route-comparison"')).toBeGreaterThan(html.indexOf('id="полный-маршрут"'));
       const courseAnchor = prefix ? 'curriculum' : 'полный-маршрут';
-      const lead = html.slice(0, html.indexOf('id="gpt-decoder-route"'));
-      expect(Array.from(lead.matchAll(/href="([^"]+)"/g), match => decodeURIComponent(match[1])))
-        .toContain(`#${courseAnchor}`);
+      const links = Array.from(html.matchAll(/href="([^"]+)"/g), match => decodeURIComponent(match[1]));
+      expect(links).toContain(`${prefix}/textbook/#${courseAnchor}`);
       const ffn = decoder?.match(/<img[^>]+src="([^"]*\/tajima-figure1-ffn\.svg)"[^>]+alt="[^"]+"/)?.[1];
       expect(ffn).toBeDefined();
       expect(decoder).toContain('https://arxiv.org/html/2506.23225v1#S1.F1');
@@ -5234,7 +5380,7 @@ describe('static handbook output', () => {
     expect(denseStack(96, 12_288)).toBe(173_946_175_488);
     expect(4 * 4096 ** 2 + 3 * 4096 * 11008).toBe(202_375_168);
     for (const locale of ['', 'en']) {
-      const html = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const html = await readFile(join(distDir, locale, historyComparison), 'utf8');
       const section = html.match(/<a id="gpt-decoder-route-depth-width"><\/a>[\s\S]*?(?=<a id="gpt-decoder-route-cache")/)?.[0];
       expect(html).toContain('href="#gpt-decoder-route-depth-width"');
       expect(section).toBeDefined();
@@ -5254,7 +5400,7 @@ describe('static handbook output', () => {
         .reduce((sum, allowed) => sum + allowed, 0);
     expect([countPairs(5), countPairs(5, 3)]).toEqual([15, 12]);
     for (const locale of ['', 'en/']) {
-      const html = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const html = await readFile(join(distDir, locale, historyComparison), 'utf8');
       const pairs = html.match(/id="gpt-decoder-route-attention-pairs"><\/a><\/p>\s*<p>([\s\S]*?)<\/p>/)?.[1];
       expect(pairs).toContain('class="katex"');
       expect(pairs).not.toContain('katex-error');
@@ -5270,7 +5416,7 @@ describe('static handbook output', () => {
     expect(rotatedDot(0, 1)).toBeCloseTo(rotatedDot(3, 4), 12);
     expect(rotatedDot(0, 1)).not.toBeCloseTo(rotatedDot(0, 2), 4);
     for (const locale of ['', 'en']) {
-      const html = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const html = await readFile(join(distDir, locale, historyComparison), 'utf8');
       const section = html.match(/<a id="gpt-decoder-route-positions"><\/a>[\s\S]*?(?=<a id="gpt-decoder-route-data")/)?.[0];
       const figure = section?.match(/<img[^>]+src="([^"]*\/roformer-figure1\.png)"[^>]+alt="[^"]+"/)?.[1];
       expect(figure).toBeDefined();
@@ -5635,7 +5781,7 @@ describe('static handbook output', () => {
     const models = '/textbook/models/';
     const subject = '#natural-questions-gpt-llama';
     for (const prefix of ['', '/en']) {
-      const index = await readFile(join(distDir, prefix, 'textbook/index.html'), 'utf8');
+      const index = await readFile(join(distDir, prefix, historyComparison), 'utf8');
       const intro = index.match(/<h2[^>]*id="(?:от-gpt-1-к-llama|from-gpt-1-to-llama)"[^>]*>[\s\S]*?(?=<h2\b)/)?.[0];
       expect(intro).toBeDefined();
       const paths = ['gpt-1/', 'gpt-2/', 'gpt-3/'].map(name => models + name);
@@ -5658,7 +5804,7 @@ describe('static handbook output', () => {
     const route = '/textbook/modern-llm/llama-architecture/';
     const anchor = '#gpt-llama-tokenization';
     for (const prefix of ['', '/en']) {
-      for (const entry of ['textbook/index.html', 'reference/index.html']) {
+      for (const entry of [historyComparison, 'reference/index.html']) {
         const index = await readFile(join(distDir, prefix, entry), 'utf8');
         expect(index).toContain(`href="${prefix}${route}${anchor}"`);
       }
@@ -5679,7 +5825,7 @@ describe('static handbook output', () => {
       ['', ['36 КиБ', '512 КиБ', '18 МиБ', '36 МиБ', '1 ГиБ']],
       ['en/', ['36 KiB', '512 KiB', '18 MiB', '36 MiB', '1 GiB']],
     ] as const) {
-      const html=await readFile(join(distDir,locale,'textbook/index.html'),'utf8');
+      const html=await readFile(join(distDir,locale,historyComparison),'utf8');
       expect(html).toContain('href="#gpt-decoder-route-cache"');
       const section=html.match(/<a id="gpt-decoder-route-cache"><\/a>[\s\S]*?(?=<a id="gpt-decoder-route-data")/)?.[0];
       expect(section).toBeDefined();
@@ -5707,7 +5853,7 @@ describe('static handbook output', () => {
       ['', ['40 ГБ', '0,44', '2,9', '300 млрд', '3,3']],
       ['en/', ['40 GB', '0.44', '2.9', '300 billion', '3.3']],
     ] as const) {
-      const index = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const index = await readFile(join(distDir, locale, historyComparison), 'utf8');
       const section = index.match(/<a id="gpt-decoder-route-data"><\/a>[\s\S]*?(?=<a id="gpt-decoder-route-end")/)?.[0];
       expect(section).toBeDefined();
       const rows = section!.match(/<tr>[\s\S]*?<\/tr>/g)!.slice(1);
@@ -5731,7 +5877,7 @@ describe('static handbook output', () => {
   });
   it('separates prompting, fixed-compute training, and inference constraints in the GPT-to-LLaMA comparison', async () => {
     for (const locale of ['', 'en/']) {
-      const html = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const html = await readFile(join(distDir, locale, historyComparison), 'utf8');
       expect(html).toContain('href="#gpt-decoder-route-training-budget"');
       const section = (from: string, to: string) => {
         const start = html.indexOf(`id="gpt-decoder-route-${from}"`);
@@ -5764,7 +5910,7 @@ describe('static handbook output', () => {
       ['', ['8,7 млрд', '178 млрд', '44 млрд', '25%', '0,5%', 'прогноз']],
       ['en/', ['8.7 billion', '178 billion', '44 billion', '25%', '0.5%', 'predictions']],
     ] as const) {
-      const html = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const html = await readFile(join(distDir, locale, historyComparison), 'utf8');
       const section = html.match(/<a id="gpt-decoder-route-repeated-data"><\/a>[\s\S]*?(?=<a id="gpt-decoder-route-evidence")/)?.[0];
       expect(section).toBeDefined();
       for (const value of [...values, 'https://jmlr.org/papers/volume26/24-1000/24-1000.pdf#page=14', 'https://creativecommons.org/licenses/by/4.0/']) {
@@ -5854,7 +6000,7 @@ describe('static handbook output', () => {
     expect(text).not.toContain('[14, 9, 12, 1, -100');
     expect(html).toContain('href="/sources/papers/t5/"');
     expect(html).not.toContain('katex-error');
-    expect(html).toMatch(/<strong>Назад:<\/strong>[\s\S]{0,300}href="\/textbook\/models\/information-extraction\/"/);
+    expect(html).toMatch(/<strong>Назад:<\/strong>[\s\S]{0,300}href="\/textbook\/models\/word-senses\/"/);
     expect(html).toMatch(/<strong>Далее:<\/strong>[\s\S]{0,300}href="\/textbook\/models\/machine-translation\/"/);
   });
   it('follows original T5 span targets through the shift, batch loss and fine-tuning in both locales',async()=>{
@@ -6028,7 +6174,7 @@ describe('static handbook output', () => {
     ];
     for (const locale of ['', 'en']) {
       const prefix = locale ? '/en' : '';
-      const contents = await readFile(join(distDir, locale, 'textbook/index.html'), 'utf8');
+      const contents = await readFile(join(distDir, locale, historyComparison), 'utf8');
       const reference = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
       const examples = contents.slice(contents.indexOf('id="gpt-decoder-route-evidence"'),
         contents.indexOf('id="gpt-decoder-route-prompt-order"'));
@@ -6656,7 +6802,7 @@ describe('static handbook output', () => {
       expect(html).toContain(prefix ? 'unknown count, not zero' : 'неизвестный остаток за нулевой');
       expect(html).toMatch(/<img[^>]+src="[^"]*\/swe-agent-overview\.png"[^>]+alt="[^"]+"/);
       expect(html).toContain('href="https://arxiv.org/html/2405.15793v3#S1.F1"');
-      expect(html).toContain(`href="/${prefix}textbook/multimodal/unified-sequence-chameleon/"`);
+      expect(html).toContain(`href="/${prefix}textbook/agents/conversation-structure/" rel="prev"`);
       expect(html).toContain(`href="/${prefix}textbook/agents/tool-use/"`);
       expect(html).toContain(`href="/${prefix}sources/genai-agents/"`);
       expect(html).not.toContain(`href="/${prefix}sources/courses/genai-agents/`);
@@ -7044,7 +7190,7 @@ describe('static handbook output', () => {
         expect(chapter).toContain(fragment);
       }
       expect(chapter).toContain(`href="/${prefix}textbook/multimodal/evaluation-serving/#vlm-eval-ttft"`);
-      expect(chapter).toContain(`href="/${prefix}textbook/agents/module-map/"`);
+      expect(chapter).toContain(`href="/${prefix}textbook/agents/conversation-structure/" rel="next"`);
       for (const [figure, digest, source] of [
         ['samuel-ovrelid-vq-figure1.png', 'e888c94fa80891363d546d8baad62a585168810ecdd82023eeb666b380e58c5d', 'https://aclanthology.org/2023.findings-acl.890.pdf#page=2'],
         ['emu3-figure1.png', 'c16ba6fccd32d9db9f748c171ecf5eefc408b57b54aa2dcf8b9667a3f6c7aafc', 'https://arxiv.org/html/2409.18869v1/emu3_arch5.png'],
@@ -8391,12 +8537,12 @@ describe('static handbook output', () => {
       'mooc-interpolation-overfit.svg', 'sklearn-polynomial-spline-basis.png',
       'sklearn-polynomial-basis.png', 'sklearn-spline-basis.png',
       'mooc-logistic-boundary.svg', 'mooc-binning-classification.png',
-      'mooc-splines-classification.png', 'mooc-polynomial-classification.png'])
+      'mooc-splines-classification.png', 'mooc-polynomial-classification.png', 'sklearn-multinomial-ovr-boundaries.png'])
       expect(html, figure).toContain(figure);
     for (const anchor of ['linear-regression', 'logistic-regression', 'regularization',
       'геометрия-обучения-и-роль-масштаба', 'мотивирующий-пример-цена-квартиры',
       'нелинейность-через-подготовку-признаков', 'от-оценки-к-классификационному-решению',
-      'l1-l2-и-цена-разреженности'])
+      'l1-l2-и-цена-разреженности', 'lasso-zero-coefficients', 'softmax-ovr-multilabel'])
       expect(html).toContain('id="' + anchor + '"');
     for (const code of ['lstsq', 'gradient_scores', 'loss_after', 'class_probabilities', 'GridSearchCV',
       'minimum_norm', 'residual_sums', 'matrix_rank'])
@@ -8411,6 +8557,14 @@ describe('static handbook output', () => {
     expect(html).not.toContain('<p>![');
     const license = await readFile(join(distDir, 'licenses/scikit-learn-1.9.1-BSD-3-Clause.txt'), 'utf8');
     expect(license).toContain('Copyright (c) 2007-2026 The scikit-learn developers.');
+    for (const locale of ['', 'en/']) {
+      const page = await readFile(join(distDir, locale, 'textbook/classical-ml/linear-models/index.html'), 'utf8');
+      const reference = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      expect(page).toContain('Softmax: one class; sigmoid at 0.5: two labels');
+      expect(page.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(18);
+      for (const id of ['coefficients-after-standardization', 'softmax-ovr-multilabel', 'lasso-zero-coefficients'])
+        expect(reference).toContain('href="/' + locale + 'textbook/classical-ml/linear-models/#' + id + '"');
+    }
   });
 
   it('renders clustering mechanisms and real silhouette plots, not a flower', async () => {
@@ -8449,17 +8603,22 @@ describe('static handbook output', () => {
     for (const locale of ['', 'en/']) {
       const edition = await readFile(join(distDir, locale, 'textbook/classical-ml/evaluation/index.html'), 'utf8');
       for (const detail of ['target-transformation-and-residuals', 'regression-transformed-target.png',
-        'raw_constant', 'log_constant', 'geometric mean', 'CC BY 4.0. Original English excerpt'])
+        'sklearn-decision-threshold-comparison.png', 'raw_constant', 'log_constant', 'среднее геометрическое', 'CC BY 4.0. Original English excerpt'])
         expect(edition, locale + detail).toContain(detail);
       expect(edition.match(/<pre\b/g)).toHaveLength(3);
       expect(edition).not.toContain('katex-error');
+      const reference = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      for (const anchor of ['decision-threshold-operating-point', 'nested-cross-validation'])
+        expect(reference).toContain('href="/' + locale + 'textbook/classical-ml/evaluation/#' + anchor + '"');
       if (locale) expectCanonicalEditionNotice(edition);
     }
     for (const figure of ["pr-curve.png","roc-curve.png","pr-roc.png","calibration-curve.png","calibration-legend.png","calibration.png","regression-actual.png","regression-residual.png","regression-residuals.png","nested-first-outer.png","nested-legend.png","group-kfold.png","time-series-split.png"]) expect(html, figure).toContain(figure);
     for (const anchor of ['cross-validation', 'nested-cross-validation', 'метрики-классификации',
       'score-probability-и-decision', 'calibration', 'regression-metrics',
       'порог-выбирается-по-out-of-fold-предсказаниям', 'минимальный-отчёт',
-      'стратификация', 'новые-группы', 'прогноз-будущего'])
+      'стратификация', 'новые-группы', 'прогноз-будущего', 'decision-threshold-operating-point',
+      'что-именно-оценивает-cross-validation', 'подбор-модели-без-оптимизма',
+      'ошибки-оценки-которые-выглядят-правдоподобно', 'практика-и-первоисточники'])
       expect(html).toContain('id="' + anchor + '"');
     for (const code of ['TunedThresholdClassifierCV', 'mean_cost', 'average_precision_score'])
       expect(html).toContain(code);
@@ -8476,9 +8635,10 @@ describe('static handbook output', () => {
   it('renders the ensemble mechanisms with real residual plots and former anchors', async () => {
     const html = await readFile(join(distDir, 'textbook/classical-ml/ensembles/index.html'), 'utf8');
     for (const name of ['mooc-bagging-polynomial.png', 'xgboost-split-scan.png',
-      'lightgbm-level-wise.png', 'lightgbm-leaf-wise.png']) expect(html, name).toContain(name);
-    for (const detail of ['Bagging a complete pipeline', 'Histogram statistics and a scan over bins',
-      'Choosing which leaf to split', 'poly_bag', 'hist_G', 'hist_gains']) expect(html).toContain(detail);
+      'lightgbm-level-wise.png', 'lightgbm-leaf-wise.png', 'sklearn-random-forest-oob.png']) expect(html, name).toContain(name);
+    for (const detail of ['Bagging всего конвейера', 'Как перемещают границу между интервалами',
+      'Как выбирают лист для следующего разбиения', 'Сколько объектов получат OOB-прогноз',
+      'poly_bag', 'hist_G', 'hist_gains']) expect(html).toContain(detail);
     const english = await readFile(join(distDir, 'en/textbook/classical-ml/ensembles/index.html'), 'utf8');
     for (const detail of ['Canonical-language chapter', 'no separate English edition yet',
       'mooc-bagging-polynomial.png', 'xgboost-split-scan.png', 'hist_gains',
@@ -8487,8 +8647,15 @@ describe('static handbook output', () => {
     for (const anchor of ['bagging', 'random-forest', 'gradient-boosting', 'histogram-gradient-boosting',
       'bagging-и-boosting--не-одно-и-то-же', 'один-источник-ошибок-две-стратегии',
       'boosting-как-исправление-текущих-ошибок', 'histogram-boosting-и-вычислительный-компромисс',
-      'практическая-настройка-и-диагностика'])
+      'практическая-настройка-и-диагностика', 'практика-и-первоисточники',
+      'bagging-a-complete-pipeline', 'oob-coverage', 'histogram-statistics-and-a-scan-over-bins',
+      'what-binning-can-discard', 'choosing-which-leaf-to-split'])
       expect(html).toContain('id="' + anchor + '"');
+    for (const locale of ['', 'en/']) {
+      const reference = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      for (const anchor of ['oob-coverage', 'histogram-statistics-and-a-scan-over-bins'])
+        expect(reference).toContain('href="/' + locale + 'textbook/classical-ml/ensembles/#' + anchor + '"');
+    }
     for (const code of ['estimators_samples_', 'oob_prediction_', 'newton_model', 'stages'])
       expect(html).toContain(code);
     for (const explanation of ['Начальный прогноз тоже выбирают по функции потерь',
@@ -8505,20 +8672,27 @@ describe('static handbook output', () => {
   it('renders the reviewed decision-tree mechanisms, examples, and source figures', async () => {
     const html = await readFile(join(distDir, 'textbook/classical-ml/decision-trees/index.html'), 'utf8');
     for (const name of ['mooc-asymmetric-depth2.png', 'mooc-asymmetric-depth6.png',
-      'mooc-asymmetric-tree6.png', 'mooc-tree-linear-extrapolation.png'])
+      'mooc-asymmetric-tree6.png', 'mooc-tree-linear-extrapolation.png', 'sklearn-pruning-accuracy.png'])
       expect(html, name).toContain(name);
-    for (const detail of ['Extrapolation beyond the training range', 'Branches of different depths',
+    for (const detail of ['Прогноз за пределами обучающих данных', 'Почему не все ветви вырастают одинаково',
       'asym_models', 'linear_small', 'not to estimate test error']) expect(html).toContain(detail);
     const english = await readFile(join(distDir, 'en/textbook/classical-ml/decision-trees/index.html'), 'utf8');
     for (const detail of ['Canonical-language chapter', 'no separate English edition yet',
-      'Non-parametric does not mean assumption-free', 'mooc-asymmetric-depth6.png',
+      'дерево называют непараметрическим', 'mooc-asymmetric-depth6.png',
       'mooc-tree-linear-extrapolation.png', 'Джини после разбиения']) expect(english).toContain(detail);
     for (const name of ["dt_fit.svg","dt_overfit.svg","dt_underfit.svg","tree2D_1split.svg","tree2D_2split.svg","tree2D_3split.svg","tree_example.svg","tree-example-tight.svg","tree_regression1.svg","tree_regression2.svg","tree_regression4.svg","penguins-tree.png","penguins-probabilities.png","permutation-predictive-feature.png"])
       expect(html, name).toContain(name);
     for (const anchor of ['classification-tree', 'regression-tree', 'размер-дерева-и-generalization',
       'как-дерево-принимает-решение-один-узел-вручную', 'почему-глубокое-дерево-запоминает-данные',
-      'рабочий-конвейер', 'интерпретация-без-самообмана'])
+      'рабочий-конвейер', 'интерпретация-без-самообмана', 'branches-of-different-depths',
+      'extrapolation-beyond-the-training-range', 'практика-и-первоисточники',
+      'cart-threshold-scan', 'pruning-validation'])
       expect(html).toContain('id="' + anchor + '"');
+    for (const locale of ['', 'en/']) {
+      const reference = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      for (const fragment of ['cart-threshold-scan', 'pruning-validation'])
+        expect(reference).toContain('href="/' + locale + 'textbook/classical-ml/decision-trees/#' + fragment + '"');
+    }
     for (const code of ['cost_complexity_pruning_path', 'ccp_alphas', 'min_impurity_decrease', 'predict_proba',
       'duplicate_stump', 'X_duplicate', 'y_check'])
       expect(html).toContain(code);
@@ -8533,7 +8707,7 @@ describe('static handbook output', () => {
     for (const figure of ['mooc-predictor-fit.svg', 'mooc-predictor-predict.svg', 'mooc-predictor-score.svg',
       'mooc-transform.svg', 'mooc-columns.svg', 'mooc-pipeline-fit.svg', 'mooc-pipeline-predict.svg',
       'mooc-transformer-fit.svg', 'mooc-transformer-fit-transform.svg',
-      'mooc-adult-histograms.png', 'mooc-adult-pairplot.png'])
+      'mooc-adult-histograms.png', 'mooc-adult-pairplot.png', 'sklearn-target-encoder-cross-validation.svg'])
       expect(html, figure).toContain(figure);
     for (const anchor of ['baseline-задаёт-смысл-метрике', 'train-validation-и-test--разные-полномочия',
       'полный-цикл', 'сквозной-пример-кому-позвонить-сегодня', 'смешанные-типы-данных-без-утечки',
@@ -8545,8 +8719,20 @@ describe('static handbook output', () => {
     for (const example of ['logits_from_parts', 'positive_probability', 'positive_column', '0.662584'])
       expect(html).toContain(example);
     for (const example of ['ordered_sizes', 'stump_scores', 'no_rare_bucket', 'infrequent_if_exist',
-      'Original MOOC explanation resumes', 'first 5,000 rows'])
+      'Продолжение оригинального текста курса', 'first 5,000 rows',
+      'Training: 1/3, 1/2, 2/3, 1/2', 'office_encoder', 'TargetEncoder'])
       expect(html).toContain(example);
+    for (const locale of ['', 'en/']) {
+      const route = await readFile(join(distDir, locale, 'textbook/classical-ml/predictive-pipeline/index.html'), 'utf8');
+      const reference = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
+      const map = await readFile(join(distDir, locale, 'textbook/classical-ml/index.html'), 'utf8');
+      expect(route).toContain('id="target-encoding-cross-fitting"');
+      expect(reference).toContain('href="/' + locale + 'textbook/classical-ml/predictive-pipeline/#target-encoding-cross-fitting"');
+      expect(route.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(12);
+      expect(map).toContain('В этом углублённом модуле пять глав');
+      expect(map).not.toContain('После них начинаются нейронные сети');
+      expect(map).toContain('href="/' + locale + 'textbook/classical-ml/predictive-pipeline/" rel="next"');
+    }
     expect(html).toContain('/textbook/classical-ml/linear-models/');
     expect(html).toContain('/textbook/ml-foundations/generalization-regularization/');
     expect(html).not.toContain('class="katex-error');

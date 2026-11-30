@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT / "00 Учебник/01 Классическое машинное обучение/01 Задача обучения и predictive pipeline.md"
 text = CHAPTER.read_text()
 blocks = re.findall(r"```python\n(.*?)```", text, re.S)
-assert len(blocks) == 5
+assert len(blocks) == 6
 scope = {}
 for i, code in enumerate(blocks, 1):
     exec(compile(code, str(CHAPTER) + f":python-{i}", "exec"), scope)
@@ -45,6 +45,13 @@ np.testing.assert_array_equal(scope["no_rare_bucket"].transform([["Atlantis"]]),
 ignored = scope["OneHotEncoder"](min_frequency=2, handle_unknown="ignore",
                                   sparse_output=False).fit(scope["countries"])
 np.testing.assert_array_equal(ignored.transform([["Atlantis"]]), [[0, 0]])
+# The training features exclude their own folds, while transform uses the
+# full fitted table. An unseen office falls back to the fitted target mean.
+np.testing.assert_allclose(scope["oof"].ravel(), [1/3, 1/2, 2/3, 1/2])
+office_encoder = scope["office_encoder"]
+np.testing.assert_allclose(office_encoder.transform([["A"], ["B"], ["C"], ["D"]]).ravel(),
+                           [1/2, 2/3, 1/3, 1/2])
+assert office_encoder.target_mean_ == .5
 preprocess = scope["fitted_preprocess"]
 np.testing.assert_allclose(scope["encoded"], [[2, 1, 1, 0], [0, 0, 0, 0]])
 assert scope["probabilities"].shape == (2, 2)
@@ -195,6 +202,7 @@ np.testing.assert_allclose(
      labels[selected].mean(), labels[selected].sum()/labels.sum()],
     [.5, 1/3, .5, 2/3]
 )
-assert text.count("![[") == 11
-print("PASS: 5 published blocks; ordinal order/sentinel, numeric tree counterexample, rare/unknown categories with/without bucket, fitted coefficients/logits/probabilities, L2 tradeoff, y forwarding, score state isolation, label maturity, fold isolation, arithmetic")
+assert text.count("![[") == 12
+assert "sklearn-target-encoder-cross-validation.svg" in text
+print("PASS: 6 published blocks; target encoding and fold-excluded estimates, ordinal order/sentinel, numeric tree counterexample, rare/unknown categories with/without bucket, fitted coefficients/logits/probabilities, L2 tradeoff, y forwarding, score state isolation, label maturity, fold isolation, arithmetic")
 print("chapter sha256:", sha256(CHAPTER.read_bytes()).hexdigest())
