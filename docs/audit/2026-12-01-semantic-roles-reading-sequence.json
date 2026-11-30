@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-01",
+  "scope": "Thirty-sixth main-route chapter: bilingual full reading of semantic role labeling, from predicate senses and tagging through greedy span selection, pair classification, and connotation frames.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md",
+      "before_sha256": "7a798043f1d97cc38c6238c51a2654e83d3dff7570924dfaf97c4cd506e08ac0",
+      "after_sha256": "16d87325d1d6f84cd94c4be6c0ad631cc4ba6f8bab3d76a63616ab9a33b33578",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-30",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://aclanthology.org/P18-2058/",
+          "new": "  - https://github.com/propbank/propbank-frames/blob/c66e0ccf28b53f00051b187db83e937b5bee2e32/frames/fall.xml\n  - https://aclanthology.org/P18-2058/"
+        },
+        {
+          "old": "В предложениях «Редактор передал стажёру экземпляр с пометками» и\n«Экземпляр с пометками был передан стажёру редактором» подлежащие\nразные. Участники передачи те же: редактор отдаёт экземпляр,\nстажёр его получает. Дерево зависимостей показывает, какие слова\nсвязаны грамматически; разметка семантических ролей (*semantic role\nlabeling*, SRL) указывает, что означает связь каждого участника\nс конкретным предикатом.\n\n",
+          "new": "Редактор передал стажёру экземпляр с пометками. В записи о передаче\nнужно указать, кто отдал экземпляр, кто его получил и что передали.\nЕсли написать «Экземпляр с пометками был передан стажёру редактором»,\nподлежащим станет «экземпляр», но заполнить запись нужно так же.\nРазметка семантических ролей (*semantic role labeling*, SRL) связывает\nучастников с предикатом: редактор отдал, стажёр получил, экземпляр\nпередали.\n\n"
+        },
+        {
+          "old": "Для ручного разбора возьмём английский вариант, чтобы сверить\nразметку с конкретным словарём: *The editor gave the intern a\nmarked copy on Tuesday.* Выберем глагол *gave* и то значение,\nв котором речь идёт о передаче предмета.",
+          "new": "Английское *The editor gave the intern a marked copy on Tuesday*\nпозволяет сверить разметку с оригинальным словарём. Предикат здесь\n*gave* в значении «передать предмет»."
+        },
+        {
+          "old": "У другого предиката `ARG2` может значить другое. Например, в\n`fall.01` эта роль обозначает, на сколько что-либо упало.\nУ `ARG0` и `ARG1` есть частые соответствия участнику,\nкоторый действует, и участнику, с которым что-то происходит.\nЭти тенденции не превращают номера в универсальные имена ролей.",
+          "new": "Номер роли читают вместе со значением предиката. В *The price fell\nby ten dollars* оборот *by ten dollars* получает `ARG2`: в записи\n[`fall.01`](https://github.com/propbank/propbank-frames/blob/c66e0ccf28b53f00051b187db83e937b5bee2e32/frames/fall.xml)\nэто величина падения. В *The meeting falls on a Tuesday* тот же\nномер в записи `fall.04` указывает, когда или где что-либо\nпроисходит. Даже у одного глагола переход к другому значению\nменяет состав ролей."
+        },
+        {
+          "old": "меняет состав ролей.\nFrameNet устроен иначе:",
+          "new": "меняет состав ролей.\n\nВо FrameNet имена ролей задают на уровне фрейма:"
+        },
+        {
+          "old": "## Метки BIO для заданного предиката\n\nЕсли позиция `gave` уже известна, задача похожа на\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|NER]]:\nна каждом слове предсказывается метка начала интервала `B`,\nпродолжения `I` или внешняя метка `O`. Здесь метке\nдобавляют роль, а модель получает ещё и указание на\nпредикат. Без него один и тот же текст не задаёт одну\nпоследовательность ролей.\n\n| Позиции слов | Последовательность | Метки |\n| --- | --- | --- |\n| 1–2 | The editor | `B-ARG0 I-ARG0` |\n| 3 | gave | `B-V` |\n| 4–5 | the intern | `B-ARG2 I-ARG2` |\n| 6–8 | a marked copy | `B-ARG1 I-ARG1 I-ARG1` |\n| 9–10 | on Tuesday | `B-ARGM-TMP I-ARGM-TMP` |\n| 11 | . | `O` |\n\nЭнкодеру можно передать признак, равный единице только в\nпозиции предиката. Из контекстного вектора каждого слова\nклассификатор получает оценки меток; при обучении сравнивает\nих с эталонными. Если соседние слова классифицировать\nнезависимо, после `O` может появиться `I-ARG1` без начала\nинтервала. Декодер с разрешёнными переходами BIO исключит\nэтот вариант. Если энкодер читает субтокены, оценки нужно\nсопоставить со словами: протокол оценивания не должен\nсчитать два субтокена двумя словами.\n\n",
+          "new": "## От синтаксического дерева к меткам BIO\n\nОдин способ найти аргументы `gave` — взять кандидатов из\n[[00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор|дерева составляющих]].\nУзел именной группы *The editor* даёт целый интервал. В активном\nпредложении путь от этого узла до глагола идёт вверх к предложению,\nзатем вниз через глагольную группу к `gave`. Для *a marked copy*\nпуть начинается внутри глагольной группы. Как в\n[разборе Jurafsky и Martin, §22.6.1](https://web.stanford.edu/~jurafsky/slp3/22.pdf#page=10),\nклассификатор может учитывать путь, залог и опорное слово вместе.\nВ пассиве интервал подлежащего сохранит такой же тип узла, но\nпоменяется залог: одного признака `NP` для выбора роли не хватит.\nКандидат, границ которого нет среди узлов дерева, в такой схеме\nвообще не попадёт в классификатор.\n\nЕсли позиция `gave` уже известна, можно размечать слова напрямую,\nкак в [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|NER]].\nМетка `B` открывает аргумент, `I` продолжает его, а `O` оставляет\nслово снаружи. Метки привязаны к выбранному предикату. Номера слов\nв таблице начинаются с 1; `B-V` отмечает сам предикат.\n\n| Слова и позиции | Метки |\n| --- | --- |\n| The editor (1–2) | `B-ARG0 I-ARG0` |\n| gave (3) | `B-V` |\n| the intern (4–5) | `B-ARG2 I-ARG2` |\n| a marked copy (6–8) | `B-ARG1 I-ARG1 I-ARG1` |\n| on Tuesday (9–10) | `B-ARGM-TMP I-ARGM-TMP` |\n| . (11) | `O` |\n\nКо входу энкодера можно добавить признак предиката: 1 в позиции 3,\n0 в остальных. Из контекстного вектора слова классификатор\nполучает оценки меток. На позиции 6 потеря поощряет `B-ARG1`,\nна позициях 7 и 8 — `I-ARG1`. При независимом выборе на позиции 6\nможет победить `O`, даже если на 7 и 8 победила `I-ARG1`.\nОграничение переходов запрещает `O → I-ARG1`. Декодер должен\nлибо поставить начало, либо изменить продолжение, сравнив оценки\nдопустимых цепочек. Если энкодер читает субтокены, эти цепочки\nи эталонная разметка должны совпасть по единицам: в таблице это слова.\n\n"
+        },
+        {
+          "old": "В этой работе softmax берут **по интервалам для одной роли**,\nто есть по строке таблицы. Для `A1` конкурируют *a small dog*\nи остальные варианты границ. Интервал из одного слова\nв позиции предиката служит пустым вариантом:\nвыбрать его значит не назначить эту роль. При обучении потеря\nдля присутствующей роли равна минус логарифму вероятности\nправильного интервала, а для отсутствующей — минус логарифму\nвероятности пустого варианта.\n\nНезависимый выбор по строкам может отдать *a marked copy*\nроли `ARG1`, а пересекающийся интервал *intern a marked copy* —\nроли `ARG2`. В этой схеме для одного предиката перекрывать\nаргументы нельзя. Декодер Ouchi и соавторов перебирает\nкандидатов по убыванию оценки, исключает пересечения с уже\nвыбранными интервалами и ограничивает каждую основную роль\nодним интервалом. Обстоятельственные роли могут повторяться.\nЭтот жадный поиск не гарантирует наилучшего набора в целом:\nесли первым взять слишком длинный интервал, он может\nзаблокировать несколько верных коротких.\n\nВ модели He и соавторов заранее размеченные предикаты не нужны.\nОна оценивает тройки «позиция предиката, интервал, роль»;\nдля каждой пары предиката и интервала есть вариант «связи нет».\nПеребирать полную таблицу дорого: $n$ возможных предикатов,\nпорядка $n^2$ интервалов и несколько ролей на пару. Авторы\nсначала ограничивают длину интервалов и отбирают наиболее\nвероятные аргументы и предикаты. Если нужная граница отсеялась,\nдальнейший классификатор её уже не восстановит.\n\n",
+          "new": "В [модели Ouchi и соавторов, §2.2](https://aclanthology.org/D18-1191.pdf#page=2)\nsoftmax проходит по строке таблицы: фиксируем роль `A1` и сравниваем\nграницы *a small dog* с остальными интервалами. Сравнение 3,7 с 2,1\nв том же столбце не даёт вероятность `A1`: у этих чисел разные\nзнаменатели. В каждой строке интервал из одного слова в позиции\nпредиката, $(p,p)$, обозначает отсутствие роли. При обучении берут\nминус логарифм вероятности эталонного интервала, а для отсутствующей\nроли используют $(p,p)$ как цель.\n\n<a id=\"srl-span-decoding\"></a>\n\n### Какие аргументы оставить после softmax\n\nВернёмся к редактору и стажёру. Пусть модель получила такие вероятности\nдля нескольких интервалов. Прочие кандидаты в каждой строке делят\nоставшиеся $0{,}04$; это учебный пример, а не числа из статьи.\n\n| Роль и кандидат | Вероятность |\n| --- | ---: |\n| `ARG1`: *the intern a marked copy* (4–8) | 0,48 |\n| `ARG1`: *a marked copy* (6–8) | 0,40 |\n| `ARG1`: пустой вариант (3–3) | 0,08 |\n| `ARG2`: *the intern* (4–5) | 0,44 |\n| `ARG2`: *intern* (5–5) | 0,18 |\n| `ARG2`: пустой вариант (3–3) | 0,34 |\n\n[Алгоритм из приложения A](https://aclanthology.org/D18-1191.pdf#page=12)\nсначала убирает интервалы, которые содержат предикат, и кандидатов\nс вероятностью ниже пустого варианта **для той же роли**. Так *intern*\nотпадает: $0{,}18<0{,}34$. Оставшиеся пары «интервал, роль» идут\nпо убыванию вероятности. Если первым выбрать 4–8, оба коротких\nинтервала пересекутся с ним и будут отброшены. Вариант\n`ARG2` на 4–5 и `ARG1` на 6–8 допустим и даёт сумму вероятностей\n$0{,}84$ вместо $0{,}48$, но жадный поиск его не рассматривает.\nДекодер также не выдаёт две одинаковые основные роли для одного\nпредиката. Это не запрет на повтор обстоятельств или на пересечение\nаргументов разных предикатов, как у `visit` и `meet`.\n\n<a id=\"srl-pair-labels\"></a>\n\n### Роль для пары «предикат и интервал»\n\nУ [He и соавторов, §§2–3](https://aclanthology.org/P18-2058.pdf#page=2)\nнормализация устроена иначе. Фиксируем пару `meet` и *Many tourists*.\nУ интервала есть вектор, построенный из обеих границ,\nвзвешенной суммы векторов слов внутри и признака длины. Для\n`meet` берут контекстный вектор в позиции глагола. Нижние\nузлы на рисунке дают по оценке для аргумента и предиката.\nК их сумме добавляют оценку совместимости с конкретной ролью.\nДля варианта $epsilon$ («связи нет») оценка всегда 0.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-pair-classifier-fig3.png|Из представлений Many tourists и meet получают отдельные оценки и оценки пары для ARG0 и ARG1. У метки отсутствия связи оценка равна нулю. Softmax берут по меткам одной пары.]]\n\n*Luheng He и соавторы, [Jointly Predicting Predicates and Arguments in Neural Semantic Role Labeling](https://aclanthology.org/P18-2058/), [рис. 3](https://aclanthology.org/P18-2058.pdf#page=3), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Схема выделена из страницы, подписи сохранены.*\n\nПусть отдельные оценки равны $0{,}7$ и $0{,}3$, а оценки\nсовместимости с `ARG0` и `ARG1` равны $1{,}0$ и $-1{,}4$.\nТогда в softmax идут $2{,}0$, $-0{,}4$ и $0$; среди этих трёх\nвариантов `ARG0` получает около $0{,}816$. Если выбрать\n$epsilon$, в графе не будет ребра для **этой пары**.\nВ модели Ouchi пустой интервал, напротив, входит в список\nвариантов границ для **всей роли** заданного предиката. У He\nрешения по парам независимы, поэтому две пары одного предиката\nмогут получить `ARG0`. Например, в таблице 3 статьи ограничение\nна повтор основных ролей устранило 69 таких нарушений на\nвалидационной части CoNLL-2005, а $F_1$ по отдельным связям\nизменился с 82,3 до 82,4.\n\nЗаранее размеченный предикат модели He не нужен. Если в\nпредложении 11 слов, полный перебор даёт $11\\cdot66=726$ пар\nещё до выбора роли. Вместо этого авторы ограничивают длину\nинтервала и по отдельности оставляют лучшие предикаты и\nаргументы. Например, четыре позиции и шесть интервалов\nдают только 24 пары. Если правильная граница выпала из\nсписка, оценка пары уже не сможет её восстановить.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-predicate-recall-fig5.png|По оси X число сохранённых предикатов на слово, по оси Y доля сохранённых эталонных предикатов с аргументами. Кривая быстро растёт до 0,4 кандидата на слово, затем почти не меняется. Маркеры показывают отбор по частям речи.]]\n\n*Luheng He и соавторы, [Jointly Predicting Predicates and Arguments in Neural Semantic Role Labeling](https://aclanthology.org/P18-2058/), [рис. 5](https://aclanthology.org/P18-2058.pdf#page=5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). График выделен из страницы, оси и легенда сохранены.*\n\nКривая показывает не качество разметки аргументов, а долю\nэталонных предикатов с аргументами, которые остались после\nотсечения. При бюджете $0{,}4$ позиции на слово в\nвалидационной части CoNLL-2012 сохранилось более $99{,}7\\%$\nтаких предикатов. Для предложения из десяти слов это бюджет\nв четыре позиции. Маркеры на графике дают другой ориентир:\nесли оставить только слова, распознанные как глаголы, часть\nпредикатов уже потеряна. В этот корпус входят и именные предикаты.\n\n"
+        },
+        {
+          "old": "участников с предикатом: редактор отдал, стажёр получил, экземпляр\nпередали.",
+          "new": "участников с предикатом. Редактор занимает роль передающей стороны,\nстажёр — получателя, а экземпляр — переданного предмета."
+        },
+        {
+          "old": "Для варианта $epsilon$ («связи нет»)",
+          "new": "Для варианта $\\epsilon$ («связи нет»)"
+        },
+        {
+          "old": "$epsilon$, в графе не будет",
+          "new": "$\\epsilon$, в графе не будет"
+        },
+        {
+          "old": "~~~python\nwords",
+          "new": "~~~python\nfrom math import exp, isclose\n\nwords"
+        },
+        {
+          "old": "print(f\"66 candidate spans; 3 exact matches; F1={f1:.2f}\")\n~~~",
+          "new": "print(f\"66 candidate spans; 3 exact matches; F1={f1:.2f}\")\n\n# Probabilities already normalized separately for each role.\ncandidates = [(4, 8, \"ARG1\", .48), (6, 8, \"ARG1\", .40),\n              (4, 5, \"ARG2\", .44), (5, 5, \"ARG2\", .18)]\nnull = {\"ARG1\": .08, \"ARG2\": .34}\nfor role, p_null in null.items():\n    assert isclose(sum(p for _, _, r, p in candidates if r == role) + p_null + .04, 1)\neligible = [(i, j, r, p) for i, j, r, p in candidates\n            if not (i <= given <= j) and p >= null[r]]\nassert (5, 5, \"ARG2\", .18) not in eligible\n\nselected = []\nused = set()\nfor i, j, r, p in sorted(eligible, key=lambda x: -x[-1]):\n    if r in used or any(max(i, a) <= min(j, b) for a, b, _, _ in selected):\n        continue\n    selected.append((i, j, r, p))\n    used.add(r)\nassert selected == [(4, 8, \"ARG1\", .48)]\nassert 5 < 6 and isclose(.44 + .40, .84)\n\n# The pair classifier normalizes labels for a single pair.\nlogits = [.7 + .3 + 1, .7 + .3 - 1.4, 0]\nweights = [exp(x) for x in logits]\nassert round(weights[0] / sum(weights), 3) == .816\nassert 11 * 66 == 726 and 4 * 6 == 24\nassert isclose((-1 * 12 + 0 * 3) / 15, -.8)\n~~~"
+        },
+        {
+          "old": "При оценивании от сырого текста сначала надо найти сам\nпредикат: если `gave` пропущен, исчезают и все четыре\nсвязи. Поэтому результат на входе с подставленными\nпредикатами нельзя напрямую сравнивать с результатом\nполного конвейера. Разметку интервалов, как в CoNLL-2005\nи CoNLL-2012, также следует отличать от протокола, где\nдостаточно указать опорное слово аргумента.\n\n",
+          "new": "Протокол задаёт, что считать совпадением. Оценивание границ\nбез меток ролей и здесь даст три совпадения: из интервала пропало\nслово *a*. Если же сравнивать только опорные слова, оба варианта\nсодержат `copy`, и эта ошибка исчезнет. В CoNLL-2005 и CoNLL-2012\nдля интервальной разметки нужны и границы, и правильная роль.\nМикроусреднение означает, что совпадения, ложные ответы и пропуски\nсначала складывают по всем предложениям, а затем вычисляют\nточность, полноту и $F_1$.\n\nЕсли система получает текст без списка предикатов и пропускает\n`gave`, теряются все четыре связи. В нашем предложении это\nчетыре пропуска и нулевая полнота, даже если на входе с заданным\n`gave` модель нашла бы все аргументы. Поэтому в\n[экспериментах He и соавторов, §4](https://aclanthology.org/P18-2058.pdf#page=3)\nрезультаты с эталонными предикатами и без них приведены отдельно.\n\n"
+        },
+        {
+          "old": "подразумевается. Поэтому у связи\nот нарушителя к пострадавшей стороне может стоять минус,\nхотя автор изображает пострадавшую сторону сочувственно.",
+          "new": "подразумевается. В рисунке отношение нарушителя к пострадавшей\nстороне отрицательное, хотя автор относится к ней положительно."
+        },
+        {
+          "old": "Числа в примере условные.",
+          "new": "Числа в примере условные. В [разметке статьи, §4.1](https://aclanthology.org/P16-1030.pdf#page=6)\nготовая метка относится к глаголу в типичных контекстах, а не\nк намерениям автора каждого нового документа."
+        },
+        {
+          "old": "Это связь, которой модель может воспользоваться,\nа не правило, отменяющее остальные свидетельства.",
+          "new": "Модель добавляет оценку за сочетание этих двух меток. Свидетельство\nв пользу другого состояния может перевесить такую прибавку."
+        },
+        {
+          "old": "§§ 2–4: оценки пар, отбор кандидатов, сравнение с заданными предикатами и без них.",
+          "new": "§§ 2–5 и рис. 1, 3, 5: BIO и граф, оценки пар, отсечение и сравнение с заданными предикатами и без них."
+        },
+        {
+          "old": "Словарная запись определяет три номерные роли.",
+          "new": "В словарной записи три пронумерованные роли."
+        },
+        {
+          "old": "меняет состав ролей.\n\nВо FrameNet имена ролей задают на уровне фрейма: словарные единицы, описывающие одну\nситуацию, могут вызывать общий фрейм `Giving` с элементами",
+          "new": "меняет состав ролей. Метка `ARG0` часто соответствует агенту, а\n`ARG1` — участнику, на которого направлено действие. Точное значение\nэтих номеров всё равно задаёт запись предиката.\n\nВо FrameNet словарные единицы, описывающие одну ситуацию, могут\nвызывать общий фрейм. Для передачи это `Giving` с элементами"
+        },
+        {
+          "old": "Ко входу энкодера можно добавить признак предиката: 1 в позиции 3,\n0 в остальных.",
+          "new": "Входные векторы можно дополнить признаком предиката: 1 в позиции 3,\n0 в остальных."
+        },
+        {
+          "old": "На позиции 6 потеря поощряет `B-ARG1`,\nна позициях 7 и 8 — `I-ARG1`.",
+          "new": "При обучении эталонная метка на позиции 6 — `B-ARG1`,\nа на позициях 7 и 8 — `I-ARG1`."
+        },
+        {
+          "old": "для нескольких интервалов. Прочие кандидаты в каждой строке делят\nоставшиеся $0{,}04$; это учебный пример, а не числа из статьи.",
+          "new": "для нескольких интервалов. Для каждой роли на остальные интервалы\nприходится $0{,}04$. Числа условные."
+        },
+        {
+          "old": "вариантов границ для **всей роли** заданного предиката. У He",
+          "new": "вариантов при выборе интервала для заданной роли. У He"
+        },
+        {
+          "old": "за сочетание этих двух меток. Свидетельство\nв пользу другого состояния может перевесить такую прибавку. При",
+          "new": "за сочетание этих двух меток.\nСвидетельство в пользу другого состояния может перевесить такую прибавку. При"
+        },
+        {
+          "old": "какое отношение между ними подразумевается. В рисунке отношение нарушителя к пострадавшей\nстороне отрицательное",
+          "new": "какое отношение между ними подразумевается. На рисунке нарушитель\nнастроен против пострадавшей стороны"
+        },
+        {
+          "old": "Модель добавляет оценку за сочетание этих двух меток.\nСвидетельство в пользу другого состояния может перевесить такую прибавку. При\nпроверке из обучающей выборки исключали целые глаголы,",
+          "new": "Модель добавляет оценку за сочетание этих двух меток. Если\nпо другим признакам вероятнее другое состояние, такая прибавка\nне обязательно изменит результат. При проверке из обучающей\nвыборки исключали целые глаголы,"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md",
+      "before_sha256": "346ca6c1493e0574fbfbb3f913417839d130dcc8727eb0d1d98eb1c4a7eca9cb",
+      "after_sha256": "588e9367585f2d6f255c85e0d6c537994c90ace04f6cd283f84187c6143277f2",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-30",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://aclanthology.org/P18-2058/",
+          "new": "  - https://github.com/propbank/propbank-frames/blob/c66e0ccf28b53f00051b187db83e937b5bee2e32/frames/fall.xml\n  - https://aclanthology.org/P18-2058/"
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-30\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "*The editor gave the intern a marked copy* and *A marked copy\nwas given to the intern by the editor* have different subjects.\nThey describe the same transfer: the editor gives the copy,\nand the intern receives it. A dependency tree describes how the\nwords are joined grammatically. Semantic role labeling (SRL)\ndescribes how the participants relate to a particular predicate.\n\n",
+          "new": "An editor gives an intern a marked copy. To record the transfer, we\nneed to know who gave it, who received it, and what changed hands.\nIn *A marked copy was given to the intern by the editor*, the copy\nbecomes the subject, but it still fills the same slot in the record.\nSemantic role labeling (SRL) assigns that role, and the others, with\nrespect to a particular predicate.\n\n"
+        },
+        {
+          "old": "The number alone does not define the role. For `fall.01`,\n`ARG2` can be the amount fallen rather than a recipient.\n`ARG0` and `ARG1` have frequent agent-like and patient-like\ninterpretations, but are not universal synonyms for *agent*\nand *patient*. FrameNet",
+          "new": "Read the number with the predicate sense. In *The price fell by ten\ndollars*, *by ten dollars* is `ARG2`, the amount for\n[`fall.01`](https://github.com/propbank/propbank-frames/blob/c66e0ccf28b53f00051b187db83e937b5bee2e32/frames/fall.xml).\nIn *The meeting falls on a Tuesday*, `fall.04` uses that number\nfor when or where something occurs. Choosing the sense can change\nthe inventory of roles.\n\nFrameNet"
+        },
+        {
+          "old": "## BIO tags for a given predicate\n\nIf the position of `gave` is already known, SRL can be\nset up like [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|named entity recognition]].\nThe beginning and inside tags carry a role; `O` means\noutside. This time the labeler also needs to know which\npredicate it is describing.\n\n| Word positions | Words | Tags |\n| --- | --- | --- |\n| 1–2 | The editor | `B-ARG0 I-ARG0` |\n| 3 | gave | `B-V` |\n| 4–5 | the intern | `B-ARG2 I-ARG2` |\n| 6–8 | a marked copy | `B-ARG1 I-ARG1 I-ARG1` |\n| 9–10 | on Tuesday | `B-ARGM-TMP I-ARGM-TMP` |\n| 11 | . | `O` |\n\nThe encoder can receive a feature set to one only at the\npredicate position. A classifier produces tag scores from\neach contextual word representation and learns from the\ngold tags. Independent decisions can put `I-ARG1` just\nafter `O` with no tag marking its start. Constrained\ndecoding can rule out that transition. If the encoder\nuses subtokens, the scores have to be mapped back to words\nbefore evaluating these spans.\n\n",
+          "new": "## From parse trees to BIO tags\n\nA constituent parser offers one way to find the arguments of\n`gave`. The noun phrase *The editor* gives a whole candidate\nspan. In the active sentence, its path to the verb goes up to\nthe sentence node and down through the verb phrase. The path\nfrom *a marked copy* starts inside the verb phrase. In\n[Jurafsky and Martin, Section 22.6.1](https://web.stanford.edu/~jurafsky/slp3/22.pdf#page=10),\na classifier can use the path, voice, and head word together.\nIn the passive sentence, the subject is still a noun phrase,\nbut voice changes the likely role. With these candidates, a\nspan that has no node in the parse cannot reach the classifier.\n\nGiven the position of `gave`, another option is to tag words\ndirectly, as in [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03a Распознавание именованных сущностей|named entity recognition]].\n`B` starts an argument, `I` continues it, and `O` is outside.\nThe tags describe one predicate at a time. Word positions in the\ntable start at 1; `B-V` marks the predicate itself.\n\n| Words and positions | Tags |\n| --- | --- |\n| The editor (1–2) | `B-ARG0 I-ARG0` |\n| gave (3) | `B-V` |\n| the intern (4–5) | `B-ARG2 I-ARG2` |\n| a marked copy (6–8) | `B-ARG1 I-ARG1 I-ARG1` |\n| on Tuesday (9–10) | `B-ARGM-TMP I-ARGM-TMP` |\n| . (11) | `O` |\n\nThe encoder can receive a predicate feature set to 1 at position 3\nand 0 elsewhere. A classifier scores tags from the contextual word\nvectors. The gold tags are `B-ARG1` at position 6 and `I-ARG1` at\npositions 7 and 8. Independent predictions could put `O` at\nposition 6 and still put `I-ARG1` at 7 and 8. Constrained decoding\nrules out `O → I-ARG1`: it must score valid sequences that either\nstart the argument or change the following tags. When an encoder\nuses subtokens, decoding and evaluation still have to agree with\nthe word boundaries used in the annotation.\n\n"
+        },
+        {
+          "old": "The model normalizes **over spans for one role**, across a\nrow of the grid. For `A1`, *a small dog* competes with other\nchoices of endpoints. The single-word span at the predicate\nposition represents “no argument.” The loss for a role is\nthe negative log probability of its gold span, or of the\nnull span if the role is absent.\n\nPicking the top span independently in each row can\nassign *a marked copy* to `ARG1` and the overlapping\n*intern a marked copy* to `ARG2`. Ouchi et al. use greedy\nselection, declining a candidate that overlaps a span already\nselected for that predicate. Each core role can be selected\nat most once, while adjunct labels can repeat. A high-scoring\nlong span can still block several good shorter ones.\n\nHe et al. also consider the case without gold predicates.\nThey score triples of predicate position, span, and role.\nA null label means that there is no edge for a particular\npair. With $n$ potential predicates and order $n^2$\nspans, enumerating the full table is expensive. The model\ncaps span length and prunes argument and predicate candidates\nbefore scoring pairs. A boundary lost during pruning cannot\nbe recovered by the role classifier.\n\n",
+          "new": "In [Ouchi et al., Section 2.2](https://aclanthology.org/D18-1191.pdf#page=2),\nsoftmax runs across a row of the grid. Fix `A1` and compare\n*a small dog* with other spans. Comparing 3.7 and 2.1 within\nthat column does not give a probability for `A1`: the two\nroles use different denominators. In each row, the single-word\nspan $(p,p)$ at the predicate position represents an absent role.\nTraining uses the negative log probability of the gold span.\nIf the role is absent, $(p,p)$ is the target.\n\n<a id=\"srl-span-decoding\"></a>\n\n### Choosing arguments after softmax\n\nReturn to the editor and intern. Suppose the model assigns the\nfollowing probabilities. The remaining candidates share 0.04 in\neach row; these are illustrative scores, not data from the paper.\n\n| Role and candidate | Probability |\n| --- | ---: |\n| `ARG1`: *the intern a marked copy* (4–8) | 0.48 |\n| `ARG1`: *a marked copy* (6–8) | 0.40 |\n| `ARG1`: null span (3–3) | 0.08 |\n| `ARG2`: *the intern* (4–5) | 0.44 |\n| `ARG2`: *intern* (5–5) | 0.18 |\n| `ARG2`: null span (3–3) | 0.34 |\n\n[The decoder in Appendix A](https://aclanthology.org/D18-1191.pdf#page=12)\nfirst removes spans that include the predicate and candidates\nscoring below the null span **for the same role**. That rules\nout *intern*, since $0.18<0.34$. The remaining span–role pairs\nare visited in descending order of probability. If the decoder\ntakes 4–8 first, it rejects both shorter spans because they overlap\nit. Taking `ARG2` at 4–5 and `ARG1` at 6–8 is valid and gives a sum\nof $0.84$ instead of $0.48$, but greedy search never tries that set.\nThe decoder also allows at most one span per core role. This does\nnot rule out repeated adjuncts or overlap across different predicates\nsuch as `visit` and `meet`.\n\n<a id=\"srl-pair-labels\"></a>\n\n### Choosing a role for a predicate–span pair\n\n[He et al., Sections 2–3](https://aclanthology.org/P18-2058.pdf#page=2)\nnormalize over a different set. Fix `meet` and *Many tourists*.\nThe argument representation includes its two endpoints, an\nattention-weighted sum of its word vectors, and a width feature.\nThe predicate uses the contextual vector at the verb. In the\nfigure, the lower nodes give separate scores for the argument\nand predicate. The model adds them to a compatibility score\nspecific to the role. The null label $epsilon$ always scores zero.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-pair-classifier-fig3.png|Representations of Many tourists and meet feed separate scores and compatibility scores for ARG0 and ARG1. The no-relation label has score zero. Softmax is over labels for this pair.]]\n\n*Luheng He et al., [Jointly Predicting Predicates and Arguments in Neural Semantic Role Labeling](https://aclanthology.org/P18-2058/), [Figure 3](https://aclanthology.org/P18-2058.pdf#page=3), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Diagram extracted from the page with its labels intact.*\n\nSuppose the separate scores are $0.7$ and $0.3$, and the\ncompatibility scores are $1.0$ for `ARG0` and $-1.4$ for\n`ARG1`. The softmax inputs are $2.0$, $-0.4$, and $0$.\nAmong these three choices, `ARG0` gets about $0.816$.\nChoosing $epsilon$ omits the edge for **this pair**.\nOuchi et al.'s null span instead competes with the other\nspans for **one role** of a given predicate. He et al. classify\npairs independently, so two arguments of a single predicate\ncan both get `ARG0`. In their Table 3, enforcing core-role\nuniqueness removed 69 such violations on CoNLL-2005 development\ndata, while edge-level $F_1$ went from 82.3 to 82.4.\n\nHe et al. do not need gold predicates as input. For 11 words\nthere are $11\\cdot66=726$ pairs before choosing a role.\nInstead, the model caps span width and ranks predicates and\narguments separately. Keeping, for example, four predicate\npositions and six argument spans leaves just 24 pairs.\nIf a gold span falls out, the pair classifier cannot recover it.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-predicate-recall-fig5.png|The x-axis is retained predicates per word; the y-axis is recall of gold predicates with arguments. The beam curve rises steeply up to about 0.4 and then flattens. Markers show part-of-speech filters.]]\n\n*Luheng He et al., [Jointly Predicting Predicates and Arguments in Neural Semantic Role Labeling](https://aclanthology.org/P18-2058/), [Figure 5](https://aclanthology.org/P18-2058.pdf#page=5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Plot extracted with the original axes and legend.*\n\nThis curve measures how many gold argument-bearing predicates\nsurvive pruning, not how many arguments the model labels correctly.\nAt 0.4 positions per word, the beam kept over $99.7\\%$ of these\npredicates on the CoNLL-2012 development data. In a ten-word\nsentence that setting budgets four positions. The markers give\na different baseline: keeping only predicted verbs has already\nexcluded some predicates. The corpus also has nominal predicates.\n\n"
+        },
+        {
+          "old": "The null label $epsilon$ always",
+          "new": "The null label $\\epsilon$ always"
+        },
+        {
+          "old": "Choosing $epsilon$ omits",
+          "new": "Choosing $\\epsilon$ omits"
+        },
+        {
+          "old": "~~~python\nwords",
+          "new": "~~~python\nfrom math import exp, isclose\n\nwords"
+        },
+        {
+          "old": "print(f\"66 candidate spans; 3 exact matches; F1={f1:.2f}\")\n~~~",
+          "new": "print(f\"66 candidate spans; 3 exact matches; F1={f1:.2f}\")\n\n# Probabilities already normalized separately for each role.\ncandidates = [(4, 8, \"ARG1\", .48), (6, 8, \"ARG1\", .40),\n              (4, 5, \"ARG2\", .44), (5, 5, \"ARG2\", .18)]\nnull = {\"ARG1\": .08, \"ARG2\": .34}\nfor role, p_null in null.items():\n    assert isclose(sum(p for _, _, r, p in candidates if r == role) + p_null + .04, 1)\neligible = [(i, j, r, p) for i, j, r, p in candidates\n            if not (i <= given <= j) and p >= null[r]]\nassert (5, 5, \"ARG2\", .18) not in eligible\n\nselected = []\nused = set()\nfor i, j, r, p in sorted(eligible, key=lambda x: -x[-1]):\n    if r in used or any(max(i, a) <= min(j, b) for a, b, _, _ in selected):\n        continue\n    selected.append((i, j, r, p))\n    used.add(r)\nassert selected == [(4, 8, \"ARG1\", .48)]\nassert 5 < 6 and isclose(.44 + .40, .84)\n\n# The pair classifier normalizes labels for a single pair.\nlogits = [.7 + .3 + 1, .7 + .3 - 1.4, 0]\nweights = [exp(x) for x in logits]\nassert round(weights[0] / sum(weights), 3) == .816\nassert 11 * 66 == 726 and 4 * 6 == 24\nassert isclose((-1 * 12 + 0 * 3) / 15, -.8)\n~~~"
+        },
+        {
+          "old": "With raw text, the system first has to find `gave`.\nIf that predicate is missed, all four of its links are\nmissed. Evaluation with gold predicates does not measure\nthat error. Another distinction is the scoring unit:\nCoNLL-2005 and CoNLL-2012 require argument spans, while\nother protocols ask for an argument's head word.\n\n",
+          "new": "The scoring unit can change the result. Unlabeled exact spans\nwould still give three matches: the prediction dropped *a*.\nWith argument heads alone, both candidates have the head `copy`,\nso that error would disappear. Span SRL in CoNLL-2005 and CoNLL-2012\nrequires both the right endpoints and the right role. Micro-averaged\nprecision, recall, and $F_1$ come from counts pooled across sentences,\nnot an average of sentence scores.\n\nWith no list of predicates supplied, the system can miss `gave`\nand lose all four edges. Its recall on our sentence is then zero,\neven if it would have found every argument when given `gave`.\n[He et al., Section 4](https://aclanthology.org/P18-2058.pdf#page=3),\nreport the two setups separately.\n\n"
+        },
+        {
+          "old": "they are not reported annotations for *violate*.",
+          "new": "they are not reported annotations for *violate*. The label in\n[Section 4.1](https://aclanthology.org/P16-1030.pdf#page=6) summarizes\ntypical contexts for a verb. It cannot settle an author's attitude\nin a particular new passage."
+        },
+        {
+          "old": "That association can influence the prediction without forcing both\nlabels to match.",
+          "new": "A compatibility term can favor that pair of labels. Evidence\nfor a different mental state can outweigh the preference."
+        },
+        {
+          "old": "Sections 2–4: pair scoring, pruning, and results with and without gold predicates.",
+          "new": "Sections 2–5 and Figures 1, 3, and 5: BIO and graphs, pair scores, pruning, and comparison with and without gold predicates."
+        },
+        {
+          "old": "canonical_revision: \"7a798043f1d97cc38c6238c51a2654e83d3dff7570924dfaf97c4cd506e08ac0\"",
+          "new": "canonical_revision: \"872c18c3eb4bf46a77c196d7998ebee3a4b12ddb7e21cb875c5dd852bcb37fa7\""
+        },
+        {
+          "old": "the inventory of roles.\n\nFrameNet groups lexical units that evoke\nthe same situation into frames, such as `Giving` with\nthe elements",
+          "new": "the inventory of roles. `ARG0` is often agent-like and `ARG1`\npatient-like; the frame entry gives the precise interpretation.\n\nFrameNet groups lexical units that evoke the same situation.\nThe `Giving` frame has the elements"
+        },
+        {
+          "old": "following probabilities. The remaining candidates share 0.04 in\neach row; these are illustrative scores, not data from the paper.",
+          "new": "following probabilities. For each role, the other spans share the\nremaining 0.04. These are illustrative scores."
+        },
+        {
+          "old": "for a different mental state can outweigh the preference. The authors held out entire verbs to test whether\nthe model could extend the lexicon.",
+          "new": "for a different mental state can outweigh that term. The authors\nheld out entire verbs to test whether the model could extend the lexicon."
+        },
+        {
+          "old": "[He et al., Section 4](https://aclanthology.org/P18-2058.pdf#page=3),\nreport the two setups separately.",
+          "new": "[Section 4 of He et al.](https://aclanthology.org/P18-2058.pdf#page=3)\nreports the two setups separately."
+        },
+        {
+          "old": "canonical_revision: \"872c18c3eb4bf46a77c196d7998ebee3a4b12ddb7e21cb875c5dd852bcb37fa7\"",
+          "new": "canonical_revision: \"16d87325d1d6f84cd94c4be6c0ad631cc4ba6f8bab3d76a63616ab9a33b33578\""
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "211e5e462bac98ee68cd806ee00ae1002c009a9b39fb71e5d54e23991b0bd3e7",
+      "after_sha256": "40350ba62757c28d227450c68cfd261019927e1503e5c91cdb089b253f6c4efc",
+      "changes": [
+        {
+          "old": "  - id: curated-ouchi-span-scores-fig1-164f99b2f55c",
+          "new": "  - id: curated-he-pair-classifier-fig3-dd5ce2b36d3e\n    asset: 00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-pair-classifier-fig3.png\n    title: \"Label scores for a single predicate–span pair, Figure 3\"\n    author: \"Luheng He, Kenton Lee, Omer Levy, and Luke Zettlemoyer\"\n    source_url: https://aclanthology.org/P18-2058/\n    source_image_url: https://aclanthology.org/P18-2058.pdf#page=3\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: dd5ce2b36d3e2be339b1f25df7b0b130ec30f4f50c19e18a3d3208988de5238e\n    source_pdf_sha256: 3c0ca7a7f1b833ab100c478b3ad3773f08d55c40667b6b6e8abcbd5800ff854b\n    source_page: 3\n    dimensions_px: [1000, 575]\n    crop_px: [395, 1145, 1000, 575]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-01\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-he-predicate-recall-fig5-4a4e3db09f55\n    asset: 00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-predicate-recall-fig5.png\n    title: \"Predicate recall as the beam grows, Figure 5\"\n    author: \"Luheng He, Kenton Lee, Omer Levy, and Luke Zettlemoyer\"\n    source_url: https://aclanthology.org/P18-2058/\n    source_image_url: https://aclanthology.org/P18-2058.pdf#page=5\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 4a4e3db09f5530c473f783e056d359297a27f93315e2a3945e096401856e7bbc\n    source_pdf_sha256: 3c0ca7a7f1b833ab100c478b3ad3773f08d55c40667b6b6e8abcbd5800ff854b\n    source_page: 5\n    dimensions_px: [940, 580]\n    crop_px: [405, 330, 940, 580]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-01\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md\n  - id: curated-ouchi-span-scores-fig1-164f99b2f55c"
+        }
+      ]
+    }
+  ],
+  "added_assets": [
+    {
+      "path": "00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-pair-classifier-fig3.png",
+      "sha256": "dd5ce2b36d3e2be339b1f25df7b0b130ec30f4f50c19e18a3d3208988de5238e",
+      "source": "https://aclanthology.org/P18-2058.pdf#page=3",
+      "license": "CC BY 4.0"
+    },
+    {
+      "path": "00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-predicate-recall-fig5.png",
+      "sha256": "4a4e3db09f5530c473f783e056d359297a27f93315e2a3945e096401856e7bbc",
+      "source": "https://aclanthology.org/P18-2058.pdf#page=5",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Jurafsky and Martin, Speech and Language Processing, draft 2026-08-19, §§22.1–22.6: roles versus grammatical relations, PropBank and FrameNet, candidate constituents and parse features, neural BIO, and exact matching. Pinned PropBank give.xml and fall.xml: give.01 assigns giver, thing given, and recipient; fall.01 and fall.04 both use ARG2 with different meanings. Russian PropBank §§2–4: language-specific inventory and annotation.",
+      "Ouchi, Shindo, and Matsumoto §§2.1–2.4, §3.1 Figure 1 and Appendix A: softmax is within one role, predicate position (p,p) is the null span, and the greedy decoder rejects candidates overlapping the predicate or below the null probability for the same role, then checks overlap and core-role uniqueness.",
+      "He, Lee, Levy, and Zettlemoyer §§2–5, Figures 1, 3 and 5, Table 3: separate BIO sequences, endpoints plus soft head and width, three terms of the pair–label logit, a constant-zero no-relation label, predicate and argument pruning, gold versus predicted predicate evaluation, and the modest F1 impact of core uniqueness.",
+      "Rashkin, Singh, and Choi §§2–4.2 and Figure 1: the directed perspectives and three additional aspect types, distinct model factors and mean-to-label thresholds, and held-out verbs. Sap et al. §2 and Figure 2: power compares agents and themes, while agency describes how the actor is portrayed."
+    ],
+    "worked_example": "Follow one transfer through frame choice, parse features, BIO, and exact matching; contrast 3/4 exact matches with equal heads and with zero recall under a missed predicate. For the greedy decoder, .18 is below ARG2's null score .34; (4–8, ARG1) at .48 blocks a compatible .44 + .40 alternative. For the pair classifier, logits 2.0, −0.4, 0 yield 0.816 for ARG0, and a reduction from 726 unpruned pairs to 24 shows what pruning changes. The authors' plotted curve measures predicate survival, not role accuracy. Keep the fifteen-response connotation example and its −0.8 mean separate from attribution in a reported claim.",
+    "preserved": "Six indexed anchors and neighboring routes, one executable example, four original figures with local captions and attribution. Added two original He figures, two explanatory anchors and no standalone practice.",
+    "verification": "Read both editions in full and adjusted wording after the first rendering. Exhaustively enumerated the compatible subsets from the printed RU and EN probabilities (best legal sum 0.84 vs greedy 0.48), checked ARG2's null threshold, independently reproduced the pair softmax and exact-span metrics with the shared executable block. The publisher suite passed 900 tests (13 skipped) before final prose edits; 6 chapter and receipt tests passed the final hashes. The final build produced 2137 pages, passed 398 HTML output tests, and had no broken internal routes, fragments or files. Chrome in both languages at 390 and 1440 px rendered 6 figures, inline formulas and 3 tables inside the article width, followed both neighboring routes without English fallback, and exposed Figure 5 at 3× with its source link."
+  }
+}

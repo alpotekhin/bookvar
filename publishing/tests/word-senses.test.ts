@@ -38,7 +38,7 @@ describe.each(cases)('$route', ({route, output}) => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
-    expect(a).toHaveLength(2);
+    expect(a).toHaveLength(3);
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, ruAlt]] of a.entries()) {
       expect(b[i][1]).not.toBe(ruAlt);
@@ -49,6 +49,20 @@ describe.each(cases)('$route', ({route, output}) => {
         expect(chapter).toContain(row.source_url);
         expect(chapter).toContain(row.source_image_url);
       }
+    }
+  });
+
+  it('keeps dictionary keys, pair scores and same-sense scoring distinct', () => {
+    for (const [chapter, decimal] of [[ru, '{,}'], [en, '.']]) {
+      for (const key of ['plant%1:06:01::', 'works%1:06:02::', 'plant%1:03:00::'])
+        expect(chapter).toContain(key);
+      for (const offset of ['03956922', '00017222'])
+        expect(chapter).toContain(offset);
+      for (const value of ['832', '354', '984', '550', '450', '96', '80'])
+        expect(chapter).toContain('$0' + decimal + value + '$');
+      const positions = ['wsd-inventory', 'wsd-context', 'wsd-gloss', 'wsd-eval', 'wsd-wic']
+        .map(id => chapter.indexOf('id="' + id + '"'));
+      expect(positions.every((p, i) => p > 0 && (i === 0 || p > positions[i - 1]))).toBe(true);
     }
   });
 });

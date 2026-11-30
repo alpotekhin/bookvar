@@ -1,0 +1,371 @@
+{
+  "date": "2026-12-01",
+  "scope": "Thirty-seventh main-route chapter: bilingual full reading of WordNet identities, word sense disambiguation baselines, dual and joint encoding, and word-in-context evaluation.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md",
+      "before_sha256": "25f45a09558785e71868f422ebff77980b48657a18f546bad8c9fa4a5143c5ff",
+      "after_sha256": "425389ae49ef414ec145b13192f6e99e9f03e44a9af66a5e4638e5b05debb3eb",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-22",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-22",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://wordnet.princeton.edu/\n",
+          "new": "  - https://wordnet.princeton.edu/\n  - https://wordnet.princeton.edu/documentation/senseidx5wn\n"
+        },
+        {
+          "old": "  - https://aclanthology.org/2020.acl-main.95/\n",
+          "new": "  - https://aclanthology.org/2020.acl-main.95/\n  - https://aclanthology.org/N19-1128/\n"
+        },
+        {
+          "old": "В предложении *The plant grew new roots* слово *plant* означает\nрастение. В *The plant, a steel mill, shut down* это завод. В обоих случаях\nэто одно и то же существительное. Если перевести `plant`\nодним словом в обоих предложениях, одно из них потеряет смысл.\nЗадача выбора значения слова в контексте (*word sense disambiguation*,\nWSD) формулирует эту часть работы отдельно: даны предложение,\nпозиция слова и список допустимых значений; нужно выбрать одно.\n\n",
+          "new": "*The plant grew new roots* и *The plant, a steel mill, shut down*\nпо-русски начинаются по-разному: «Растение пустило новые корни» и\n«Сталелитейный завод закрылся». Словоформа и часть речи у *plant*\nодинаковы. Выбор зависит от того, что о нём сказано в предложении.\nВ задаче выбора значения в контексте (*word sense disambiguation*, WSD)\nна входе даны текст и позиция слова, а на выходе нужен ключ одного\nиз значений в словаре.\n\n"
+        },
+        {
+          "old": "**Лемма** объединяет формы слова: *plant* и *plants* в роли\nсуществительного ведут к одной записи. В WordNet у записи несколько\nзначений. Для каждого есть краткое определение (*gloss*) и нередко\nпримеры. Слова, которые выражают одно понятие, собраны в **синсет**.\nТак, `plant` и `works` входят в один из синсетов со значением\nпромышленного предприятия. У `plant` в ботаническом смысле другая\nгруппа синонимов. Поэтому для сравнения слов в предложении важно\nзнать не только, какие леммы встретились, но и в каких значениях.\n\n",
+          "new": "Формы *plant* и *plants* как существительные приводят к одной\n**лемме**. У неё в WordNet несколько значений, у каждого есть\nкраткое определение (*gloss*) и иногда пример. В **синсет** входят\nотдельные значения слов, которые называют одно понятие. Например,\nв значении «промышленное предприятие» слова `plant` и `works`\nпопадают в один синсет. Ботаническое значение `plant` хранится отдельно.\n\nВ [`index.sense`](https://wordnet.princeton.edu/documentation/senseidx5wn)\nWordNet 3.0 ключи `plant%1:06:01::` и `works%1:06:02::` указывают на\nодну запись существительных по смещению `03956922`. Так словарь\nразличает ключ значения конкретной леммы и адрес общей записи.\nКлюч `plant%1:03:00::` для растения указывает на другую запись,\n`00017222`. Первое число после знака `%` здесь равно 1:\nвсе три значения относятся к существительным. Смещение — адрес\nв файле данной версии, а не порядковый номер значения.\n\n"
+        },
+        {
+          "old": "Для WSD составляют набор кандидатов $S(w)$ по лемме и, если её\nнадёжно определили, по части речи.",
+          "new": "Для WSD составляют набор кандидатов $S(w)$ по лемме и, если она\nизвестна, по части речи."
+        },
+        {
+          "old": "Это не полный список WordNet. Если теггер пометит слово как\nглагол, до выбора не дойдёт ни один из двух вариантов. Отсюда\nпервый диагностический вопрос при ошибке: было ли нужное значение\nсреди кандидатов?",
+          "new": "В WordNet 3.0 у существительного четыре значения, у глагола шесть.\nЕсли [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|разметчик частей речи]]\nназовёт существительное глаголом, он отсечёт оба нужных варианта.\nПри разборе ошибки стоит отдельно проверить список кандидатов и\nвыбор из этого списка."
+        },
+        {
+          "old": "Первое значение\nв WordNet тоже используют как базовый ответ. Его порядок задан\nсловарём и не обязан совпадать с частотами в нашем корпусе.",
+          "new": "Базовый ответ WordNet S1 берёт первую запись словаря. Для\nсуществительного *plant* в WordNet 3.0 это «завод». Если в обучающем\nкорпусе чаще говорят о растениях, MFS и S1 выберут разные ответы."
+        },
+        {
+          "old": "Упрощённый алгоритм Леска выбирает определение с максимальным\nчислом общих слов с контекстом.",
+          "new": "[Упрощённый алгоритм Леска](https://web.stanford.edu/~jurafsky/slp3/I.pdf#page=13)\nсчитает, сколько слов совпало в определении и в контексте."
+        },
+        {
+          "old": "Слово *plant* означает растение, но рядом названо предприятие,\nи два совпадения перевешивают одно.",
+          "new": "Если из предыдущего текста известно, что речь о саженце, это\n«растение». Леск всё равно выберет «завод»: `steel` и `mill`\nперевесят `grow`."
+        },
+        {
+          "old": "Если корпус размечен, можно сохранить для каждого значения\nсредний вектор его обучающих употреблений. При выводе сравниваем\nвектор нового употребления только с прототипами допустимых\nзначений, например по косинусу. У такого алгоритма нет прототипа\nдля значения, которого не было в разметке. Словарное определение\nдаёт текст, из которого можно построить вектор и для этого случая.\n\n",
+          "new": "Если корпус размечен, усредним векторы обучающих употреблений\nодного значения. Пусть у «растения» два вектора, $(1,0)$ и\n$(0{,}6;0{,}8)$: их среднее $(0{,}8;0{,}4)$ станет прототипом.\nДля «завода» есть один пример с вектором $(0,1)$, он и будет\nпрототипом. У нового употребления вектор $(0{,}8;0{,}6)$.\nКосинус с первым прототипом равен примерно $0{,}984$,\nсо вторым — $0{,}600$. Модель выбирает «растение».\nВекторы здесь условные. Если в разметке нет ни одного примера\nдля какого-то значения, его среднее вычислить нельзя. Определение\nв словаре позволяет получить вектор другим способом.\n\n"
+        },
+        {
+          "old": "У двух значений существительного на правой панели группы",
+          "new": "Номера в легенде обозначают группы на рисунке, а не порядок\nзначений в WordNet 3.0. У двух значений существительного на правой панели группы"
+        },
+        {
+          "old": "В GlossBERT для каждого кандидата создаётся своя пара\n`[CLS] контекст [SEP] определение [SEP]`. У Huang и соавторов\nмодель обучается отвечать *yes* для пары с правильным значением\nи *no* для остальных. В одном варианте авторы отмечают целевое\nслово кавычками, чтобы указать нужное употребление, если слово\nвстречается несколько раз. На выводе берётся кандидат с наибольшей\nоценкой *yes*. Слова предложения и определения видят друг друга\nв self-attention, но при смене определения пару нужно прогнать\nчерез энкодер заново.\n\n",
+          "new": "### GlossBERT: контекст и определение на одном входе\n\nДля *The plant grew new roots* и двух учебных значений получаются\nдве последовательности формата `[CLS] контекст [SEP] определение [SEP]`.\nС предложением и определением растения модель должна выдать `yes`,\nс тем же предложением и определением завода — `no`. В\n[GlossBERT, §2.3](https://aclanthology.org/D19-1355.pdf#page=2)\nодин и тот же классификатор обучают на таких парах для разных лемм.\n\nВ таблице Huang и соавторов разобрано слово *research*: для него\nодна пара имеет метку `Yes`, три — `No`. В нижней половине таблицы\nцелевое употребление берут в кавычки, а лемму ставят перед каждым\nопределением. Кавычки указывают, с каким вхождением работать, если\nслово повторилось, а приписанная лемма связывает определение с целью.\nВ этом варианте бинарный классификатор читает выход в позиции `[CLS]`;\nдругой вариант берёт выходы субтокенов целевого слова.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/huang-glossbert-pairs-table1.png|В обоих блоках четыре определения research: только первая пара помечена Yes. В нижнем блоке целевое слово в контексте выделено кавычками, а перед каждым определением добавлено research. Последняя колонка хранит ключи значений.]]\n\n*Luyao Huang, Chi Sun, Xipeng Qiu и Xuanjing Huang, [GlossBERT](https://aclanthology.org/D19-1355/), [табл. 1](https://aclanthology.org/D19-1355.pdf#page=2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Оригинальная таблица; входное предложение взято авторами из SemEval-2007, определения — из WordNet.*\n\nПри выводе модель возвращает вероятность `yes` для каждой пары\nотдельно. Пусть логиты в порядке `no`, `yes` равны $(0{,}2;1{,}8)$\nдля растения и $(1{,}0;0{,}4)$ для завода. Тогда вероятности `yes`\nпримерно $0{,}832$ и $0{,}354$: выигрывает первое значение. Эти два\nчисла не обязаны давать в сумме 1. Нормализация проходит по двум\nметкам **внутри** каждой пары. Токены предложения и определения\nучаствуют в общем self-attention, поэтому с новым определением\nдаже тот же контекст приходится заново пропускать через BERT.\n\n### BEM: вектор употребления и векторы словаря\n\n"
+        },
+        {
+          "old": "В BEM эту пару разбирают по отдельности. Энкодер контекста\nвозвращает $h_i$ по позиции целевого слова, энкодер определений\nвозвращает $v_s$ по позиции `[CLS]`.",
+          "new": "У [BEM, §3.2](https://aclanthology.org/2020.acl-main.95.pdf#page=4),\nдва входа. Энкодер контекста возвращает $h_i$ по позиции слова\nили усредняет его субтокены. Энкодер определений возвращает\n$v_s$ из позиции `[CLS]` для определения значения $s$."
+        },
+        {
+          "old": "На рисунке фиолетовая ветвь даёт один вектор употребления,\nжёлтая — отдельный вектор для каждого определения.",
+          "new": "На рисунке `Context Encoder` даёт один вектор употребления,\nа `Gloss Encoder` — по одному для каждого определения."
+        },
+        {
+          "old": "Векторы определений можно посчитать один раз для фиксированных\nвесов и словаря, затем использовать для новых предложений.",
+          "new": "Когда обучение закончено, векторы определений можно сохранить.\nПри $k$ кандидатах GlossBERT обрабатывает $k$ пар; BEM с этим\nкешем обрабатывает предложение один раз и считает $k$ скалярных\nпроизведений. Если обновить веса энкодера определений, кеш нужно\nпостроить заново."
+        },
+        {
+          "old": "Градиент побуждает энкодеры поднимать оценки правильных пар\nотносительно остальных. На выводе достаточно сравнить $a_s$;",
+          "new": "Для оценки эталонного значения производная равна $p_s-1$, то\nесть примерно $-0{,}450$. Для второго значения производная\nравна его вероятности, $0{,}450$. Через скалярное произведение\nэти ошибки передаются в оба энкодера. В отличие от GlossBERT\nздесь вероятности двух значений нормированы вместе. На выводе\nдостаточно сравнить $a_s$;"
+        },
+        {
+          "old": "различает ключ значения конкретной леммы и адрес общей записи.\nКлюч",
+          "new": "различает ключ значения конкретной леммы и адрес общей записи.\nУ этих двух значений одно определение: оно хранится в синсете.\nКлюч"
+        },
+        {
+          "old": "значений в WordNet 3.0. У двух значений существительного на правой панели группы\nразошлись, а редкие глагольные значения всё ещё близки.",
+          "new": "значений в WordNet 3.0. На правой панели группы двух значений\nсуществительного разошлись, а редкие глагольные значения всё ещё\nблизки."
+        },
+        {
+          "old": "или усредняет его субтокены.",
+          "new": "или усредняет векторы его субтокенов."
+        },
+        {
+          "old": "эти ошибки передаются в оба энкодера.",
+          "new": "градиент доходит до обоих энкодеров."
+        },
+        {
+          "old": "В статье Blevins и Zettlemoyer похожую разбивку\nсчитают на настоящих данных. На объединённом наборе ALL\nих BERT-base даёт 73,7 F1, BEM — 79,0. На группе менее частых\nзначений из таблицы 2 — 37,0 и 52,6 соответственно. «Менее\nчастое» не означает «не встречалось при обучении». Значения,\nкоторых не было в обучающей выборке, авторы оценивают отдельно;\nпри этом их определения доступны модели.\n\n",
+          "new": "В [таблицах 1 и 2 Blevins и Zettlemoyer](https://aclanthology.org/2020.acl-main.95.pdf#page=6)\nтакая разбивка сделана для английского набора ALL. В него входит\nи SE07, на котором авторы настраивали модели, поэтому ALL здесь\nне целиком отложенный тест. Ниже $F_1$ в процентах.\n\n| Группа | BERT-base | BEM |\n| --- | ---: | ---: |\n| ALL | 73,7 | 79,0 |\n| Наиболее частое значение (MFS) | 94,9 | 94,1 |\n| Остальные значения (LFS) | 37,0 | 52,6 |\n| Слова без примеров при обучении | 84,9 | 91,2 |\n| Значения без примеров при обучении | 53,6 | 68,9 |\n\nПрирост по группе LFS составил $15{,}6$ пункта, а в частой группе\nесть небольшое снижение. Смысл последних двух строк различается:\nлемма *plant* могла встретиться в обучении, но только в значении\n«растение». Тогда «завод» был бы новым значением, хотя само слово\nмодель уже видела. BEM всё равно может построить вектор для «завода»,\nесли в WordNet есть его определение. Если значения нет и в словаре,\nэтот механизм его не добавит.\n\n<a id=\"wsd-wic\"></a>\n\n### Одно значение в двух предложениях или два разных?\n\nВ [Word-in-Context (WiC)](https://aclanthology.org/N19-1128/)\nнужно сравнить два указанных употребления, а не вернуть ключ\nсловаря. Для *The plant grew new roots* и *The plant grew by the\nwindow* ответ «одно значение». Если второе предложение заменить\nна *The plant, a steel mill, shut down*, ответ меняется.\n\n[Простой классификатор WiC](https://web.stanford.edu/~jurafsky/slp3/I.pdf#page=14)\nсравнивает косинус двух контекстных векторов с порогом. Пусть у\nдвух ботанических употреблений векторы $(0{,}8;0{,}6)$ и\n$(0{,}6;0{,}8)$, а у «завода» — $(0{,}28;0{,}96)$. Тогда первая\nпара даёт $0{,}96$, вторая — $0{,}80$. Порог $0{,}90$ разделяет\nэти примеры; для корпуса его подбирают на отдельной выборке.\nСо статическим вектором `plant` обе пары получили бы косинус 1.\n\n"
+        },
+        {
+          "old": "from math import exp, isclose, log",
+          "new": "from math import exp, hypot, isclose, log"
+        },
+        {
+          "old": "assert (90 + 0) / 100 == .90 and (85 + 7) / 100 == .92\nprint",
+          "new": "assert (90 + 0) / 100 == .90 and (85 + 7) / 100 == .92\n\ndef cosine(a, b):\n    return sum(x * y for x, y in zip(a, b)) / (hypot(*a) * hypot(*b))\n\nproto = tuple((a + b) / 2 for a, b in zip((1, 0), (.6, .8)))\nassert proto == (.8, .4)\nassert round(cosine(plant, proto), 3) == .984\nassert isclose(cosine(plant, vectors[1]), .6)\nassert isclose(cosine(plant, (.6, .8)), .96)\nassert isclose(cosine(plant, factory), .80)\n\ndef yes_prob(no, yes):\n    return 1 / (1 + exp(no - yes))\n\nyes = (yes_prob(.2, 1.8), yes_prob(1.0, .4))\nassert tuple(round(p, 3) for p in yes) == (.832, .354)\nassert sum(yes) > 1\np_gold = exp(-loss)\nassert (round(p_gold - 1, 3), round(1 - p_gold, 3)) == (-.450, .450)\nprint"
+        },
+        {
+          "old": "выбранное значение в графе вместе со связями этого\nслова. Так устроен семантический разбор в следующей главе.",
+          "new": "выбранное значение в графе вместе с ролями и связями. В AMR для\nчасти предикатов такими метками служат записи PropBank из\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|главы о семантических ролях]];\nключи WordNet и метки AMR не взаимозаменяемы."
+        },
+        {
+          "old": "- [Princeton WordNet](https://wordnet.princeton.edu/): синсеты, определения и отношения между значениями.",
+          "new": "- [Princeton WordNet](https://wordnet.princeton.edu/) и [описание `index.sense`](https://wordnet.princeton.edu/documentation/senseidx5wn): синсеты, определения, ключи значений и лексические отношения."
+        },
+        {
+          "old": "**Назад:** [[",
+          "new": "- [Pilehvar и Camacho-Collados, WiC](https://aclanthology.org/N19-1128/): сравнение двух употреблений без предсказания ключа значения.\n\n**Назад:** [["
+        },
+        {
+          "old": "В [таблицах 1 и 2 Blevins и Zettlemoyer](https://aclanthology.org/2020.acl-main.95.pdf#page=6)\nтакая разбивка сделана для английского набора ALL.",
+          "new": "Blevins и Zettlemoyer приводят общий результат в [таблице 1](https://aclanthology.org/2020.acl-main.95.pdf#page=5)\nи разбивку по значениям в [таблице 2](https://aclanthology.org/2020.acl-main.95.pdf#page=6)\nдля английского набора ALL."
+        },
+        {
+          "old": "набрать высокую точность без чтения контекста. Базовый ответ WordNet S1 берёт первую запись словаря. Для\nсуществительного *plant* в WordNet 3.0 это «завод». Если в обучающем\nкорпусе чаще говорят о растениях, MFS и S1 выберут разные ответы.",
+          "new": "набрать высокую точность без чтения контекста.\n\nWordNet S1 берёт первое значение словаря. Для существительного\n*plant* в WordNet 3.0 это «завод». Если в обучающем корпусе чаще\nговорят о растениях, MFS и S1 выберут разные ответы."
+        },
+        {
+          "old": "считает, сколько слов совпало в определении и в контексте. В этой версии будем сравнивать\nмножества лемм, убирать служебные слова и не учитывать само *plant*.",
+          "new": "считает, сколько слов совпало в определении и в контексте. В этом\nпримере сравним множества лемм без служебных слов и самого *plant*."
+        },
+        {
+          "old": "близки. Это\nдвухмерная проекция t-SNE; расстояния между группами на бумаге\nне равны расстояниям в исходном пространстве и не заменяют\nоценку на отложенных примерах.",
+          "new": "близки. t-SNE переносит векторы на плоскость: расстояния на\nрисунке не равны расстояниям в исходном пространстве. Точность\nна новых употреблениях нужно измерять отдельно."
+        },
+        {
+          "old": "У [BEM, §3.2](https://aclanthology.org/2020.acl-main.95.pdf#page=4),\nдва входа. Энкодер контекста возвращает $h_i$ по позиции слова\nили усредняет векторы его субтокенов. Энкодер определений возвращает\n$v_s$ из позиции `[CLS]` для определения значения $s$. Оба начинают с весов BERT.\nЗатем у каждой ветви свой набор весов; общая функция потерь\nобновляет оба. Оценка значения $s$ — скалярное произведение\n$a_s=h_i^\\top v_s$.\nНа рисунке `Context Encoder` даёт один вектор употребления,\nа `Gloss Encoder` — по одному для каждого определения. Линии\nсходятся в операциях скалярного произведения, а не в слоях внимания.\n",
+          "new": "В [BEM](https://aclanthology.org/2020.acl-main.95.pdf#page=4)\nпредложение и определение поступают в разные энкодеры. Из выходов\nпервого берут вектор целевого слова $h_i$: если субтокенов несколько,\nберут их среднее. Из второго берут вектор $v_s$ из позиции `[CLS]`\nдля определения значения $s$. Оба энкодера начинают с весов BERT,\nа затем каждый обновляет свои веса по общей функции потерь.\nНа рисунке выходы двух ветвей сходятся в скалярном произведении:\nоценка кандидата равна $a_s=h_i^\\top v_s$.\n\n"
+        },
+        {
+          "old": "достаточно сравнить $a_s$;\nsoftmax не меняет порядок. Если нужного значения нет в $S(w_i)$,\nтакое обучение и такой выбор его не восстановят.",
+          "new": "достаточно выбрать наибольшее $a_s$: softmax сохраняет порядок.\nЕсли нужного значения нет среди кандидатов $S(w_i)$, сравнение\nоценок его не восстановит."
+        },
+        {
+          "old": "WordNet 3.0: идентификатор из прежней версии нельзя сравнивать\nс новым как строку без сопоставления значений. После лемматизации\nи разметки частей речи авторы проверили, согласуются ли они\nс метками значений.",
+          "new": "WordNet 3.0. Для старых версий они сначала применили надёжные\nсоответствия, а оставшиеся случаи проверили вручную: часть\nпереаннотировали, часть исключили. После лемматизации и разметки\nчастей речи проверили, согласуются ли они с выбранным значением."
+        },
+        {
+          "old": "есть небольшое снижение. Смысл последних двух строк различается:\nлемма *plant* могла встретиться в обучении, но только в значении\n«растение».",
+          "new": "есть небольшое снижение. Лемма *plant* могла встретиться при\nобучении только в значении «растение»."
+        },
+        {
+          "old": "нужно сравнить два указанных употребления, а не вернуть ключ\nсловаря.",
+          "new": "сравнивают два указанных употребления и отвечают «значение совпало»\nили «не совпало». Ключ словаря не нужен."
+        },
+        {
+          "old": "на *The plant, a steel mill, shut down*, ответ меняется.",
+          "new": "на *The plant, a steel mill, shut down*, ответ меняется.\nПри составлении WiC авторы убрали часть отрицательных пар, где\nсловарь различает близкие значения. Например, исключали пары со\nзначениями из одной широкой категории WordNet\n([§2.1.2](https://aclanthology.org/N19-1128.pdf#page=3))."
+        },
+        {
+          "old": "<summary>Проверить расчёт совпадений, loss и точности на примере</summary>",
+          "new": "<summary>Проверить совпадения, вероятности и ошибки</summary>"
+        },
+        {
+          "old": "plant = scores((.8, .6))\nfactory = scores((.28, .96))",
+          "new": "plant_h = (.8, .6)\nfactory_h = (.28, .96)\nplant = scores(plant_h)\nfactory = scores(factory_h)"
+        },
+        {
+          "old": "assert round(cosine(plant, proto), 3) == .984\nassert isclose(cosine(plant, vectors[1]), .6)\nassert isclose(cosine(plant, (.6, .8)), .96)\nassert isclose(cosine(plant, factory), .80)",
+          "new": "assert round(cosine(plant_h, proto), 3) == .984\nassert isclose(cosine(plant_h, vectors[1]), .6)\nassert isclose(cosine(plant_h, (.6, .8)), .96)\nassert isclose(cosine(plant_h, factory_h), .80)"
+        },
+        {
+          "old": "*plant*.\n\n- [Pilehvar",
+          "new": "*plant*.\n- [Pilehvar"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md",
+      "before_sha256": "ab024342ce42514f183a8b85b1a851c8776c3c8579912fb5897e3a58a0f17d50",
+      "after_sha256": "9b642ca22c46b81c2144ba8fcc1b252763d605a0a676045a400e371cc9fe0890",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-22",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-22",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://wordnet.princeton.edu/\n",
+          "new": "  - https://wordnet.princeton.edu/\n  - https://wordnet.princeton.edu/documentation/senseidx5wn\n"
+        },
+        {
+          "old": "  - https://aclanthology.org/2020.acl-main.95/\n",
+          "new": "  - https://aclanthology.org/2020.acl-main.95/\n  - https://aclanthology.org/N19-1128/\n"
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-22\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "In *The plant grew new roots*, `plant` means a living thing.\nIn *The plant, a steel mill, shut down*, it means a factory.\nBoth sentences use the same noun. A translator may need a\ndifferent word for each use: in Russian, for example, the\nfirst calls for *растение* and the second for *завод*. Word\nsense disambiguation (WSD) isolates that decision. Given a\nsentence, a target occurrence, and a list of permitted\nsenses, choose the entry that fits.\n\n",
+          "new": "In *The plant grew new roots* and *The plant, a steel mill, shut\ndown*, the noun has the same spelling and part of speech. A\ntranslator into Russian nevertheless needs two different words:\n*растение* and *завод*. Word sense disambiguation (WSD) isolates\nthat choice. Given a text and a target occurrence, return the key\nof the dictionary sense that fits.\n\n"
+        },
+        {
+          "old": "The noun forms *plant* and *plants* belong to one **lemma**.\nWordNet records several senses for that lemma. Each has a\nshort definition, or *gloss*, often with usage examples.\nWords that share a concept form a **synset**. For instance,\n*plant* and *works* belong to a synset for an industrial\nfacility. The botanical sense of *plant* belongs to a\ndifferent synset. To compare words in sentences, it helps\nto know which senses are in use.\n\n",
+          "new": "As nouns, the forms *plant* and *plants* lead to one **lemma**.\nWordNet records several senses for it. Each has a short definition,\nor *gloss*, and may have usage examples. A **synset** groups particular\nsenses of words that name the same concept. The industrial senses of\n*plant* and *works* share a synset. The botanical sense is in another.\n\nIn WordNet 3.0's [`index.sense`](https://wordnet.princeton.edu/documentation/senseidx5wn),\n`plant%1:06:01::` and `works%1:06:02::` point to the same noun synset\nat offset `03956922`. These are two sense keys for two lemmas, but one\nshared record. The botanical `plant%1:03:00::` points to `00017222`\ninstead. The 1 after the percent sign identifies a noun in all three\nkeys. A synset offset is an address in that version's data file, not a\nsense number.\n\n"
+        },
+        {
+          "old": "These do not exhaust the WordNet entry. If a tagger assigns\nthe verb tag, neither label makes it to scoring. When the\nsystem is wrong, check first whether the gold sense was\namong the candidates.",
+          "new": "WordNet 3.0 has four noun senses and six verb senses for this lemma.\nIf a [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|part-of-speech tagger]]\nmarks the noun as a verb, it removes both choices. To diagnose a\nmistake, separate what the candidate generator returned from how\nthe model ranked that list."
+        },
+        {
+          "old": "WordNet's first sense is another baseline. The ordering of\nthe dictionary entries need not match counts in your training\ncorpus.",
+          "new": "The WordNet S1 baseline instead takes the first listed sense.\nFor the noun *plant* in WordNet 3.0, that is the factory. If the\ntraining corpus favors botanical uses, MFS and S1 disagree."
+        },
+        {
+          "old": "Simplified Lesk chooses the gloss that shares the most words\nwith the context.",
+          "new": "[Simplified Lesk](https://web.stanford.edu/~jurafsky/slp3/I.pdf#page=13)\ncounts the words shared by a gloss and the context."
+        },
+        {
+          "old": "mill*. The plant is alive, but the sentence names a factory\nnear it, and two overlapping words beat one.",
+          "new": "mill*. If the preceding text makes clear that *plant* is a sapling,\nwe want the botanical sense. Lesk still picks the factory:\n`steel` and `mill` outvote `grow`."
+        },
+        {
+          "old": "One approach is to average the training embeddings for each\nsense. To label a new occurrence, compare its embedding with\nthe prototypes of the permitted senses, using cosine similarity\nfor example. This gives no prototype for a sense that does not\noccur in the labeled data. If the dictionary has a gloss, we\nhave a different way to construct its vector.\n\n",
+          "new": "Average the training embeddings that carry the same sense label.\nSuppose the botanical sense has two vectors, $(1,0)$ and $(0.6,0.8)$.\nTheir mean $(0.8,0.4)$ is its prototype. The factory has just one\ntraining example and takes its vector $(0,1)$ as the prototype.\nFor a new occurrence at $(0.8,0.6)$, the two cosine similarities\nare about $0.984$ and $0.600$. The botanical prototype wins. These\nare illustrative vectors. A sense with no labeled examples has no\nmean to compute, but it may still have a dictionary definition\nwe can encode.\n\n"
+        },
+        {
+          "old": "The two noun groups separate on the right, while the rarer",
+          "new": "The legend labels the plotted groups, not their order in WordNet 3.0.\nThe two noun groups separate on the right, while the rarer"
+        },
+        {
+          "old": "GlossBERT makes one input per candidate:\n`[CLS] context [SEP] gloss [SEP]`. Huang and colleagues train\nthe model to answer *yes* for a matching definition and *no*\notherwise. One variant marks the target occurrence with\nquotation marks, which identifies it when the word appears\nmore than once. At test time, the candidate with the strongest\n*yes* score wins. The context and definition can attend to\neach other, but a new definition requires another joint\nforward pass.\n\n",
+          "new": "### GlossBERT: encode the context and gloss together\n\nFor *The plant grew new roots*, our two candidates make two inputs\nof the form `[CLS] context [SEP] gloss [SEP]`. Pair the sentence\nwith the botanical definition and the training label is `yes`.\nPair the same sentence with the factory definition and the label\nis `no`. [GlossBERT, Section 2.3](https://aclanthology.org/D19-1355.pdf#page=2),\ntrains the same classifier on such pairs for different lemmas.\n\nHuang et al.'s table gives four pairs for *research*. One is marked\n`Yes` and three are marked `No`. Its lower half encloses the\ntarget occurrence in quotation marks and prefixes each gloss with\nthe lemma. The quotation marks identify which occurrence to classify\nif the word shows up more than once. The prefix ties the gloss to\nthe target. This variant classifies from the `[CLS]` output; another\nuses the output vectors of the target's subword pieces.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/huang-glossbert-pairs-table1.png|Each block has four definitions for research, with only the first labeled Yes. In the lower block the target is quoted in context and research precedes each gloss. The final column gives the sense keys.]]\n\n*Luyao Huang, Chi Sun, Xipeng Qiu, and Xuanjing Huang, [GlossBERT](https://aclanthology.org/D19-1355/), [Table 1](https://aclanthology.org/D19-1355.pdf#page=2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original table. The authors took the sentence from SemEval-2007 and the glosses from WordNet.*\n\nAt inference, each pair has its own `yes` probability. Suppose\nthe `no`, `yes` logits are $(0.2,1.8)$ for the botanical sense\nand $(1.0,0.4)$ for the factory. The `yes` probabilities are\nabout $0.832$ and $0.354$, so the botanical sense wins. Those two\nnumbers need not sum to 1. The softmax is over the two labels\nwithin each pair. The context and gloss share the same attention\nlayers, so a different gloss requires another joint forward pass\neven when the context stays the same.\n\n### BEM: encode the occurrence and the glosses separately\n\n"
+        },
+        {
+          "old": "BEM separates the two inputs. The context encoder returns\n$h_i$ from the target's position; the gloss encoder returns\n$v_s$ from its `[CLS]` position.",
+          "new": "[BEM, Section 3.2](https://aclanthology.org/2020.acl-main.95.pdf#page=4),\nuses two inputs. The context encoder takes $h_i$ from the target's\nposition or averages its subword vectors. The gloss encoder takes\n$v_s$ from the `[CLS]` output for the definition of sense $s$."
+        },
+        {
+          "old": "In the\nfigure, the purple side supplies one vector for the target\noccurrence, and the yellow side supplies one per definition.",
+          "new": "In the\nfigure, the context encoder supplies one vector for the occurrence;\nthe gloss encoder supplies one per definition."
+        },
+        {
+          "old": "With fixed\nweights, the definitions can be encoded once and reused.",
+          "new": "Once training is done, we can cache the gloss embeddings. For $k$\ncandidates, GlossBERT encodes $k$ pairs. BEM with the cache encodes\nthe sentence once and computes $k$ dot products. Changing the\ngloss encoder weights invalidates the cache."
+        },
+        {
+          "old": "The gradient encourages the encoders to\nscore the matching pair above its competitors. At inference\nwe can compare the raw scores;",
+          "new": "The derivative with respect to the gold score\nis $p_s-1$, about $-0.450$. For the other score it is that\ncandidate's probability, $0.450$. The dot product passes these\ngradients to both encoders. Unlike GlossBERT, the two senses\nshare a normalizer. At inference we can compare the raw scores;"
+        },
+        {
+          "old": "shared record. The botanical",
+          "new": "shared record, including its gloss. The botanical"
+        },
+        {
+          "old": "[GlossBERT, Section 2.3](https://aclanthology.org/D19-1355.pdf#page=2),\ntrains the same classifier on such pairs for different lemmas.",
+          "new": "GlossBERT trains the same classifier on such pairs for different lemmas\n([Section 2.3](https://aclanthology.org/D19-1355.pdf#page=2))."
+        },
+        {
+          "old": "[BEM, Section 3.2](https://aclanthology.org/2020.acl-main.95.pdf#page=4),\nuses two inputs.",
+          "new": "[BEM](https://aclanthology.org/2020.acl-main.95.pdf#page=4) uses two inputs."
+        },
+        {
+          "old": "Blevins and Zettlemoyer report a similar\nbreakdown on actual data. On the combined ALL set, their\nBERT-base baseline scores 73.7 F1 and BEM scores 79.0.\nOn the less-frequent-sense subset in Table 2, the figures\nare 37.0 and 52.6. A less frequent sense need not be absent\nfrom training. The authors report separate results for\nunseen senses, whose definitions remain available.\n\n",
+          "new": "[Tables 1 and 2 in Blevins and Zettlemoyer](https://aclanthology.org/2020.acl-main.95.pdf#page=6)\ngive a similar breakdown for the English ALL set. It includes SE07,\nwhich the authors used for development, so ALL is not a wholly\nheld-out test. The scores below are $F_1$ percentages.\n\n| Group | BERT-base | BEM |\n| --- | ---: | ---: |\n| ALL | 73.7 | 79.0 |\n| Most frequent sense (MFS) | 94.9 | 94.1 |\n| Other senses (LFS) | 37.0 | 52.6 |\n| Words unseen in training | 84.9 | 91.2 |\n| Senses unseen in training | 53.6 | 68.9 |\n\nThe LFS score rises by $15.6$ points, while the MFS score drops\nslightly. The last two rows ask different questions. Training might\ninclude the word *plant*, but only for the botanical sense. The\nword is then familiar and the factory sense is unseen. BEM can\nencode the factory definition as long as it is in WordNet. It cannot\nchoose a sense that is absent from the dictionary altogether.\n\n<a id=\"wsd-wic\"></a>\n\n### Does the word have the same sense in both sentences?\n\n[Word-in-Context (WiC)](https://aclanthology.org/N19-1128/)\nasks whether two marked occurrences have the same sense. It asks for\nno dictionary key. *The plant grew new roots* and *The plant grew by\nthe window* use the same sense. Replace the second sentence with\n*The plant, a steel mill, shut down* and the answer changes.\n\n[A simple WiC classifier](https://web.stanford.edu/~jurafsky/slp3/I.pdf#page=14)\ncompares the cosine of two contextual vectors with a threshold.\nIf the botanical occurrences have vectors $(0.8,0.6)$ and\n$(0.6,0.8)$ and the factory has $(0.28,0.96)$, the first pair\nscores $0.96$ and the second $0.80$. A threshold of $0.90$ separates\nthese two examples. To apply the method to a corpus, tune the\nthreshold on development data. If we used one static vector for\n`plant`, both pairs would give cosine 1.\n\n"
+        },
+        {
+          "old": "from math import exp, isclose, log",
+          "new": "from math import exp, hypot, isclose, log"
+        },
+        {
+          "old": "assert (90 + 0) / 100 == .90 and (85 + 7) / 100 == .92\nprint",
+          "new": "assert (90 + 0) / 100 == .90 and (85 + 7) / 100 == .92\n\ndef cosine(a, b):\n    return sum(x * y for x, y in zip(a, b)) / (hypot(*a) * hypot(*b))\n\nproto = tuple((a + b) / 2 for a, b in zip((1, 0), (.6, .8)))\nassert proto == (.8, .4)\nassert round(cosine(plant, proto), 3) == .984\nassert isclose(cosine(plant, vectors[1]), .6)\nassert isclose(cosine(plant, (.6, .8)), .96)\nassert isclose(cosine(plant, factory), .80)\n\ndef yes_prob(no, yes):\n    return 1 / (1 + exp(no - yes))\n\nyes = (yes_prob(.2, 1.8), yes_prob(1.0, .4))\nassert tuple(round(p, 3) for p in yes) == (.832, .354)\nassert sum(yes) > 1\np_gold = exp(-loss)\nassert (round(p_gold - 1, 3), round(1 - p_gold, 3)) == (-.450, .450)\nprint"
+        },
+        {
+          "old": "can instead put the selected sense in a graph along with its\nrelations. The next chapter looks at that kind of output.",
+          "new": "can instead put a sense in a graph with its roles and relations.\nFor some predicates, AMR uses the PropBank entries from the\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|semantic roles chapter]],\nrather than WordNet keys."
+        },
+        {
+          "old": "- [Princeton WordNet](https://wordnet.princeton.edu/): synsets, glosses, and lexical relations.",
+          "new": "- [Princeton WordNet](https://wordnet.princeton.edu/) and [`index.sense`](https://wordnet.princeton.edu/documentation/senseidx5wn): synsets, glosses, sense keys, and lexical relations."
+        },
+        {
+          "old": "**Previous:** [[",
+          "new": "- [Pilehvar and Camacho-Collados, WiC](https://aclanthology.org/N19-1128/): comparing two occurrences without predicting a sense key.\n\n**Previous:** [["
+        },
+        {
+          "old": "[Tables 1 and 2 in Blevins and Zettlemoyer](https://aclanthology.org/2020.acl-main.95.pdf#page=6)\ngive a similar breakdown for the English ALL set.",
+          "new": "Blevins and Zettlemoyer report the combined score in\n[Table 1](https://aclanthology.org/2020.acl-main.95.pdf#page=5)\nand the breakdown in [Table 2](https://aclanthology.org/2020.acl-main.95.pdf#page=6)\nfor the English ALL set."
+        },
+        {
+          "old": "canonical_revision: \"25f45a09558785e71868f422ebff77980b48657a18f546bad8c9fa4a5143c5ff\"",
+          "new": "canonical_revision: \"b8da85783d3996f6bd5909d3c9d9a17ffa49775ef274e43cca70a84e58345dc1\""
+        },
+        {
+          "old": "[BEM](https://aclanthology.org/2020.acl-main.95.pdf#page=4) uses two inputs. The context encoder takes $h_i$ from the target's\nposition or averages its subword vectors. The gloss encoder takes\n$v_s$ from the `[CLS]` output for the definition of sense $s$. Both start from BERT. The\ntwo encoders have separate weights, updated together by the\nsame loss. The score for candidate $s$ is $a_s=h_i^\\top v_s$. In the\nfigure, the context encoder supplies one vector for the occurrence;\nthe gloss encoder supplies one per definition.\nThe two branches meet at the dot products. ",
+          "new": "In [BEM](https://aclanthology.org/2020.acl-main.95.pdf#page=4), the sentence\nand definition go to different encoders. From the first we take the target\nvector $h_i$, averaging its subword vectors if there is more than one.\nFrom the second we take the `[CLS]` vector $v_s$ for the definition of\nsense $s$. Both encoders start from BERT, then train their separate\nweights on the same loss. The figure shows where the two branches meet:\nthe score for each candidate is $a_s=h_i^\\top v_s$.\n\n"
+        },
+        {
+          "old": "mapped the labels to WordNet 3.0. An identifier from an older\nversion has to be mapped before it can be compared with a\nnew one. After lemmatizing and tagging parts of speech, they\nchecked that both kinds of annotation agreed with the sense\nlabels.",
+          "new": "mapped the labels to WordNet 3.0. They applied high-confidence\nmappings first, then checked the remaining cases by hand,\nrelabeling or removing them as needed. They also checked that\nthe sense annotation agreed with the lemma and part of speech."
+        },
+        {
+          "old": "asks whether two marked occurrences have the same sense. It asks for\nno dictionary key.",
+          "new": "asks whether two marked occurrences have the same sense, without\nrequiring a dictionary key."
+        },
+        {
+          "old": "*The plant, a steel mill, shut down* and the answer changes.",
+          "new": "*The plant, a steel mill, shut down* and the answer changes.\nThe WiC authors pruned negative pairs with fine distinctions, including\npairs whose senses share a WordNet supersense\n([Section 2.1.2](https://aclanthology.org/N19-1128.pdf#page=3))."
+        },
+        {
+          "old": "<summary>Check the overlap counts, loss, and accuracy in the example</summary>",
+          "new": "<summary>Check overlaps, probabilities, and errors</summary>"
+        },
+        {
+          "old": "plant = scores((.8, .6))\nfactory = scores((.28, .96))",
+          "new": "plant_h = (.8, .6)\nfactory_h = (.28, .96)\nplant = scores(plant_h)\nfactory = scores(factory_h)"
+        },
+        {
+          "old": "assert round(cosine(plant, proto), 3) == .984\nassert isclose(cosine(plant, vectors[1]), .6)\nassert isclose(cosine(plant, (.6, .8)), .96)\nassert isclose(cosine(plant, factory), .80)",
+          "new": "assert round(cosine(plant_h, proto), 3) == .984\nassert isclose(cosine(plant_h, vectors[1]), .6)\nassert isclose(cosine(plant_h, (.6, .8)), .96)\nassert isclose(cosine(plant_h, factory_h), .80)"
+        },
+        {
+          "old": "*plant*.\n\n- [Pilehvar",
+          "new": "*plant*.\n- [Pilehvar"
+        },
+        {
+          "old": "canonical_revision: \"b8da85783d3996f6bd5909d3c9d9a17ffa49775ef274e43cca70a84e58345dc1\"",
+          "new": "canonical_revision: \"425389ae49ef414ec145b13192f6e99e9f03e44a9af66a5e4638e5b05debb3eb\""
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "40350ba62757c28d227450c68cfd261019927e1503e5c91cdb089b253f6c4efc",
+      "after_sha256": "3ecc934959d3cdbc718ef48eda31a00040193fc95b58805dfcf891e995617f8a",
+      "changes": [
+        {
+          "old": "  - id: curated-blevins-zettlemoyer-bi-encoder-fig1-7a811bd9dec8",
+          "new": "  - id: curated-huang-glossbert-pairs-table1-e25565e1f8da\n    asset: 00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/huang-glossbert-pairs-table1.png\n    title: \"Context-gloss pairs and target marking, Table 1\"\n    author: \"Luyao Huang, Chi Sun, Xipeng Qiu, and Xuanjing Huang\"\n    source_url: https://aclanthology.org/D19-1355/\n    source_image_url: https://aclanthology.org/D19-1355.pdf#page=2\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: e25565e1f8da9071b62974a5a4319001eee6c7fb87d0121708bc0ce48e9543c2\n    source_pdf_sha256: 5382f4de67ee8adf85f59740d0b7da467372dca79751480c74e1848b7e12950f\n    source_page: 2\n    dimensions_px: [2050, 741]\n    crop_px: [400, 282, 2050, 741]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Both blocks and all labels cropped from the ACL PDF at -scale-to 4000; no redraw. Original caption attribution to SemEval-2007 retained in the chapter.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-01\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md\n  - id: curated-blevins-zettlemoyer-bi-encoder-fig1-7a811bd9dec8"
+        }
+      ]
+    }
+  ],
+  "added_assets": [
+    {
+      "path": "00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/huang-glossbert-pairs-table1.png",
+      "sha256": "e25565e1f8da9071b62974a5a4319001eee6c7fb87d0121708bc0ce48e9543c2",
+      "source": "https://aclanthology.org/D19-1355.pdf#page=2",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Princeton WordNet 3.0 official archive, dict/index.sense and senseidx(5WN): noun and verb candidate counts for plant, exact noun sense keys, first-sense order and shared synset offset with works; gloss is a property of the synset in Jurafsky and Martin §I.3.",
+      "Jurafsky and Martin §§I.4–I.5, Figures I.9–I.11: nearest mean of labeled contextual embeddings, frequency baselines, simplified Lesk with overlap over sets, and a threshold over cosine for WiC; Pilehvar and Camacho-Collados §§2.1, 3: binary labels for marked uses, pruning of pairs with fine sense distinctions, and the threshold baseline.",
+      "Huang et al., §2.3 and Table 1: a pair per candidate, independent yes/no scores, weak target marking in both segments, CLS-based and target-token classifiers. Table 1 retained as a complete extract of its two blocks, with SemEval-2007 provenance in the caption.",
+      "Blevins and Zettlemoyer §§3–5, 6.3, Tables 1–2 and Figures 1–2: target pooling by subword mean, CLS for the gloss, candidate-restricted dot products and cross-entropy, separate encoders, zero-shot word and sense evaluation, and qualitative t-SNE on SemCor. Table 1 ALL includes SE07 development data; the plotted noun group names are not WordNet 3.0 sense ordinals.",
+      "Raganato et al. §§3–4: annotate positions using a shared WordNet version, review unmapped senses, standardize lemmas and parts of speech, then verify annotation consistency."
+    ],
+    "worked_example": "Use plant through the chapter. The official index has four noun and six verb keys; industrial plant and works share 03956922 despite distinct keys, and plant's first noun sense is industrial. Keep all three existing Lesk rows. The botanical prototype cosine is 0.984 vs 0.600. GlossBERT probabilities 0.832 and 0.354 are independent, unlike BEM's 0.550 and 0.450; loss 0.598 gives logit derivatives −0.450 and +0.450. A WiC threshold of 0.90 separates the toy pairs at 0.96 and 0.80. Diagnose missing lexicon candidates separately from unseen labels in training and preserve coverage, rare-sense and overall metrics.",
+    "preserved": "Five indexed topic anchors, both sequential neighbors, the two original BEM visuals and one shared Python example. Added one original GlossBERT table, one WiC anchor, no standalone practice.",
+    "verification": "Read both editions in full and adjusted wording after the first rendering. Streamed the official WordNet 3.0 sense index and verified all printed keys, offsets, candidate counts, and the first noun sense. Recalculated the prototype and WiC cosines independently and checked BEM logit derivatives by centered finite differences. The shared executable example verified Lesk overlap, GlossBERT probabilities, BEM loss and metrics. The publisher suite passed 901 tests (13 skipped) before final wording and example variable edits; 5 chapter and receipt tests passed the final hashes. The final build produced 2137 pages, passed 398 HTML output tests, and had no broken internal links. Chrome at 390 and 1440 px in both languages rendered three originals, two tables and the loss equation inside the article width, followed both neighboring routes without English fallback, and exposed the GlossBERT table at 3× with its source link."
+  }
+}

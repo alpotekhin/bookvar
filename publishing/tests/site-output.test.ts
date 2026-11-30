@@ -342,7 +342,7 @@ describe('static handbook output', () => {
       }
     }
   });
-  it('renders word sense examples and both BEM figures in the core reading route', async () => {
+  it('renders word sense examples, the GlossBERT table, and both BEM figures in the core reading route', async () => {
     const route = 'textbook/models/word-senses';
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
@@ -359,7 +359,11 @@ describe('static handbook output', () => {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ["blevins-zettlemoyer-bi-encoder-fig1.png","blevins-zettlemoyer-plant-tsne-fig2.png"])
+      expect(html).toContain('id="wsd-wic"');
+      expect(html).toContain('https://aclanthology.org/D19-1355.pdf#page=2');
+      expect(html).toContain('https://wordnet.princeton.edu/documentation/senseidx5wn');
+      expect(html).toContain('plant%1:06:01::');
+      for (const file of ["blevins-zettlemoyer-bi-encoder-fig1.png","blevins-zettlemoyer-plant-tsne-fig2.png","huang-glossbert-pairs-table1.png"])
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
     }
   });
@@ -376,17 +380,23 @@ describe('static handbook output', () => {
       expect(html).toMatch(/<img[^>]+src="[^"]*\/grapes-amr-fig1\.png"[^>]+alt="[^"]+"/);
       expect(html).toMatch(/<img[^>]+src="[^"]*\/kamath-scope-fig1-top\.png"[^>]+alt="[^"]+"/);
       expect(html).toMatch(/<img[^>]+src="[^"]*\/pustejovsky-umr-example11\.png"[^>]+alt="[^"]+"/);
+      expect(html).toMatch(/<img[^>]+src="[^"]*\/cheng-bibl-amr-linearization-fig1\.png"[^>]+alt="[^"]+"/);
+      expect(html).toContain('https://aclanthology.org/2022.coling-1.485.pdf#page=1');
       expect(html).toContain('https://aclanthology.org/2024.tacl-1.41.pdf#page=2');
       expect(html).toContain('https://aclanthology.org/W19-3303.pdf#page=4');
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('https://creativecommons.org/licenses/by/4.0/');
       expect(html).toContain('>7/8</annotation>');
-      expect(html).toContain(locale ? '>0.875</annotation>' : '>0{,}875</annotation>');
+      expect(html).toContain(locale ? '>F_1=0.875</annotation>' : '>F_1=0{,}875</annotation>');
+      expect(html).toContain('id="amr-smatch-reentrancy"');
+      expect(html).toContain('>6/7</annotation>');
       const graphs = [...html.matchAll(/<pre\b[^>]*>[\s\S]*?<\/pre>/g)]
         .map(match => match[0].replace(/<[^>]+>/g, ''));
-      expect(graphs).toHaveLength(3);
+      expect(graphs).toHaveLength(4);
       expect(graphs[1]).toMatch(/:ARG0 b\)\s+:polarity -\)/);
       expect(graphs[2]).toMatch(/:ARG0 y\s+:polarity -\)\)/);
+      const pointers = graphs[3].replace(/&lt;|&#x3c;|&#60;/gi, '<').replace(/&gt;|&#x3e;|&#62;/gi, '>');
+      expect(pointers).toMatch(/:ARG0 <R1>\)\)/);
       for (const id of ['amr-graph', 'amr-negation', 'amr-quantifiers', 'amr-composition', 'amr-umr', 'amr-linearization', 'amr-smatch']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
@@ -432,11 +442,18 @@ describe('static handbook output', () => {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ['he-span-graph-fig1.png', 'ouchi-span-scores-fig1.png', 'rashkin-violate-fig1.png', 'sap-power-agency-fig2.png']) {
+      for (const file of ['he-span-graph-fig1.png', 'ouchi-span-scores-fig1.png', 'he-pair-classifier-fig3.png',
+        'he-predicate-recall-fig5.png', 'rashkin-violate-fig1.png', 'sap-power-agency-fig2.png']) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
       }
       expect(html).toContain('https://aclanthology.org/P18-2058.pdf#page=1');
       expect(html).toContain('https://aclanthology.org/D18-1191.pdf#page=3');
+      const decoder = html.indexOf('id="srl-span-decoding"');
+      const pair = html.indexOf('id="srl-pair-labels"');
+      expect(decoder).toBeGreaterThan(0);
+      expect(pair).toBeGreaterThan(decoder);
+      expect(html).toContain('https://aclanthology.org/D18-1191.pdf#page=12');
+      expect(html).toContain('https://aclanthology.org/P18-2058.pdf#page=5');
       expect(html).toContain('https://aclanthology.org/P16-1030.pdf#page=1');
       expect(html).toContain('https://aclanthology.org/D17-1247.pdf#page=2');
       expect(html).toContain('href="/' + locale + 'textbook/models/document-classification/#doccls-sentiment-lexicons"');

@@ -35,7 +35,7 @@ describe('Semantic role labeling', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const r = figures(ru), e = figures(en);
-    expect(r).toHaveLength(4);
+    expect(r).toHaveLength(6);
     expect(e.map(([path]) => path)).toEqual(r.map(([path]) => path));
     for (const [i, [path, alt]] of r.entries()) {
       expect(e[i][1]).not.toBe(alt);
@@ -58,6 +58,25 @@ describe('Semantic role labeling', () => {
       expect(section).toContain('srl-power-agency');
       expect(section).toContain('rashkin-violate-fig1.png');
       expect(section).toContain('sap-power-agency-fig2.png');
+    }
+  });
+
+  it('distinguishes null spans from null pair labels and retains the worked decoder scores', () => {
+    for (const [chapter, sep] of [[ru, ','], [en, '.']]) {
+      const a = chapter.indexOf('id="srl-span-decoding"');
+      const b = chapter.indexOf('id="srl-pair-labels"');
+      const c = chapter.indexOf('id="srl-evaluation"');
+      expect(a).toBeGreaterThan(0);
+      expect(b).toBeGreaterThan(a);
+      expect(c).toBeGreaterThan(b);
+      const spans = chapter.slice(a, b), pairs = chapter.slice(b, c);
+      for (const [first, last, prob] of [[4, 8, 48], [6, 8, 40], [4, 5, 44], [5, 5, 18]]) {
+        expect(spans).toContain(`(${first}–${last}) | 0${sep}${prob}`);
+      }
+      expect(pairs).toContain('he-pair-classifier-fig3.png');
+      expect(pairs).toContain('he-predicate-recall-fig5.png');
+      expect(pairs).toContain('=726');
+      expect(pairs).toContain(sep === ',' ? '$0{,}816$' : '$0.816$');
     }
   });
 });

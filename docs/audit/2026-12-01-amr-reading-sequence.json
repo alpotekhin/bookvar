@@ -1,0 +1,286 @@
+{
+  "date": "2026-12-01",
+  "scope": "Thirty-eighth main-route chapter: bilingual full reading of semantic parsing, AMR reentrancy, scoped logical forms, serializing a graph for SPRING, and graph comparison.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md",
+      "before_sha256": "233f5623dccedac89ed0cc97859a1dbc3e7e1ea7dff0fc63186d66dd3506e668",
+      "after_sha256": "6cc2f9a688d6fac6a32f95a73933b81e32142d71e64112059989edddb22849ef",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-30",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://ojs.aaai.org/index.php/AAAI/article/view/17489\n",
+          "new": "  - https://ojs.aaai.org/index.php/AAAI/article/view/17489\n  - https://aclanthology.org/2022.coling-1.485/\n"
+        },
+        {
+          "old": "В предложении *The boy wants to go* мальчик назван один раз.\nЖелание принадлежит мальчику и касается его собственного\nухода. Если размечать *wants* и *go* по отдельности,\nнадо указать, что в обоих случаях речь об одном человеке.\nВ графе для этого достаточно двух рёбер к одному узлу.\n\n",
+          "new": "В *The boy wants to go* слово *boy* названо один раз, но у\nмальчика две роли: он хочет уйти, и уйти должен он сам. Если\nхранить аргументы глаголов по отдельности, придётся ещё указать,\nчто обе записи относятся к одному человеку. В графе два ребра\nмогут вести к одному узлу.\n\n"
+        },
+        {
+          "old": "**Семантический разбор** строит из предложения формальное\nпредставление его смысла. В Abstract Meaning Representation (AMR)\nэто ориентированный граф с корнем. Узлы обозначают участников,\nсобытия и другие понятия; подписанные связи указывают, как\nони относятся друг к другу. В главе о\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|семантических ролях]]\nмы уже встречали наборы аргументов PropBank. В AMR роли\nсвязывают узлы, а не интервалы слов, и в одном графе могут\nбыть аргументы сразу нескольких предикатов.\n\nУ семантического парсера может быть и другой выход. Система\nпоиска рейсов может разобрать «рейсы из Казани в Самару»\nв поля `origin=Казань` и `destination=Самара`, а затем передать\nих в запрос к расписанию. Такой результат зависит от схемы\nданных приложения. У AMR другая задача: хранить отношения\nмежду понятиями в самом предложении.\n\n",
+          "new": "Семантический разбор превращает предложение в представление,\nпо которому программа может восстановить его роли и связи.\nФормат зависит от задачи. Например, для поиска рейсов по\nзапросу «из Казани в Самару» достаточно двух полей: `origin=Казань`\nи `destination=Самара`. Если поменять предлоги местами, программа\nдолжна поменять значения полей, а не только найти те же два города.\n\nAbstract Meaning Representation (AMR) не привязан к такой схеме\nпоиска. Это ориентированный граф с корнем: узлы обозначают\nучастников, события и другие понятия, а рёбра — отношения между\nними. Номера ролей у предикатов берут из PropBank, как в главе о\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|семантических ролях]].\nТеперь роль связывает узлы, и один узел может участвовать\nсразу в нескольких предикатах.\n\n"
+        },
+        {
+          "old": "Число\nпосле дефиса указывает значение предиката, а не номер узла.",
+          "new": "Часть `-01` указывает значение предиката в PropBank. Если\nпереименовать `w`, этот суффикс не изменится."
+        },
+        {
+          "old": "повторное вхождение называют *reentrancy*.\n\nВ",
+          "new": "повторное вхождение называют *reentrancy*. Ребро `:ARG0` ведёт от\nпредиката к аргументу. Если при записи идти от `b` к `w`, то\n[обратная роль](https://aclanthology.org/W13-2322.pdf#page=3)\n`:ARG0-of` указывает на тот же факт: мальчик — первый аргумент\n`want-01`. Выбор корня при этом остаётся частью графа.\n\nВ"
+        },
+        {
+          "old": "второй мальчик.",
+          "new": "второй узел `boy`."
+        },
+        {
+          "old": "В [первой статье об AMR]",
+          "new": "В [раннем описании AMR]"
+        },
+        {
+          "old": "и «мальчик хочет, чтобы он сам не уходил». В первом\nотрицается наличие желания, во втором — уход входит\nв область отрицания внутри желания.",
+          "new": "и «мальчик хочет остаться». Можно не хотеть уходить, не испытывая\nпри этом желания остаться. В первом прочтении отрицается желание\nуйти, а во втором мальчик хочет не уходить."
+        },
+        {
+          "old": "В обоих графах есть `go-01`, но ни один граф сам по себе\nне утверждает, что мальчик ушёл. Событие вложено\nв содержание желания.",
+          "new": "В обоих графах `go-01` обозначает содержание желания. Узел\nговорит, какое действие обсуждается, но не утверждает, что\nмальчик ушёл."
+        },
+        {
+          "old": "Более сильное, обратное прочтение влечёт прямое: общий осёл\nгодится для каждого фермера. Прямое прочтение не требует\nи не исключает совместное владение.",
+          "new": "Обратное прочтение влечёт прямое: общего осла можно подставить\nдля каждого фермера. Из прямого прочтения совместное владение\nне следует, но и не исключается."
+        },
+        {
+          "old": "В *The boy wants to go* слово *boy* названо один раз, но у",
+          "new": "В *The boy wants to go* слово *boy* встречается один раз, но у"
+        },
+        {
+          "old": "мальчик — первый аргумент\n`want-01`.",
+          "new": "мальчик — тот, кто хочет уйти."
+        },
+        {
+          "old": "и «мальчик хочет остаться». Можно не хотеть уходить, не испытывая",
+          "new": "и «мальчик хочет не уходить». Можно не хотеть уходить, не испытывая"
+        },
+        {
+          "old": "В обычном AMR роли показывают, кто владеет и чем он владеет.\nДаже если граф отмечает «каждый», в нём не обязательно записано,\nдолжен ли один и тот же объект подходить всем. Pustejovsky, Xue\nи Lai предложили расширение Uniform Meaning Representation (UMR)\nс отдельным узлом `scope`. На их рисунке\n",
+          "new": "В обычном AMR рёбра владения связывают владельца и имущество.\nДаже метка «каждый» у владельца сама по себе не указывает, общий\nу всех осёл или нет. В [предложении UMR 2019 года](https://aclanthology.org/W19-3303.pdf#page=3)\nPustejovsky, Xue и Lai вынесли порядок кванторов в узел `scope`.\nUMR расшифровывается как Uniform Meaning Representation. На рисунке\n"
+        },
+        {
+          "old": "Связь между графом и формулой полезна и без двух кванторов.\n",
+          "new": "Если записать чтение рисунка в виде формулы, стол $d$ выбирается\nвнешним квантором, а компьютер $c$ — внутренним. Порядок\nаргументов в предикате при этом остаётся `Located(компьютер, стол)`:\n\n$$\n\\forall d\\,(\\mathrm{Desk}(d)\\to\n    \\exists c\\,(\\mathrm{Computer}(c)\\land\\mathrm{Located}(c,d))).\n$$\n\nПри двух столах компьютеры могут быть разными. Если только на одном\nиз столов есть компьютер, формула ложна. Обратный порядок рёбер\n`scope` изменил бы кванторы, но не значения ролей `be-located-at-91`.\n\n### Событие и его участники\n\n"
+        },
+        {
+          "old": "В обучающей выборке AMR каждому предложению соответствует\nграф, подготовленный разметчиком. Для модели\n[[00 Учебник/05 Attention и Transformer/03 Полный Transformer|encoder–decoder]]\nграф можно превратить в последовательность: зайти в\n`want-01`, целиком записать ветвь `:ARG0`, затем ветвь\n`:ARG1` с вложенным `go-01`, после неё дописать\n`:polarity -` для желания. Скобки показывают, где\nветвь закончилась. Это обход в глубину.\n\nВ [SPRING](https://ojs.aaai.org/index.php/AAAI/article/view/17489)\nBevilacqua и соавторы дообучали BART на таких парах.\nВ варианте с обходом в глубину они используют специальные\nтокены для узлов. В обозначениях статьи начало ветви мальчика\nможет выглядеть как `( <R1> boy )`, а под `go-01` стоит\n`:ARG0 <R1>`: второе появление — ссылка на ту же вершину.\nЭто две разные операции: создать узел с меткой и сослаться\nна его идентификатор. Словарь BART дополняют частыми\nназваниями связей и фреймов, чтобы модель не разбивала их\nна длинные цепочки субтокенов. В статье отдельно сравнивают\n[PENMAN, обход в глубину и обход в ширину](https://ojs.aaai.org/index.php/AAAI/article/download/17489/17296#page=3).\n\nНа входе энкодера исходное предложение. При обучении\nдекодер получает правильное начало целевой последовательности\nи предсказывает её следующий токен. При разборе он\nпродолжает уже собственный вывод. Эту строку нужно\nпрочитать обратно как граф: разрешить ссылки на узлы и\nпроверить скобки. SPRING исправляет некоторые ошибки записи\nпосле генерации, например несогласованные скобки.\nНо если строка корректна и `:polarity -` прикреплена\nк неверному предикату, поправка скобок её не обнаружит.\n\n",
+          "new": "В обучающей выборке каждой фразе соответствует граф разметчика.\nЧтобы дообучить [[00 Учебник/05 Attention и Transformer/03 Полный Transformer|энкодер–декодер]],\nграф сначала записывают строкой. При обходе в глубину мы начинаем\nс `want-01`, дописываем до конца ветвь `:ARG0` и только потом\nпереходим к `:ARG1` с вложенным `go-01`. Закрывающая скобка\nвозвращает нас к родительскому узлу.\n\nВ [SPRING, §3.1](https://ojs.aaai.org/index.php/AAAI/article/download/17489/17296#page=3)\nдля переменных используют токены `<R0>`, `<R1>` и так далее.\nВ записи с обходом в глубину убирают косую черту PENMAN.\nГраф из начала главы можно записать так:\n\n~~~text\n(<R0> want-01\n   :ARG0 (<R1> boy)\n   :ARG1 (<R2> go-01\n            :ARG0 <R1>))\n~~~\n\nУ `(<R1> boy)` есть метка понятия: эта часть строки вводит узел.\nПоследнее `:ARG0 <R1>` только добавляет ребро к нему. При\nвосстановлении графа получится три узла, хотя указатель\n`<R1>` встретился дважды. На рисунке Cheng и соавторов та же\nструктура с `play-01` вместо `go-01`: обе чёрные стрелки\n`ARG0` сходятся в вершине, подписанной `boy`.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/amr-2026-11-30/cheng-bibl-amr-linearization-fig1.png|Слева фраза The boy wants to play и обход в глубину. Узел R1 появляется с меткой boy, затем на него ссылается play-01. Справа обе дуги ARG0 сходятся в этом узле.]]\n\n*Ziming Cheng, Zuchao Li и Hai Zhao, [BiBL: AMR Parsing and Generation with Bidirectional Bayesian Learning](https://aclanthology.org/2022.coling-1.485/), [рис. 1](https://aclanthology.org/2022.coling-1.485.pdf#page=1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Оригинальный рисунок, обозначения сохранены.*\n\nSPRING сравнивает эту запись с обычным PENMAN и обходом в ширину.\nВ последнем сначала перечисляют соседей корня, затем записывают\n`<stop>` и переходят к их ветвям. Из этих строк можно восстановить\nодин и тот же граф, но для обучения на каждом примере нужна\nконкретная целевая последовательность. В словарь BART добавляют\nуказатели и частые метки фреймов и рёбер, чтобы их не приходилось\nсобирать из субтокенов.\n\nДля разбора энкодер читает исходную фразу, а декодер учится\nпредсказывать очередной токен по эталонной части строки. Например,\nпосле `(<R2> go-01 :ARG0` следующим должен быть `<R1>`.\nПри выводе модель продолжает уже собственную строку. Простая\nпоправка может закрыть пропущенную скобку. Если же модель ввела\n`(<R3> boy)` вместо ссылки, скобки в порядке: исправление\nзаписи не вернёт общий узел.\n\nВ обратной задаче, AMR-to-text, энкодер получает сериализованный\nграф, а декодер пишет фразу. В SPRING для двух направлений\nдообучают отдельные модели одной архитектуры. По графу можно\nвосстановить смысл, но не слова и порядок исходной фразы.\n\n"
+        },
+        {
+          "old": "В Smatch графы раскладывают на тройки. Для первого\nграфа с отрицанием это три метки узлов, три аргументные\nсвязи и атрибут отрицания. В\n[реализации Cai и Knight](https://github.com/snowblink14/smatch/tree/c01a838f39f25e7a424a65337dbd5f7540cc20f8)\nдобавляется ещё служебный атрибут `TOP` у корня:\nвсего восемь троек.\n\nПусть первый граф — эталон, а второй — ответ модели.\nЕсли сравнивать строки, даже одинаковые графы с разными\nименами узлов окажутся разными. Smatch подбирает взаимно\nоднозначное сопоставление узлов, при котором совпадает\nкак можно больше троек. Здесь соответствие\n`x → w`, `y → b`, `z → g` сохраняет три метки,\nтри связи и корень. Остаётся расхождение в атрибуте:\nв эталоне отрицание стоит у `want-01`, а в ответе —\nу `go-01`. Другим сопоставлением нельзя добиться восьми\nсовпадений: три разные метки уже однозначно задают пары.\nПоэтому и точность, и полнота равны $7/8$, а их\nгармоническое среднее равно $0{,}875$.\n\nНа большом графе перебор всех сопоставлений слишком дорог.\nОбычная реализация улучшает начальное сопоставление\nлокальными перестановками и пробует несколько стартов.\nИ высокий общий балл не даёт гарантии для отдельной связи.\nВ [GrAPES](https://aclanthology.org/2023.emnlp-main.662/)\nкореференцию проверяют отдельно. В примере с центрифугой\nтакая проверка смотрит, ведут ли рёбра для объекта\nвыключения и пункта назначения к одному узлу.\nДля задачи, где ошибка в отрицании меняет решение,\nнужна такая же отдельная проверка области отрицания.\n\n",
+          "new": "Smatch разбирает каждый граф на тройки. У первого графа\nс отрицанием есть, например, `(instance, w, want-01)`,\n`(ARG0, g, b)` и `(polarity, w, -)`. Всего три метки узлов,\nтри аргументных ребра и один атрибут отрицания. В\n[реализации Cai и Knight](https://github.com/snowblink14/smatch/tree/c01a838f39f25e7a424a65337dbd5f7540cc20f8)\nсчитается также `(TOP, w, top)`, поэтому троек восемь.\n\nВозьмём этот граф за эталон, а вариант с отрицанием у `go-01`\nза ответ модели. Имена переменных произвольны: перед подсчётом\nSmatch сопоставляет узлы, причём два узла одного графа нельзя\nсопоставить одному узлу другого. При `x → w`, `y → b`,\n`z → g` совпадают три метки, три ребра и корень. Тройка\n`(polarity, g, -)` не совпадает с `(polarity, w, -)`.\nВсе восемь троек совпасть не могут: три разные метки понятий\nуже фиксируют соответствие, при котором отрицание различается.\nЕсли совпало $m$ троек, точность делит $m$ на число троек в\nответе, а полнота — на число в эталоне. Здесь обе равны $7/8$,\nтак что $F_1=0{,}875$.\n\n<a id=\"amr-smatch-reentrancy\"></a>\n\n### Что произойдёт, если модель создаст второго мальчика\n\nВозьмём исходный граф без отрицания (семь троек). Пусть ответ\nсодержит `:ARG0 (c / boy)` под `go-01` вместо `:ARG0 b`.\nУ ответа восемь троек: появился второй `instance` для `boy`.\nПри сопоставлении узлов можно сохранить либо ребро к мальчику\nот `want-01`, либо ребро от `go-01`. Оба сохранить нельзя:\nдля этого пришлось бы сопоставить `b` и `c` одному эталонному\nузлу. Значит, совпадут не более шести троек. Точность равна\n$6/8$, полнота — $6/7$, а $F_1=2\\cdot6/(8+7)=0{,}8$.\n\nВ больших графах перебор всех сопоставлений слишком дорог.\n[Эвристика Smatch](https://aclanthology.org/P13-2131.pdf#page=3)\nпробует заменить пару на пару со свободным узлом или поменять\nместами два соответствия. Если лучший ход добавляет совпадения,\nпоиск продолжается. Если нет, он останавливается; несколько\nстартов снижают риск застрять на плохом результате, но не\nгарантируют максимум.\n\nОба примера теряют по одной эталонной тройке, но последствия\nразные: в одном меняется область отрицания, в другом —\nчисло участников. [GrAPES, §4](https://aclanthology.org/2023.emnlp-main.662.pdf#page=5)\nсчитает отдельные типы ошибок. Например, если `run-02` и\n`centrifuge` есть в графе, можно проверить, ведёт ли\n`:destination` из первого узла во второй. Если модель вместо\n`centrifuge` подписала узел `machine`, проверка этой связи\nтоже не пройдёт. Поэтому GrAPES отдельно проверяет наличие\nнужных узлов. Для кореференции проверка другая: ведут ли рёбра\nпункта назначения и объекта выключения к одной вершине?\n\n"
+        },
+        {
+          "old": "- Shu Cai и Kevin Knight,",
+          "new": "- Ziming Cheng, Zuchao Li и Hai Zhao, [BiBL](https://aclanthology.org/2022.coling-1.485/), рис. 1: предложение, граф и запись с указателями.\n- Shu Cai и Kevin Knight,"
+        },
+        {
+          "old": "В *The boy wants to go* слово *boy* встречается один раз, но у\nмальчика две роли: он хочет уйти, и уйти должен он сам.",
+          "new": "В *The boy wants to go* слово *boy* встречается один раз.\nМальчик и тот, кто хочет, и тот, о чьём уходе идёт речь."
+        },
+        {
+          "old": "и `destination=Самара`. Если поменять предлоги местами, программа\nдолжна поменять значения полей, а не только найти те же два города.",
+          "new": "и `destination=Самара`. В запросе «из Самары в Казань» эти поля\nпоменяются местами, хотя названы те же два города."
+        },
+        {
+          "old": "Часть `-01` указывает значение предиката в PropBank. Если\nпереименовать `w`, этот суффикс не изменится.",
+          "new": "Суффикс\n`-01` указывает значение предиката в PropBank. Переименование\n`w` не меняет этот суффикс."
+        },
+        {
+          "old": "повторное вхождение называют *reentrancy*. Ребро `:ARG0` ведёт от",
+          "new": "повторное вхождение называют *reentrancy*.\n\nРебро `:ARG0` ведёт от"
+        },
+        {
+          "old": "`:ARG0-of` указывает на тот же факт: мальчик — тот, кто хочет уйти. Выбор корня при этом остаётся частью графа.",
+          "new": "`:ARG0-of` указывает на тот же факт: мальчик — тот, кто хочет\nуйти. Выбор корня при этом остаётся частью графа."
+        },
+        {
+          "old": "и «мальчик хочет не уходить». Можно не хотеть уходить, не испытывая\nпри этом желания остаться. В первом прочтении отрицается желание\nуйти, а во втором мальчик хочет не уходить. Для первого прочтения\nдобавим",
+          "new": "и «мальчик хочет не уходить». Первый вариант совместим с\nбезразличием: желания уйти нет, но желания остаться может тоже\nне быть. Второй приписывает мальчику желание не уходить. Для\nпервого прочтения добавим"
+        },
+        {
+          "old": "### Что произойдёт, если модель создаст второго мальчика",
+          "new": "### Повторная ссылка и лишний узел"
+        },
+        {
+          "old": "узлу. Значит, совпадут не более шести троек. Точность равна\n$6/8$, полнота — $6/7$, а $F_1=2\\cdot6/(8+7)=0{,}8$.",
+          "new": "узлу. Если сопоставить узлы с одинаковыми именами, совпадут три\nметки, два ребра и корень. Шесть совпадений — максимум. Точность\nравна $6/8$, полнота — $6/7$, а $F_1=2\\cdot6/(8+7)=0{,}8$."
+        },
+        {
+          "old": "дообучают отдельные модели одной архитектуры. По графу можно\nвосстановить смысл, но не слова и порядок исходной фразы.",
+          "new": "дообучают отдельные модели одной архитектуры. Полученная фраза\nдолжна передать отношения из графа; дословно воспроизводить\nисходную фразу не требуется."
+        },
+        {
+          "old": "\\forall d\\,(\\mathrm{Desk}(d)\\to\n    \\exists c\\,(\\mathrm{Computer}(c)\\land\\mathrm{Located}(c,d))).",
+          "new": "\\begin{aligned}\n\\forall d\\,(\\mathrm{Desk}(d)\\to {}\\\\\n&\\exists c\\,(\\mathrm{Computer}(c)\\land\\mathrm{Located}(c,d))).\n\\end{aligned}"
+        },
+        {
+          "old": "Если записать чтение рисунка в виде формулы, стол $d$ выбирается\nвнешним квантором, а компьютер $c$ — внутренним. Порядок\nаргументов в предикате при этом остаётся `Located(компьютер, стол)`:",
+          "new": "Обозначим через $D(d)$ условие «$d$ — стол», через $C(c)$ —\n«$c$ — компьютер», а через $L(c,d)$ — «компьютер $c$ находится\nна столе $d$». Стол выбирается внешним квантором, компьютер —\nвнутренним:"
+        },
+        {
+          "old": "\\begin{aligned}\n\\forall d\\,(\\mathrm{Desk}(d)\\to {}\\\\\n&\\exists c\\,(\\mathrm{Computer}(c)\\land\\mathrm{Located}(c,d))).\n\\end{aligned}",
+          "new": "\\forall d\\,(D(d)\\to\\exists c\\,(C(c)\\land L(c,d)))."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md",
+      "before_sha256": "657df862ca25e82f3568b6927822579395cfc801d2ef97bc19814e743fd6af0b",
+      "after_sha256": "fdeb72711416ef84af6eb86c641697b17a0defbc344ce43c4f84f4b35b1f5340",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-30",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "last_verified: 2026-11-30",
+          "new": "last_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://ojs.aaai.org/index.php/AAAI/article/view/17489\n",
+          "new": "  - https://ojs.aaai.org/index.php/AAAI/article/view/17489\n  - https://aclanthology.org/2022.coling-1.485/\n"
+        },
+        {
+          "old": "translation_reviewed: \"2026-11-30\"",
+          "new": "translation_reviewed: \"2026-12-01\""
+        },
+        {
+          "old": "**Semantic parsing** maps a sentence to a formal representation\nof its meaning. Abstract Meaning Representation (AMR) uses a\nrooted, directed graph. Its nodes represent participants, events,\nand other concepts; labeled edges specify their relationships.\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|Semantic role labeling]]\nalready introduced PropBank argument inventories. AMR connects\nnodes rather than spans, and a single graph can contain arguments\nof several predicates.\n\nA semantic parser can also target a different representation.\nA flight search system might map *flights from Kazan to Samara*\nto `origin=Kazan` and `destination=Samara`, then pass those\nfields to a timetable query. That representation depends on the\napplication's schema. AMR instead records relationships among\nconcepts in the sentence.\n\n",
+          "new": "A semantic parser gives a program a structured account of what\na sentence says. For a flight search, *from Kazan to Samara*\nmight yield `origin=Kazan` and `destination=Samara`. If we\nreverse the request, we must swap the fields, not just recognize\nthe same two city names.\n\nAbstract Meaning Representation (AMR) is not tied to that search\nschema. It uses a rooted, directed graph whose nodes represent\nparticipants, events, and other concepts. Its labeled edges record\ntheir relationships. Predicates use the PropBank roles from the\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей|semantic roles chapter]].\nHere a role connects graph nodes, so several predicates can share\none participant.\n\n"
+        },
+        {
+          "old": "The number after the hyphen identifies a predicate sense,\nnot a node.",
+          "new": "The suffix `-01` selects a PropBank sense, so renaming `w`\ndoes not change it."
+        },
+        {
+          "old": "The two incoming edges at `b` form a *reentrancy*.\n\nIn",
+          "new": "The two incoming edges at `b` form a *reentrancy*. An `:ARG0`\nedge points from predicate to argument. Writing the relation\nfrom `b` to `w` as [`:ARG0-of`](https://aclanthology.org/W13-2322.pdf#page=3)\nkeeps the same role assignment: the boy is the first argument\nof `want-01`. The chosen root is still part of the graph.\n\nIn"
+        },
+        {
+          "old": "a second boy.",
+          "new": "a second `boy` node."
+        },
+        {
+          "old": "The first denies the desire;\nthe second places the negation inside what the boy wants.",
+          "new": "A boy may lack the desire to go without actively wanting to stay.\nThe first reading denies a desire to go; in the second, what he\nwants is not to go."
+        },
+        {
+          "old": "Both graphs contain `go-01`, but neither asserts that the boy\nwent. That event is embedded in the content of a desire.",
+          "new": "In both graphs `go-01` describes the content of a desire. Its\npresence identifies the action under discussion; it does not assert\nthat the boy went."
+        },
+        {
+          "old": "keeps the same role assignment: the boy is the first argument\nof `want-01`.",
+          "new": "keeps the same role assignment: the boy is the one who wants to go."
+        },
+        {
+          "old": "In ordinary AMR, argument roles say who owns what. Even if a\ngraph marks *every*, it need not tell us whether the same object\nmust satisfy the relation for all owners. Pustejovsky, Xue,\nand Lai proposed an extension, Uniform Meaning Representation\n(UMR), with a separate `scope` node. In their diagram,\n",
+          "new": "Ordinary AMR edges tell us who owns what. Marking the owner with\n*every* does not settle whether all owners share one donkey. In a\n[2019 UMR proposal](https://aclanthology.org/W19-3303.pdf#page=3),\nPustejovsky, Xue, and Lai put quantifier order in a separate `scope`\nnode (UMR stands for Uniform Meaning Representation). In their diagram,\n"
+        },
+        {
+          "old": "The graph and formula can be related even with a single quantifier.\n",
+          "new": "In the corresponding formula, the outer quantifier chooses a desk\n$d$ and the inner one a computer $c$. The predicate itself still\ntakes its arguments in the order `Located(computer, desk)`:\n\n$$\n\\forall d\\,(\\mathrm{Desk}(d)\\to\n    \\exists c\\,(\\mathrm{Computer}(c)\\land\\mathrm{Located}(c,d))).\n$$\n\nWith two desks, different computers may satisfy the inner condition.\nIf only one desk has a computer, the formula is false. Reversing the\n`scope` edges would change the quantifier order without changing the\nroles of `be-located-at-91`.\n\n### Events and their participants\n\n"
+        },
+        {
+          "old": "AMR training pairs contain a sentence and its annotated graph.\nTo use an [[00 Учебник/05 Attention и Transformer/03 Полный Transformer|encoder–decoder]],\nserialize the graph into a sequence. Start at `want-01`, write\nthe entire `:ARG0` branch, then the `:ARG1` branch with its\nnested `go-01`, and finally the polarity attribute of `want-01`.\nThe closing parentheses tell us where each branch ends. This is\na depth-first traversal.\n\nIn [SPRING](https://ojs.aaai.org/index.php/AAAI/article/view/17489),\nBevilacqua et al. fine-tune BART on such pairs. Their depth-first\nvariant uses special node tokens. In the paper's notation, the\nbranch for the boy could begin with `( <R1> boy )`; underneath\n`go-01`, `:ARG0 <R1>` refers to the same node. Introducing a\nnode with a concept label and referring to its identifier are\ndifferent operations. The authors add frequent role and frame\nlabels to BART's vocabulary so the tokenizer need not split\nthem into long sequences of subtokens. Their paper compares\n[PENMAN, depth-first, and breadth-first linearizations](https://ojs.aaai.org/index.php/AAAI/article/download/17489/17296#page=3).\n\nThe encoder reads the input sentence. The decoder learns to\npredict the next token given the gold prefix; at inference, it\ncontinues the prefix it generated. After generation, the system\nreads that string back into a graph, resolving references and\nchecking its nesting. SPRING repairs some syntax errors after\ndecoding, such as unbalanced parentheses. A syntactically valid\ngraph can still attach `:polarity -` to the wrong predicate.\n\n",
+          "new": "Each training example pairs a sentence with an annotated graph.\nTo fine-tune an [[00 Учебник/05 Attention и Transformer/03 Полный Transformer|encoder–decoder]],\nfirst write the graph as a string. A depth-first traversal starts\nat `want-01`, finishes its `:ARG0` branch, and then follows\n`:ARG1` to `go-01`. A closing parenthesis returns to the parent.\n\n[SPRING](https://ojs.aaai.org/index.php/AAAI/article/download/17489/17296#page=3)\nuses tokens such as `<R0>` and `<R1>` in place of variable names.\nThe depth-first variant drops the PENMAN slash. The graph from\nthe start of the chapter can be written as follows:\n\n~~~text\n(<R0> want-01\n   :ARG0 (<R1> boy)\n   :ARG1 (<R2> go-01\n            :ARG0 <R1>))\n~~~\n\n`(<R1> boy)` introduces a node with a concept label.\nThe final `:ARG0 <R1>` only adds an edge to that node. The\nreconstructed graph has three nodes, even though `<R1>`\noccurs twice. Cheng et al. show the same structure with\n`play-01` instead of `go-01`: both black `ARG0` edges end at\nthe node labeled `boy`.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/amr-2026-11-30/cheng-bibl-amr-linearization-fig1.png|The left side shows the sentence and depth-first string. R1 is introduced with boy and later used by play-01. In the graph at right both ARG0 edges share that node.]]\n\n*Ziming Cheng, Zuchao Li, and Hai Zhao, [BiBL: AMR Parsing and Generation with Bidirectional Bayesian Learning](https://aclanthology.org/2022.coling-1.485/), [Figure 1](https://aclanthology.org/2022.coling-1.485.pdf#page=1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original figure with its labels intact.*\n\nSPRING compares this format with PENMAN and breadth-first traversal.\nThe latter lists the root's neighbors before writing `<stop>` and\nmoving on to their branches. All three strings can represent the same\ngraph, but each training example needs a particular target sequence.\nThe authors add pointers and frequent frame and edge labels to BART's\nvocabulary so they need not be assembled from subwords.\n\nFor parsing, the encoder reads the input sentence. The decoder\nlearns the next token from the gold prefix: for instance, after\n`(<R2> go-01 :ARG0` it should predict `<R1>`. At inference\nit continues its own output. Postprocessing can close a missing\nparenthesis. If the decoder produced `(<R3> boy)` instead of a\nreference, the parentheses are fine; repairing the syntax cannot\nrestore the shared node.\n\nIn the reverse task, AMR-to-text, the encoder reads a linearized\ngraph and the decoder writes a sentence. SPRING fine-tunes separate\nmodels of the same architecture for the two directions. A sentence\ncan convey the graph's meaning without reproducing the original wording.\n\n"
+        },
+        {
+          "old": "Smatch compares triples extracted from the graphs. The first\ngraph with negation has three concept labels, three argument\nedges, and one polarity attribute. The\n[reference implementation](https://github.com/snowblink14/smatch/tree/c01a838f39f25e7a424a65337dbd5f7540cc20f8)\nadds a `TOP` attribute to mark the root, for eight triples in total.\n\nTake the first graph as gold and the second as the prediction.\nA literal string comparison would reject even identical graphs\nwith different variable names. Smatch searches for the one-to-one\nnode mapping that maximizes triple matches. Here\n`x → w`, `y → b`, and `z → g` match the three concept labels,\nthe three argument edges, and the root. The remaining triple\nattaches negation to `want-01` in the gold graph but to `go-01`\nin the prediction. No other mapping can match all eight:\nthe three distinct concept labels already determine the mapping.\nPrecision and recall are both $7/8$, so their harmonic mean is $0.875$.\n\nFor large graphs, trying every mapping is too expensive.\nThe reference implementation improves initial mappings by local\nmoves and runs the search from several starting points.\nA high score also does not guarantee any particular edge.\nIn [GrAPES](https://aclanthology.org/2023.emnlp-main.662/),\nthe example with the centrifuge illustrates a more specific check:\ndo the destination of the run and the object turned off point to\nthe same node? Where negation determines a downstream decision,\nscope deserves a similarly targeted check.\n\n",
+          "new": "Smatch extracts triples from each graph. The first graph with\nnegation contains `(instance, w, want-01)`, `(ARG0, g, b)`,\nand `(polarity, w, -)`, among others. In all there are three\nconcept labels, three argument edges, and one polarity attribute.\nThe [reference implementation](https://github.com/snowblink14/smatch/tree/c01a838f39f25e7a424a65337dbd5f7540cc20f8)\nalso counts `(TOP, w, top)`, for eight triples.\n\nTake this graph as the gold answer and the one with negation on\n`go-01` as the prediction. Variable names are arbitrary. Before\ncounting matches, Smatch aligns the nodes, without mapping two\nnodes in one graph to the same node in the other. The mapping\n`x → w`, `y → b`, `z → g` preserves three concept labels,\nthree edges, and the root. But `(polarity, g, -)` does not match\n`(polarity, w, -)`. All eight cannot match, since the distinct\nconcept labels already fix a mapping that disagrees on negation.\nIf $m$ triples match, precision divides $m$ by the predicted\ntriple count and recall divides it by the gold count. Both are\n$7/8$ here, so $F_1=0.875$.\n\n<a id=\"amr-smatch-reentrancy\"></a>\n\n### Scoring a duplicated participant\n\nUse the original graph without negation as gold (seven triples).\nSuppose the prediction puts `:ARG0 (c / boy)` under `go-01`\ninstead of `:ARG0 b`. It now has eight triples because it\nhas a second `instance` triple for `boy`. An alignment can\nmatch the edge to the boy from `want-01` or the edge from\n`go-01`, but not both: that would map `b` and `c` to a\nsingle gold node. At most six triples match. Precision is $6/8$,\nrecall is $6/7$, and $F_1=2\\cdot6/(8+7)=0.8$.\n\nTrying every alignment is too expensive for larger graphs.\n[Smatch's heuristic](https://aclanthology.org/P13-2131.pdf#page=3)\ntries moving a match to a free node or swapping two matches.\nIt takes the best improving move and stops when no move improves\nthe count. Several starts help avoid a poor local optimum, but\ndo not guarantee the best alignment.\n\nBoth examples lose one gold triple, but one changes the scope\nof negation and the other changes the number of participants.\n[GrAPES, Section 4](https://aclanthology.org/2023.emnlp-main.662.pdf#page=5)\nscores specific phenomena. For example, given `run-02` and\n`centrifuge`, we can check whether `:destination` connects them.\nIf the parser labels the centrifuge `machine`, that edge check\nalso fails. GrAPES therefore checks separately whether the required\nnodes exist. Its coreference check asks whether the destination\nand the object turned off share one node.\n\n"
+        },
+        {
+          "old": "- Shu Cai and Kevin Knight,",
+          "new": "- Ziming Cheng, Zuchao Li, and Hai Zhao, [BiBL](https://aclanthology.org/2022.coling-1.485/), Figure 1: a sentence, its graph, and its pointer serialization.\n- Shu Cai and Kevin Knight,"
+        },
+        {
+          "old": "canonical_revision: \"233f5623dccedac89ed0cc97859a1dbc3e7e1ea7dff0fc63186d66dd3506e668\"",
+          "new": "canonical_revision: \"1c1a6d57d03ff942bdde0ff7f4b74205888b770743845a2abbe839fa095b9808\""
+        },
+        {
+          "old": "*The boy wants to go* mentions the boy once. He nevertheless has\ntwo roles: he does the wanting, and he is the one who would go.",
+          "new": "In *The boy wants to go*, the noun phrase *the boy* fills a role for\nboth verbs. The boy wants to go, and he is the one who would go."
+        },
+        {
+          "old": "might yield `origin=Kazan` and `destination=Samara`. If we\nreverse the request, we must swap the fields, not just recognize\nthe same two city names.",
+          "new": "might yield `origin=Kazan` and `destination=Samara`. A request for\n*from Samara to Kazan* swaps the fields while naming the same cities."
+        },
+        {
+          "old": "a second `boy` node. The two incoming edges at `b` form a *reentrancy*. An `:ARG0`\nedge points",
+          "new": "a second `boy` node. The two incoming edges at `b` form a *reentrancy*.\n\nAn `:ARG0` edge points"
+        },
+        {
+          "old": "to go* and *the boy wants not to go*. A boy may lack the desire to go without actively wanting to stay.\nThe first reading denies a desire to go; in the second, what he\nwants is not to go. For the\nfirst reading, attach",
+          "new": "to go* and *the boy wants not to go*. The first allows indifference:\nhe need not want to go or want to stay. The second says he wants\nnot to go. For the first reading, attach"
+        },
+        {
+          "old": "single gold node. At most six triples match. Precision is $6/8$,\nrecall is $6/7$, and $F_1=2\\cdot6/(8+7)=0.8$.",
+          "new": "single gold node. Matching the nodes with the same names keeps\nthree concept labels, two edges, and the root. Six is the maximum.\nPrecision is $6/8$, recall is $6/7$, and $F_1=2\\cdot6/(8+7)=0.8$."
+        },
+        {
+          "old": "\\forall d\\,(\\mathrm{Desk}(d)\\to\n    \\exists c\\,(\\mathrm{Computer}(c)\\land\\mathrm{Located}(c,d))).",
+          "new": "\\begin{aligned}\n\\forall d\\,(\\mathrm{Desk}(d)\\to {}\\\\\n&\\exists c\\,(\\mathrm{Computer}(c)\\land\\mathrm{Located}(c,d))).\n\\end{aligned}"
+        },
+        {
+          "old": "canonical_revision: \"1c1a6d57d03ff942bdde0ff7f4b74205888b770743845a2abbe839fa095b9808\"",
+          "new": "canonical_revision: \"c3b175a6b9e8d9947cf84b0efab208c7469d091029c656f47b2375e108557eab\""
+        },
+        {
+          "old": "In the corresponding formula, the outer quantifier chooses a desk\n$d$ and the inner one a computer $c$. The predicate itself still\ntakes its arguments in the order `Located(computer, desk)`:",
+          "new": "Let $D(d)$ mean that $d$ is a desk, $C(c)$ that $c$ is a computer,\nand $L(c,d)$ that computer $c$ is on desk $d$. The outer quantifier\nchooses a desk and the inner one a computer:"
+        },
+        {
+          "old": "\\begin{aligned}\n\\forall d\\,(\\mathrm{Desk}(d)\\to {}\\\\\n&\\exists c\\,(\\mathrm{Computer}(c)\\land\\mathrm{Located}(c,d))).\n\\end{aligned}",
+          "new": "\\forall d\\,(D(d)\\to\\exists c\\,(C(c)\\land L(c,d)))."
+        },
+        {
+          "old": "canonical_revision: \"c3b175a6b9e8d9947cf84b0efab208c7469d091029c656f47b2375e108557eab\"",
+          "new": "canonical_revision: \"6cc2f9a688d6fac6a32f95a73933b81e32142d71e64112059989edddb22849ef\""
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "3ecc934959d3cdbc718ef48eda31a00040193fc95b58805dfcf891e995617f8a",
+      "after_sha256": "643ce839866ed5ab8002beb0efc89f2ce9923c8bd40152e57df5ec36c98f4a51",
+      "changes": [
+        {
+          "old": "  - id: curated-grapes-amr-fig1-2acaddd073d1",
+          "new": "  - id: curated-cheng-bibl-amr-linearization-fig1-93bd0e7ff8fc\n    asset: 00 Учебник/Assets/Figures/curated/amr-2026-11-30/cheng-bibl-amr-linearization-fig1.png\n    title: \"Text, depth-first serialization and graph for AMR, Figure 1\"\n    author: \"Ziming Cheng, Zuchao Li, and Hai Zhao\"\n    source_url: https://aclanthology.org/2022.coling-1.485/\n    source_image_url: https://aclanthology.org/2022.coling-1.485.pdf#page=1\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 93bd0e7ff8fc169538de1abfed03daa5f47fc56bd8ffe1773e1b54e62b281c5c\n    source_pdf_sha256: ec4622ee8b5e026ccf88fcd42f49f2fde8e1d9de8ffca2b188f97395987009a1\n    source_page: 1\n    dimensions_px: [1068, 456]\n    crop_px: [1439, 996, 1068, 456]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Whole labeled figure extracted from the official PDF at -scale-to 4000; no redraw or relabeling.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-01\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md\n  - id: curated-grapes-amr-fig1-2acaddd073d1"
+        }
+      ]
+    }
+  ],
+  "added_assets": [
+    {
+      "path": "00 Учебник/Assets/Figures/curated/amr-2026-11-30/cheng-bibl-amr-linearization-fig1.png",
+      "sha256": "93bd0e7ff8fc169538de1abfed03daa5f47fc56bd8ffe1773e1b54e62b281c5c",
+      "source": "https://aclanthology.org/2022.coling-1.485.pdf#page=1",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Banarescu et al. §§2–3: sentence-level AMR, PENMAN variables, PropBank roles and inverses, and reentrancy from control or coreference; authored scope contrasts do not assert an embedded event just because its node is present.",
+      "Jurafsky and Martin §§H.1, H.3–H.5 and Kamath et al. §1, Figure 1: application-specific representations, two nested quantifier orders, lambda application, the event predicate, and a one-way class axiom. Pustejovsky et al. §§2–3, examples (11)–(13): historical UMR proposal, a different order for scope arguments and predicate arguments.",
+      "Bevilacqua, Blloshmi, and Navigli §§3.1–3.3: DFS pointer tokens, retained parentheses, omitted slash, BFS end-of-neighbor marker, BART vocabulary additions, separate text-to-AMR and AMR-to-text training and syntax repair. Their Figure 1 stays linked, not reproduced. Cheng, Li, and Zhao Figure 1 and §2 use the closely parallel play-01 example; preserved under CC BY 4.0.",
+      "Cai and Knight §§2–3 and c01a838f39f25e7a424a65337dbd5f7540cc20f8 reference implementation, with TOP as a constant root attribute: exact tiny-graph counts and local move/swap heuristic. Groschwitz et al. Figure 1, §4 and Appendix B.2: score the edge and its node prerequisites separately, and check reentrancy rather than inferring it from a high aggregate score."
+    ],
+    "worked_example": "Follow want-01 and go-01 from the original three nodes through a full DFS string: R1 appears twice, creates only one node, and receives two ARG0 edges. Compare negation on want-01 and go-01 (7 match, 8 predicted, 8 gold, F1=0.875) with a duplicated boy (6 match, 8 predicted, 7 gold, F1=0.8), and use the exact equality case (7/7/7) as a control. Preserve the two-by-two donkey counterexample and evaluate the desk/computer formula by choosing a computer separately for each desk.",
+    "preserved": "Seven indexed anchors, neighboring chapter links, three existing source figures, three original PENMAN examples, five logical displays and associated worked readings. Added the original BiBL figure, one explicit UMR formula and the short serialized string inside the chapter, but no standalone practice.",
+    "verification": "Read both editions and the selected primary sections in full and adjusted wording after the first rendering. The pinned Smatch implementation gave match/predicted/gold totals 7/8/8 for changed negation, 6/8/7 for a duplicated boy and 7/7/7 for a control. The publication suite passed 902 tests (13 skipped) before the final compact notation; five targeted tests passed on the final hashes and cross-checked the example with an exhaustive node alignment. The final root build produced 2137 pages, passed 398 HTML output tests, and had no broken internal links. Chrome at 390 and 1440 px in both languages rendered four original figures and six displayed formulas without overflow, followed both neighboring routes without English fallback, and exposed the BiBL figure at 3× with its source link."
+  }
+}

@@ -165,6 +165,29 @@ assets:
     last_verified: "2026-11-22"
     used_in:
       - 00 Учебник/01 Классическое машинное обучение/01 Задача обучения и predictive pipeline.md
+  - id: curated-huang-glossbert-pairs-table1-e25565e1f8da
+    asset: 00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/huang-glossbert-pairs-table1.png
+    title: "Context-gloss pairs and target marking, Table 1"
+    author: "Luyao Huang, Chi Sun, Xipeng Qiu, and Xuanjing Huang"
+    source_url: https://aclanthology.org/D19-1355/
+    source_image_url: https://aclanthology.org/D19-1355.pdf#page=2
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: e25565e1f8da9071b62974a5a4319001eee6c7fb87d0121708bc0ce48e9543c2
+    source_pdf_sha256: 5382f4de67ee8adf85f59740d0b7da467372dca79751480c74e1848b7e12950f
+    source_page: 2
+    dimensions_px: [2050, 741]
+    crop_px: [400, 282, 2050, 741]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Both blocks and all labels cropped from the ACL PDF at -scale-to 4000; no redraw. Original caption attribution to SemEval-2007 retained in the chapter."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-01"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03e Word senses in context.md
   - id: curated-blevins-zettlemoyer-bi-encoder-fig1-7a811bd9dec8
     asset: 00 Учебник/Assets/Figures/curated/word-senses-2026-11-22/blevins-zettlemoyer-bi-encoder-fig1.png
     title: "Gloss-informed bi-encoder, Figure 1"
@@ -440,6 +463,52 @@ assets:
     provenance_confirmation: source-license-verified
     rights_status: source-license-verified
     last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
+  - id: curated-he-pair-classifier-fig3-dd5ce2b36d3e
+    asset: 00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-pair-classifier-fig3.png
+    title: "Label scores for a single predicate–span pair, Figure 3"
+    author: "Luheng He, Kenton Lee, Omer Levy, and Luke Zettlemoyer"
+    source_url: https://aclanthology.org/P18-2058/
+    source_image_url: https://aclanthology.org/P18-2058.pdf#page=3
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: dd5ce2b36d3e2be339b1f25df7b0b130ec30f4f50c19e18a3d3208988de5238e
+    source_pdf_sha256: 3c0ca7a7f1b833ab100c478b3ad3773f08d55c40667b6b6e8abcbd5800ff854b
+    source_page: 3
+    dimensions_px: [1000, 575]
+    crop_px: [395, 1145, 1000, 575]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-01"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
+  - id: curated-he-predicate-recall-fig5-4a4e3db09f55
+    asset: 00 Учебник/Assets/Figures/curated/semantic-roles-2026-11-22/he-predicate-recall-fig5.png
+    title: "Predicate recall as the beam grows, Figure 5"
+    author: "Luheng He, Kenton Lee, Omer Levy, and Luke Zettlemoyer"
+    source_url: https://aclanthology.org/P18-2058/
+    source_image_url: https://aclanthology.org/P18-2058.pdf#page=5
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 4a4e3db09f5530c473f783e056d359297a27f93315e2a3945e096401856e7bbc
+    source_pdf_sha256: 3c0ca7a7f1b833ab100c478b3ad3773f08d55c40667b6b6e8abcbd5800ff854b
+    source_page: 5
+    dimensions_px: [940, 580]
+    crop_px: [405, 330, 940, 580]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Whole labeled figure cropped from the official PDF at -scale-to 4000; no redraw or relabeling."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-01"
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03d Semantic role labeling.md
@@ -851,6 +920,29 @@ assets:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md
 
+  - id: curated-cheng-bibl-amr-linearization-fig1-93bd0e7ff8fc
+    asset: 00 Учебник/Assets/Figures/curated/amr-2026-11-30/cheng-bibl-amr-linearization-fig1.png
+    title: "Text, depth-first serialization and graph for AMR, Figure 1"
+    author: "Ziming Cheng, Zuchao Li, and Hai Zhao"
+    source_url: https://aclanthology.org/2022.coling-1.485/
+    source_image_url: https://aclanthology.org/2022.coling-1.485.pdf#page=1
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 93bd0e7ff8fc169538de1abfed03daa5f47fc56bd8ffe1773e1b54e62b281c5c
+    source_pdf_sha256: ec4622ee8b5e026ccf88fcd42f49f2fde8e1d9de8ffca2b188f97395987009a1
+    source_page: 1
+    dimensions_px: [1068, 456]
+    crop_px: [1439, 996, 1068, 456]
+    derivation: source-pdf-render
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    modifications: "Whole labeled figure extracted from the official PDF at -scale-to 4000; no redraw or relabeling."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-01"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/03f Semantic parsing and AMR.md
   - id: curated-grapes-amr-fig1-2acaddd073d1
     asset: 00 Учебник/Assets/Figures/curated/amr-2026-11-30/grapes-amr-fig1.png
     title: "AMR graph for the mechanic and the centrifuge, Figure 1"

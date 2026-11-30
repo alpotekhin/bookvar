@@ -90,7 +90,7 @@
       "stopBefore": "2026-11-22-discourse-dialogue-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md": {
-      "currentSha256": "233f5623dccedac89ed0cc97859a1dbc3e7e1ea7dff0fc63186d66dd3506e668",
+      "currentSha256": "6cc2f9a688d6fac6a32f95a73933b81e32142d71e64112059989edddb22849ef",
       "stopBefore": "2026-11-30-amr-editorial-pass.json"
     },
     "00 Учебник/02 Представление текста и токенизация/04 Синтаксический разбор.md": {
@@ -122,7 +122,7 @@
       "stopBefore": "2026-11-22-gpt-comparison-atlas-move.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03d Разметка семантических ролей.md": {
-      "currentSha256": "7a798043f1d97cc38c6238c51a2654e83d3dff7570924dfaf97c4cd506e08ac0",
+      "currentSha256": "16d87325d1d6f84cd94c4be6c0ad631cc4ba6f8bab3d76a63616ab9a33b33578",
       "stopBefore": "2026-11-22-interpretability-editorial-pass.json"
     },
     "00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация.md": {
@@ -142,7 +142,7 @@
       "stopBefore": "2026-11-22-speech-synthesis-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md": {
-      "currentSha256": "25f45a09558785e71868f422ebff77980b48657a18f546bad8c9fa4a5143c5ff",
+      "currentSha256": "425389ae49ef414ec145b13192f6e99e9f03e44a9af66a5e4638e5b05debb3eb",
       "stopBefore": "2026-11-22-word-senses-editorial-pass.json"
     },
     "00 Учебник/16 Multimodal Models/64ea Распознавание речи.md": {
@@ -8434,7 +8434,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first thirty-five chapters have hash-pinned sequence journals, ending with 2026-12-01-information-extraction-reading-sequence.json. Next: Semantic role labeling."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first thirty-eight chapters have hash-pinned sequence journals, ending with 2026-12-01-amr-reading-sequence.json. Next: T5."
     },
     {
       "id": "linked-figures",
