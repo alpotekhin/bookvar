@@ -5,6 +5,10 @@
     "00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md": "2026-11-22-agent-security-ru-revision.json"
   },
   "editorialRevisions": {
+    "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md": {
+      "currentSha256": "e59bc492708d274741baea607351773ba7eab16ec0301572db100fd570bbf520",
+      "stopBefore": "2026-11-22-discourse-dialogue-editorial-pass.json"
+    },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md": {
       "currentSha256": "96fd6c1e94d1bfa958fe66ad4ff1d620c742375a9c8285acf1e5f8b1f432c2ef",
       "stopBefore": "2026-11-30-grammatical-correction-editorial-pass.json"
@@ -154,7 +158,7 @@
       "stopBefore": "2026-11-22-speech-recognition-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md": {
-      "currentSha256": "c873df4c36737f3105f3eb356116974284a5efde18f9419bdec341dad7e40e19",
+      "currentSha256": "efeb66f6dd49658db1e69e3da7a1cdf8307348dc81a677fd88e11042263865b3",
       "stopBefore": "2026-11-22-summarization-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md": {
@@ -8438,7 +8442,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first forty-one chapters have hash-pinned sequence journals, ending with 2026-12-01-grammatical-correction-reading-sequence.json. Next: Text summarization."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first forty-three chapters have hash-pinned sequence journals, ending with 2026-12-01-discourse-coherence-reading-sequence.json. Next: Question answering."
     },
     {
       "id": "linked-figures",

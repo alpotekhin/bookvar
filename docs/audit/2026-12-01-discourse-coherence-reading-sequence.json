@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-01",
+  "scope": "Discourse coherence: sequential editorial and source review (main route 43)",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md",
+      "before_sha256": "bf90c8973c59c29ab6ebf45f6ba9616ebc7f27e85547b84ee3fc68b01fdd2e39",
+      "after_sha256": "e59bc492708d274741baea607351773ba7eab16ec0301572db100fd570bbf520",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-22\nlast_verified: 2026-11-22",
+          "new": "last_updated: 2026-12-01\nlast_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://web.stanford.edu/~jurafsky/slp3/25.pdf",
+          "new": "  - https://web.stanford.edu/~jurafsky/slp3/25.pdf\n  - https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf"
+        },
+        {
+          "old": "набор слов и перечисленные события останутся прежними. Но читатель\nтеперь узнает о замечаниях раньше, чем о передаче рукописи. В\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|суммаризации]] такая перестановка может сохранить\nпокрытие исходных фактов и испортить ход рассказа.\n\nДискурсивная связность (*discourse coherence*) зависит от того, может\nли читатель связать соседние высказывания и понять, зачем они стоят\nв таком порядке. Повтор слова «рукопись» или замена его на «её» помогает\nудержать предмет разговора. Отношение между событиями, например\nпричину или следствие, из повторения само по себе не вывести.",
+          "new": "слова не изменятся, но замечания появятся раньше передачи рукописи.\nТеперь не сразу ясно, к кому относится «он»: к редактору или\nк рецензенту. В [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|суммаризации]]\nтакая перестановка способна сохранить все исходные факты, но затруднить\nпонимание того, кто и что сделал.\n\nДискурсивная связность (*discourse coherence*) зависит от связей\nмежду высказываниями. «Рукопись» и «её» в этом примере обозначают\nодин предмет. Сама эта связь не объясняет, почему рецензент вернул\nзамечания. Для этого приходится сопоставлять уже события, а не\nотдельные упоминания."
+        },
+        {
+          "old": "В Penn Discourse Treebank (PDTB) отношение соединяет два аргумента.\nДля английской фразы *The server went offline, so the editor didn't get\nthe report* упрощённая разметка выглядит так:",
+          "new": "В Penn Discourse Treebank (PDTB) разметчик отмечает границы двух\nфрагментов, между которыми установлено отношение. Их называют\nаргументами. Для фразы *The server went offline, so the editor didn't\nget the report* упрощённая разметка выглядит так:"
+        },
+        {
+          "old": "Arg2 у явной связи выбирается по синтаксической связи с маркером, а\nне по роли «второе событие» или «следствие». В *The editor didn't get\nthe report because the server went offline* именно причина стоит в\nArg2 (`Cause.Reason`). В неявном случае разметчик может проверить\nинтерпретацию, подставив связку вроде *as a result*, хотя её нет в\nисходном тексте. В PDTB различают также временные отношения, сравнение\nи присоединение или раскрытие содержания (*Expansion*).",
+          "new": "<a id=\"coherence-arg-order\"></a>\n\nВ [руководстве PDTB 3.0, § 3.1](https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf#page=14)\nдля межфразовых связей и сочинительных конструкций Arg1 идёт\nраньше Arg2. В подчинительной конструкции Arg2 — придаточная\nчасть, даже если она стоит первой. В *Because the server went\noffline, the editor didn't get the report* первая часть поэтому\nполучит метку Arg2, а вторая — Arg1. Связь между событиями та же,\nно полная метка теперь `Contingency.Cause.Reason`: причину несёт\nArg2. В примере с *so* это `Contingency.Cause.Result`, поскольку\nArg2 сообщает о результате.\n\nВ варианте с двумя отдельными предложениями разметчик может\nподставить *as a result*, чтобы выразить подразумеваемое отношение.\nТакая связка появится в разметке как `Implicit`, а не в исходном\nтексте. Одного соседства предложений недостаточно: возможна\nразметка `NoRel`, если внутри абзаца между соседними предложениями\nотношения не находят. Помимо причинных связей, в PDTB различают\nвременные отношения, сравнение и раскрытие содержания (*Expansion*)."
+        },
+        {
+          "old": "Парсер Lin и соавторов работает с отдельными предложениями. Сначала\nсегментатор выделяет EDU. Затем парсер делит их список сверху\nвниз: для четырёх сегментов можно сначала разделить их после первого,\nвторого или третьего. Чтобы построить дерево с рисунка, он должен\nсначала отделить EDU₁, потом найти деление внутри правой ветви. Для\nкаждого деления предсказываются отношение и ядерность. Если сегментатор\nне выделил EDU₁, парсер уже не сможет провести нужную границу. Поэтому\nпри оценке различают сегментацию, границы узлов, ядерность и отношения.",
+          "new": "На рисунке выше сначала отделили EDU₁ от [2, 4], затем EDU₂\nот [3, 4]. В последней паре точка разбиения единственная.\nПоскольку RST связывает и целые группы, его разметку нельзя\nполучить простой заменой названий отношений PDTB. Например,\nв [сравнении Demberg и соавторов, § 4.3](https://aclanthology.org/2019.dnd-10.5/)\nавторы включили в анализ соответствий 5 141 отношение PDTB.\nТолько у 2 662 из них границы совпали напрямую или различались\nлишь пунктуацией либо включением связки.\n\n<a id=\"coherence-stack-pointer\"></a>\n\nВ модели [Lin и соавторов, §§ 3–4](https://aclanthology.org/P19-1410/)\nсегментация и построение дерева — разные решения. Сегментатор\nуказывает последний токен каждой EDU. На рисунке десять токенов\nразбиты на шесть единиц: первая заканчивается на $x_2$, вторая\nна $x_4$, третья на $x_6$. Двунаправленный GRU кодирует\nпредложение, а состояние последнего токена даёт вектор каждой\nединицы: например, $e_3=h_6$.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/lin-stack-pointer-fig2.png|Парсер Lin: границы шести EDU, указатели трёх шагов декодера, стек незаконченных интервалов и итоговое дерево. Первый указатель делит шесть EDU на группы 1–3 и 4–6.]]\n\n*Xiang Lin, Shafiq Joty, Prathyusha Jwalapuram и M Saiful Bari,\n[A Unified Linear-Time Framework for Sentence-Level Discourse Parsing, рис. 2](https://aclanthology.org/P19-1410.pdf#page=4),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Сохранены\nвсе три шага декодирования и итоговое дерево.*\n\nСтек начинается с интервала [1, 6]. На первом шаге декодер\nуказывает на $e_3$: получаются [1, 3] и [4, 6]. Для этой пары\nклассификатор на схеме выбрал `Attribution`, слева ядро, справа\nсателлит. Оба интервала ещё предстоит разобрать. Декодер берёт\nлевый, [1, 3], и делит после $e_1$. В [2, 3] уже нечего выбирать:\nклассификатор сразу предсказывает отношение и ядерность двух\nлистьев. Только после этого разбирают [4, 6]. Каждый указатель\nищет границу внутри текущего интервала; пропущенный сегментатором\nстык между токенами уже не появится в этом списке кандидатов."
+        },
+        {
+          "old": "Насколько последовательно текст ведёт предмет разговора, можно\nпроверить даже без дерева отношений. В таблице сущностей (*entity grid*)\nстрока соответствует предложению, столбец — сущности. После разрешения\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-coreference|кореференции]]\n«он» попадает в столбец редактора, а «её» — рукописи. В этом примере\n`S` означает подлежащее, `O` — прямое дополнение, `X` — другое\nупоминание, тире — отсутствие.\n\n| Предложение | Редактор | Рукопись | Рецензент |\n| --- | --- | --- | --- |\n| 1. Редактор получил рукопись. | S | O | — |\n| 2. Он отправил её рецензенту. | S | O | X |\n| 3. Рецензент вернул замечания. | — | — | S |",
+          "new": "В таблице сущностей (*entity grid*) записывают, кто или что\nупоминается в каждом предложении. После разрешения\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-coreference|кореференции]]\n«он» из начала главы относится к редактору, а «её» к рукописи.\nДля ручного расчёта оставим эти связи фиксированными, даже\nкогда меняем порядок предложений. Метки здесь означают:\n`S` — подлежащее, `O` — прямое дополнение, `X` — другая роль,\nтире — отсутствие упоминания. У [Barzilay и Lapata, § 3.1](https://aclanthology.org/J08-1001.pdf#page=6)\nпри нескольких ролях одной сущности за предложение оставляют\nодну по приоритету `S`, затем `O`, затем `X`.\n\nВ статье предложения идут по строкам. Ниже те же данные развернуты:\nстолбцы 1–3 соответствуют трём предложениям о рукописи.\n\n| Сущность | 1 | 2 | 3 |\n| --- | --- | --- | --- |\n| Редактор | S | S | — |\n| Рукопись | O | O | — |\n| Рецензент | — | X | S |"
+        },
+        {
+          "old": "Всего в этой таблице три столбца и две пары\nсоседних строк, поэтому доля перехода",
+          "new": "Всего три сущности и две пары\nсоседних предложений, поэтому доля перехода"
+        },
+        {
+          "old": "В порядке $1,3,2$ редактор исчезает из второй строки и возвращается\nв третьей. Доля `S→S` падает до нуля; `X→S` у рецензента меняется\nна `S→X`. В полном анализаторе появятся и столбцы для других\nсущностей. Набор столбцов здесь зафиксирован для ручного расчёта.",
+          "new": "В порядке $1,3,2$ редактор не упоминается в середине, а затем\nвозвращается. Доля `S→S` падает до нуля; `X→S` у рецензента\nменяется на `S→X`. В полном анализе могут появиться и другие\nсущности, например замечания."
+        },
+        {
+          "old": "Классическая модель Barzilay и Lapata строит признаки из частот\nпереходов и учится сравнивать два порядка. Нейронный вариант\nзаменяет фиксированные частоты обучаемыми признаками. На схеме\nслева обозначения ролей превращаются в векторы; одномерный фильтр\nпроходит вдоль столбца, захватывая роли одной сущности в нескольких\nсоседних предложениях. Операция max pooling выбирает сильные отклики\nфильтров; из них получается оценка текста. Модель учат давать\nисходному порядку более высокую оценку, чем перестановке тех же\nпредложений.",
+          "new": "<a id=\"coherence-pair-ranking\"></a>\n\nС четырьмя ролями возможны 16 переходов длины два, включая\n`—→—`. У каждого текста получается вектор их частот\n$\\phi(x)$. В [модели Barzilay и Lapata, § 4.1](https://aclanthology.org/J08-1001.pdf#page=11)\nоценка текста равна $w^{\\mathsf T}\\phi(x)$; веса подбирают по\nпарам «исходный порядок, перестановка». Если для примера взять\nвес 2 для `S→S`, вес 1 для `X→S` и обнулить остальные,\nв исходном порядке получим $2/6+1/6=1/2$, а в переставленном\nноль. Это условные веса, не параметры из статьи. Если в двух\nтекстах совпадут все частоты, такая модель их не различит.\n\nУ нейронной модели на рисунке буквы ролей заменяются векторами.\nФильтр ширины два увидит у редактора сначала `S→S`, потом\n`S→—`; после перестановки на первом окне уже `S→—`, на\nвтором `—→S`. Фильтры и векторы обучаются, а операция\nмаксимума по окну сохраняет сильные отклики. Из них линейный\nслой выдаёт одну оценку текста. Один и тот же набор параметров\nоценивает обе версии. При оценках $s_+$ для исходного порядка\nи $s_-$ для перестановки штраф равен $\\max(0,1-s_++s_-)$. Если\nисходный текст получил $1{,}2$, а переставленный $0{,}7$, модель\nвыбрала верный порядок, но штраф ещё равен $0{,}5$."
+        },
+        {
+          "old": "## Что проверяет оценка связности\n\nПерестановки",
+          "new": "## Что проверяет оценка связности\n\nПричина или отсылка может связывать и несоседние предложения.\nНапример, редактор в начале письма предлагает отложить выпуск,\nв середине перечисляет готовые разделы, а в конце объясняет,\nчто исправления займут ещё неделю. Последняя фраза служит\nдоводом в пользу предложения из начала письма. В\n[разметке аргументации, § 25.5](https://web.stanford.edu/~jurafsky/slp3/25.pdf#page=17)\nможно отдельно найти эти два фрагмента и определить, поддерживает\nли один другой. Переходы между соседними строками таблицы сущностей\nтакую связь не размечают.\n\nПерестановки"
+        },
+        {
+          "old": "потребовать, чтобы совпали ядерность и метки отношений. Для\nPDTB можно дать модели границы обеих частей и проверить только\nсмысл, а можно потребовать найти всё отношение. Эти числа нельзя\nсмешивать с долей верных предпочтений между целыми текстами.",
+          "new": "потребовать, чтобы совпали ядерность и метки отношений. В\n[табл. 2 Lin и соавторов](https://aclanthology.org/P19-1410.pdf#page=8)\nу совместно обученной модели с эталонной сегментацией F1 для\nинтервалов равна 97,44, а для отношений — 81,70. В\n[табл. 3](https://aclanthology.org/P19-1410.pdf#page=9)\nпри автоматической сегментации F1 по отношениям равна 77,52.\nЭто разные условия проверки: во втором ошибки границ попадают\nв итоговую оценку. Для PDTB тоже можно либо дать обе границы\nи оценить смысл, либо потребовать найти всё отношение. Ни то ни\nдругое не измеряет, как часто модель предпочитает целый текст его\nперестановке."
+        },
+        {
+          "old": "в источнике не было. В следующей главе похожая граница возникает в\nзадаче ответа по документам: правдоподобный ответ ещё надо подкрепить\nнужным фрагментом.",
+          "new": "в источнике не было. В следующей главе, об\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|ответах на вопросы]],\nбудем проверять, какой конкретно фрагмент подтверждает ответ."
+        },
+        {
+          "old": ", §§ 25.1–25.4.",
+          "new": ", §§ 25.1–25.5.\n- Bonnie Webber и соавторы, [PDTB 3.0 Annotation Manual](https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf), §§ 2, 3.1 и 5: аргументы и метки отношений."
+        },
+        {
+          "old": "§§ 2–4: сегментация, рекурсивные деления и метрики разметки RST.",
+          "new": "§§ 2–5 и рис. 2: сегментация, разбиения со стеком и оценка с эталонными или предсказанными границами."
+        },
+        {
+          "old": "В [руководстве PDTB 3.0, § 3.1](https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf#page=14)",
+          "new": "В [руководстве PDTB 3.0, § 3.1](https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf#page=12)"
+        },
+        {
+          "old": "Дискурсивная связность (*discourse coherence*) зависит от связей\nмежду высказываниями. «Рукопись» и «её» в этом примере обозначают\nодин предмет. Сама эта связь не объясняет, почему рецензент вернул\nзамечания. Для этого приходится сопоставлять уже события, а не\nотдельные упоминания.",
+          "new": "Понять, что «рукопись» и «её» обозначают один предмет, ещё\nнедостаточно. Читатель также связывает замечания с тем, что\nрукопись отправили на рецензию. При анализе дискурсивной\nсвязности (*discourse coherence*) различают эти два уровня:\nсвязи между упоминаниями и отношения между высказываниями."
+        },
+        {
+          "old": "листьев. Только после этого разбирают [4, 6]. Каждый указатель\nищет границу внутри текущего интервала; пропущенный сегментатором\nстык между токенами уже не появится в этом списке кандидатов.",
+          "new": "листьев. Только после этого декодер берёт [4, 6] и ставит\nграницу после $e_4$. Для оставшейся пары [5, 6] снова нужен\nтолько классификатор. Указатель ищет границу внутри текущего\nинтервала среди уже найденных EDU. Пропущенный сегментатором\nстык между токенами парсер добавить не сможет."
+        },
+        {
+          "old": "при нескольких ролях одной сущности за предложение оставляют\nодну по приоритету `S`, затем `O`, затем `X`.",
+          "new": "если у сущности в одном предложении несколько ролей, в\nтаблицу записывают одну: `S` важнее `O`, а `O` важнее `X`."
+        },
+        {
+          "old": "ли один другой. Переходы между соседними строками таблицы сущностей\nтакую связь не размечают.",
+          "new": "ли один другой. Переходы между соседними предложениями\nтакую связь не размечают."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md",
+      "before_sha256": "cae1b67e7b6698ba70b5fdef052c359855d9565a9e10ee6492fd77ff459cee05",
+      "after_sha256": "8b7a67422998b796a18756d53126fec95598b6929dd4c56150bd2bc2ed407c86",
+      "changes": [
+        {
+          "old": "translation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22",
+          "new": "translation_reviewed: \"2026-12-01\"\nlast_updated: 2026-12-01\nlast_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://web.stanford.edu/~jurafsky/slp3/25.pdf",
+          "new": "  - https://web.stanford.edu/~jurafsky/slp3/25.pdf\n  - https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf"
+        },
+        {
+          "old": "every word and reported event survives. The reader now gets the\ncomments before finding out that the editor sent the manuscript.\nA [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|summary]] can cover all the source\nfacts and still leave its reader untangling the sequence.\n\nReaders judge coherence by how passages relate and why they occur\nin that order. Repeating *manuscript* or referring to it as *it*\nkeeps the same object in view. Those links between mentions do not\nthemselves tell us whether one event caused another.",
+          "new": "the words stay the same, but the comments now come before the\neditor sends the manuscript. A\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|summary]]\ncan keep all three events and still make it harder to follow who\ndid what and when.\n\nDiscourse coherence depends on connections between statements.\nIn this example, *manuscript* and *it* denote the same object.\nThat reference alone cannot explain why the reviewer sent\ncomments. To answer that, we have to relate the events\ndescribed in the sentences."
+        },
+        {
+          "old": "The Penn Discourse Treebank (PDTB) annotates two arguments for a\nrelation. A simplified annotation for the explicit version is:",
+          "new": "In the Penn Discourse Treebank (PDTB), annotators mark the two\nspans linked by a relation. These are its arguments. Here is a\nsimplified annotation of the version with *so*:"
+        },
+        {
+          "old": "For an explicit relation, Arg2 is the argument syntactically\nassociated with its connective. In *The editor didn't get the report\nbecause the server went offline*, Arg2 is the cause and the sense\nis `Cause.Reason`. For an implicit relation, an annotator may try\ninserting *as a result* even though it is absent from the text.\nThe PDTB hierarchy also distinguishes time, comparison, and\nrelations such as conjunction and elaboration under *Expansion*.",
+          "new": "<a id=\"coherence-arg-order\"></a>\n\nUnder the [PDTB 3.0 manual, Section 3.1](https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf#page=14),\nArg1 comes before Arg2 in relations across sentences and in\ncoordinate structures. In a subordinate construction, Arg2\nis the subordinate clause, even when it comes first. In\n*Because the server went offline, the editor didn't get the\nreport*, the first clause is therefore Arg2 and the second Arg1.\nThe events are linked in the same way, but the full label is now\n`Contingency.Cause.Reason`: Arg2 gives the reason. In the example\nwith *so*, the label is `Contingency.Cause.Result` because Arg2\ngives the result.\n\nFor the version with two separate sentences, an annotator can\ninsert *as a result* to express the inferred relation. The\nconnective belongs to the `Implicit` annotation, not to the\noriginal text. Adjacency alone is insufficient: an annotator\ncan use `NoRel` between adjacent sentences in a paragraph when\nno relation is found. The PDTB hierarchy also covers temporal\nrelations, comparison, and several forms of *Expansion*."
+        },
+        {
+          "old": "Lin et al.'s sentence-level parser first segments the sentence.\nIt then splits the EDU sequence top-down. With four units it\ncan split after the first, second, or third; the tree above\nrequires a split after EDU₁, followed by splits inside the\nright branch. It predicts a relation and nuclearity for each\nsplit. If the segmenter misses the boundary after EDU₁, that\ntree is no longer available. Segmentation, node spans, nuclearity,\nand relation labels can therefore be evaluated separately.",
+          "new": "The tree first separates EDU₁ from [2, 4], then EDU₂ from\n[3, 4]. Only one split is possible for the last pair.\nBecause RST can relate groups of units, converting PDTB to\nRST involves more than renaming the relations. For example,\n[Demberg et al., Section 4.3](https://aclanthology.org/2019.dnd-10.5/)\nincluded 5,141 PDTB relations in their mapping analysis. In\n2,662 of these cases, the spans matched directly or differed\nonly in punctuation or whether they included the connective.\n\n<a id=\"coherence-stack-pointer\"></a>\n\nIn [Lin et al., Sections 3–4](https://aclanthology.org/P19-1410/),\nsegmentation and tree construction are separate decisions.\nThe segmenter points to the last token of each EDU. In the\nfigure, ten tokens form six units: the first ends at $x_2$,\nthe second at $x_4$, and the third at $x_6$. A bidirectional\nGRU encodes the sentence. The state at the last token\nrepresents each unit, so $e_3=h_6$ in this example.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/lin-stack-pointer-fig2.png|Lin et al.’s parser shows six EDU boundaries, the pointers at three decoder steps, the stack of pending spans, and the final tree. The first pointer divides the EDUs into 1–3 and 4–6.]]\n\n*Xiang Lin, Shafiq Joty, Prathyusha Jwalapuram, and M Saiful Bari,\n[A Unified Linear-Time Framework for Sentence-Level Discourse Parsing, Figure 2](https://aclanthology.org/P19-1410.pdf#page=4),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The crop\nretains all three decoder steps and the final tree.*\n\nThe stack starts with [1, 6]. On the first step, the decoder\npoints to $e_3$, producing [1, 3] and [4, 6]. The classifier\nassigns `Attribution` with a nucleus on the left and a satellite\non the right. Both spans still need to be parsed. The decoder\ntakes the left span, [1, 3], and splits it after $e_1$. There\nis only one split for [2, 3], so the classifier can immediately\nlabel the relation and nuclearity of its two leaves. The parser\nthen moves on to [4, 6]. Each pointer searches within the current\nspan. A token boundary missed by the segmenter will not be a\ncandidate for a tree split."
+        },
+        {
+          "old": "An *entity grid* follows what the text mentions from one sentence\nto the next. Rows are sentences and columns are discourse\nentities. [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-coreference|Coreference resolution]]\nputs *she* under the editor and *it* under the manuscript.\nHere `S` is a subject, `O` a direct object, `X` another kind\nof mention, and a dash is absence.\n\n| Sentence | Editor | Manuscript | Reviewer |\n| --- | --- | --- | --- |\n| 1. The editor received the manuscript. | S | O | — |\n| 2. She sent it to the reviewer. | S | O | X |\n| 3. The reviewer returned comments. | — | — | S |",
+          "new": "An *entity grid* records who or what each sentence mentions.\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов#ie-coreference|Coreference resolution]]\nlinks *she* in the opening example to the editor and *it* to\nthe manuscript. We hold those links fixed even after changing\nthe sentence order. Here `S` is a subject, `O` a direct object,\n`X` another role, and a dash marks absence. In\n[Barzilay and Lapata, Section 3.1](https://aclanthology.org/J08-1001.pdf#page=6),\nif a sentence mentions an entity in several roles, the table\nrecords one, preferring `S` over `O` over `X`.\n\nIn their paper, sentences are rows. The example below transposes\nthe grid: columns 1–3 correspond to the three opening sentences.\n\n| Entity | 1 | 2 | 3 |\n| --- | --- | --- | --- |\n| Editor | S | S | — |\n| Manuscript | O | O | — |\n| Reviewer | — | X | S |"
+        },
+        {
+          "old": "There are three columns and two neighboring\nrow pairs.",
+          "new": "There are three entities and two neighboring\nsentence pairs."
+        },
+        {
+          "old": "zero; the reviewer's `X→S` becomes `S→X`. We held the three\ncolumns fixed for the calculation. A full analysis could also\ntrack other entities, such as the comments.",
+          "new": "zero; the reviewer's `X→S` becomes `S→X`. A full analysis\ncould also track other entities, such as the comments."
+        },
+        {
+          "old": "Barzilay and Lapata learn a ranking function from transition\nfrequencies. A neural grid instead learns features from the\nordered roles. In the figure, each role becomes a vector and\na one-dimensional filter slides down an entity's column,\ncovering neighboring sentences. Max pooling keeps strong\nfilter responses, and a final layer scores the document.\nTraining favors the original sentence order over a permutation.",
+          "new": "<a id=\"coherence-pair-ranking\"></a>\n\nWith four symbols there are 16 possible transitions of length\ntwo, including `—→—`. Their frequencies form a vector\n$\\phi(x)$ for each text. [Barzilay and Lapata, Section 4.1](https://aclanthology.org/J08-1001.pdf#page=11)\nscore a text by $w^{\\mathsf T}\\phi(x)$ and learn the weights from\npairs of an original and a permutation. For illustration, give\n`S→S` weight 2, `X→S` weight 1, and all other transitions\nweight zero. The original scores $2/6+1/6=1/2$, and the\npermutation scores zero. These are example weights, not the\npaper's learned parameters. If two orders give identical\nfrequency vectors, this model cannot tell them apart.\n\nThe neural model in the figure looks up a vector for each role.\nA width-two filter sees `S→S` and then `S→—` for the editor.\nAfter the swap it sees `S→—` and then `—→S`. It learns the\nfilters and role vectors rather than counting a fixed set of\ntransitions. Max pooling keeps the strongest responses within\neach window; a linear layer gives one score for the document.\nThe two orders share the same model parameters. Let $s_+$ score\nthe original and $s_-$ the permutation. The loss is\n$\\max(0,1-s_++s_-)$. With scores $1.2$ and $0.7$, the ordering\nis right but the loss is still $0.5$."
+        },
+        {
+          "old": "## What a coherence score tests\n\nSentence permutations",
+          "new": "## What a coherence score tests\n\nA reason can attach to a passage many sentences earlier.\nSuppose the editor proposes delaying the release at the start\nof a letter, lists the finished sections in the middle, and\nexplains at the end that the remaining revisions will take\nanother week. The last statement supports the proposal in\nthe first. In [argument mining, Section 25.5](https://web.stanford.edu/~jurafsky/slp3/25.pdf#page=17),\nwe can mark those two spans and label the support relation.\nCounting transitions between neighboring sentences does not\nidentify that link.\n\nSentence permutations"
+        },
+        {
+          "old": "nuclearity or relation labels to match. For PDTB, either give\nthe argument spans and test only the sense, or require the\nsystem to recover the full relation. Neither score is the same\nas the proportion of text pairs ranked in the intended order.",
+          "new": "nuclearity or relation labels to match. In\n[Lin et al., Table 2](https://aclanthology.org/P19-1410.pdf#page=8),\nthe jointly trained model with gold segmentation gets 97.44\nspan F1 and 81.70 relation F1. With automatic segmentation in\n[Table 3](https://aclanthology.org/P19-1410.pdf#page=9), relation\nF1 is 77.52. The settings differ: the second score also\nincludes boundary errors. For PDTB, we can give the argument\nspans and test only the sense, or ask the system to recover\nthe full relation. Neither score measures how often a model\nprefers the original text to a permutation."
+        },
+        {
+          "old": "but the source might only support two separate events. The\nnext chapter has the same check for question answering: match\na plausible answer to the passage that actually supports it.",
+          "new": "but the source might only support two separate events. In\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы|question answering]],\nwe will check which passage supports an answer."
+        },
+        {
+          "old": ", Sections 25.1–25.4.",
+          "new": ", Sections 25.1–25.5.\n- Bonnie Webber et al., [PDTB 3.0 Annotation Manual](https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf), Sections 2, 3.1, and 5: arguments and relation senses."
+        },
+        {
+          "old": ", Sections 2–4: segmentation, recursive splits, and evaluation.",
+          "new": ", Sections 2–5 and Figure 2: segmentation, stack-based splitting, and evaluation with gold or predicted boundaries."
+        },
+        {
+          "old": "canonical_revision: \"bf90c8973c59c29ab6ebf45f6ba9616ebc7f27e85547b84ee3fc68b01fdd2e39\"",
+          "new": "canonical_revision: \"81bfb7a01377940d7f0c239196346c788f4d6dab43e81eaa2f0ced84acbc23ca\""
+        },
+        {
+          "old": "Under the [PDTB 3.0 manual, Section 3.1](https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf#page=14),",
+          "new": "Under the [PDTB 3.0 manual, Section 3.1](https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf#page=12),"
+        },
+        {
+          "old": "Discourse coherence depends on connections between statements.\nIn this example, *manuscript* and *it* denote the same object.\nThat reference alone cannot explain why the reviewer sent\ncomments. To answer that, we have to relate the events\ndescribed in the sentences.",
+          "new": "The reader links *manuscript* and *it* to the same object,\nand takes the comments to be a response to the manuscript\nbeing sent for review. In discourse coherence, these are\ntwo different kinds of connection: links between mentions\nand relations between statements."
+        },
+        {
+          "old": "label the relation and nuclearity of its two leaves. The parser\nthen moves on to [4, 6]. Each pointer searches within the current\nspan. A token boundary missed by the segmenter will not be a\ncandidate for a tree split.",
+          "new": "label the relation and nuclearity of its two leaves. The decoder\nthen splits [4, 6] after $e_4$, leaving [5, 6] for the classifier.\nA pointer can split the current span only at a boundary between\nits EDUs. If the segmenter missed a token boundary, the parser\ncannot add it back."
+        },
+        {
+          "old": "canonical_revision: \"81bfb7a01377940d7f0c239196346c788f4d6dab43e81eaa2f0ced84acbc23ca\"",
+          "new": "canonical_revision: \"e59bc492708d274741baea607351773ba7eab16ec0301572db100fd570bbf520\""
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "80c3c327eb550a284f59c6451e647f6fb4024be1830673fdf565e36fc4eebfa0",
+      "after_sha256": "cf372a7932c64b1bfd5e2cc256f23c7ba156e04d8c7993df4440b6c9e286c989",
+      "changes": [
+        {
+          "old": "  - id: curated-mohiuddin-neural-entity-grid-fig1-a0990753044c",
+          "new": "  - id: curated-lin-stack-pointer-fig2-bb7053a9b55c\n    asset: 00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/lin-stack-pointer-fig2.png\n    title: \"Stack pointer RST parser and the decoding trace, Figure 2\"\n    author: \"Xiang Lin, Shafiq Joty, Prathyusha Jwalapuram, and M Saiful Bari\"\n    source_url: https://aclanthology.org/P19-1410/\n    source_image_url: https://aclanthology.org/P19-1410.pdf#page=4\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: bb7053a9b55c1f90fc8735eb58ff826647aed489bcb4fa14ed7d9cce8fd15a31\n    source_pdf_sha256: 9a15dcff21002d959381116bb5d18ceabb8707472943662eeaf6c74d420e3295\n    source_page: 4\n    dimensions_px: [2088, 1065]\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    derivation: source-pdf-render\n    crop_px: [352, 273, 2088, 1065]\n    modifications: \"Complete diagram, stack states, and output tree cropped from the PDF at -scale-to 3920; no redraw.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-01\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md\n  - id: curated-mohiuddin-neural-entity-grid-fig1-a0990753044c"
+        }
+      ]
+    }
+  ],
+  "added_assets": [
+    {
+      "path": "00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/lin-stack-pointer-fig2.png",
+      "sha256": "bb7053a9b55c1f90fc8735eb58ff826647aed489bcb4fa14ed7d9cce8fd15a31",
+      "source": "https://aclanthology.org/P19-1410.pdf#page=4",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Jurafsky and Martin, https://web.stanford.edu/~jurafsky/slp3/25.pdf, draft 2026-08-19, §§25.1–25.3 and 25.5.1: local relations, recurring entities, and longer-distance premise–claim links. Stanford figures are not copied.",
+      "Webber et al., https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf#page=12, §§2, 3.1 and §5 sense taxonomy: distinguish positional labels in intersentential and coordinate structures from syntactic labels in subordination; a preposed because clause is still Arg2. `NoRel` is bounded to adjacent sentences within a paragraph and is not the same as an inferred relation.",
+      "Hu and Wan, https://aclanthology.org/2023.emnlp-main.857.pdf#page=4, §2.2 and Figure 3(c): nucleus EDU1 and Elaboration branch [2,4] with nested Joint nodes. Demberg et al., https://aclanthology.org/2019.dnd-10.5/, §4.3: match 2662 of 5141 included relations directly or with only punctuation/connective differences.",
+      "Lin et al., https://aclanthology.org/P19-1410/, §§3–5 and Figures 2–3: segmentation uses end-word pointers; e3=h6 in the six-EDU example; split [1,6] after EDU3, then [1,3] after EDU1, classify the only split [2,3], then split [4,6] after EDU4 and classify [5,6]. Table 2 gold boundaries and Table 3 automatic boundaries are separate reported settings (Relation F1 81.70 and 77.52). Original Figure 2 complete crop x352 y273 w2088 h1065 at page scale 3920; source PDF SHA-256 9a15dcff21002d959381116bb5d18ceabb8707472943662eeaf6c74d420e3295.",
+      "Barzilay and Lapata, https://aclanthology.org/J08-1001/, §§3.1–3.3 and 4.1: subject/object/other precedence, normalized transition features, and a linear pairwise ranker. Keep the teaching grid's three entities and coreference links fixed across reordering.",
+      "Mohiuddin et al., https://aclanthology.org/P18-1052/, §§3.1, 3.2 and 4: role lookup, filters across ordered roles of one entity, windowed max pooling, linear score and a shared-parameter hinge loss of margin one. The figure is the role-only precursor, not the conversation-tree extension."
+    ],
+    "worked_example": "Original transition scores with illustrative w(SS)=2 and w(XS)=1 yield 1/2 versus zero; a separate neural example uses 1.2 and 0.7, giving hinge loss 0.5. Trace four EDU intervals on the Hu figure and then all six EDU units and pointer steps on the Lin diagram. Verify the two argument directions and the no-relation boundary by examples, and separate parser scores from document rankings.",
+    "preserved": "Both prior figures reproduced byte-for-byte from their referenced PDFs at scale 3920 and their registry coordinates. All four reference anchors remain visible, the Python example still runs unchanged in both editions, no standalone practice. Transpose the worked grid to keep role sequences legible without repeating the opening sentences.",
+    "verification": "Read both complete editions and checked the final copyedits. Exact rollback restored the prior manuscripts and registry hashes. Forty-nine focused tests, the reference-index check and all 398 static HTML tests passed. The second build produced the search index and 2139 pages; its link scan reported zero broken internal routes, fragments or files. In Chrome, both locales at 390 and 1440 px loaded all three figures, inline math and both tables with no overflow, followed the preceding and following chapters, and exposed Figure 2 at 3× with its source link. Inspected the figure and the compact entity grid in the rendered screenshots. No new standalone practice or publication."
+  }
+}

@@ -349,6 +349,29 @@ assets:
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md
+  - id: curated-lin-stack-pointer-fig2-bb7053a9b55c
+    asset: 00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/lin-stack-pointer-fig2.png
+    title: "Stack pointer RST parser and the decoding trace, Figure 2"
+    author: "Xiang Lin, Shafiq Joty, Prathyusha Jwalapuram, and M Saiful Bari"
+    source_url: https://aclanthology.org/P19-1410/
+    source_image_url: https://aclanthology.org/P19-1410.pdf#page=4
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: bb7053a9b55c1f90fc8735eb58ff826647aed489bcb4fa14ed7d9cce8fd15a31
+    source_pdf_sha256: 9a15dcff21002d959381116bb5d18ceabb8707472943662eeaf6c74d420e3295
+    source_page: 4
+    dimensions_px: [2088, 1065]
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    derivation: source-pdf-render
+    crop_px: [352, 273, 2088, 1065]
+    modifications: "Complete diagram, stack states, and output tree cropped from the PDF at -scale-to 3920; no redraw."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-01"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09a Discourse coherence.md
   - id: curated-mohiuddin-neural-entity-grid-fig1-a0990753044c
     asset: 00 Учебник/Assets/Figures/curated/discourse-coherence-2026-11-22/mohiuddin-neural-entity-grid-fig1.png
     title: "Neural entity grid, Figure 1"
@@ -1325,6 +1348,29 @@ assets:
     provenance_confirmation: source-license-verified
     rights_status: source-license-verified
     last_verified: "2026-11-22"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md
+  - id: curated-zhang-summn-workflow-fig1-d86b487f70e4
+    asset: 00 Учебник/Assets/Figures/curated/summarization-2026-11-22/zhang-summn-workflow-fig1.png
+    title: "SummN multi-stage training and generation, Figure 1"
+    author: "Yusen Zhang, Ansong Ni, Ziming Mao, Chen Henry Wu, Chenguang Zhu, Budhaditya Deb, Ahmed H. Awadallah, Dragomir Radev, and Rui Zhang"
+    source_url: https://aclanthology.org/2022.acl-long.112.pdf#page=2
+    source_image_url: https://aclanthology.org/2022.acl-long.112.pdf
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: d86b487f70e444c845dabaf9a419a13abb9f4ab030ded20748f8f1748b6e58dc
+    source_pdf_sha256: fc971f3361374daa8b9c0172479d8441a2c50383a4943060346d982a8e751705
+    source_page: 2
+    dimensions_px: [2128, 775]
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    derivation: source-pdf-render
+    crop_px: [316, 315, 2128, 775]
+    modifications: "Complete diagram and legend cropped from the PDF at -scale-to 3900; no redraw or changes to the labels."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-01"
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md

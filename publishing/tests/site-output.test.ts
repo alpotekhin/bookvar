@@ -161,13 +161,22 @@ describe('static handbook output', () => {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ["liu-bertsum-fig1.png","see-pointer-generator-fig3.png","lewis-bart-fig1c.png"]) {
+      for (const file of ["liu-bertsum-fig1.png","see-pointer-generator-fig3.png","lewis-bart-fig1c.png","zhang-summn-workflow-fig1.png"]) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
       }
       for (const value of ['closed 12 by Wednesday', locale ? '0.632' : '0,632', 'creativecommons.org/licenses/by/4.0/']) {
         expect(html).toContain(value);
       }
+      for (const id of ['sum-oracle-labels', 'sum-bart-target', 'sum-qags', 'sum-stage-targets']) {
+        expect(html).toContain('id="' + id + '"');
+      }
+      expect(html).toContain('/' + locale + 'textbook/models/t5/#t5-shifted-span');
+      expect(html).toContain('https://aclanthology.org/2022.acl-long.112.pdf#page=2');
+      expect(html).toMatch(/href="\/(?:en\/)?sources\/papers\/summn\/"/);
     }
+    const source = await readFile(join(distDir, 'sources/papers/summn/index.html'), 'utf8');
+    expect(source).toContain('https://aclanthology.org/2022.acl-long.112/');
+    expect(source).toContain('/textbook/models/summarization/#sum-long-documents');
   });
 
   it('publishes both machine translation editions with their worked example and sources', async () => {
@@ -314,7 +323,7 @@ describe('static handbook output', () => {
       {
         route: 'textbook/models/discourse-coherence', prev: 'textbook/models/summarization', next: 'textbook/models/question-answering',
         anchors: ['coherence-relations', 'coherence-rst', 'coherence-grid', 'coherence-evaluation'],
-        figures: ['hu-rst-fig3c.png', 'mohiuddin-neural-entity-grid-fig1.png'],
+        figures: ['hu-rst-fig3c.png', 'lin-stack-pointer-fig2.png', 'mohiuddin-neural-entity-grid-fig1.png'],
       },
       {
         route: 'textbook/agents/conversation-structure', prev: 'textbook/multimodal/unified-sequence-chameleon', next: 'textbook/agents/module-map',
@@ -345,6 +354,12 @@ describe('static handbook output', () => {
           expect(html).toContain('https://aclanthology.org/P18-1203.pdf#page=3');
           expect(html).toContain('class="katex-display"');
           expect(html.indexOf('id="dialogue-policy"')).toBeLessThan(html.indexOf('id="dialogue-evaluation"'));
+        } else {
+          for (const id of ['coherence-arg-order', 'coherence-stack-pointer', 'coherence-pair-ranking'])
+            expect(html).toContain('id="' + id + '"');
+          expect(html).toContain('https://aclanthology.org/P19-1410.pdf#page=4');
+          expect(html).toContain('https://catalog.ldc.upenn.edu/docs/LDC2019T05/PDTB3-Annotation-Manual.pdf#page=12');
+          expect(html).toContain(locale ? '77.52' : '77,52');
         }
       }
     }
@@ -1624,7 +1639,8 @@ describe('static handbook output', () => {
       const metadata = YAML.parse(raw.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '') ?? {};
       if (!page.sourceEn && metadata.source_language === 'en') native.push(page);
     }
-    expect(native).toHaveLength(40);
+    expect(native).toHaveLength(41);
+    expect(native.some(page => page.route === 'sources/papers/summn')).toBe(true);
     expect(native.some(page => page.route === 'sources/papers/deepspeed-fastgen')).toBe(true);
     expect(native.some(page => page.route === 'sources/papers/wildbench')).toBe(true);
     expect(native.some(page => page.route === 'sources/papers/length-controlled-alpacaeval')).toBe(true);

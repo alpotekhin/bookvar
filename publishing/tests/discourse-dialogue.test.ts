@@ -33,13 +33,33 @@ describe.each(cases)('$route', ({route, output}) => {
     expect(blocks(ru)).toHaveLength(1);
     expect(blocks(en)).toEqual(blocks(ru));
     expect(execFileSync('python3', ['-c', blocks(ru)[0]], { encoding: 'utf8' }).trim()).toBe(output);
+
+    if (route.endsWith('/discourse-coherence')) {
+      // The unchanged Python example still evaluates the two transition counts.
+      // Independently recalculate the worked ranking and the neural hinge loss.
+      const rows = [['S','O','—'],['S','O','X'],['—','—','S']];
+      const w: Record<string,number> = {'S→S':2,'X→S':1};
+      const s = ([a,b,c]: number[]) => [[a,b],[b,c]].flatMap(([i,j]) =>
+        rows[i].map((x,k) => w[x+'→'+rows[j][k]] ?? 0)
+      ).reduce((v,z) => v+z, 0) / 6;
+      expect([s([0,1,2]),s([0,2,1])]).toEqual([0.5,0]);
+      expect(Math.max(0, 1-1.2+0.7)).toBeCloseTo(0.5);
+      for (const body of [ru,en]) {
+        for (const anchor of ['coherence-arg-order','coherence-stack-pointer','coherence-pair-ranking'])
+          expect(body).toContain('id="' + anchor + '"');
+        expect(body).toContain('Contingency.Cause.Reason');
+        expect(body).toContain('Contingency.Cause.Result');
+        expect(body).toContain(body === ru ? '[1, 3] и [4, 6]' : '[1, 3] and [4, 6]');
+        expect(body).toContain('2/6+1/6=1/2');
+      }
+    }
   });
 
   it('preserves the original figures and localizes their descriptions', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
-    expect(a).toHaveLength(route.endsWith('/conversation-structure') ? 3 : 2);
+    expect(a).toHaveLength(3);
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, ruAlt]] of a.entries()) {
       expect(b[i][1]).not.toBe(ruAlt);

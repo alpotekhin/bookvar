@@ -2526,6 +2526,8 @@ sections:
         route: sources/papers/deberta
       - source: Papers/T5.md
         route: sources/papers/t5
+      - source: 05 Источники/Papers/SummN — Long Input Summarization.md
+        route: sources/papers/summn
       - source: Papers/GPT 4.0.md
         route: sources/papers/gpt-4-0
       - source: Papers/Harnessing the Power of LLMs in Practice- A Survey on ChatGPT and Beyond.md

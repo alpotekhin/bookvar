@@ -1,0 +1,258 @@
+{
+  "date": "2026-12-01",
+  "scope": "Text summarization: sequential editorial and source review (main route 42)",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md",
+      "before_sha256": "c873df4c36737f3105f3eb356116974284a5efde18f9419bdec341dad7e40e19",
+      "after_sha256": "efeb66f6dd49658db1e69e3da7a1cdf8307348dc81a677fd88e11042263865b3",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-22\nlast_verified: 2026-11-22",
+          "new": "last_updated: 2026-12-01\nlast_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://aclanthology.org/2020.acl-main.450/\nprevious:",
+          "new": "  - https://aclanthology.org/2020.acl-main.450/\n  - https://aclanthology.org/2022.acl-long.112/\nprevious:"
+        },
+        {
+          "old": "В\n[XSum](https://aclanthology.org/D18-1206/) целевой текст — одно\nпредложение, передающее тему новости. В CNN/DailyMail цель состоит\nиз редакционных выжимок из нескольких пунктов. Модель, выучившая\nодин из этих форматов, не получает автоматически представления\nо том, что нужно указывать в отчёте ремонтной мастерской.",
+          "new": "В\n[XSum](https://aclanthology.org/D18-1206.pdf#page=2) авторы отделяют\nвводное предложение статьи BBC от основного текста и используют\nего как эталон. В CNN/DailyMail эталон объединяет несколько коротких\nредакторских выжимок. В обоих случаях модель учится тому, что принято\nсообщать в этом жанре. Чтобы в сводке мастерской появлялись все три\nчисла, такие сводки должны быть в обучающих данных или требования к\nним нужно задать при выводе."
+        },
+        {
+          "old": "В задаче перевода, разобранной в\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|предыдущей главе]], содержание по возможности\nсохраняется целиком. Здесь часть сведений нужно опустить, и эталонное\nрезюме показывает, какие именно сведения отобрал автор.",
+          "new": "В [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|грамматической коррекции]] удаление `every Monday`\nбыло лишней правкой: ни в одном из этих слов не было ошибки. В\nрезюме мастерской можно убрать сообщение о графике, если читателя\nинтересуют только заявки. Эталон показывает выбор автора для одной\nтакой задачи."
+        },
+        {
+          "old": "Для обучения требуются метки «включить» и «не включать». Поскольку\nредакторское резюме может быть написано другими словами, Liu и\nLapata строят приближённую разметку жадным отбором исходных предложений\nпо приросту ROUGE с эталоном. Затем обучают модель бинарной\nкросс-энтропией. При построении резюме авторы ранжируют предложения\nпо оценкам и пропускают кандидата, если хотя бы одна его триграмма\nуже встречается в отобранном тексте. Это правило уменьшает буквальные повторы, но\nне распознаёт два пересказа одного факта.",
+          "new": "<a id=\"sum-oracle-labels\"></a>\n\nРедакторское резюме обычно не сообщает, какие предложения нужно\nпометить единицами. Liu и Lapata строят метки из самого эталона.\nНачинают с пустого набора, пробуют добавить каждое исходное\nпредложение и оставляют вариант с наибольшим приростом. В § 4.2\nстатьи этот отбор описан через ROUGE-2. В\n[опубликованном коде PreSumm](https://github.com/nlpyang/PreSumm/blob/70b810e0f06d179022958dd35c1a3385fe87f28c/src/prepro/data_builder.py#L140)\nоценка — сумма F1 по униграммам и биграммам. Код берёт множества,\nа не частоты: если биграмма есть в двух выбранных предложениях,\nв их объединении она встречается один раз.\n\nПусть эталон содержит два факта: *The desk received 12 requests and\nclosed 8 by Wednesday*. Первое предложение английского отчёта даёт\nпять из десяти эталонных униграмм и три из девяти биграмм, в том числе\n*received 12* и *12 requests*. У него 8 собственных униграмм и 7\nбиграмм, поэтому сумма F1 равна $2\\cdot5/(8+10)+2\\cdot3/(7+9)\\approx0{,}931$. Отдельно второе предложение даёт 0,762, третье —\n0,095, четвёртое — ноль. После выбора первого добавление второго\nподнимает оценку до 1,109: из эталона теперь покрыты 9 униграмм и\n5 биграмм. Добавление третьего вместо второго снизило бы её до\n0,601: новых совпадений нет, а текст стал длиннее. При бюджете в два\nпредложения метки получаются `[1, 1, 0, 0]`. По ним считают бинарную\nкросс-энтропию. Это метки для учебной пары с эталоном, а не вывод\nобученной модели.\n\nДля нового отчёта эталона нет. BERTSumExt сам оценивает предложения\nи перебирает их в порядке убывания оценки. Если кандидат содержит\nтриграмму, уже встречавшуюся в выбранном тексте, его пропускают.\nТак можно убрать буквальный повтор, но не два пересказа одного факта."
+        },
+        {
+          "old": "В английской версии отчёта слово *requests* встречается дважды. Пусть\nна этих позициях веса внимания 0,20 и 0,15, а в словарном\nраспределении у слова вероятность 0,05. При $g=0{,}60$ получаем\n$0{,}60\\cdot0{,}05+0{,}40\\cdot(0{,}20+0{,}15)=0{,}17$.\nВес $g$ модель вычисляет заново на каждом шаге по вектору контекста,\nсостоянию декодера и его входу. При обучении loss берут по итоговой\nвероятности целевого слова: отдельной метки «скопировать» нет.",
+          "new": "В английской версии отчёта слово *requests* встречается дважды. Пусть\nна этих позициях веса внимания 0,20 и 0,15, а в словарном\nраспределении у слова вероятность 0,05. При $g=0{,}60$ получаем\n$0{,}60\\cdot0{,}05+0{,}40\\cdot(0{,}20+0{,}15)=0{,}17$.\nВес $g$ модель вычисляет заново на каждом шаге по вектору контекста,\nсостоянию декодера и его входу. Если *requests* — целевое слово,\nпотеря без штрафов равна $-\\log(0{,}17)\\approx1{,}77$. По отдельности\nкопирование и генерацию не размечают. Для слова вне словаря первый\nчлен формулы обнуляется, но второй остаётся, если слово есть в\nисточнике."
+        },
+        {
+          "old": "накопленные веса на вход механизма внимания и добавляют штраф к loss.",
+          "new": "накопленные веса на вход механизма внимания и прибавляют к\nпотере сумму штрафов по исходным позициям с коэффициентом $\\lambda$."
+        },
+        {
+          "old": "Модель [BART](https://aclanthology.org/2020.acl-main.703/) показывает\nдругой путь. При предобучении её энкодер получает испорченный текст, а\nдекодер учится восстанавливать исходную последовательность. Например,\nпри *text infilling* целый фрагмент может быть заменён одним токеном\nмаски. На нижней панели рисунка вход энкодера и целевая\nпоследовательность декодера различаются; при предобучении целью\nслужит полный текст.",
+          "new": "<a id=\"sum-bart-target\"></a>\n\nДля [BART](https://aclanthology.org/2020.acl-main.703.pdf#page=2) не\nнужны пары «текст — резюме» на этапе предобучения. Из исходного\n`A B C D E` можно получить `A B [MASK] E`, заменив фрагмент `C D`\nодной маской. Длина фрагмента на входе теперь неизвестна. Декодер\nобучается восстанавливать весь `A B C D E`, включая слова, которых\nмаска не коснулась. В\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer#t5-shifted-span|примере T5]]\nв цели были только пропуски с разделителями; в BART кросс-энтропию\nсчитают по полной исходной последовательности. На рисунке вход декодера начинается со стартового токена и\nотстаёт от цели на одну позицию."
+        },
+        {
+          "old": "ROUGE-N считает совпадения $n$-грамм с эталоном.",
+          "new": "Оценка готового резюме по ROUGE сравнивает его с редакторским\nтекстом. ROUGE-N считает совпадения $n$-грамм с эталоном."
+        },
+        {
+          "old": "В сводке из первого\nраздела три утверждения, и все три подтверждаются отчётом.\nВ варианте про 12 закрытых заявок из двух утверждений подтверждается\nодно. Полноту такой проверки считают по ожидаемым фактам, а долю\nподтверждённых утверждений — по написанным в резюме. Одно правильное\nутверждение может дать точность 1 и при этом не покрыть большую\nчасть отчёта.",
+          "new": "Если в недельной сводке нужны все три события, у резюме из\nначала главы покрытие $3/3$ и доля подтверждённых утверждений\n$3/3$. В варианте про 12 закрытых заявок подтверждено только\nпоступление: покрытие $1/3$, доля подтверждённых утверждений $1/2$.\nЕсли удалить ошибочную часть, доля вырастет до $1/1$, но покрытие\nостанется $1/3$. Поэтому можно отдельно проверить, какие нужные\nфакты потеряны и какие добавленные утверждения не подтверждаются."
+        },
+        {
+          "old": "Авторы [QAGS](https://aclanthology.org/2020.acl-main.450/) генерируют\nвопросы по резюме. Затем одна и та же модель извлечения отвечает\nна них отдельно по документу и по резюме. Ответы сравнивают\nпо F1 на токенах и усредняют. Для варианта с ошибкой подставим\nдва ручных вопроса:",
+          "new": "<a id=\"sum-qags\"></a>\n\n[QAGS](https://aclanthology.org/2020.acl-main.450.pdf#page=3)\nпроверяет написанное резюме без эталонного пересказа. Сначала\nиз резюме выбирают возможный ответ, например `12`. Генератор\nвидит его и резюме и составляет вопрос. Затем система отвечает\nна этот вопрос по самому резюме: если ответ не совпадает с\nвыбранным, вопрос отбрасывают. На оставшиеся вопросы модель\nизвлечения отвечает также по документу. В трёх строках\nоригинальной схемы показаны разные случаи: изменилось имя\nигрока, в источнике нет ответа, ответы совпали. Для каждого\nвопроса сравнивают извлечённые строки по F1 на токенах, затем\nберут среднее. В сводке о заявках можно вручную пройти два\nтаких сравнения:"
+        },
+        {
+          "old": "эта схема в общем случае не заметит: в резюме нет утверждения,\nпо которому можно было бы спросить о передаче.",
+          "new": "эта схема в общем случае не заметит: в резюме нет утверждения,\nпо которому можно было бы спросить о передаче. А семантически\nравные ответы, например числительное `восемь` и цифра `8`,\nсами по себе не имеют общего токена. Для проверки покрытия нужны\nвопросы, составленные по источнику или по требованиям к сводке."
+        },
+        {
+          "old": "Представим, что понедельничная запись и четверговая запись стоят\nна разных страницах. Разрезав отчёт между ними, можно оставить\nфразу «две из четырёх оставшихся» без описания того, какие заявки\nостались. Сжатие каждой страницы в отдельности уменьшит объём,\nно при повторной суммаризации восстановить отброшенную связь\nможно лишь по исходным фрагментам.\n\nВ сводке, которую будут перепроверять, имеет смысл хранить рядом\nс каждым утверждением ссылки на места в исходном отчёте. Например,\nдля «передали две из четырёх» нужна запись о передаче, а для связи\nс понедельничной партией может понадобиться соседняя запись.\nЕсли от задачи требуется состояние заявок на определённую дату,\nпри отборе фрагментов важны переходы между состояниями и даты,\nа не только близость абзаца к слову «заявка».",
+          "new": "Из длинного журнала можно сначала получить выжимки по разделам,\nа потом объединить их. В\n[Summᴺ](https://aclanthology.org/2022.acl-long.112/) исходный\nтекст $D$ делят по границам предложений на части $S_i$, которые\nпомещаются в контекст модели. Каждую часть сжимает одна и та же\nмодель данного этапа. Полученные выжимки $C_i$ соединяют в $C$.\nЕсли объём на следующем этапе всё ещё велик, этот этап тоже\nделит и сжимает текст. Последняя модель получает соединённые\nвыжимки и пишет итоговое резюме.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/summarization-2026-11-22/zhang-summn-workflow-fig1.png|На схеме Summᴺ источник D делится на Sᵢ, а предложения эталона T подбираются для Tᵢ. Модель сжимает части до Cᵢ, и отдельная финальная модель делает из объединения C итог F.]]\n\n*Yusen Zhang и соавторы, [Summᴺ, рис. 1](https://aclanthology.org/2022.acl-long.112.pdf#page=2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Оригинальная схема с легендой.*\n\n<a id=\"sum-stage-targets\"></a>\n\nНижняя линия на схеме относится к обучению. Для каждого $S_i$ из\nобщего эталона $T$ подбирают предложения с наибольшим приростом\nROUGE-1. Так получают локальную цель $T_i$. Если в эталоне отдельно\nнаписано о закрытии восьми заявок и о передаче подрядчику, первый\nфрагмент журнала можно связать с первым фактом, второй — со вторым.\nЕсли дать в качестве цели всю сводку, модель должна будет\nнаписать о передаче подрядчику, хотя на входе только записи за\nпонедельник и среду. В [алгоритме 1](https://aclanthology.org/2022.acl-long.112.pdf#page=4)\nодно предложение эталона всё же может подходить нескольким\nфрагментам. На финальном этапе учебная пара уже другая: вход —\nсоединённые выжимки $C_i$, цель — исходный полный эталон $T$.\nПри выводе эталона вообще нет: работают только разбиение и\nобученные модели.\n\nПусть в контекст на 1024 токена не входит журнал из двух разделов\nпо 900 токенов. Если каждый раздел сократить до 170 и 140 токенов\nсоответственно, 310 токенов вместе поместятся в финальную модель.\nНо если первая выжимка говорит «обработана часть заявок», а вторая\n— «две из оставшихся переданы подрядчику», модель не узнает, что\nзакрыли 8 из 12. Для сводки с проверкой полезно хранить ссылки\nна исходные записи и открывать их при объединении: число 8 надо\nпроверять по среде, а число 2 — по четвергу. Фраза «из оставшихся»\nсвязывает эти записи даже тогда, когда они на разных страницах.\nВ следующей главе, о [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|связности текста]], разберём, как такие\nсвязи восстанавливают."
+        },
+        {
+          "old": ", § 3: одно предложение в качестве цели XSum.",
+          "new": ", § 2: отделение вводного предложения BBC от остального текста."
+        },
+        {
+          "old": ", §§ 3–4: источник и резюме отвечают на одни вопросы.",
+          "new": ", §§ 3–4: источник и резюме отвечают на одни вопросы.\n- Yusen Zhang и соавторы, [[05 Источники/Papers/SummN — Long Input Summarization.md|Summᴺ]], §§ 3.1–3.4 и алгоритм 1: подбор целей для отдельных фрагментов и обучение финальной модели."
+        },
+        {
+          "old": "редакторских выжимок. В обоих случаях модель учится тому, что принято\nсообщать в этом жанре. Чтобы в сводке мастерской появлялись все три\nчисла, такие сводки должны быть в обучающих данных или требования к\nним нужно задать при выводе.",
+          "new": "редакторских выжимок. Ни один из этих наборов не требует вывести\nв сводку мастерской все три числа. Такое условие можно задать при\nвыводе или показать на обучающих примерах."
+        },
+        {
+          "old": "второе — $E_B$. Контекст у [CLS] не ограничен своим предложением:\nдвунаправленный энкодер обрабатывает документ целиком.",
+          "new": "второе — $E_B$. Контекст у [CLS] не ограничен своим предложением:\nвсе токены, попавшие в окно энкодера, могут участвовать в расчёте\nэтого вектора."
+        },
+        {
+          "old": "биграмм, поэтому сумма F1 равна $2\\cdot5/(8+10)+2\\cdot3/(7+9)\\approx0{,}931$. Отдельно второе предложение даёт 0,762, третье —\n0,095, четвёртое — ноль. После выбора первого добавление второго\nподнимает оценку до 1,109: из эталона теперь покрыты 9 униграмм и\n5 биграмм. Добавление третьего вместо второго снизило бы её до",
+          "new": "биграмм. Сумма F1 равна $2\\cdot5/(8+10)+2\\cdot3/(7+9)\\approx0{,}931$.\nОтдельно второе предложение даёт 0,762, третье — 0,095, четвёртое —\nноль. После выбора первого добавление второго поднимает оценку\nдо 1,109: теперь совпадают 9 униграмм и 5 биграмм. Сумма двух F1\nможет быть больше единицы. Добавление третьего снизило бы её до"
+        },
+        {
+          "old": "считают по полной исходной последовательности. На рисунке вход декодера начинается со стартового токена и\nотстаёт от цели на одну позицию.",
+          "new": "считают по полной исходной последовательности. На рисунке вход\nдекодера начинается со стартового токена и отстаёт от цели\nна одну позицию."
+        },
+        {
+          "old": "факты и утверждения, которые есть в резюме. Если в недельной сводке нужны все три события, у резюме из\nначала главы покрытие $3/3$ и доля подтверждённых утверждений",
+          "new": "факты и утверждения, которые есть в резюме. Если в недельной\nсводке нужны все три события, у резюме из начала главы покрытие\n$3/3$ и доля подтверждённых утверждений"
+        },
+        {
+          "old": "| Вариант | Совпало слов | Полнота | Точность | F1 |\n| --- | ---: | ---: | ---: | ---: |\n| The desk received 12 requests and closed 12 by Wednesday | 9 | 9/10 | 9/10 | 0,900 |\n| Of the 12 requests, 8 were resolved by Wednesday | 6 | 6/10 | 6/9 | 0,632 |",
+          "new": "Сравним две строки. В A число закрытых заявок подменено:\n*The desk received 12 requests and closed 12 by Wednesday*.\nВ B факт сохранён, но выражен иначе:\n*Of the 12 requests, 8 were resolved by Wednesday*.\n\n| Ответ | Слова | Полнота | Точность | F1 |\n| --- | ---: | ---: | ---: | ---: |\n| A | 9 | 9/10 | 9/10 | 0,900 |\n| B | 6 | 6/10 | 6/9 | 0,632 |"
+        },
+        {
+          "old": "| Ответ | Слова | Полнота | Точность | F1 |\n| --- | ---: | ---: | ---: | ---: |\n| A | 9 | 9/10 | 9/10 | 0,900 |\n| B | 6 | 6/10 | 6/9 | 0,632 |",
+          "new": "| Метрика | A | B |\n| --- | ---: | ---: |\n| Совпало слов | 9 | 6 |\n| Полнота | 9/10 | 6/10 |\n| Точность | 9/10 | 6/9 |\n| F1 | 0,900 | 0,632 |"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md",
+      "before_sha256": "28012930220ac74b8b99fddb8ce353beb2b3e090daf732b9f3e43523950034be",
+      "after_sha256": "df479127304c458332c1fd028aa58ba8751a4bc0fc086454a1a2c599d9073b62",
+      "changes": [
+        {
+          "old": "translation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22",
+          "new": "translation_reviewed: \"2026-12-01\"\nlast_updated: 2026-12-01\nlast_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://aclanthology.org/2020.acl-main.450/\n---",
+          "new": "  - https://aclanthology.org/2020.acl-main.450/\n  - https://aclanthology.org/2022.acl-long.112/\n---"
+        },
+        {
+          "old": "[XSum](https://aclanthology.org/D18-1206/)\nuses a one-sentence description of what a news article is about.\nCNN/DailyMail supplies several editorial highlights. Learning either\nformat does not teach a model what a repair desk needs from a weekly\nreport.",
+          "new": "[XSum](https://aclanthology.org/D18-1206.pdf#page=2) separates the\nBBC article's introductory sentence from the body and uses that\nsentence as the reference. CNN/DailyMail combines several short\neditorial highlights. In either case, the model learns what that\ngenre reports. To include all three counts in the repair report,\nwe need examples of such reports in training or instructions that\nspecify what to include at inference."
+        },
+        {
+          "old": "from different parts in a new sentence. In\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|machine translation]], we try to preserve\nthe whole message. A summary must leave some of it out. The reference\nsummary records which information its author selected.",
+          "new": "from different parts in a new sentence. In\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|grammatical error correction]],\ndeleting `every Monday` was an unnecessary edit: those words\ncontained no error. A repair summary can omit the opening hours if\nthe reader is tracking only requests. A reference records what one\nwriter chose for one such task."
+        },
+        {
+          "old": "To train the classifier, we need an include-or-skip label for each\nsentence. An editor may use words that never occur in the document,\nso Liu and Lapata build approximate labels by greedily adding source\nsentences that improve ROUGE against the reference. They train with\nbinary cross-entropy. At inference they rank sentences by score and\nskip a candidate if it contains a trigram already present in the\nselected text. Trigram blocking removes some verbatim repetition,\nbut two sentences can still state the same fact in different words.",
+          "new": "<a id=\"sum-oracle-labels\"></a>\n\nAn editor's summary does not usually tell us which source sentences\nto label with a one. Liu and Lapata derive those labels from the\nreference. Start with an empty set, try adding each source sentence,\nand keep the candidate that raises the score most. Section 4.2\ndescribes the selection in terms of ROUGE-2. The\n[released PreSumm code](https://github.com/nlpyang/PreSumm/blob/70b810e0f06d179022958dd35c1a3385fe87f28c/src/prepro/data_builder.py#L140)\nsums unigram and bigram F1. It uses sets rather than counts, so a\nbigram in two selected sentences appears only once in their union.\n\nTake a short reference with two facts: *The desk received 12 requests\nand closed 8 by Wednesday*. The first sentence of the report matches\nfive of the ten reference unigrams and three of the nine bigrams,\nincluding *received 12* and *12 requests*. It has eight unigrams and\nseven bigrams of its own, so the sum of F1 scores is\n$2\\cdot5/(8+10)+2\\cdot3/(7+9)\\approx0.931$. Alone, the second\nsentence scores 0.762, the third 0.095, and the fourth zero. Once\nthe first sentence has been selected, adding the second raises\nthe score to 1.109, with nine matching unigrams and five matching\nbigrams. Adding the third instead lowers it to 0.601: the candidate\ngrows without matching any more of the reference. With a budget of\ntwo sentences, the labels are `[1, 1, 0, 0]`. These are targets\nfor binary cross-entropy derived from the training reference;\nthey are not predictions made by the model.\n\nFor a new report there is no reference. BERTSumExt scores the\nsentences and considers them in descending order. It skips a\ncandidate if a trigram in it already appears in the selected text.\nThis removes some verbatim repetition, but two sentences can still\nstate the same fact in different words."
+        },
+        {
+          "old": "and decoder input at each step. The training loss uses the final\nprobability of the target word; there is no separate copy label.",
+          "new": "and decoder input at each step. If *requests* is the target word,\nthe loss before penalties is $-\\log(0.17)\\approx1.77$. Copying\nand generating have no separate supervision here. For a word\noutside the fixed vocabulary, the first term is zero, but the\nsecond can still be positive if the word occurs in the source."
+        },
+        {
+          "old": "coverage loss. The attention mechanism also takes the accumulated\nweights as input. Returning to the same position becomes costly,",
+          "new": "coverage loss. The attention mechanism also takes the accumulated\nweights as input. The loss adds the sum of these position-wise\npenalties multiplied by $\\lambda$. Returning to the same position\nbecomes costly,"
+        },
+        {
+          "old": "[BART](https://aclanthology.org/2020.acl-main.703/) takes a\ndifferent approach. In pretraining, the encoder receives a corrupted\ntext and the decoder learns to reconstruct the original sequence.\nFor example, text infilling can replace a span with one mask token.\nThe figure shows that the encoder input and the decoder target need\nnot align position for position. The full, uncorrupted text is the\ntarget at this stage.",
+          "new": "<a id=\"sum-bart-target\"></a>\n\n[BART](https://aclanthology.org/2020.acl-main.703.pdf#page=2) does\nnot need document–summary pairs for pretraining. From `A B C D E`,\nwe can produce `A B [MASK] E` by replacing the span `C D` with\none mask. The input no longer tells the model the length of that\nspan. The decoder learns to recover all of `A B C D E`, including\nthe unmasked words. In the\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer#t5-shifted-span|T5 example]],\nthe target contained only missing spans and their delimiters;\nBART computes cross-entropy over the full original sequence.\nIn the figure, the decoder input starts with a start token and\nis one position behind the target."
+        },
+        {
+          "old": "ROUGE-N counts matching $n$-grams against a reference.",
+          "new": "When we evaluate a finished summary with ROUGE, we compare it\nwith an editor's text. ROUGE-N counts matching $n$-grams."
+        },
+        {
+          "old": "it to cover and the claims it actually makes. The opening summary\nmakes three claims, all supported by the report. The version with\n12 closures makes two claims, only one of them supported. The\ndenominator for coverage is the number of expected facts. The\ndenominator for the fraction of supported claims is the number of\nclaims made. A summary with one correct claim can have perfect\nprecision while leaving out most of the report.",
+          "new": "it to cover and the claims it actually makes. If the weekly report\nneeds all three events, the opening summary covers $3/3$ and the\nsource supports $3/3$ of its claims. The version with 12 closures\ngets only the intake right: it covers $1/3$ of the expected facts,\nand $1/2$ of its claims are supported. Deleting the wrong claim\nraises the second fraction to $1/1$ but leaves coverage at $1/3$.\nWe can check separately for facts the summary leaves out and\nclaims the document does not support."
+        },
+        {
+          "old": "[QAGS](https://aclanthology.org/2020.acl-main.450/) generates questions\nfrom the summary, then asks the same extractive QA model to answer\neach question once from the source and once from the summary. It\ncompares answers with token-level F1 and averages the scores.\nWe can illustrate the comparison with two questions of our own:",
+          "new": "<a id=\"sum-qags\"></a>\n\n[QAGS](https://aclanthology.org/2020.acl-main.450.pdf#page=3)\nchecks a generated summary without a reference summary. It first\npicks a possible answer from the summary, such as `12`. The\nquestion generator receives that answer and the summary. The\nsystem answers the resulting question from the summary and discards\nit if the answer does not match the one it started with. For the\nremaining questions, the same extractive QA model also answers from\nthe source document. The three rows in the original diagram show\na changed player's name, a question with no answer in the source,\nand matching answers. For each question the system compares the\nextracted strings with token-level F1, then takes the mean. Here\nare two answer comparisons we can work out for the repair report:"
+        },
+        {
+          "old": "contractor handoff, since the summary makes no claim about that\nevent to ask a question about.",
+          "new": "contractor handoff, since the summary makes no claim about that\nevent to ask a question about. Nor do semantically identical\nanswers such as `eight` and `8` share a token. Checking coverage\nrequires questions written from the source or from the requirements\nfor the report."
+        },
+        {
+          "old": "Suppose the Monday entry and the Thursday entry appear on different\npages. Splitting the report between them may leave “two of the remaining\nfour” without the record of which requests remained. Summarizing each\npage reduces the length, but a second pass can recover an omitted\nconnection only by going back to the underlying text.\n\nIn a report intended for review, keep a reference to the source\nnext to each claim. “Two of the remaining four went to a contractor”\nrequires the handoff entry. Linking the remaining requests to the\nMonday group may also require the preceding record. If the task is\nto recover the state of the requests on a particular date, select\npassages that contain dates and changes in status, not just those\nthat mention “request.”",
+          "new": "One way to summarize a long log is to write summaries for its\nsections and then combine them. In\n[Summᴺ](https://aclanthology.org/2022.acl-long.112/), the source\n$D$ is split at sentence boundaries into segments $S_i$ that fit\nthe model's context. One model per stage processes all segments\nat that stage. The coarse summaries $C_i$ are concatenated into\n$C$. If the result is still too long, the next stage splits and\ncompresses it again. The final model summarizes the combined text.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/summarization-2026-11-22/zhang-summn-workflow-fig1.png|Summᴺ splits source D into segments Sᵢ and matches reference sentences to obtain Tᵢ. A summarizer produces Cᵢ, and a separate final model turns their concatenation C into F.]]\n\n*Yusen Zhang et al., [Summᴺ, Figure 1](https://aclanthology.org/2022.acl-long.112.pdf#page=2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original diagram and legend.*\n\n<a id=\"sum-stage-targets\"></a>\n\nThe lower line in the figure belongs to training. From the complete\nreference $T$, the algorithm picks sentences for each $S_i$ by their\ngain in ROUGE-1. The result is a local target $T_i$. If the\nreference reports the eight closures and the contractor handoff\nin separate sentences, the first log segment can be paired with\nthe first fact and the second with the other. Using the full\nreference for every segment would ask a model to report a\nhandoff after reading only Monday's and Wednesday's entries.\n[Algorithm 1](https://aclanthology.org/2022.acl-long.112.pdf#page=4)\ndoes allow a reference sentence to match more than one segment.\nThe final training pair is different: the concatenated coarse\nsummaries are the input, and the complete original $T$ is the\ntarget. At inference there is no reference; segmentation and\nthe trained summarizers do the work.\n\nSuppose two log sections of 900 tokens each do not fit in a\n1,024-token context. If their summaries are 170 and 140 tokens,\nthe 310-token concatenation fits the final model. But if the\nfirst summary says “some requests were closed” and the second\n“two of the remaining requests went to a contractor,” the model\ncannot tell that eight of twelve were closed. For an auditable\nreport, keep links to the original entries and reopen them when\nmerging: check the eight against Wednesday's entry and the two\nagainst Thursday's. “Of the remaining” connects the entries\neven when they are on separate pages. The next chapter, on\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|discourse coherence]],\nlooks at how readers and models recover those links."
+        },
+        {
+          "old": ", § 3: the XSum one-sentence target.",
+          "new": ", § 2: separating the BBC introduction from the body of the article."
+        },
+        {
+          "old": ", §§ 3–4: asking the same questions of the source and summary.",
+          "new": ", §§ 3–4: asking the same questions of the source and summary.\n- Yusen Zhang et al., [[05 Источники/Papers/SummN — Long Input Summarization.md|Summᴺ]], §§ 3.1–3.4 and Algorithm 1: segment-level targets and training the final summarizer."
+        },
+        {
+          "old": "canonical_revision: \"c873df4c36737f3105f3eb356116974284a5efde18f9419bdec341dad7e40e19\"",
+          "new": "canonical_revision: \"d39e4f97ec84116a361b6c5e87ee79fbbce6b1026ad9ca087b27b4758efef48f\""
+        },
+        {
+          "old": "editorial highlights. In either case, the model learns what that\ngenre reports. To include all three counts in the repair report,\nwe need examples of such reports in training or instructions that\nspecify what to include at inference.",
+          "new": "editorial highlights. Neither dataset specifies that a repair\nsummary should contain all three counts. We can put that\nrequirement in the instructions at inference or show it in\ntraining examples."
+        },
+        {
+          "old": "sentences receive $E_A$, and the second receives $E_B$. The context\nof each [CLS] extends beyond its sentence; the bidirectional encoder\nreads the document as a whole.",
+          "new": "sentences receive $E_A$, and the second receives $E_B$. Each [CLS]\ncan attend to any token in the encoder's context, including other\nsentences."
+        },
+        {
+          "old": "the score to 1.109, with nine matching unigrams and five matching\nbigrams. Adding the third instead lowers it to 0.601: the candidate",
+          "new": "the score to 1.109, with nine matching unigrams and five matching\nbigrams. The sum of two F1 scores can exceed one. Adding the third\ninstead lowers it to 0.601: the candidate"
+        },
+        {
+          "old": "penalties multiplied by $\\lambda$. Returning to the same position\nbecomes costly,\nbut the model can still attach 8 and 12 to the wrong actions, or",
+          "new": "penalties multiplied by $\\lambda$. Returning to the same position\nbecomes costly, but the model can still attach 8 and 12 to the wrong actions, or"
+        },
+        {
+          "old": "canonical_revision: \"d39e4f97ec84116a361b6c5e87ee79fbbce6b1026ad9ca087b27b4758efef48f\"",
+          "new": "canonical_revision: \"23c469a7236faf9a26275f6e180640361b37cbc1c634c6bd0e973c8d3c1f6e37\""
+        },
+        {
+          "old": "| Candidate | Words matched | Recall | Precision | F1 |\n| --- | ---: | ---: | ---: | ---: |\n| The desk received 12 requests and closed 12 by Wednesday | 9 | 9/10 | 9/10 | 0.900 |\n| Of the 12 requests, 8 were resolved by Wednesday | 6 | 6/10 | 6/9 | 0.632 |",
+          "new": "Compare two candidates. A gives the wrong count:\n*The desk received 12 requests and closed 12 by Wednesday*.\nB keeps the fact but rephrases it:\n*Of the 12 requests, 8 were resolved by Wednesday*.\n\n| Answer | Matches | Recall | Precision | F1 |\n| --- | ---: | ---: | ---: | ---: |\n| A | 9 | 9/10 | 9/10 | 0.900 |\n| B | 6 | 6/10 | 6/9 | 0.632 |"
+        },
+        {
+          "old": "canonical_revision: \"23c469a7236faf9a26275f6e180640361b37cbc1c634c6bd0e973c8d3c1f6e37\"",
+          "new": "canonical_revision: \"62dfe943af3dc343e3f41d36a945e68b9b53e33433a3b0961f45f93488e32139\""
+        },
+        {
+          "old": "| Answer | Matches | Recall | Precision | F1 |\n| --- | ---: | ---: | ---: | ---: |\n| A | 9 | 9/10 | 9/10 | 0.900 |\n| B | 6 | 6/10 | 6/9 | 0.632 |",
+          "new": "| Metric | A | B |\n| --- | ---: | ---: |\n| Matching words | 9 | 6 |\n| Recall | 9/10 | 6/10 |\n| Precision | 9/10 | 6/9 |\n| F1 | 0.900 | 0.632 |"
+        },
+        {
+          "old": "canonical_revision: \"62dfe943af3dc343e3f41d36a945e68b9b53e33433a3b0961f45f93488e32139\"",
+          "new": "canonical_revision: \"efeb66f6dd49658db1e69e3da7a1cdf8307348dc81a677fd88e11042263865b3\""
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "3b9c5ba6f2d8cd4800f511d80e811283fc8e5dfd4e9faecf9ff21cb9e72a625f",
+      "after_sha256": "80c3c327eb550a284f59c6451e647f6fb4024be1830673fdf565e36fc4eebfa0",
+      "changes": [
+        {
+          "old": "  - id: curated-heffernan-laser3-fig1-d1a7149e6afe",
+          "new": "  - id: curated-zhang-summn-workflow-fig1-d86b487f70e4\n    asset: 00 Учебник/Assets/Figures/curated/summarization-2026-11-22/zhang-summn-workflow-fig1.png\n    title: \"SummN multi-stage training and generation, Figure 1\"\n    author: \"Yusen Zhang, Ansong Ni, Ziming Mao, Chen Henry Wu, Chenguang Zhu, Budhaditya Deb, Ahmed H. Awadallah, Dragomir Radev, and Rui Zhang\"\n    source_url: https://aclanthology.org/2022.acl-long.112.pdf#page=2\n    source_image_url: https://aclanthology.org/2022.acl-long.112.pdf\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: d86b487f70e444c845dabaf9a419a13abb9f4ab030ded20748f8f1748b6e58dc\n    source_pdf_sha256: fc971f3361374daa8b9c0172479d8441a2c50383a4943060346d982a8e751705\n    source_page: 2\n    dimensions_px: [2128, 775]\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    derivation: source-pdf-render\n    crop_px: [316, 315, 2128, 775]\n    modifications: \"Complete diagram and legend cropped from the PDF at -scale-to 3900; no redraw or changes to the labels.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-01\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/09 Text summarization.md\n  - id: curated-heffernan-laser3-fig1-d1a7149e6afe"
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "36527d0bd1a2de9829bd4d3ce21ca9775e320d598d9f04f8a4607f979755f8fd",
+      "after_sha256": "258eef69616b720a0f9f89219b969020d696f4ab5bde2ebf5f559e4b57275e98",
+      "changes": [
+        {
+          "old": "      - source: Papers/T5.md\n        route: sources/papers/t5",
+          "new": "      - source: Papers/T5.md\n        route: sources/papers/t5\n      - source: 05 Источники/Papers/SummN — Long Input Summarization.md\n        route: sources/papers/summn"
+        }
+      ]
+    }
+  ],
+  "added_assets": [
+    {
+      "path": "00 Учебник/Assets/Figures/curated/summarization-2026-11-22/zhang-summn-workflow-fig1.png",
+      "sha256": "d86b487f70e444c845dabaf9a419a13abb9f4ab030ded20748f8f1748b6e58dc",
+      "source": "https://aclanthology.org/2022.acl-long.112.pdf#page=2",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "added_sources": [
+    {
+      "source": "05 Источники/Papers/SummN — Long Input Summarization.md",
+      "sha256": "d7de60d929f26bc8b43b43f9f31ea7259542ea4322b5df2b69c2aab34c5ca391"
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Narayan et al., https://aclanthology.org/D18-1206/, §2 and table 1: the BBC introduction is the one-sentence reference, outside the input body. Liu & Lapata, https://aclanthology.org/D19-1387/, §§3.1–3.2 and 4.2, Figure 1: contextual CLS vectors, alternating segments, separate inter-sentence layers and sigmoid; the paper describes greedy selection in terms of ROUGE-2 whereas the pinned code uses a sum of F1 on unigram and bigram sets.",
+      "Released PreSumm 70b810e0f06d179022958dd35c1a3385fe87f28c: https://github.com/nlpyang/PreSumm/blob/70b810e0f06d179022958dd35c1a3385fe87f28c/src/prepro/data_builder.py#L140 and src/prepro/utils.py. The independent exercise recovered scores 0.931, 0.762, 0.095, 0 and round-two 1.109, 0.601, 0.735; the released selection function returned zero-based indices [0,1] at budget 2.",
+      "See et al., https://aclanthology.org/P17-1099/, §§2.1–2.3 and Figure 3: extended per-document vocabulary, the negative log target probability plus the sum of positional overlap penalties; these need not track coverage of facts.",
+      "Lewis et al., https://aclanthology.org/2020.acl-main.703/, §§2.1–2.2, 3.3, Figures 1–2: one mask for a span, shifted decoder input, full clean target in pretraining; the target becomes a short summary at fine-tuning.",
+      "Lin, https://aclanthology.org/W04-1013/, §§2–3: recall denominator and subsequence order; Maynez et al., https://aclanthology.org/2020.acl-main.173/, §§2.1–2.2: distinguish unsupported claims, contradictions, and reasoning from source.",
+      "Wang et al., https://aclanthology.org/2020.acl-main.450/, §§3–4 and Figure 1: select answer before question generation, filter against the summary, then compare source and summary answers. Figure remains linked; its top includes an excerpt from the source news article.",
+      "Zhang et al., https://aclanthology.org/2022.acl-long.112/, §§3.1–3.4, Algorithm 1 and Figure 1: at each coarse stage match reference sentences to source segments during training; the original target stays available for training the final stage. Figure 1 PDF page 2 SHA-256 fc971f3361374daa8b9c0172479d8441a2c50383a4943060346d982a8e751705, full diagram and legend at crop [316,315,2128,775], page scale 3900."
+    ],
+    "worked_example": "Use the same repair report for training labels versus inference ranking, the 0.17 copy/generate mixture and 1.77 token loss, ROUGE overlap with a changed number, source coverage versus supported claims, QAGS answer-level comparison, and the 900+900 to 170+140 token budget without recovering an omitted 8/12. Gold extractive labels and hypothetical inference model scores are explicit and separate.",
+    "preserved": "Prior BERTSum, pointer-generator and BART figures re-rendered from the cited ACL PDFs and matched bytes; same displayed equation, Python block and all six subject anchors. Corrected the body link to the preceding GEC topic and connected the report's last anaphora to discourse coherence. No standalone practice added.",
+    "verification": "Read both complete editions and the selected primary-source sections, including source figures. Checked the released PreSumm routine, the book's unchanged executable example, and the localized restatements. Forty-seven targeted tests and all 398 generated-HTML tests passed on the final revision; the HTML suite was rerun with a 30-second invocation timeout after a 5-second timeout in the unrelated Harvard library test. The topic index is consistent. The 2139-page build had no broken internal links. Chrome showed all four figures, the displayed equation and inline math, and both tables without overflow at 390 and 1440 px in both languages; the original SummN figure zoomed to 3× with its source link. The preceding and following chapters opened in both locales. A broader run earlier passed 906 cases, with one historical revision test timing out during concurrent build; that exact test passed alone under its normal timeout."
+  }
+}
