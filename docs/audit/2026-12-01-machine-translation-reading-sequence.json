@@ -1,0 +1,177 @@
+{
+  "date": "2026-12-01",
+  "scope": "Chapter 40 of the linear reader route: machine translation in Russian and English. Follow T5's closed-label choice into open translation, from parallel data and beam pruning to errors that overlap scores cannot identify.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md",
+      "before_sha256": "837e9487d62214836ed1b19f6318b9cba0c8dc7389fb9e1cb6ec968193c41bd2",
+      "after_sha256": "7b423a9b91260d39e721d60f7cdb9f6b9a3ab9153d136b60050b2aabc98b230b",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-22\nlast_verified: 2026-11-22",
+          "new": "last_updated: 2026-12-01\nlast_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://web.stanford.edu/~jurafsky/slp3/13.pdf\n  - https://aclanthology.org/2022.findings-emnlp.154/",
+          "new": "  - https://web.stanford.edu/~jurafsky/slp3/13.pdf\n  - https://aclanthology.org/P19-1309/\n  - https://aclanthology.org/D18-1342/\n  - https://aclanthology.org/2022.findings-emnlp.154/"
+        },
+        {
+          "old": "с эталоном, хотя указание станет противоположным.",
+          "new": "с эталоном, хотя указание станет противоположным.\n\nВ [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer#t5-label-sequence|примере с T5]]\nдопустимых меток было две: можно было вычислить вероятность каждой\nцеликом. У перевода такого списка нет. Система ищет продолжения,\nпока строит ответ, а затем проверяющий сравнивает его с исходной\nинструкцией и одним или несколькими эталонами."
+        },
+        {
+          "old": "соседей среди предложений другого языка. Пусть для русской строки\nс *клапаном* нашлись два английских кандидата: правильный запрет\nзакрывать клапан и напоминание его открыть. Высокая близость обоих\nне делает их переводами. При отборе используют дополнительные\nпризнаки, сравнивают близость с другими соседями и фильтруют пары.\nСреди проверок полезны язык, длины, совпадение обозначений или чисел\nи отсутствие повторов. Например, пару с «до 12:00» и *before 2 PM*\nстоит проверить, даже если остальной текст совпал.",
+          "new": "соседей среди предложений другого языка. Пусть для русской строки\nс *клапаном* нашлись два английских кандидата: правильный запрет\nзакрывать клапан и напоминание его открыть. Высокая близость обоих\nне делает их переводами.\n\n<a id=\"mt-bitext-margin\"></a>\n\nВ [методе Artetxe и Schwenk, §3.2](https://aclanthology.org/P19-1309.pdf#page=3)\nдля пары $x,y$ сравнивают её косинусную близость с обычной близостью\nк ближайшим соседям. Пусть $a(x)$ — средний косинус $x$ с его $k$\nближайшими предложениями на другом языке; $a(y)$ считают в обратном\nнаправлении. Тогда относительная оценка пары:\n\n$$\nR(x,y)=\\frac{\\cos(x,y)}{(a(x)+a(y))/2}.\n$$\n\nДопустим, для русской строки $a(x)=0{,}78$. У напоминания открыть\nклапан косинус с ней равен 0,82, но и средняя близость к русским\nсоседям у этого английского предложения высока: 0,82. Получаем\n$0{,}82/0{,}80=1{,}025$. У верного запрета косинус всего 0,78,\nзато средняя близость к его русским соседям равна 0,52.\nЕго оценка выше: $0{,}78/0{,}65=1{,}20$. По исходному косинусу\nпобедило бы напоминание, а с поправкой на соседей выше стоит запрет.\nЭто условные числа. Оценка отбирает кандидатов, но не проверяет\nсмысл: пару с «до 12:00» и *before 2 PM* стоит проверить отдельно,\nдаже если остальной текст совпал."
+        },
+        {
+          "old": "Жадный поиск оставит `do close` и на следующем шаге возьмёт\n`the`. Вероятность полученного префикса $0{,}60\\cdot0{,}40=0{,}24$.\nЛуч шириной 2 сохранит и `do not`. После расширения обоих\nвариантов у `do not close` вероятность $0{,}40\\cdot0{,}95=0{,}38$,\nпоэтому он выйдет на первое место. В этом примере считаем все\nдальнейшие продолжения до `<eos>` однозначными, так что порядок\nпосле второго шага больше не изменится.\n\nВ реальном поиске сравнивают суммы логарифмов, а гипотеза\nможет закончиться раньше других. У длинных переводов в сумме\nбольше неположительных слагаемых.\nПоэтому при ранжировании законченных строк часто учитывают длину;\nпараметр настраивают на отложенных переводах. Увеличение луча\nпомогает искать высокую оценку *модели*. Оно не исправит ситуацию,\nв которой полный перевод без отрицания оценён выше верного.\nПоиск с ограничениями может потребовать заданный термин, но\nсамо наличие слова *valve* не проверит, запретила модель закрывать\nего или разрешила.",
+          "new": "Жадный поиск оставит `do close` и затем выберет `the`.\nВероятность префикса `do close the` при условии начального `do`\nравна $0{,}60\\cdot0{,}40=0{,}24$. Луч шириной 2 на первом\nшаге оставит также `do not`. На втором шаге он сравнит\n**все пять** продолжений обоих префиксов. У `do not close` получается\n$0{,}40\\cdot0{,}95=0{,}38$, у `do close the` — 0,24;\nостальные ветки дают 0,21, 0,15 и 0,02. Остаются две первые\nпо общему баллу, а не по одной ветке от каждого родителя.\nВ этом примере продолжения до `<eos>` считаем однозначными,\nпоэтому порядок больше не изменится.\nНа [рис. 13.9 у Jurafsky и Martin](https://web.stanford.edu/~jurafsky/slp3/13.pdf#page=14)\nтот же расчёт показан в логарифмах: к оценке префикса прибавляют\nлогарифм вероятности следующего токена.\n\nПри появлении `<eos>` перевод можно сохранить в списке законченных\nи больше не расширять. Остальные ветки могут закончиться\nна другой длине. Сумма логарифмов обычно ниже у более длинной\nстроки, поэтому при окончательном сравнении иногда делят её\nна число предсказанных токенов. Например, суммы $-3$ за 4 токена\nи $-3{,}5$ за 8 дают средние $-0{,}75$ и $-0{,}4375$.\nПо сумме выше первая строка, по среднему — вторая. Правило\nи ширину луча проверяют на отложенных переводах.\n\n<a id=\"mt-beam-length\"></a>\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/machine-translation-2026-11-22/yang-beam-length-fig1.png|С ростом ширины луча после трёх BLEU снижается; отношение длины перевода к длине эталона и множитель штрафа за краткость тоже уменьшаются.]]\n\n*Yilin Yang, Liang Huang и Mingbo Ma,\n[Breaking the Beam Search Curse, рис. 1](https://aclanthology.org/D18-1342.pdf#page=2),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\nСохранён полный график с осями и легендой.*\n\nУ Yang и соавторов после ширины 3 в этой серии падают и длина\nперевода относительно эталона, и BLEU. В [разделе 3](https://aclanthology.org/D18-1342.pdf#page=2)\nавторы связывают это, в частности, с ранним выбором `<eos>`.\nЭто результат конкретной модели и настройки поиска. Если модель\nоценивает перевод без отрицания выше правильного, расширение луча\nне исправляет такую оценку. Ограничение на обязательный термин\nтоже не спасает: слово *valve* встречается в обоих вариантах."
+        },
+        {
+          "old": "задаёт особый токен во входе. Такие модели можно пробовать на\nпарах языков, которые не встречались вместе при обучении\n(zero-shot), но результат нужно измерять отдельно для каждого\nнаправления. Высокий балл для английского → немецкого мало говорит\nо качестве между двумя языками с небольшими корпусами. В работе\n[NLLB-200](https://doi.org/10.1038/s41586-024-07335-x) добыча\nбитекста, многоязычное обучение и проверка направлений на FLORES-200\nрешают разные части этой задачи.",
+          "new": "задаёт особый токен во входе: `<2es> How are you?` запрашивает\nиспанский перевод. В одном из опытов модель обучали на парах\nпортугальский → английский и английский → испанский. Затем запросили\nпортугальский → испанский напрямую, с тем же тегом назначения.\nЭто *zero-shot*: в обучении не было пар для этого направления.\nПри переводе через язык-посредник пришлось бы сначала получить\nанглийскую строку, а потом перевести её на испанский.\nКачество двух способов измеряют на одной и той же паре языков.\nВ [NLLB-200](https://doi.org/10.1038/s41586-024-07335-x) для\nпроверки множества направлений авторы используют FLORES-200,\nгде предложения переведены людьми на языки набора."
+        },
+        {
+          "old": "кодирует три строки по отдельности. Из объединённых представлений\nи их попарных признаков регрессионная сеть предсказывает оценку;\nпри обучении её сравнивают с размеченной оценкой качества.",
+          "new": "кодирует три строки по отдельности. Обозначим векторы кандидата,\nисточника и эталона через $h$, $s$ и $r$. В регрессор подают $h$\nи $r$, а также поэлементные произведения и абсолютные разности\nдля пар $(h,s)$ и $(h,r)$. Сам вектор $s$ в этот набор не входит,\nно замена источника меняет признаки $(h,s)$ даже при неизменных\nкандидате и эталоне. При обучении минимизируют средний квадрат\nразности между выходом регрессора и оценкой качества в разметке."
+        },
+        {
+          "old": "перевести местоимение или последовательно назвать одну деталь.\n\n<details>",
+          "new": "перевести местоимение или последовательно назвать одну деталь.\n\nВ [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|грамматической коррекции]]\nязык входа и выхода один. Но задача похожа в одном отношении:\nисправление может заменить слово или перестроить фразу и всё же\nобязано сохранить исходное указание.\n\n<details>"
+        },
+        {
+          "old": "У Yang и соавторов после ширины 3 в этой серии падают и длина\nперевода относительно эталона, и BLEU. В [разделе 3](https://aclanthology.org/D18-1342.pdf#page=2)",
+          "new": "BLEU читается по левой оси, отношение длин и штраф за краткость —\nпо правой. К ширине 100 BLEU снижается примерно до 32, а перевод\nсоставляет около трёх четвертей длины эталона. Штраф на графике —\nчасть подсчёта BLEU, а не длиновая поправка, которой декодер\nранжирует ветки. В [разделе 3](https://aclanthology.org/D18-1342.pdf#page=2)"
+        },
+        {
+          "old": "У неверной строки совпадают все 6 униграмм; для более длинных\nn-грамм доли совпадений равны $4/5$, $3/4$ и $2/3$.\nШтраф за краткость равен $\\exp(1-7/6)$. Обычное геометрическое",
+          "new": "У неверной строки совпадают все 6 униграмм. Из пяти биграмм\nновая только `do close`: в эталоне между этими словами стоит\n`not`. Поэтому точность для биграмм $4/5$. Для триграмм и\nчетырёхграмм тем же подсчётом получаем $3/4$ и $2/3$.\nШтраф за краткость равен $\\exp(1-7/6)$. Обычное геометрическое"
+        },
+        {
+          "old": "часть подсчёта BLEU, а не длиновая поправка, которой декодер",
+          "new": "часть подсчёта BLEU, а не поправка на длину, которой декодер"
+        },
+        {
+          "old": "В [методе Artetxe и Schwenk, §3.2](https://aclanthology.org/P19-1309.pdf#page=3)",
+          "new": "В [методе Artetxe и Schwenk, §3.1](https://aclanthology.org/P19-1309.pdf#page=3)"
+        },
+        {
+          "old": "BLEU читается по левой оси, отношение длин и штраф за краткость —\nпо правой. К ширине 100 BLEU снижается примерно до 32, а перевод",
+          "new": "На китайско-английском наборе NIST 06 BLEU читается по левой оси,\nотношение длин и штраф за краткость — по правой. К ширине 100\nBLEU снижается примерно до 32, а перевод"
+        },
+        {
+          "old": "английскую строку, а потом перевести её на испанский.\nКачество двух способов измеряют на одной и той же паре языков.\nВ [NLLB-200](https://doi.org/10.1038/s41586-024-07335-x) для",
+          "new": "английскую строку, а потом перевести её на испанский. В\n[табл. 5](https://aclanthology.org/Q17-1024.pdf#page=7) прямой перевод\nбез параллельных данных для этой пары набрал 21,62 BLEU,\nа нейронная система с английским посредником — 30,91.\nВ [NLLB-200](https://doi.org/10.1038/s41586-024-07335-x) для"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08 Machine translation.md",
+      "before_sha256": "dfdf9d21c846a6f832b9787ff5d2eb409a43c9563be16ccd9924459d7705edf9",
+      "after_sha256": "fc534055d3724e3d3a243537bc76485302f71fc2d5c50ca1d6ae06f331a2eaf9",
+      "changes": [
+        {
+          "old": "translation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22",
+          "new": "translation_reviewed: \"2026-12-01\"\nlast_updated: 2026-12-01\nlast_verified: 2026-12-01"
+        },
+        {
+          "old": "  - https://web.stanford.edu/~jurafsky/slp3/13.pdf\n  - https://aclanthology.org/2022.findings-emnlp.154/",
+          "new": "  - https://web.stanford.edu/~jurafsky/slp3/13.pdf\n  - https://aclanthology.org/P19-1309/\n  - https://aclanthology.org/D18-1342/\n  - https://aclanthology.org/2022.findings-emnlp.154/"
+        },
+        {
+          "old": "first leaves almost all the words in place and reverses the instruction.",
+          "new": "first leaves almost all the words in place and reverses the instruction.\n\nIn the [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer#t5-label-sequence|T5 example]],\nwe could score both allowed labels in full. Translation supplies no\nsuch list. The system searches possible continuations as it generates;\na reviewer can then compare the result with the source and one or\nmore reference translations."
+        },
+        {
+          "old": "to open it. Similarity alone does not make both strings translations.\nMining systems compare the score with nearby alternatives and filter\nthe pairs. Useful checks include language, length, matching numbers\nor codes, and duplicate detection. A pair with *до 12:00* on one\nside and *before 2 PM* on the other merits a check even if the\nrest of the sentence matches.",
+          "new": "to open it. Similarity alone does not make both strings translations.\n\n<a id=\"mt-bitext-margin\"></a>\n\n[Artetxe and Schwenk, §3.2](https://aclanthology.org/P19-1309.pdf#page=3)\ncompare a pair's cosine similarity with the typical similarity of\nits nearest neighbors. Let $a(x)$ be the mean cosine between $x$\nand its $k$ nearest neighbors in the other language; compute $a(y)$\nin the reverse direction. The ratio score is\n\n$$\nR(x,y)=\\frac{\\cos(x,y)}{(a(x)+a(y))/2}.\n$$\n\nSuppose the Russian line has $a(x)=0.78$. The reminder to open the\nvalve has cosine 0.82 with the Russian line, but also has a high\nmean cosine of 0.82 across its Russian neighbors. Its ratio is\n$0.82/0.80=1.025$. The correct prohibition has cosine 0.78 with\nthe Russian line and a mean cosine of 0.52 across its neighbors.\nIts ratio is higher: $0.78/0.65=1.20$. Raw cosine favors the\nreminder; the ratio ranks the prohibition higher. These are toy\nnumbers. The score selects candidates, but does not check their\nmeaning: *до 12:00* and *before 2 PM* need separate review even\nif the rest of the text matches."
+        },
+        {
+          "old": "Greedy search keeps `do close` and chooses `the` next.\nThe prefix has probability $0.60\\cdot0.40=0.24$. A beam of width\ntwo also keeps `do not`. After expanding both candidates,\n`do not close` has probability $0.40\\cdot0.95=0.38$ and ranks\nfirst. Assume that the remaining tokens up to `<eos>` are\ndeterministic in this example, so the ranking does not change.\n\nReal decoders add log probabilities instead. Hypotheses can finish\nat different steps. Longer translations have more nonpositive\nterms in the raw sum. Decoders can therefore account for length\nwhen ranking completed outputs; the setting is tuned on held-out\ntranslations. A wider beam may find a higher score under the\n*model*. It cannot repair a model that scores a complete translation\nwithout negation above the correct one. Constrained decoding can\nrequire a term, but the presence of *valve* alone says nothing\nabout whether the instruction prohibits closing it.",
+          "new": "Greedy search keeps `do close` and then chooses `the`.\nGiven the starting `do`, the prefix `do close the` has probability\n$0.60\\cdot0.40=0.24$. A beam of width two also retains `do not`\non the first step. On the second step it compares **all five**\nextensions of both prefixes: `do not close` scores\n$0.40\\cdot0.95=0.38$, `do close the` scores 0.24, and the other\nbranches score 0.21, 0.15, and 0.02. It keeps the best two overall,\nnot one from each parent. Assume that the remaining tokens up to\n`<eos>` are deterministic, so the ranking does not change.\n[Jurafsky and Martin, Figure 13.9](https://web.stanford.edu/~jurafsky/slp3/13.pdf#page=14)\nshow the same calculation in log space: add the next token's log\nprobability to the prefix score.\n\nOnce a path emits `<eos>`, the decoder can save it as completed\nand stop expanding it. Other paths may end at different lengths.\nLonger translations tend to accumulate more negative log\nprobability. One way to compare finished paths is to divide each\nsum by its number of predicted tokens. For sums of $-3$ over 4\ntokens and $-3.5$ over 8, the averages are $-0.75$ and $-0.4375$.\nThe shorter string wins by sum, the longer by average. Choose the\nrule and beam width on held-out translations.\n\n<a id=\"mt-beam-length\"></a>\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/machine-translation-2026-11-22/yang-beam-length-fig1.png|Beyond beam size three, BLEU falls, as do the translation-to-reference length ratio and the brevity penalty multiplier.]]\n\n*Yilin Yang, Liang Huang, and Mingbo Ma,\n[Breaking the Beam Search Curse, Figure 1](https://aclanthology.org/D18-1342.pdf#page=2),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\nThe complete plot, axes, and legend are preserved.*\n\nFor Yang et al., both the translation-to-reference length ratio\nand BLEU fall beyond beam width three in this experiment.\n[Section 3](https://aclanthology.org/D18-1342.pdf#page=2) relates\nthis to earlier selection of `<eos>`, among other factors. The\nresult concerns this particular model and search setting. If a\nmodel assigns a higher score to a translation without negation,\na wider beam will not correct the score. Enforcing the term\n*valve* would not help either: both translations contain it."
+        },
+        {
+          "old": "Johnson et al., a special input token specifies that language.\nThis design can be tested on directions missing from the training\npairs (zero-shot translation). Quality still needs to be measured\nper direction. A strong English-to-German result says little\nabout a direction between two low-resource languages. In\n[NLLB-200](https://doi.org/10.1038/s41586-024-07335-x), bitext\nmining, multilingual training, and testing directions on FLORES-200\naddress different parts of the problem.",
+          "new": "Johnson et al., a special input token specifies that language:\n`<2es> How are you?` requests Spanish. In one experiment, a\nmodel trained on Portuguese-to-English and English-to-Spanish\npairs was asked to translate Portuguese directly into Spanish\nusing the same target tag. This is *zero-shot*: the model had no\ntraining pairs for that direction. An explicit pivot would first\ngenerate an English string and then translate it into Spanish.\nCompare both setups on the same language pair. In\n[NLLB-200](https://doi.org/10.1038/s41586-024-07335-x), the authors\nuse FLORES-200's human translations to test many directions."
+        },
+        {
+          "old": "a shared encoder encodes the three strings separately.\nA regressor predicts a score from combined representations and\npairwise features. Training compares it with a quality annotation.",
+          "new": "a shared encoder encodes the three strings separately. Let $h$,\n$s$, and $r$ be the vectors for the hypothesis, source, and reference.\nThe regressor receives $h$ and $r$ plus element-wise products and\nabsolute differences for $(h,s)$ and $(h,r)$. It does not get $s$\non its own, but changing the source changes the $(h,s)$ features\neven with a fixed hypothesis and reference. Training minimizes\nthe squared difference between the regressor's output and the\nannotated quality score."
+        },
+        {
+          "old": "help keep the name of a part consistent.\n\n<details>",
+          "new": "help keep the name of a part consistent.\n\nIn [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|grammatical error correction]],\nthe input and output are in the same language. An edit may still\nreplace a word or rearrange a sentence, but it has to preserve the\noriginal instruction.\n\n<details>"
+        },
+        {
+          "old": "For Yang et al., both the translation-to-reference length ratio\nand BLEU fall beyond beam width three in this experiment.\n[Section 3](https://aclanthology.org/D18-1342.pdf#page=2) relates",
+          "new": "Read BLEU on the left axis and the length ratio and brevity penalty\non the right. At beam width 100, BLEU is about 32 and translations\nare about three quarters of the reference length. The plotted\nbrevity penalty is part of BLEU, not the length adjustment used\nto rank paths during decoding.\n[Section 3](https://aclanthology.org/D18-1342.pdf#page=2) relates"
+        },
+        {
+          "old": "All six unigrams in the wrong output match. For longer n-grams\nthe clipped precisions are $4/5$, $3/4$, and $2/3$. The brevity",
+          "new": "All six unigrams in the wrong output match. Of its five bigrams,\nonly `do close` is missing from the reference, where `not` comes\nbetween the two words. That gives $4/5$ for bigrams; the same count\ngives $3/4$ for trigrams and $2/3$ for four-grams. The brevity"
+        },
+        {
+          "old": "canonical_revision: \"837e9487d62214836ed1b19f6318b9cba0c8dc7389fb9e1cb6ec968193c41bd2\"",
+          "new": "canonical_revision: \"c9d9bb8bc7c2e5a662dab6021c05dccbd0bb3f70241c7bb5109c989bd0396152\""
+        },
+        {
+          "old": "[Artetxe and Schwenk, §3.2](https://aclanthology.org/P19-1309.pdf#page=3)",
+          "new": "[Artetxe and Schwenk, §3.1](https://aclanthology.org/P19-1309.pdf#page=3)"
+        },
+        {
+          "old": "Read BLEU on the left axis and the length ratio and brevity penalty\non the right. At beam width 100, BLEU is about 32 and translations",
+          "new": "For Chinese-to-English on NIST 06, read BLEU on the left axis and\nthe length ratio and brevity penalty on the right. At beam width 100,\nBLEU is about 32 and translations"
+        },
+        {
+          "old": "generate an English string and then translate it into Spanish.\nCompare both setups on the same language pair. In\n[NLLB-200](https://doi.org/10.1038/s41586-024-07335-x), the authors",
+          "new": "generate an English string and then translate it into Spanish.\nIn [Table 5](https://aclanthology.org/Q17-1024.pdf#page=7),\ndirect zero-shot translation scores 21.62 BLEU and the neural\nsystem with an English pivot scores 30.91. In\n[NLLB-200](https://doi.org/10.1038/s41586-024-07335-x), the authors"
+        },
+        {
+          "old": "canonical_revision: \"c9d9bb8bc7c2e5a662dab6021c05dccbd0bb3f70241c7bb5109c989bd0396152\"",
+          "new": "canonical_revision: \"7b423a9b91260d39e721d60f7cdb9f6b9a3ab9153d136b60050b2aabc98b230b\""
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "643ce839866ed5ab8002beb0efc89f2ce9923c8bd40152e57df5ec36c98f4a51",
+      "after_sha256": "6004d2618f2517e50dd7ddfd38cfa1dd8721a7c95faa1242dcd5ae260b56b326",
+      "changes": [
+        {
+          "old": "  - id: curated-edunov-backtranslation-fig1-7a209bc13e5b",
+          "new": "  - id: curated-yang-beam-length-fig1-56d0bb6de427\n    asset: 00 Учебник/Assets/Figures/curated/machine-translation-2026-11-22/yang-beam-length-fig1.png\n    title: \"Beam size, translation length, and BLEU, Figure 1\"\n    author: \"Yilin Yang, Liang Huang, and Mingbo Ma\"\n    source_url: https://aclanthology.org/D18-1342.pdf#page=2\n    source_image_url: https://aclanthology.org/D18-1342.pdf\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 56d0bb6de4279b8521cee59e30a3560bc82fb250caeea69c22c81f50f769208d\n    source_pdf_sha256: 019ba14d74adfb3781eaa0211756f92dfbbf971ccdd9055daa4f20102ff8038f\n    source_page: 2\n    dimensions_px: [1002, 651]\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    derivation: source-pdf-render\n    crop_px: [1429, 298, 1002, 651]\n    modifications: \"Full plot rendered with pdftoppm at -scale-to 3900 and cropped from the PDF; axes, legend and data unchanged.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-01\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08 Machine translation.md\n  - id: curated-edunov-backtranslation-fig1-7a209bc13e5b"
+        }
+      ]
+    }
+  ],
+  "added_assets": [
+    {
+      "path": "00 Учебник/Assets/Figures/curated/machine-translation-2026-11-22/yang-beam-length-fig1.png",
+      "sha256": "56d0bb6de4279b8521cee59e30a3560bc82fb250caeea69c22c81f50f769208d",
+      "source": "https://aclanthology.org/D18-1342.pdf#page=2",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "added_sources": [
+    {
+      "source": "05 Источники/Papers/Margin-based Parallel Corpus Mining.md",
+      "sha256": "98dade4dd00536d614c74d771b21d0fb07051a09f080d50adf7bf4437f9174a3"
+    },
+    {
+      "source": "05 Источники/Papers/Breaking the Beam Search Curse.md",
+      "sha256": "2b85788b121f70e6574e99927273e4b05b8a0704a05ea579ce118a5a71295d8a"
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Jurafsky and Martin, SLP §§13.3–13.4, Figs. 13.8–13.10: separate teacher-forced target sequence from left-to-right generation; score all extensions jointly, accumulate log probabilities, retain completed paths and normalize across different lengths. Copyrighted illustrations remain linked only.",
+      "Artetxe and Schwenk §§3.1–3.2 and Heffernan et al. §§3, 4.1 and Figure 1: the score divides pair cosine by the arithmetic mean of the two neighborhood averages; distinguish bilingual distillation and monolingual masking from using the encoder to retrieve new pairs.",
+      "Yang, Huang and Ma, §§2–3 and 6, Figs. 1–2: Chinese-to-English on NIST 06; BLEU and the plotted length ratio use different axes, and the reported brevity penalty is a BLEU component, not the decoder's search score. CC BY 4.0 per ACL's post-2016 policy; original complete crop.",
+      "Sennrich et al. §3.2 and Edunov et al. §§5.1–5.3 and Figure 1: keep original monolingual target and synthesize the input; the figure compares trained forward models, not the reverse model's output quality. Johnson et al. §§2, 4.6 and Table 5: exact language tag, direct and pivot Pt→Es scores. NLLB-200/FLORES-200 only as directional evaluation.",
+      "Post §§2–4 and Rei et al. §2.3/Figure 1: configuration and corpus counts for BLEU, exact COMET estimator features, mean-square regression target used during training; Freitag et al. §3.3: error categories and severity can express a changed meaning that token overlap misses."
+    ],
+    "worked_example": "Use the same valve instruction throughout: neighborhood ratios 1.025 and 1.20 reverse raw cosines 0.82 and 0.78. Enumerate the conditional beam continuations as 0.38, 0.24, 0.21, 0.15 and 0.02 and compare completed paths by sum and mean. Check that a missing negation produces 67.3 toy BLEU-4 while a valid paraphrase has no matching trigram. Keep the executable two-step and BLEU code unchanged in both editions.",
+    "preserved": "Three preceding figures are byte-identical to their source renders and still credited. Four total figures with the original Yang chart, the two supervised and decoding examples, all five indexed subject anchors, and the T5 → translation → grammatical correction sequence. No separate practice.",
+    "verification": "Read both complete revisions, checked the exact source sections and the localized examples. Eleven targeted tests passed; the original Python snippet still executes in both editions with identical code and the independent assertions check the contrast in neighborhood scores and ranking by length. Three existing crops rendered from the ACL PDFs match the registered PNGs byte-for-byte; the new Yang crop was verified against its full original page and on the site with preserved legend and axes. The 2137-page build passed 398 HTML checks and contained zero broken internal links. Chrome showed four figures and both displayed equations at 390 and 1440 px in both languages with no table or document overflow; it followed T5 → translation → grammatical correction, and expanded the Yang figure to 3× with its source link. The topic index check passed; the full publication suite passed 903 tests with 13 skipped."
+  }
+}

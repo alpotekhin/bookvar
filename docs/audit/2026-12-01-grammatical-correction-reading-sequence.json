@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-01",
+  "scope": "Grammatical error correction: reading-sequence revision",
+  "route_position": 41,
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md",
+      "before_sha256": "a4c0decd35d7481ec58ff4d3461f94dde45d82d778a6c8186ef9940300e89cd1",
+      "after_sha256": "96fd6c1e94d1bfa958fe66ad4ff1d620c742375a9c8285acf1e5f8b1f432c2ef",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-30\nlast_verified: 2026-11-30",
+          "new": "last_updated: 2026-12-01\nlast_verified: 2026-12-01"
+        },
+        {
+          "old": "Tuesday* грамматически верен, но сообщает уже другое.",
+          "new": "Tuesday* грамматически верен, но сообщает уже другое. Как и в\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|машинном переводе]],\nоценка беглости не обнаружит подмену факта: сам по себе вторник\nв таком предложении ничем не хуже понедельника."
+        },
+        {
+          "old": "*every Monday* в начало не нужно. При редактуре стиля порядок слов\nможно менять. Корпус [JFLEG](https://aclanthology.org/E17-2037/) собирали по второй,\nболее широкой инструкции: у каждого предложения четыре независимо\nисправленные версии.",
+          "new": "*every Monday* в начало не нужно. При редактуре стиля порядок слов\nможно менять, если это делает фразу естественнее. Такую правку\nдопускает [инструкция JFLEG, табл. 3](https://aclanthology.org/E17-2037.pdf#page=3),\nно и там просят сохранить исходные формулировки и структуру,\nгде это возможно. У каждого предложения четыре независимые\nредакции."
+        },
+        {
+          "old": "результат, не меняя исходные позиции. Если сначала вставить\n`to` в массив, а затем заменить токен по старому индексу 3,\nмы затрём вставку вместо `schol`.",
+          "new": "результат, не меняя исходные позиции. Дойдя до позиции 3,\nсначала запишем `to`, не сдвигая указатель на исходный токен.\nЗатем запишем `school` и перейдём к позиции 4. Если вместо\nэтого вставить `to` прямо в массив и применить старый индекс 3\nк изменённому массиву, замена затрёт вставку, а `schol` останется."
+        },
+        {
+          "old": "этих операций, а не выводится токен за токеном.",
+          "new": "этих операций, а не выводится токен за токеном. На рисунке\nглагол уже стоит в правильной форме `goes`; в нашем исходном\nпредложении есть ещё ошибка `go`, поэтому у этого места\nполучаются две операции."
+        },
+        {
+          "old": "вставки относится к новому `goes`, а не к старому `go`.\nЕсли на следующем проходе везде `KEEP`, текст больше не\nменяется. Ограничение числа проходов не даёт модели бесконечно\nисправлять собственные правки. В статье GECToR этот способ\nпоказан на [примере из таблицы 3](https://aclanthology.org/2020.bea-1.16.pdf#page=3).",
+          "new": "вставки относится к новому `goes`, а не к старому `go`.\nЕсли на следующем проходе везде `KEEP`, текст больше не\nменяется. Ограничение числа проходов останавливает модель и\nв случае, когда она продолжает менять собственные правки.\nВ [табл. 3](https://aclanthology.org/2020.bea-1.16.pdf#page=3)\nисходный пример длиннее: на третьем проходе GECToR добавляет\nточку. В [табл. 4](https://aclanthology.org/2020.bea-1.16.pdf#page=4)\nдля CoNLL-2014 переход от одного прохода к двум поднимает\n$F_{0.5}$ с 61,5 до 63,6; третий даёт 64,0, а четвёртый уже\nне меняет балл с указанной точностью."
+        },
+        {
+          "old": "замену в каждом предложении. При выводе авторы также повышали\nоценку `KEEP`, чтобы чаще сохранять исходный текст.",
+          "new": "замену в каждом предложении.\n\n<a id=\"gec-keep\"></a>\n\nАвторы GECToR используют [две настройки вывода](https://aclanthology.org/2020.bea-1.16.pdf#page=4). Первая прибавляет\nконстанту к оценке `KEEP` после softmax: если у `Monday`\nсохранение получило 0,45, а замена — 0,50, прибавка 0,10\nдаст сохранению 0,55 и изменит выбор. Вторая использует\nотдельную голову обнаружения ошибок. Если её максимальная\nоценка ошибки по предложению ниже порога, строку оставляют\nцеликом. В настройке авторов для BERT порог равен 0,41:\nдаже если одна операция победила в своей позиции, при\nмаксимуме детектора 0,35 её не применят. Числа для `Monday`\nусловные; прибавка и порог взяты из [табл. 11](https://aclanthology.org/2020.bea-1.16.pdf#page=8)."
+        },
+        {
+          "old": "У этой модели есть позиции и для слов, и для промежутков между\nними. Вставка `о` размечается на промежутке после\n`прецтавления`, а орфографическая правка — на самом слове.\nПоэтому здесь их можно предсказать за один проход.\nМетка смены падежа не хранит слово `дырах`. Его строят на этапе\nприменения правок, опираясь на морфологический разбор\nи словарь словоизменения. В статье орфографическая метка\nлишь указывает место: написание предлагает отдельная модель.\nТак разметка операций связывает [[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|морфологические признаки]]\nс конкретной правкой текста.",
+          "new": "<a id=\"gec-gap-representations\"></a>\n\nПри выводе модель видит только исходную строку. На втором\nрисунке авторы выделяют для $n$ исходных токенов $2n+1$\nпозиций: $n$ токенов и $n+1$ промежутков, включая края.\nЭнкодер обрабатывает субтокены, а две строки индексов на шаге 2\nговорят, какие из его состояний брать для каждой позиции.\nУ `прецтавления` обе строки дают 4: представление берут у\nпервого субтокена `пр`. Для промежутка после слова индексы\nравны 7 и 8. Его представление $h_{78}=(h_7+h_8)/2$ усредняет\nпоследний субтокен этого слова и первый субтокен `черных`.\n\n![[00 Учебник/Assets/Figures/curated/gec-2026-11-30/russian-gec-pipeline-fig2.png|Оригинальный конвейер: позиция слова берёт состояние 4, соседний промежуток усредняет состояния 7 и 8. После классификации к слову применяется Spell, к промежутку — вставка о.]]\n\n*Regina Nasyrova и Alexey Sorokin,\n[Grammatical Error Correction via Sequence Tagging for Russian, рисунок 2](https://aclanthology.org/2025.acl-srw.82.pdf#page=4) ·\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\nСхема от исходной строки до исправленного результата сохранена целиком.*\n\nПеред классификацией к этим двум состояниям добавляют разные\nобучаемые векторы типа: один для слова, другой для промежутка.\nПоэтому `Spell` для слова и вставка `о` после него не конкурируют\nза одну метку. Затем программа применяет операции. `Spell`\nпомечает место, а написание предлагает отдельная модель.\nМетка смены падежа не содержит написания `дырах`: его получают\nпо морфологическому разбору и словарю словоизменения. Здесь\n[[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|морфологические признаки]]\nнужны для построения новой формы, а не только для названия ошибки."
+        },
+        {
+          "old": "[MaxMatch (M²)](https://aclanthology.org/N12-1067/) подбирает\nразбиение предсказания на правки, которое лучше согласуется с\nэталоном. ERRANT сначала выделяет и типизирует операции,\nа затем сравнивает их: можно отдельно проверить предлоги,\nорфографию и согласование. Если оценивать только обнаружение,\nзамена на неверное слово в верном интервале может засчитаться;\nпри оценке исправления — нет.",
+          "new": "<a id=\"gec-edit-matching\"></a>\n\nПри точном сравнении заданных интервалов объединённая запись\nиз начала главы даёт неожиданный результат. Пусть в прогнозе\n`[2, 3) → goes to` и `[3, 4) → school`. Выходная строка\nверна, но с таблицей совпадает только правка `school`.\nПри таком подсчёте получаем TP = 1, FP = 1, FN = 2,\nто есть $5/11\\approx0{,}455$. Ошибка здесь в несовместимой\nзаписи правок, а не в тексте.\n\n[MaxMatch (M²), §2](https://aclanthology.org/N12-1067.pdf#page=2)\nполучает исходную и исправленную строки, поэтому может\nрассматривать несколько способов разделить изменения.\nВ примере авторов модель вставила `a` перед `word`, а эталон\nзадал замену `word → a word`. В решётке можно пройти либо\nпо ребру вставки и затем сохранить `word`, либо по одному\nребру замены, которое включает это неизменённое слово.\nM² снижает стоимость рёбер, совпадающих с разметкой, и\nвыбирает путь по всей строке. ERRANT выделяет и типизирует\nоперации, поэтому даёт отдельные результаты для предлогов,\nорфографии или согласования. При проверке только обнаружения\nгодится верный интервал даже с неверной заменой; при проверке\nисправления должна совпасть и строка замены."
+        },
+        {
+          "old": "независимыми версиями исправлений: оценка может учитывать разные\nправки, не объявляя любое отличие от единственной строки ошибкой.",
+          "new": "двумя независимыми версиями, так что у каждого предложения\nстало три эталона. В их протоколе сравнение идёт с каждым\nотдельно, а не со склеенным набором правок от разных людей.\nДля одного и того же mT5-large на RULEC в [табл. 9](https://aclanthology.org/2024.eacl-long.76.pdf#page=7)\n$F_{0.5}$ составил 53,4 с одним исходным эталоном и автоматически\nвыделенными правками, и 64,8 при трёх эталонах. Изменился\nспособ проверки, не модель.\n\nВ [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|суммаризации]]\nсокращение исходного текста входит в задачу. Например, в\nкратком пересказе распорядка можно опустить слова *every Monday*,\nесли день не нужен читателю. В минимальной коррекции такое\nудаление лишнее: в этих словах не было ошибки."
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md",
+      "before_sha256": "015ca9eebe915b5f5d310448d2d8f9cba62125db9f05a5bcae6079d44a75ee1d",
+      "after_sha256": "f988b4724687103708af96a2207b6df930661c85d007045d0646874bd377a6e1",
+      "changes": [
+        {
+          "old": "translation_reviewed: \"2026-11-30\"\nlast_updated: 2026-11-30\nlast_verified: 2026-11-30",
+          "new": "translation_reviewed: \"2026-12-01\"\nlast_updated: 2026-12-01\nlast_verified: 2026-12-01"
+        },
+        {
+          "old": "different.\n\nThe [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|spelling chapter]]",
+          "new": "different. As in\n[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|machine translation]],\nfluency alone will not catch a changed fact: Tuesday sounds just\nas natural in that sentence as Monday.\n\nThe [[00 Учебник/03 Языковое моделирование/01a Исправление опечаток по контексту|spelling chapter]]"
+        },
+        {
+          "old": "[JFLEG](https://aclanthology.org/E17-2037/) uses the broader instruction and supplies four\nindependently corrected versions of each sentence.",
+          "new": "[JFLEG's annotation instructions, Table 3](https://aclanthology.org/E17-2037.pdf#page=3),\nallow changes for fluency but ask annotators to preserve the wording\nand structure where possible. Each sentence has four independent\ncorrections."
+        },
+        {
+          "old": "while building a separate output. If we insert `to` into the\noriginal array and then replace index 3, we overwrite the\ninsertion instead of `schol`.",
+          "new": "while building a separate output. At offset 3, write `to`\nwithout advancing in the source, then write `school` and move\nto offset 4. If we insert `to` into the original array and\nthen apply the old index 3 to the updated array, we overwrite\nthe insertion and leave `schol` in place."
+        },
+        {
+          "old": "token at a time.",
+          "new": "token at a time. The verb in the figure is already `goes`.\nOur original sentence also has the error `go`, so that location\nneeds two operations."
+        },
+        {
+          "old": "would leave the text unchanged. A fixed pass limit stops the\ntagger from repeatedly editing its own revisions. The paper\ntraces another example in [Table 3](https://aclanthology.org/2020.bea-1.16.pdf#page=3).",
+          "new": "would leave the text unchanged. A fixed pass limit also stops\nthe tagger if it keeps revising its own output. The sentence in\n[Table 3](https://aclanthology.org/2020.bea-1.16.pdf#page=3) is\nlonger: GECToR adds the period on the third pass. On CoNLL-2014,\n[Table 4](https://aclanthology.org/2020.bea-1.16.pdf#page=4)\nreports $F_{0.5}$ of 61.5 after one pass, 63.6 after two,\nand 64.0 after three. A fourth pass gives no further improvement\nat the reported precision."
+        },
+        {
+          "old": "`A boy goes to school` rather than make an edit in every sentence.\nAt inference the authors also increased the score of `KEEP` to\nmake the system more conservative.",
+          "new": "`A boy goes to school` rather than make an edit in every sentence.\n\n<a id=\"gec-keep\"></a>\n\nThe authors use [two inference settings](https://aclanthology.org/2020.bea-1.16.pdf#page=4). The first adds a constant to\nthe `KEEP` score after softmax. If keeping `Monday` scores 0.45\nand replacing it 0.50, a bias of 0.10 raises the keep score to\n0.55 and changes the decision. The second uses a separate error\ndetector. If its highest error score across the sentence falls\nbelow the threshold, the model returns the sentence unchanged.\nThe authors use 0.41 for BERT: even if an edit wins at its\nposition, a maximum detector score of 0.35 would block it.\nThe scores for `Monday` are illustrative; the bias and threshold\ncome from [Table 11](https://aclanthology.org/2020.bea-1.16.pdf#page=8)."
+        },
+        {
+          "old": "The model labels both words and the gaps between them. The gap\nafter `прецтавления` receives the insertion of `о`, while the\nword itself receives the spelling tag. Both can be predicted in\none pass. The case-change tag does not store the string `дырах`.\nThe postprocessor produces that form using morphological\nanalysis and an inflection dictionary. Likewise, a spelling\ntag identifies a position; a separate model proposes the new\nspelling. This is one way to turn\n[[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|morphological features]]\ninto text edits.",
+          "new": "<a id=\"gec-gap-representations\"></a>\n\nAt inference the model has only the source string. The second\nfigure gives $n$ source tokens $2n+1$ positions: the $n$ tokens\nand $n+1$ gaps, including the two ends. The encoder reads\nsubtokens. At step 2, the two index rows select encoder states\nfor each position. For `прецтавления`, both rows select index 4,\nits first subtoken `пр`. For the gap after the word, the indices\nare 7 and 8. Its representation $h_{78}=(h_7+h_8)/2$ averages\nthe final subtoken of that word and the first subtoken of `черных`.\n\n![[00 Учебник/Assets/Figures/curated/gec-2026-11-30/russian-gec-pipeline-fig2.png|The original model pipeline uses state 4 for the word and averages states 7 and 8 for the gap. It assigns Spell to the word and the insertion о to the gap.]]\n\n*Regina Nasyrova and Alexey Sorokin,\n[Grammatical Error Correction via Sequence Tagging for Russian, Figure 2](https://aclanthology.org/2025.acl-srw.82.pdf#page=4) ·\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\nThe crop preserves the full pipeline from source string to corrected output.*\n\nBefore classification, the model adds different learned type\nvectors for a word and a gap. The `Spell` tag for the word and\nthe insertion of `о` after it therefore do not compete for one\nlabel. The postprocessor applies the operations. `Spell` marks\nthe location, and a separate model proposes the new spelling.\nThe case-change tag does not contain `дырах`: the system gets\nthat form from morphological analysis and an inflection dictionary.\nHere the\n[[00 Учебник/02 Представление текста и токенизация/03 Морфология и разметка последовательностей|morphological features]]\nhelp produce the new form as well as identifying the error."
+        },
+        {
+          "old": "[MaxMatch (M²)](https://aclanthology.org/N12-1067/) searches for\nan edit segmentation of the prediction that fits the reference.\nERRANT extracts and labels edits before comparing them, so we\ncan score spelling, prepositions, or agreement separately.\nFor detection, an edit may earn credit for locating the faulty\nspan even if the new text is wrong. Correction requires the\nreplacement as well.",
+          "new": "<a id=\"gec-edit-matching\"></a>\n\nWith fixed spans, the alternative edit representation from the\nstart of the chapter can score poorly despite producing the right\nsentence. Suppose the prediction is `[2, 3) → goes to` and\n`[3, 4) → school`. Only the second edit matches the reference\ntable. That gives TP = 1, FP = 1, FN = 2 and\n$5/11\\approx0.455$. The discrepancy lies in how the edits were\nrecorded, not in the output text.\n\n[MaxMatch (M²), §2](https://aclanthology.org/N12-1067.pdf#page=2)\ntakes the source and corrected strings, so it can consider several\nways to segment the changes. In the paper's example a system\ninserts `a` before `word`, while the reference records\n`word → a word`. One path through the edit lattice inserts\n`a` and keeps `word`. Another takes a single replacement edge\nthat includes the unchanged word. M² reduces the cost of edges\nthat match the reference and chooses a path through the full\nsentence. ERRANT extracts and labels edits, so it can report\nseparate results for spelling, prepositions, and agreement.\nDetection can credit the right span with a wrong replacement;\ncorrection requires the replacement as well."
+        },
+        {
+          "old": "references to Russian sentences from RULEC and RU-Lang8 so\nevaluation can account for more of that variation.",
+          "new": "references to Russian sentences from RULEC and RU-Lang8,\ngiving each sentence three references in total. Their protocol\ncompares against each independently; it does not concatenate\nthe annotators' edits into one answer. In\n[Table 9](https://aclanthology.org/2024.eacl-long.76.pdf#page=7),\nthe same mT5-large on RULEC scores 53.4 with the original\nreference and automatically extracted edits, and 64.8 with\nthree references. The evaluation changed; the model did not.\n\nIn [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста|summarization]],\nomitting details is part of the task. A brief description of a\nroutine can leave out *every Monday* if the reader does not need\nthe day. A minimal correction would keep it: those words contain\nno error."
+        },
+        {
+          "old": "canonical_revision: \"a4c0decd35d7481ec58ff4d3461f94dde45d82d778a6c8186ef9940300e89cd1\"",
+          "new": "canonical_revision: \"96fd6c1e94d1bfa958fe66ad4ff1d620c742375a9c8285acf1e5f8b1f432c2ef\""
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "6004d2618f2517e50dd7ddfd38cfa1dd8721a7c95faa1242dcd5ae260b56b326",
+      "after_sha256": "3b9c5ba6f2d8cd4800f511d80e811283fc8e5dfd4e9faecf9ff21cb9e72a625f",
+      "changes": [
+        {
+          "old": "  - id: curated-huang-contextual-spelling-fig1-task5-e344cd01db6f",
+          "new": "  - id: curated-russian-gec-pipeline-fig2-9770a7e23226\n    asset: 00 Учебник/Assets/Figures/curated/gec-2026-11-30/russian-gec-pipeline-fig2.png\n    title: \"Russian GEC encoder, word and gap classification, Figure 2\"\n    author: \"Regina Nasyrova and Alexey Sorokin\"\n    source_url: https://aclanthology.org/2025.acl-srw.82/\n    source_image_url: https://aclanthology.org/2025.acl-srw.82.pdf#page=4\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 9770a7e2322612d06e507b1795f07e8551fd758947b00df7d9908f61f6e0442a\n    source_pdf_sha256: bbfe26411e1eab02f06fe933175c3dbd7c2f67f1b971a191ee8f30694bdc85da\n    source_page: 4\n    dimensions_px: [1780, 1975]\n    crop_px: [526, 1557, 1780, 1975]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"The complete Figure 2 was rendered with pdftoppm at -scale-to 4000, then cropped without changing any steps or labels.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-01\"\n    used_in:\n      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md\n      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/08a Grammatical error correction.md\n  - id: curated-huang-contextual-spelling-fig1-task5-e344cd01db6f"
+        }
+      ]
+    }
+  ],
+  "added_assets": [
+    {
+      "path": "00 Учебник/Assets/Figures/curated/gec-2026-11-30/russian-gec-pipeline-fig2.png",
+      "sha256": "9770a7e2322612d06e507b1795f07e8551fd758947b00df7d9908f61f6e0442a",
+      "source": "https://aclanthology.org/2025.acl-srw.82.pdf#page=4",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "MainGEC, §§2.2–2.3 and Figure 1: https://aclanthology.org/2023.findings-emnlp.400/",
+      "GECToR, §§3–7, Tables 3, 4 and 11: https://aclanthology.org/2020.bea-1.16/",
+      "GECToR released inference code: https://github.com/grammarly/gector/blob/master/gector/seq2labels_model.py and https://github.com/grammarly/gector/blob/master/gector/gec_model.py",
+      "Russian GEC, §§3.1–3.2 and Figures 1–2: https://aclanthology.org/2025.acl-srw.82/; Figure 2 extracted from PDF page 4; source PDF SHA-256 bbfe26411e1eab02f06fe933175c3dbd7c2f67f1b971a191ee8f30694bdc85da; crop x=526, y=1557, w=1780, h=1975 at source page width 4000 px.",
+      "MaxMatch, §§2.1–2.2: https://aclanthology.org/N12-1067/",
+      "JFLEG, Table 3: https://aclanthology.org/E17-2037/",
+      "Palma Gomez and Rozovskaya, §§2.1 and 3.2, Table 9; same mT5-large system, distinct combinations of RULEC test references."
+    ],
+    "worked_example": "A KEEP bias changes the best edit label at one position; a separate detector threshold may bypass the whole sentence. The Russian source figure follows correction of a word and insertion after another word through distinct representations. Two interval sets yield identical text, but naive exact matching gives 5/11 for the merged set; the example is an arithmetic check, not a model or scorer run.",
+    "preserved": "Existing MainGEC and Russian GEC Figure 1 files were compared to source extractions without changing bytes. Retained existing examples, metrics, and indexed terms.",
+    "verification": "Read both complete revised editions and compared the examples and original figures with their sources. Reversed the journal to all three prior hashes and checked the added crop hash. Forty-seven targeted tests and all 398 generated-HTML tests passed. The 2137-page build had no broken internal routes, fragments, or files. Chrome rendered three figures and the displayed equation in both languages at 390 and 1440 px with no document overflow or fallback, followed both adjacent chapters, and verified the source link and 3× zoom for the added figure."
+  }
+}

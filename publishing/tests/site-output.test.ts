@@ -186,9 +186,12 @@ describe('static handbook output', () => {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ['heffernan-laser3-fig1.png', 'edunov-backtranslation-fig1.png', 'rei-comet-estimator-fig1.png']) {
+      for (const file of ['heffernan-laser3-fig1.png', 'yang-beam-length-fig1.png', 'edunov-backtranslation-fig1.png', 'rei-comet-estimator-fig1.png']) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
       }
+      expect(html).toContain('id="mt-bitext-margin"');
+      expect(html).toContain('id="mt-beam-length"');
+      expect(html).toContain('href="/' + locale + 'textbook/models/t5/#t5-label-sequence"');
       expect(html).toContain('href="/' + locale + 'textbook/evaluation/models-contamination/#bleu-reference-overlap"');
       expect(html).toContain('creativecommons.org/licenses/by/4.0/');
       expect(html).toContain('do not close the valve before noon');
@@ -214,6 +217,7 @@ describe('static handbook output', () => {
       for (const [name, original] of [
         ['maingec-seq2seq-seq2edit-fig1.png', '2023.findings-emnlp.400.pdf#page=3'],
         ['russian-gec-preprocessing-fig1.png', '2025.acl-srw.82.pdf#page=4'],
+        ['russian-gec-pipeline-fig2.png', '2025.acl-srw.82.pdf#page=4'],
       ]) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
         expect(html).toContain('https://aclanthology.org/' + original);
@@ -222,6 +226,9 @@ describe('static handbook output', () => {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
+      for (const id of ['gec-keep', 'gec-gap-representations', 'gec-edit-matching'])
+        expect(html).toContain('id="' + id + '"');
+      expect(html).toContain(locale ? '5/11\\approx0.455' : '5/11\\approx0{,}455');
     }
   });
   it('renders the complete document-classification example in both editions', async () => {
@@ -6256,7 +6263,7 @@ describe('static handbook output', () => {
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/'+name.replaceAll('.','\\.')+'"'));
     for(const fact of ['[14, 9, 13, 1, -100, -100, -100]',
       'Что можно сохранить между запросами','EncoderDecoderCache.is_updated',
-      'сбрасывают и self-KV decoder','Сам график показывает только training loss',
+      'сбрасывают и self-KV decoder','По графику видна только потеря предобучения',
       '59.29 против 71.36','36 и 8 токенов','222 903 552'])expect(text).toContain(fact);
     expect(text).not.toContain('[14, 9, 12, 1, -100');
     expect(html).toContain('href="/sources/papers/t5/"');
@@ -6269,10 +6276,13 @@ describe('static handbook output', () => {
       const page=await readFile(join(distDir,prefix+'textbook/models/t5/index.html'),'utf8');
       const seq=['t5-figure2-spans.png','id="t5-shifted-span"','[1,h,7,11]',
         '3.228539','2.934116','id="t5-training-code"',
-        'id="перенос-задача-становится-данными-а-не-новой-головой"','0.6109'];
+        'id="перенос-задача-становится-данными-а-не-новой-головой"','0.6109',
+        'id="t5-label-sequence"','0.1375'];
       const offsets=seq.map(token=>page.indexOf(token));
       expect(offsets.every((at,i)=>at>=0&&(i===0||at>offsets[i-1]))).toBe(true);
       expect(page).toContain('href="/'+prefix+'textbook/models/machine-translation/" rel="next"');
+      expect(page).toContain('href="/'+prefix+'textbook/models/semantic-parsing-amr/#amr-linearization"');
+      expect(page).not.toContain('aria-label="English edition status"');
       expect(page).not.toContain('katex-error');
     }
   });

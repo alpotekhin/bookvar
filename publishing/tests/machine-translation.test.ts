@@ -28,7 +28,7 @@ describe('Machine translation', () => {
     const math = (s: string) => [...s.matchAll(/^\$\$\n([\s\S]*?)^\$\$$/gm)].map(m => m[1]);
     expect(blocks(ru)).toHaveLength(1);
     expect(blocks(en)).toEqual(blocks(ru));
-    expect(math(ru)).toHaveLength(1);
+    expect(math(ru)).toHaveLength(2);
     expect(math(en)).toEqual(math(ru));
     expect(() => execFileSync('python3', ['-c', blocks(ru)[0]])).not.toThrow();
   });
@@ -47,11 +47,28 @@ describe('Machine translation', () => {
     expect(en).toContain('$67.3$');
   });
 
-  it('keeps all three licensed source figures with localized alt text', () => {
+  it('checks how neighborhood scores and normalized sequence lengths change the ranking', () => {
+    const ratio = (pair: number, x: number, y: number) => pair / ((x + y) / 2);
+    const reminder = ratio(0.82, 0.78, 0.82), prohibition = ratio(0.78, 0.78, 0.52);
+    expect(reminder).toBeCloseTo(1.025);
+    expect(prohibition).toBeCloseTo(1.2);
+    expect(prohibition).toBeGreaterThan(reminder);
+    expect(-3).toBeGreaterThan(-3.5);
+    expect(-3.5 / 8).toBeGreaterThan(-3 / 4);
+    for (const [body, decimal] of [[ru, '{,}'], [en, '.']]) {
+      expect(body).toContain('id="mt-bitext-margin"');
+      expect(body).toContain('1' + decimal + '025');
+      expect(body).toContain('1' + decimal + '20');
+      expect(body).toContain('-0' + decimal + '4375');
+      expect(body).toContain('id="mt-beam-length"');
+    }
+  });
+
+  it('keeps four licensed source figures with localized alt text', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
-    expect(a).toHaveLength(3);
+    expect(a).toHaveLength(4);
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, alt]] of a.entries()) {
       expect(b[i][1]).not.toBe(alt);

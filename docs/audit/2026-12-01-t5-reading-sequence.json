@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-01",
+  "scope": "Chapter 39 of the 103-chapter linear route: T5 in Russian and English. Follow the same text-to-text representation from the source translation and span-corruption examples through closed-label decoding and a machine-translation handoff.",
+  "files": [
+    {
+      "source": "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+      "before_sha256": "7d9d8427dd62fa5ed2b534e107ec8e233465ce946c3afbfc152c34428ee8bfd9",
+      "after_sha256": "8bfe79a80fc89a320888995f30f6f42ea62e5f0cc87f1c1d76d9c9990a66a06b",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-12-01"
+        },
+        {
+          "old": "Префикс `translate English to German:` выбирает задачу. Связь между\nэтим префиксом и переводом модель выучила из размеченных пар. Это\nдругой способ задать задачу, чем в опытах\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning|GPT-3]],\nгде новая задача задаётся примерами в текущем контексте без обновления весов.\nНовый префикс в T5 не гарантирует, что модель выполнит незнакомую задачу.",
+          "new": "Для CoLA можно было бы взять представление предложения у энкодера и\nподать его в классификатор с двумя выходами, как у\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa|BERT]].\nВ T5 эти два класса записаны строками `acceptable` и `not acceptable`.\nКатегория задачи меняет то, как составляют пару входа и цели, но\nне размер словарного выхода и не функцию потерь. Как и в примере\nс [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-linearization|линейной записью AMR]],\nструктуру ответа приходится учитывать при чтении строки: метка должна\nсовпасть с допустимой, а граф — восстановиться из записи.\n\nСтроку `translate English to German:` добавляют к английскому тексту\nдо токенизации. При обучении за таким входом следуют немецкие цели.\nНа выводе этот префикс не переключает блоки модели: он служит частью\nусловия, по которому модель строит перевод. В опытах\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning|GPT-3]]\nзадачу можно было показать примерами в самом запросе, без обновления\nвесов. Сам по себе знакомый формат префикса у T5 не переносит это\nсвойство на незнакомые инструкции."
+        },
+        {
+          "old": "уже известно. Энкодер читает его вместе с префиксом задачи: каждая\nпозиция может обращаться к тексту и слева, и справа. Декодер,\nкоторый уже написал `Das ist`, получает этот немецкий префикс и\nчерез cross-attention обращается к английскому входу. Следующее\nслово он предсказывает без доступа к продолжению перевода.",
+          "new": "уже известно. Энкодер читает его вместе с префиксом задачи. Поэтому\nв представлении `That` может учитываться слово `good`, стоящее справа.\nКогда декодер уже выдал `Das ist`, он читает эти два токена в своём\nсамовнимании, а в перекрёстном внимании (cross-attention) обращается\nк английскому предложению. На этом шаге словарный выход оценивает\nкандидатов на следующий токен, в том числе `gut`. Продолжение\nнемецкой фразы ещё не входит в историю декодера."
+        },
+        {
+          "old": "У self-attention decoder запросы, ключи и значения происходят из его\nсостояний. У cross-attention запросы происходят из decoder,\nа ключи и значения — из encoder memory. Для $h$ голов scores имеют\nформы $[B,h,T,T]$ и $[B,h,T,S]$ соответственно.\nПосле последнего decoder-блока нормализация и общая словарная проекция\nдают logits $[B,T,V]$.",
+          "new": "На обучении обрабатывают сразу $T$ позиций ответа в каждом из $B$\nпримеров. В самовнимании декодера запросы, ключи и значения получаются\nиз его состояний, поэтому матрица для каждой из $h$ голов имеет $T$\nстрок и $T$ столбцов. В перекрёстном внимании строки по-прежнему\nсоответствуют запросам декодера, но ключи и значения берутся из $S$\nсостояний энкодера. Отсюда формы $[B,h,T,T]$ и $[B,h,T,S]$.\nПоследний подслой нормализации и словарная проекция дают логиты\n$[B,T,V]$, где $V$ — число строк словарной матрицы."
+        },
+        {
+          "old": "На рисунке 1 метка STS-B — число, записанное текстом. Подготовка",
+          "new": "<a id=\"t5-label-sequence\"></a>\n\n### Как сравнить две допустимые метки\n\nПредположим, что на первом шаге токен `acceptable` получил вероятность\n0.55, а `not` — 0.4, как в примере выше. Жадный декодер\nначнёт с `acceptable`. Но начало ещё не равно полной метке.\nЕсли после `acceptable` вероятность EOS равна 0.25, то вероятность\nзаконченного ответа `acceptable` — $0.55\\cdot0.25=0.1375$.\nУ ответа `not acceptable` вероятность $0.16$, хотя он начинается\nс менее вероятного токена. Здесь сравниваем произведения по всем\nтокенам, включая EOS; без него оценивали бы вероятность префикса,\nа не вероятность ответа, который на нём закончился.\n\nКогда допустимых ответов два, их можно явно оценить по\n$P_\\theta(y\\mid x)$ вместо свободной генерации. Для этого нужны\nдве последовательности целей: `[9961, 1]` и `[59, 9961, 1]`.\nНачальный PAD всё так же служит входом, а не множителем в вероятности.\nЭто другой способ выбрать класс, не протокол CoLA в статье. В CoLA\nавторы сначала декодируют текст, а затем проверяют, совпал ли он\nс допустимой строкой. Для открытого перевода такой перебор всех\nответов невозможен.\n\n### Число и текст ответа\n\nНа рисунке 1 метка STS-B — число, записанное текстом. Подготовка"
+        },
+        {
+          "old": "Далее авторы сокращают целевую строку: вместо полного текста\nнужно предсказать только удалённые фрагменты, отмеченные sentinels,\nлибо просто удалённые токены. В Table 5 близкие результаты\nсочетаются с разной стоимостью. Например, на SuperGLUE вариант\nс заменой фрагментов даёт 71.36, а удаление без маркеров — 68.67,\nхотя на GLUE второй вариант лучше. Поэтому один удачный агрегат\nне выбирает цель для всех задач.",
+          "new": "Затем авторы убирают из цели слова, которые остались на входе.\nВ примере с приглашением декодеру больше не надо повторять\n`Thank you` и `week.` Если убрать и маркеры пропусков, цель станет\nещё короче: `for inviting last`. Однако из неё уже не видно, какие\nтокены относятся к каждому из двух пропусков. В Table 5 вариант с\nмаркерами набрал 71.36 на SuperGLUE, а удаление без них — 68.67.\nНа GLUE порядок обратный. Таблица сравнивает целые способы\nподготовки входа и цели, а не только наличие маркеров в ответе."
+        },
+        {
+          "old": "более крупному неочищенному набору. С другой стороны,\nWikipedia + Toronto Books Corpus даёт 73.24: совпадение\nдомена предобучения с задачей тоже влияет на результат.",
+          "new": "более крупному неочищенному набору. Предобучение на Wikipedia и Toronto Books Corpus даёт 73.24.\nПочти весь прирост над 71.36 приходится на MultiRC: точное\nсовпадение растёт с 25.78 до 50.93. Авторы связывают этот\nрезультат с тем, что значительная часть текстов MultiRC взята\nиз художественной литературы, как и Toronto Books Corpus.\nОдна эта цифра не позволяет заключить, что книжный корпус\nбудет лучше для задач других жанров."
+        },
+        {
+          "old": "В [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение|GPT-1]] весь вход читает один причинный стек. В задаче\nклассификации его последнее состояние подают в классификатор. Тот выдаёт\nоценки классов, тогда как T5 генерирует текст метки.",
+          "new": "В примере `That is good.` → `Das ist gut.` энкодер читает всё\nанглийское предложение сразу. Это задаёт условие задачи, но не способ\nпоиска немецкого ответа: после `Das` может быть несколько допустимых\nпродолжений. В главе о [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|машинном переводе]]\nразберём, как выбирать между ними и оценивать полученный перевод."
+        },
+        {
+          "old": "В эксперименте temperature mixing использует $K=2^{21}$.\n\nУ финальных моделей эффективный размер неразмеченной задачи",
+          "new": "В опыте с температурным смешиванием $K=2^{21}$.\n\nСмесь на предобучении и смесь на всём протяжении обучения дают\nразные результаты. В Table 12 обучение только на смеси даёт\n67.30 на SuperGLUE. Если начать с той же смеси, а потом дообучить\nмодель отдельно на каждой задаче, результат поднимается до 71.03.\nПредобучение только на неразмеченном тексте с таким же этапом\nдообучения даёт 71.36. Во всех трёх случаях интерфейс text-to-text\nодинаков; меняется порядок подачи данных.\n\nУ финальных моделей эффективный размер неразмеченной задачи"
+        },
+        {
+          "old": "модель с $L$ encoder- и $L$ decoder-слоями нельзя одновременно\nуравнять с одним стеком и по параметрам, и по вычислениям.\nАвторы приближённо сравнивают $L+L$ encoder–decoder с $L$-слойным\nLM по стоимости обработки пары input/target; по параметрам\nвторой существенно меньше. Общие веса стеков уменьшают параметры,\nно не число выполненных слоёв. Эти условия нельзя опустить,\nпревращая Table 2 в безусловный рейтинг архитектур.",
+          "new": "$L$ слоёв энкодера работают только с входом, а $L$ слоёв декодера —\nтолько с ответом. В причинной языковой модели те же $L$ слоёв\nприменяются к обоим текстам, соединённым в одну последовательность.\nТак авторы получают близкие затраты на обработку пары при разном\nчисле параметров (не учитывая в грубой оценке перекрёстное внимание\nи квадратичные члены). Если связать веса двух стеков, число\nпараметров уменьшается без сокращения числа вычисляемых слоёв.\nВ [Table 2](https://jmlr.org/papers/volume21/20-074/20-074.pdf#page=20)\nу связанного энкодера–декодера и prefix LM одинаковые оценки\nзатрат и числа параметров. С одной и той же целью восстановления\nони набрали 70.73 и 68.11 на SuperGLUE. Сравнение относится к этим\nконфигурациям, а не ко всем моделям с одним или двумя стеками."
+        },
+        {
+          "old": "объёме обучения $2^{35}$ токенов использование лишь $2^{23}$\nразличных токенов означает 4096 проходов. Training loss становится\nниже, но SuperGLUE падает до 59.29 против 71.36 у полного корпуса.",
+          "new": "объёме обучения $2^{35}$ токенов использование только первых\n$2^{23}$ позиций корпуса означает 4096 проходов по этому фрагменту.\nПотеря предобучения снижается, но SuperGLUE падает: 59.29 против 71.36\nу полного корпуса."
+        },
+        {
+          "old": "встречавшихся текстов. Сам график показывает только training loss.\nУхудшение переноса установлено отдельно по downstream-результатам\nTable 9. Вместе эти измерения согласуются с запоминанием корпуса;\nслучайное перемаскирование не создаёт новые исходные документы.\nПри 64 повторах падение качества в этой серии невелико, поэтому\nрезультат не означает, что любое повторение данных вредно.",
+          "new": "встречавшихся текстов. По графику видна только потеря предобучения.\nРезультаты переноса приведены отдельно в Table 9. Низкая потеря\nна повторяемом фрагменте и падение баллов в новых задачах\nсогласуются с запоминанием корпуса. При 64 повторах балл SuperGLUE,\nнапротив, немного вырос до 72.03, а GLUE снизился с 83.28 до 82.87.\nОпыты с тысячами повторов не дают основания считать вредным\nкаждое повторение данных."
+        },
+        {
+          "old": "В §3.6 авторы задают одинаковый дополнительный бюджет\nпримерно $4\\times$ и сравнивают способы его потратить.\nВсе числа ниже относятся к validation и одной экспериментальной\nсерии, а не к финальному test:",
+          "new": "В §3.6 авторы сравнивают способы увеличить вычислительный бюджет\nдо четырёх исходных. В опытах с увеличением числа шагов растут\nи предобучение, и дообучение. Баллы ниже получены на валидации:"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/07 T5 — text-to-text Transformer.md",
+      "before_sha256": "fa3d160c19af1af09a7c7a33757385ff89ab92fde9596bd2bd350b14b83d0a98",
+      "after_sha256": "c26036ee4464ebd884786d4e7f140c529c6a0a621bf446d50ec6090c626aa624",
+      "changes": [
+        {
+          "old": "translation_reviewed: \"2026-11-21\"\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md\"\nlast_updated: 2026-11-21",
+          "new": "translation_reviewed: \"2026-12-01\"\ntranslation_of: \"00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md\"\nlast_updated: 2026-12-01"
+        },
+        {
+          "old": "The prefix `translate English to German:` identifies the task. The model\nlearned to translate after that prefix from labeled examples. This\ndiffers from\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning|GPT-3]],\nwhere examples specify a task in current context without weight\nupdates. An unseen prefix does not guarantee that T5 can perform a new task.",
+          "new": "A [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa|BERT]]\nclassifier for CoLA can map a sentence representation to two class\nscores. T5 spells out those classes as `acceptable` and `not acceptable`.\nChanging the task changes how inputs and targets are prepared, not the\nsize of the vocabulary projection or the loss. As with a\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR#amr-linearization|linearized AMR graph]],\nthe output still has a contract: a label must match an allowed string,\nand a graph must be recoverable from its serialization.\n\nThe data pipeline adds `translate English to German:` before\ntokenization. During training, German targets accompany inputs with\nthat prefix. At inference, the prefix conditions the translation;\nit does not switch the model to a different stack. In the\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning|GPT-3]]\nexperiments, examples in the request could specify a task without\nweight updates. Putting a new instruction in the same format as a\nT5 training prefix does not establish that the model can follow it."
+        },
+        {
+          "old": "English sentence. The encoder reads it together with the task\nprefix and can attend to text on either side of a position. If the\ndecoder has already written `Das ist`, it reads that German prefix\nand looks up the English states through cross-attention. The next\nword must be predicted without reading the rest of the translation.",
+          "new": "English sentence. The encoder reads it and the task prefix together,\nso the state for `That` can depend on `good` to its right. Once\nthe decoder has produced `Das ist`, self-attention reads those two\ntokens and cross-attention reads the English states. The output\nprojection assigns scores to possible next tokens, including `gut`,\nwithout seeing the rest of the German translation."
+        },
+        {
+          "old": "Decoder self-attention obtains Q/K/V from decoder states.\nCross-attention obtains queries from the decoder and keys/values from\nencoder memory. With $h$ heads, scores have shapes $[B,h,T,T]$ and\n$[B,h,T,S]$ respectively. After the last decoder block, normalization\nand a shared vocabulary projection produce logits $[B,T,V]$.",
+          "new": "A training pass processes all $T$ answer positions for each of $B$\nexamples. Decoder self-attention takes queries, keys, and values from\ndecoder states, giving $T$ rows and $T$ columns per head. In\ncross-attention, queries still come from those $T$ positions, but keys\nand values come from the $S$ encoder states. With $h$ heads the score\ntensors are $[B,h,T,T]$ and $[B,h,T,S]$. Final normalization and the\nvocabulary projection produce logits $[B,T,V]$, where $V$ is the\nnumber of rows in the vocabulary matrix."
+        },
+        {
+          "old": "Figure 1 also shows an STS-B score written as text. The preprocessor",
+          "new": "<a id=\"t5-label-sequence\"></a>\n\n### Comparing two allowed labels\n\nSuppose the first token probabilities are 0.55 for `acceptable`\nand 0.4 for `not`, as above. Greedy decoding starts with\n`acceptable`. But that is only a prefix. If the probability of EOS\nafter `acceptable` is 0.25, the probability of that complete answer\nis $0.55\\cdot0.25=0.1375$. The complete answer `not acceptable`\nhas probability $0.16$, even though its first token was less likely.\nWe include EOS in the product; otherwise we would score a prefix,\nnot an answer that ends there.\n\nWhen only two answers are allowed, we can score each directly\nunder $P_\\theta(y\\mid x)$ instead of generating freely. The two\ntarget sequences are `[9961, 1]` and `[59, 9961, 1]`. The starting\nPAD is still an input, not a factor in either probability. This is\na different way to choose a class, not the paper's CoLA protocol.\nThe authors decode text first, then check whether it matches an\nallowed label. For open-ended translation, we cannot enumerate\nall possible outputs.\n\n### Numeric and textual answers\n\nFigure 1 also shows an STS-B score written as text. The preprocessor"
+        },
+        {
+          "old": "Next, targets are shortened: predict only removed spans identified\nby sentinels, or only removed tokens, instead of the complete text.\nTable 5 combines similar results with different costs. For example,\nspan replacement gives SuperGLUE 71.36 versus 68.67 for deletion\nwithout markers, although deletion does better on GLUE. One favorable\naggregate therefore does not select an objective for every task.",
+          "new": "Next, the authors drop from the target any words left in the input.\nThe party example no longer asks the decoder to repeat `Thank you`\nand `week.` With no sentinels, the target could be shorter still:\n`for inviting last`. It would no longer say which tokens belong to\neach of the two gaps. In Table 5, span replacement scores 71.36 on\nSuperGLUE and deletion without markers scores 68.67; on GLUE their\norder is reversed. The table compares whole input–target recipes,\nnot just whether the target contains markers."
+        },
+        {
+          "old": "SuperGLUE from 71.36 to 68.04. Wikipedia plus Toronto Books Corpus,\non the other hand, gives 73.24: alignment between pre-training domain\nand task also affects results.",
+          "new": "SuperGLUE from 71.36 to 68.04. Wikipedia plus Toronto Books Corpus gives 73.24.\nAlmost all of its gain over 71.36 comes from MultiRC, where exact\nmatch rises from 25.78 to 50.93. The authors point to the fiction in\nMultiRC and in Toronto Books Corpus as a plausible reason. The\nresult does not establish that book data transfers better to tasks\nin other genres."
+        },
+        {
+          "old": "In [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение|GPT-1]], one causal stack reads the entire input. For\nclassification, its final state feeds a head that scores the classes.\nT5 instead generates the label as text.",
+          "new": "In `That is good.` → `Das ist gut.`, the encoder reads the whole\nEnglish sentence first. That sets the condition for generation but\ndoes not determine how to search for a German answer: several tokens\ncan plausibly follow `Das`. The next chapter on\n[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод|machine translation]]\nexamines how to choose among continuations and evaluate the result."
+        },
+        {
+          "old": "The temperature-mixing experiment uses $K=2^{21}$.\n\nFinal models choose the unlabeled task's effective size separately:",
+          "new": "The temperature-mixing experiment uses $K=2^{21}$.\n\nTraining on a mixture throughout differs from using it only for\npre-training. In Table 12, mixture-only training scores 67.30 on\nSuperGLUE. Starting with the same mixture and then fine-tuning each\ntask separately gives 71.03. Unsupervised pre-training followed by\nfine-tuning gives 71.36. All three keep the text-to-text interface;\nwhat changes is when the model sees each dataset.\n\nFinal models choose the unlabeled task's effective size separately:"
+        },
+        {
+          "old": "a model with $L$ encoder and $L$ decoder layers cannot simultaneously\nbe matched to one stack in parameters and computation. The authors\napproximately compare $L+L$ encoder–decoder with an $L$-layer LM\nby input/target-pair processing cost; the latter has substantially\nfewer parameters. Sharing stack weights reduces parameters but not\nexecuted layers. These conditions must not be omitted to turn\nTable 2 into an unconditional architecture ranking.",
+          "new": "the $L$ encoder layers process the input and the $L$ decoder layers\nprocess the answer. An $L$-layer causal LM applies its one stack to\nboth, concatenated. That gives comparable compute per pair but\ndifferent parameter counts under the paper's rough estimate, which\nsets aside extra cross-attention and quadratic terms. Tying the\ntwo stacks reduces parameters without reducing executed layers.\nIn [Table 2](https://jmlr.org/papers/volume21/20-074/20-074.pdf#page=20),\nthe tied encoder–decoder and prefix LM have matching parameter and\ncompute estimates. With the same denoising objective they score\n70.73 and 68.11 on SuperGLUE. This compares those configurations,\nnot single-stack and two-stack models in general."
+        },
+        {
+          "old": "tokens while using only $2^{23}$ distinct tokens means 4096 passes.\nTraining loss falls, but SuperGLUE drops to 59.29 from the full\ncorpus's 71.36.",
+          "new": "tokens while using only the first $2^{23}$ token positions in the\ncorpus means 4096 passes over that subset. Training loss falls,\nbut SuperGLUE drops to 59.29 from the full corpus's 71.36."
+        },
+        {
+          "old": "hidden spans better in texts seen repeatedly. The plot itself shows\ntraining loss only. Reduced transfer is established separately by\nTable 9's downstream results. Together, these observations are\nconsistent with corpus memorization; remasking does not create new\nsource documents. Quality declines little after 64 repeats in this\nseries, so the result does not mean that all data repetition is harmful.",
+          "new": "hidden spans better in texts seen repeatedly. The plot shows training\nloss only; Table 9 reports scores on the downstream tasks. Low loss\non the repeated subset and poorer transfer are consistent with\ncorpus memorization. After 64 repeats, however, SuperGLUE edges up to\n72.03 while GLUE falls from 83.28 to 82.87. The runs with thousands\nof repeats do not establish that every repeat is harmful."
+        },
+        {
+          "old": "Section 3.6 compares ways to spend approximately $4\\times$ additional\ncompute. The following values are validation results from one\nexperimental series, not final test results:",
+          "new": "Section 3.6 compares ways to spend about four times the baseline\ncompute. Where the number of steps increases, both pre-training\nand fine-tuning run longer. The scores below are on validation sets:"
+        },
+        {
+          "old": "canonical_revision: \"7d9d8427dd62fa5ed2b534e107ec8e233465ce946c3afbfc152c34428ee8bfd9\"",
+          "new": "canonical_revision: \"8bfe79a80fc89a320888995f30f6f42ea62e5f0cc87f1c1d76d9c9990a66a06b\""
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "Raffel et al. Figure 1 and §2.4: take identical task formatting, separate a generated class string from a classification head, and distinguish literal label validation from ranking two candidates by full sequence probability.",
+      "Raffel et al. §2.1, §3.1.4, §§3.2.1–3.2.4 and Figures 2–4: verify fully visible input, causal target streams, rectangular cross-attention, relative offsets, short denoising targets and the compute/parameter controls in Table 2. Compare Stanford CS224N Lecture 9, slides 36–38, for the transition from predicting a suffix to recovering missing spans.",
+      "Raffel et al. §3.3/ Tables 5 and 7, §3.4/Tables 8 and 9/Figure 6, §§3.5.2–3.5.3/Tables 11–12 and §3.6/Table 13: read the actual objectives, distinguish truncated tokens from unique vocabulary items, check MultiRC's contribution, and keep capped task mixing distinct from separate task adaptation.",
+      "Google Research 42909aa preprocessors and released_checkpoints.md; Transformers 753d611 modeling_t5.py and archived SentencePiece: compare final span sampling, separate terminal sentinel and EOS, release names, tied projection and cache scope."
+    ],
+    "worked_example": "Preserve both complete executable programs; match the printed IDs and seven/eleven-position loss. Independently validate candidates [9961,1] and [59,9961,1]: their first-token ordering reverses their full sequence ordering. Preserve explicit comparisons of encoder-only and causal masks, random versus fixed-length span sampling, and deterministic cache invalidation.",
+    "preserved": "Six JMLR CC BY 4.0 figures (unchanged assets, captions and attribution); the exact two Python programs; older chapter fragments and the AMR → T5 → machine translation route. No additional standalone practice.",
+    "verification": "Read both complete revisions, checked the source contrasts and revised the narrative separately from the numerical and visual checks. Both Python fences are byte-identical across editions and still reproduce the 11 contributing tokens, the shifted targets, and loss 3.228539 to 2.934116; an independent PyTorch calculation matched all gradients and checked stale-cache behavior with an altered source. The added CoLA check reproduced first-token ordering and full-label scores 0.1375 and 0.16 with the pinned tokenizer IDs. All six registered crops reproduced pixel-for-pixel from the CC BY 4.0 JMLR PDF. Seven targeted tests and all 398 generated-HTML tests passed; the 2137-page build had no broken internal links. Chrome showed all six figures and six displayed equations in both languages at 390 and 1440 px, resolved both chapter transitions without language fallback, and exposed the source-linked C4 chart at 3×. Original multi-panel labels and tiny embedded captions are preserved and readable via the viewer on a phone."
+  }
+}

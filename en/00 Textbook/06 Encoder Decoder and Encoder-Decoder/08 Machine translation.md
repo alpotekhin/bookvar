@@ -7,10 +7,10 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md"
 translation_status: current
-canonical_revision: "837e9487d62214836ed1b19f6318b9cba0c8dc7389fb9e1cb6ec968193c41bd2"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "7b423a9b91260d39e721d60f7cdb9f6b9a3ab9153d136b60050b2aabc98b230b"
+translation_reviewed: "2026-12-01"
+last_updated: 2026-12-01
+last_verified: 2026-12-01
 reference_terms:
   - label: "Parallel data and bitext mining"
     anchor: mt-parallel-data
@@ -24,6 +24,8 @@ reference_terms:
     anchor: mt-evaluation
 primary_sources:
   - https://web.stanford.edu/~jurafsky/slp3/13.pdf
+  - https://aclanthology.org/P19-1309/
+  - https://aclanthology.org/D18-1342/
   - https://aclanthology.org/2022.findings-emnlp.154/
   - https://aclanthology.org/P16-1009/
   - https://aclanthology.org/D18-1045/
@@ -39,6 +41,12 @@ translated as *Do not close the valve before noon* or *Before noon,
 do not shut the valve*. The second version changes the word order
 and the verb, but preserves the meaning. Removing *not* from the
 first leaves almost all the words in place and reverses the instruction.
+
+In the [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer#t5-label-sequence|T5 example]],
+we could score both allowed labels in full. Translation supplies no
+such list. The system searches possible continuations as it generates;
+a reviewer can then compare the result with the source and one or
+more reference translations.
 
 <a id="mt-parallel-data"></a>
 
@@ -57,11 +65,29 @@ An encoder produces one vector per sentence, then a search retrieves
 neighbors from the other language. A Russian line about a valve may
 retrieve both a correct instruction not to close it and a reminder
 to open it. Similarity alone does not make both strings translations.
-Mining systems compare the score with nearby alternatives and filter
-the pairs. Useful checks include language, length, matching numbers
-or codes, and duplicate detection. A pair with *до 12:00* on one
-side and *before 2 PM* on the other merits a check even if the
-rest of the sentence matches.
+
+<a id="mt-bitext-margin"></a>
+
+[Artetxe and Schwenk, §3.1](https://aclanthology.org/P19-1309.pdf#page=3)
+compare a pair's cosine similarity with the typical similarity of
+its nearest neighbors. Let $a(x)$ be the mean cosine between $x$
+and its $k$ nearest neighbors in the other language; compute $a(y)$
+in the reverse direction. The ratio score is
+
+$$
+R(x,y)=\frac{\cos(x,y)}{(a(x)+a(y))/2}.
+$$
+
+Suppose the Russian line has $a(x)=0.78$. The reminder to open the
+valve has cosine 0.82 with the Russian line, but also has a high
+mean cosine of 0.82 across its Russian neighbors. Its ratio is
+$0.82/0.80=1.025$. The correct prohibition has cosine 0.78 with
+the Russian line and a mean cosine of 0.52 across its neighbors.
+Its ratio is higher: $0.78/0.65=1.20$. Raw cosine favors the
+reminder; the ratio ranks the prohibition higher. These are toy
+numbers. The score selects candidates, but does not check their
+meaning: *до 12:00* and *before 2 PM* need separate review even
+if the rest of the text matches.
 
 LASER3 addresses a step before the search: align vectors across
 languages when the teacher encoder handles a new language poorly.
@@ -141,22 +167,49 @@ a more likely complete translation.
 | `do close` | `the`: $0.40$; `that`: $0.35$; `this`: $0.25$ |
 | `do not` | `close`: $0.95$; `open`: $0.05$ |
 
-Greedy search keeps `do close` and chooses `the` next.
-The prefix has probability $0.60\cdot0.40=0.24$. A beam of width
-two also keeps `do not`. After expanding both candidates,
-`do not close` has probability $0.40\cdot0.95=0.38$ and ranks
-first. Assume that the remaining tokens up to `<eos>` are
-deterministic in this example, so the ranking does not change.
+Greedy search keeps `do close` and then chooses `the`.
+Given the starting `do`, the prefix `do close the` has probability
+$0.60\cdot0.40=0.24$. A beam of width two also retains `do not`
+on the first step. On the second step it compares **all five**
+extensions of both prefixes: `do not close` scores
+$0.40\cdot0.95=0.38$, `do close the` scores 0.24, and the other
+branches score 0.21, 0.15, and 0.02. It keeps the best two overall,
+not one from each parent. Assume that the remaining tokens up to
+`<eos>` are deterministic, so the ranking does not change.
+[Jurafsky and Martin, Figure 13.9](https://web.stanford.edu/~jurafsky/slp3/13.pdf#page=14)
+show the same calculation in log space: add the next token's log
+probability to the prefix score.
 
-Real decoders add log probabilities instead. Hypotheses can finish
-at different steps. Longer translations have more nonpositive
-terms in the raw sum. Decoders can therefore account for length
-when ranking completed outputs; the setting is tuned on held-out
-translations. A wider beam may find a higher score under the
-*model*. It cannot repair a model that scores a complete translation
-without negation above the correct one. Constrained decoding can
-require a term, but the presence of *valve* alone says nothing
-about whether the instruction prohibits closing it.
+Once a path emits `<eos>`, the decoder can save it as completed
+and stop expanding it. Other paths may end at different lengths.
+Longer translations tend to accumulate more negative log
+probability. One way to compare finished paths is to divide each
+sum by its number of predicted tokens. For sums of $-3$ over 4
+tokens and $-3.5$ over 8, the averages are $-0.75$ and $-0.4375$.
+The shorter string wins by sum, the longer by average. Choose the
+rule and beam width on held-out translations.
+
+<a id="mt-beam-length"></a>
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/machine-translation-2026-11-22/yang-beam-length-fig1.png|Beyond beam size three, BLEU falls, as do the translation-to-reference length ratio and the brevity penalty multiplier.]]
+
+*Yilin Yang, Liang Huang, and Mingbo Ma,
+[Breaking the Beam Search Curse, Figure 1](https://aclanthology.org/D18-1342.pdf#page=2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The complete plot, axes, and legend are preserved.*
+
+For Chinese-to-English on NIST 06, read BLEU on the left axis and
+the length ratio and brevity penalty on the right. At beam width 100,
+BLEU is about 32 and translations
+are about three quarters of the reference length. The plotted
+brevity penalty is part of BLEU, not the length adjustment used
+to rank paths during decoding.
+[Section 3](https://aclanthology.org/D18-1342.pdf#page=2) relates
+this to earlier selection of `<eos>`, among other factors. The
+result concerns this particular model and search setting. If a
+model assigns a higher score to a translation without negation,
+a wider beam will not correct the score. Enforcing the term
+*valve* would not help either: both translations contain it.
 
 <a id="mt-back-translation"></a>
 
@@ -194,14 +247,18 @@ Plot cropped from the surrounding PDF page.*
 A multilingual model can share weights across translation
 directions. The same input can have a correct output in different
 languages, so the request must specify the target language. In
-Johnson et al., a special input token specifies that language.
-This design can be tested on directions missing from the training
-pairs (zero-shot translation). Quality still needs to be measured
-per direction. A strong English-to-German result says little
-about a direction between two low-resource languages. In
-[NLLB-200](https://doi.org/10.1038/s41586-024-07335-x), bitext
-mining, multilingual training, and testing directions on FLORES-200
-address different parts of the problem.
+Johnson et al., a special input token specifies that language:
+`<2es> How are you?` requests Spanish. In one experiment, a
+model trained on Portuguese-to-English and English-to-Spanish
+pairs was asked to translate Portuguese directly into Spanish
+using the same target tag. This is *zero-shot*: the model had no
+training pairs for that direction. An explicit pivot would first
+generate an English string and then translate it into Spanish.
+In [Table 5](https://aclanthology.org/Q17-1024.pdf#page=7),
+direct zero-shot translation scores 21.62 BLEU and the neural
+system with an English pivot scores 30.91. In
+[NLLB-200](https://doi.org/10.1038/s41586-024-07335-x), the authors
+use FLORES-200's human translations to test many directions.
 
 <a id="mt-evaluation"></a>
 
@@ -217,8 +274,10 @@ external tokenizer.
 | Meaning changed | `do close the valve before noon` |
 | Meaning preserved | `before noon do not shut the valve` |
 
-All six unigrams in the wrong output match. For longer n-grams
-the clipped precisions are $4/5$, $3/4$, and $2/3$. The brevity
+All six unigrams in the wrong output match. Of its five bigrams,
+only `do close` is missing from the reference, where `not` comes
+between the two words. That gives $4/5$ for bigrams; the same count
+gives $3/4$ for trigrams and $2/3$ for four-grams. The brevity
 penalty is $\exp(1-7/6)$. The geometric mean of the four
 precisions, multiplied by the penalty, gives about $67.3$ on a
 0–100 scale. The valid translation reorders the words and changes
@@ -234,9 +293,14 @@ chrF uses character n-grams and can give credit for shared stems
 or nearby spellings. It still does not verify that the prohibition
 survived. COMET can account for the source as well as the
 hypothesis and reference. In the *estimator* version of Rei et al.,
-a shared encoder encodes the three strings separately.
-A regressor predicts a score from combined representations and
-pairwise features. Training compares it with a quality annotation.
+a shared encoder encodes the three strings separately. Let $h$,
+$s$, and $r$ be the vectors for the hypothesis, source, and reference.
+The regressor receives $h$ and $r$ plus element-wise products and
+absolute differences for $(h,s)$ and $(h,r)$. It does not get $s$
+on its own, but changing the source changes the $(h,s)$ features
+even with a fixed hypothesis and reference. Training minimizes
+the squared difference between the regressor's output and the
+annotated quality score.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/machine-translation-2026-11-22/rei-comet-estimator-fig1.png|The three inputs to the COMET estimator are Hypothesis, Source, and Reference. A shared encoder and pooling layer supply vectors to the regressor; MSE is a training loss.]]
 
@@ -256,6 +320,11 @@ Separate slices for negation, numbers, names, and terminology
 surface errors that a corpus score can hide. In document
 translation, neighboring sentences can also clarify a pronoun or
 help keep the name of a part consistent.
+
+In [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста|grammatical error correction]],
+the input and output are in the same language. An edit may still
+replace a word or rearrange a sentence, but it has to preserve the
+original instruction.
 
 <details>
 <summary>Verify the two search steps and BLEU calculation in Python</summary>

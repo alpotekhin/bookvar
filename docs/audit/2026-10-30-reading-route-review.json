@@ -5,6 +5,10 @@
     "00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md": "2026-11-22-agent-security-ru-revision.json"
   },
   "editorialRevisions": {
+    "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08a Грамматическая коррекция текста.md": {
+      "currentSha256": "96fd6c1e94d1bfa958fe66ad4ff1d620c742375a9c8285acf1e5f8b1f432c2ef",
+      "stopBefore": "2026-11-30-grammatical-correction-editorial-pass.json"
+    },
     "00 Учебник/02 Представление текста и токенизация/02 BPE, WordPiece и Unigram.md": {
       "currentSha256": "1ff57a4ea7cb4017f43506715589d71afeb139ff275302be6e619fa2d24ce774",
       "stopBefore": "2026-11-30-word2vec-reading-sequence.json"
@@ -138,7 +142,7 @@
       "stopBefore": "2026-11-22-speech-synthesis-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer.md": {
-      "currentSha256": "7d9d8427dd62fa5ed2b534e107ec8e233465ce946c3afbfc152c34428ee8bfd9",
+      "currentSha256": "8bfe79a80fc89a320888995f30f6f42ea62e5f0cc87f1c1d76d9c9990a66a06b",
       "stopBefore": "2026-11-22-speech-synthesis-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03e Значения слов в контексте.md": {
@@ -154,7 +158,7 @@
       "stopBefore": "2026-11-22-summarization-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/08 Машинный перевод.md": {
-      "currentSha256": "837e9487d62214836ed1b19f6318b9cba0c8dc7389fb9e1cb6ec968193c41bd2",
+      "currentSha256": "7b423a9b91260d39e721d60f7cdb9f6b9a3ab9153d136b60050b2aabc98b230b",
       "stopBefore": "2026-11-22-machine-translation-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03b Классификация документов.md": {
@@ -8434,7 +8438,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first thirty-eight chapters have hash-pinned sequence journals, ending with 2026-12-01-amr-reading-sequence.json. Next: T5."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first forty-one chapters have hash-pinned sequence journals, ending with 2026-12-01-grammatical-correction-reading-sequence.json. Next: Text summarization."
     },
     {
       "id": "linked-figures",

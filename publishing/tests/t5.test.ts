@@ -26,7 +26,7 @@ describe('T5 chapter contracts',()=>{
     expect(body).toContain('[14, 9, 13, 1, -100, -100, -100]');
     expect(body).not.toContain('[14, 9, 12, 1');
     for(const fact of ['EncoderDecoderCache.is_updated','общий текстовый префикс',
-      'сбрасывают и self-KV','Сам график показывает только training loss'])expect(body).toContain(fact);
+      'сбрасывают и self-KV','По графику видна только потеря предобучения'])expect(body).toContain(fact);
   });
   it('embeds six original licensed JMLR figures and removes obsolete usages',()=>{
     const embedded=[...body.matchAll(/!\[\[02 Areas\/ML & DL\/([^\]]+)\]\]/g)].map(m=>m[1].split('|')[0]);
@@ -72,8 +72,8 @@ describe('T5 chapter contracts',()=>{
   });
   it('keeps previous/next links and old fragment aliases',()=>{
     const fm=YAML.parse(body.split('---')[1]);
-    expect(fm.previous).toContain('03 BERT');
-    expect(fm.next).toContain('04 GPT-1');
+    expect(fm.previous).toContain('03f Семантический разбор и AMR');
+    expect(fm.next).toContain('08 Машинный перевод');
     const footer=body.slice(body.lastIndexOf('**Назад:**'));
     expect(footer).toContain(fm.previous.slice(0,-2)+'|');
     expect(footer).toContain(fm.next.slice(0,-2)+'|');
