@@ -85,6 +85,7 @@ for n in range(2, 9):
 tok = T5Tokenizer(vocab_file=str(ARC / 'sentencepiece.model'), extra_ids=100, legacy=True)
 assert tok.vocab_size == 32000 and len(tok) == 32100
 assert tok('not acceptable').input_ids == [59, 9961, 1]
+assert tok('acceptable').input_ids == [9961, 1]
 assert [tok.convert_tokens_to_ids('<extra_id_%s>' % i) for i in (0, 1, 99)] == [32099, 32098, 32000]
 assert tok('Thank you <extra_id_0> me to your party <extra_id_1> week.').input_ids == [1562, 25, 32099, 140, 12, 39, 1088, 32098, 471, 5, 1]
 assert tok('<extra_id_0> for inviting <extra_id_1> last <extra_id_2>').input_ids == [32099, 21, 14256, 32098, 336, 32097, 1]
@@ -270,6 +271,12 @@ assert round(568*.15) == 85 and round(85/3) == 28
 assert 2**19*128*512 == 2**35 and 1_000_000*2**11*512 == 1_048_576_000_000
 assert 2**35//2**23 == 4096
 assert math.isclose(-math.log(.4*.5*.8)/3, .6108604879161033)
+# The locally most likely first token need not start the most likely full label.
+label_probs = {'acceptable': (.55, .25), 'not acceptable': (.4, .5, .8)}
+assert max(label_probs, key=lambda label: label_probs[label][0]) == 'acceptable'
+scores = {label: math.prod(probs) for label, probs in label_probs.items()}
+assert math.isclose(scores['acceptable'], .1375) and math.isclose(scores['not acceptable'], .16)
+assert max(scores, key=scores.get) == 'not acceptable'
 sizes = np.array([100_000_000., 1_000_000., 10_000.])
 capped = np.minimum(sizes, 1_000_000)
 np.testing.assert_allclose(capped/capped.sum(), [100/201, 100/201, 1/201])

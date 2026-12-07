@@ -4,10 +4,10 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "0ef00e2cac0e5944a6415ff5775ff247c5450892ad54ae8810fd8ba5777ee4ec"
-translation_reviewed: "2026-11-21"
+canonical_revision: "2ac88c1e6b28890b41e67e7a723167200f01a061278ccf050694447e9d6e904d"
+translation_reviewed: "2026-12-01"
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык.md"
-last_updated: 2026-11-21
+last_updated: 2026-12-01
 primary_sources:
   - https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
   - https://github.com/openai/gpt-2/tree/9b63575ef42771a015060c964af2c3da4cf7c8ab
@@ -21,11 +21,9 @@ next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decod
 
 # GPT-2: tasks as text continuations
 
-In the [[en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/04 GPT-1 — generative pre-training#Textual entailment|GPT-1 chapter]], a causal Transformer reads the pair “A cat sleeps”
-and “An animal rests.” A trained classifier takes the `Extract` state
-and returns three scores. The released GPT-2 instead returns vocabulary
-scores. To apply it to the same pair without fitting a new head on
-labeled examples, write the label as a continuation.
+In the [[en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/04 GPT-1 — generative pre-training#textual-entailment|GPT‑1 chapter]], a causal Transformer reads “A cat sleeps” and “An animal rests.” A trained classifier turns the `Extract` state into three scores.
+
+GPT‑1's authors [[en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/04 GPT-1 — generative pre-training#what-zero-shot-meant-in-this-work|also tested another way to pick an answer]]: score its tokens without fitting a separate head. GPT‑2 made this kind of fixed-weight transfer the main evaluation protocol. We can apply it to the same sentence pair by scoring each label as a continuation. The pair is a teaching example, not a result from the GPT‑2 report.
 
 <a id="gpt2-relation-prefix"></a>
 
@@ -61,8 +59,9 @@ $$
 
 Comparing full labels now selects ` neutral`: $0.25>0.20>0.10$.
 The score is the probability of starting the continuation with that label;
-we do not require the answer to end there. The probabilities are illustrative, but the token
-split comes from the released encoder. The [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-relation-shots|GPT-3 chapter]]
+we do not require the answer to end there. The right label for this
+pair is `entailment`, although our illustrative scores rank `neutral`
+first. The token split comes from the released encoder. The [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-relation-shots|GPT-3 chapter]]
 adds labeled examples to the same prompt without changing the scoring rule.
 
 Pre-training still compares predicted next tokens with continuations
@@ -452,10 +451,10 @@ The rectangular `[2,5]` mask is bottom-right aligned. A square
 the released `attention_mask` function. `sample.py` first processes
 the complete prefix, then new IDs.
 
-Here `past` is returned with new K/V already appended. Original
-OpenAI `model.py` has a different contract: `present` contains
-only the current chunk, and `sample.py` concatenates it with old
-`past`. Mixing these contracts duplicates the prefix.
+OpenAI's `model.py` returns only the current chunk's K/V in `present`.
+The sampler appends them to its old `past`. The teaching model below
+returns the whole cache. Appending it to the old cache would put the
+prefix into memory twice.
 
 For an initial prefix at positions 0–2, original `sample.py`
 accumulates memory as follows:
@@ -596,7 +595,9 @@ print("same logits; nonzero language-model gradients")
 
 </details>
 
-## How GPT-2 prompts for translation and answers
+<a id="how-gpt-2-prompts-for-translation-and-answers"></a>
+
+## Translation, summarization, and dialogue
 
 <a id="gpt2-translation-prefix"></a>
 
@@ -658,9 +659,56 @@ The [[en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/06 GPT-3 — in-cont
 shows the same sentence with zero, one, and two completed pairs; the
 paper compares zero, one, and 64 pairs.
 
-Summarization appends `TL;DR:` to an article. The reported experiment
-generates 100 tokens with top-k at $k=2$ and takes the first three
-sentences. Results therefore depend on the marker, decoding, and truncation.
+<a id="gpt2-tldr-prefix"></a>
+
+### Summarization with `TL;DR:`
+
+Leave a language model at the last sentence of an article and
+it may start another paragraph. In
+[Section 3.6 of the GPT‑2 report](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=6),
+the authors append `TL;DR:` (too long; didn't read) and continue
+the text from there. The marker is part of the prefix for the
+first generated token. It changes what the model sees, rather
+than selecting a short answer after generation.
+
+Take two entries from the
+[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-generation|question answering chapter]]:
+
+~~~text
+By Wednesday the workshop had closed eight requests from the same batch.
+Staff sent the contractor two requests Thursday.
+TL;DR:
+~~~
+
+Without the third line, the prefix has 22 tokens and ends in
+a period (ID 13). With it, the prefix has 27 tokens: one newline
+and the four tokens `TL`, `;`, `DR`, and `:` with IDs
+`[14990, 26, 7707, 25]`. The colon now supplies the state for
+the first prediction. [Jurafsky and Martin's diagram, Figure 10.17](https://web.stanford.edu/~jurafsky/slp3/old_feb24/10.pdf#page=22),
+shows the model appending summary tokens after the marker. In
+the drawing the marker occupies one position; GPT‑2's released
+encoder splits it across several. This workshop example checks
+tokenization, not what a run of GPT‑2 would generate.
+
+On CNN/DailyMail the authors sampled 100 tokens using top-k
+with $k=2$, then scored the first three generated sentences.
+In [Table 4](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=6),
+ROUGE-AVG averages ROUGE-1, ROUGE-2, and ROUGE-L F1:
+
+| How the summary was obtained | ROUGE-AVG |
+| --- | ---: |
+| GPT-2 with `TL;DR:` | 21.40 |
+| GPT-2 without the marker | 15.03 |
+| Three random article sentences | 20.98 |
+| First three article sentences | 31.55 |
+
+The marker improves GPT‑2 by 6.37 points over the version
+without it. The first three article sentences still score
+31.55 against 21.40. A summary can match much of the reference
+and still confuse a detail.
+[Table 14](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=21) shows examples; the
+[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста#sum-faithfulness|summarization chapter]]
+explains why word overlap cannot validate a claim.
 
 <a id="gpt2-gpt3-coqa"></a>
 
@@ -674,14 +722,18 @@ she expects visitors and how many, then the fifth question asks only
 `Who?` The earlier turns tell you who to look for; the passage supplies
 the visitors' names.
 
-To ask the fifth question, give the model the passage and the four
-previous questions with their reference answers. End the prompt with
-`Q: Who?` and a blank `A:`. The fifth reference answer and the evidence
-spans marked by CoQA's annotators are withheld. In the
-[GPT-2 experiment, §3.5](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=6),
-the model decoded greedily after `A:`. For the earlier “how many” question,
-it could produce `Three` even though the word does not appear in the passage.
-The answer need not be a contiguous span.
+For a worked version of the fifth prompt, provide the passage
+and four earlier questions with their reference answers. End with
+`Q: Who?` and a blank `A:`. Leave the fifth answer and the
+annotated evidence spans out of the input. For the earlier
+question about the number of visitors, a generated answer
+can be `Three` even if that word does not appear in the passage.
+
+The [GPT‑2 report, Section 3.5](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=6),
+specifies a document, dialogue history, and greedy decoding
+after `A:`. It does not say whether previous answers in its
+history were references or model predictions. The worked prompt
+does not reproduce that part of the protocol.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt-coqa-2026-11-11/coqa-figure4-conversation-flow.png|Ten columns show the first ten turns. Early answers draw more evidence from the beginning of the passage; later answers draw more from the end. Bands show transitions between parts of the passage.]]
 
@@ -789,11 +841,10 @@ Numbers and protocols come from Sections 3.2–3.8 and Tables 3–4.
 Word accuracy, BLEU, and F1 here belong to different datasets.
 Scores are comparable within their protocols, not across rows.
 
-The summarization table shows the method's limits: ROUGE-AVG is 21.40
-with `TL;DR:`, 15.03 without it, 20.98 for Random-3, and 31.55 for
-Lede-3. The model responds to a task marker but still trails simply
-taking the article's first three sentences. The authors note confused
-event details in examples.
+On CNN/DailyMail, [adding the marker](#gpt2-tldr-prefix) changes
+the input before the model produces any scores. The LAMBADA
+example below illustrates a different intervention: filtering
+the candidates after the model has scored them.
 
 Natural Questions' overall 4.1% exact match differs from 63.1% on the
 1% of questions receiving the highest model confidence. Selecting
@@ -891,9 +942,10 @@ RLHF; the generation script takes text, not formatted chat messages.
 
 ## Demonstrations in GPT-2 and GPT-3
 
-The 1024-token window limits demonstrations, the new input, and the
-answer together. If demonstrations and a question take 900 positions,
-124 remain for the continuation. Those positions are BPE tokens, not words.
+If the demonstrations and the new question take 900 tokens,
+124 input positions remain. The state at position 1023 can still
+predict a token; feeding that token back would require position
+1024, which GPT‑2 has no embedding for. Caching cannot extend the window.
 
 GPT-2's translation prompts already used completed sentence pairs.
 [[en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/06 GPT-3 — in-context learning#Translation: direction and parallel examples|GPT-3]]

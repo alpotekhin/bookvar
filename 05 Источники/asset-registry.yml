@@ -1282,6 +1282,29 @@ assets:
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/10 Question answering.md
+  - id: curated-izacard-fid-fig3-a85c41a742f6
+    asset: 00 Учебник/Assets/Figures/curated/question-answering-2026-11-22/izacard-fid-passage-count-fig3.png
+    title: "Fusion-in-Decoder, Figure 3"
+    author: "Gautier Izacard and Edouard Grave"
+    source_url: https://aclanthology.org/2021.eacl-main.74.pdf#page=4
+    source_image_url: https://aclanthology.org/2021.eacl-main.74.pdf
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: a85c41a742f68013d5d0c68ddf770b68f320243e37e0c89347a320dc61cf5512
+    source_pdf_sha256: a0b8708f35c78bc5799322a91e042f33233a5e48226c400843082c8a76b01175
+    source_page: 4
+    dimensions_px: [1975, 565]
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    derivation: source-pdf-render
+    crop_px: [405, 309, 1975, 565]
+    modifications: "All three panels cropped from PDF page 4 at -scale-to 3900; no redraw or relabeling."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-01"
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/10 Question answering.md
   - id: curated-liu-bertsum-fig1-9b028be467d7
     asset: 00 Учебник/Assets/Figures/curated/summarization-2026-11-22/liu-bertsum-fig1.png
     title: "Original BERT and BERTSum input layouts, Figure 1"
@@ -16172,7 +16195,7 @@ assets:
       - en/02 Model Atlas/Comparisons/Decoders from GPT-1 to LLaMA.md
   - id: curated-gpt1-cs224n-decoder-classifier-c68a1e607ec6
     asset: 00 Учебник/Assets/Figures/curated/gpt1-pretraining-2026-11-10/cs224n-decoder-classifier.png
-    author: Christopher Manning, Stanford CS224N
+    author: John Hewitt, Stanford CS224N
     title: "Lecture 9: Pretraining, slide 41, decoder classification head"
     source_url: https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1234/slides/cs224n-2023-lecture9-pretraining.pdf#page=41
     source_image_url: https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1234/slides/cs224n-2023-lecture9-pretraining.pdf#page=41
@@ -16225,6 +16248,29 @@ assets:
     rights_status: source-license-verified
     provenance_confirmation: source-license-verified
     last_verified: 2026-11-10
+    used_in:
+      - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение.md
+      - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/04 GPT-1 — generative pre-training.md
+  - id: curated-lai-race-reasoning-fig1-93d59fbcc684
+    asset: 00 Учебник/Assets/Figures/curated/gpt1-pretraining-2026-11-10/lai-race-reasoning-fig1.png
+    author: Guokun Lai, Qizhe Xie, Hanxiao Liu, Yiming Yang, Eduard Hovy
+    title: "RACE accuracy by reasoning type, Figure 1"
+    source_url: https://aclanthology.org/D17-1082.pdf#page=7
+    source_image_url: https://aclanthology.org/D17-1082.pdf
+    rights_evidence: https://aclanthology.org/faq/copyright/
+    sha256: 93d59fbcc684c33d2089e1be73ace5cc9816c836d7577a622df945c626ff63d1
+    source_pdf_sha256: 09451ca98547ebda234f14c42acbab3dcf5b470225215e711bee1e4e57808e06
+    source_page: 7
+    dimensions_px: [1657, 749]
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    derivation: source-pdf-render
+    crop_px: [444, 957, 1657, 749]
+    modifications: "Both original panels and legends at -scale-to 3600, with surrounding table and caption excluded. No redraw."
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-01"
     used_in:
       - 00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение.md
       - en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/04 GPT-1 — generative pre-training.md
@@ -24914,7 +24960,7 @@ assets:
   - id: curated-ntp-d2l-gpt-decoder-ab061b4721ea
     asset: 00 Учебник/Assets/Figures/curated/ntp-review-2026-10/d2l-gpt-decoder.png
     author: Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola
-    source_url: https://d2l.ai/chapter_attention-mechanisms-and-transformers/large-pretraining-transformers.html#gpt-and-gpt-2
+    source_url: https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_attention-mechanisms-and-transformers/large-pretraining-transformers.md#L260-L276
     source_image_url: https://raw.githubusercontent.com/d2l-ai/d2l-en/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/gpt-decoder-only.svg
     commit: 23d7a5aecceee57d1292c56e90cce307f183bb0a
     source_asset: 00 Учебник/Assets/Figures/curated/ntp-review-2026-10/d2l-gpt-decoder-original.svg

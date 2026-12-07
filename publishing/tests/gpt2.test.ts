@@ -95,6 +95,19 @@ describe('GPT-2 chapter contracts',()=>{
     expect(footer).toContain(fm.previous.slice(0,-2)+'|');
     expect(footer).toContain(fm.next.slice(0,-2)+'|');
   });
+  it('distinguishes the TL;DR conditioning experiment from a decoding filter and records the CoQA protocol limit',()=>{
+    const en=read('en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/05 GPT-2 — zero-shot through language.md').toString();
+    const summary=(s:string)=>s.match(/<a id="gpt2-tldr-prefix"><\/a>[\s\S]*?~~~text\n([\s\S]*?)\n~~~/)?.[1];
+    expect(summary(body)).toContain('Staff sent the contractor two requests Thursday.\nTL;DR:');
+    expect(summary(en)).toEqual(summary(body));
+    for (const page of [body,en]) {
+      for (const fact of ['id="gpt2-tldr-prefix"','[14990, 26, 7707, 25]','6.37','21.40','15.03','31.55',
+        '#sum-faithfulness|','old_feb24/10.pdf#page=22','Figure 10.17','1023'])
+        expect(page).toContain(page===body&&fact==='Figure 10.17'?'рис. 10.17':fact);
+    }
+    expect(body).toContain('были ли предыдущие ответы');
+    expect(en).toContain('were references or model predictions');
+  });
   it('pins the English edition and preserves its worked programs and attributed figures',()=>{
     const en=read('en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/05 GPT-2 — zero-shot through language.md').toString();
     expect(YAML.parse(en.split('---')[1]).canonical_revision).toBe(hash(read(chapter)));

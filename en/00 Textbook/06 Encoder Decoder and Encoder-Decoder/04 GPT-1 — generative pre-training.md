@@ -4,12 +4,13 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "71c46983e225866cbbaf738b42797ff997cd82fa06de30c0177de09cbce20fa7"
-translation_reviewed: "2026-11-21"
+canonical_revision: "52383f67f0694dac824527a384acdec5472cb69394998a40a7af810e06c25f11"
+translation_reviewed: "2026-12-01"
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение.md"
-last_updated: 2026-11-21
+last_updated: 2026-12-01
 primary_sources:
   - https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf
+  - https://aclanthology.org/D17-1082/
   - https://github.com/openai/finetune-transformer-lm/tree/a69b5c43b0452462890bca8ff92fb75dee9290cf
 previous: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы]]"
 next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык]]"
@@ -17,18 +18,20 @@ next: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decod
 
 # GPT-1: generative pre-training
 
-Given `A cat sleeps` and `An animal rests`, a model must choose one
-of three relations: entailment, neutral, or contradiction.
-[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5]]
-would generate the label as text. GPT‑1 assigns scores to the
-three classes with a separate head. That head reads the final
-token's state from a causal Transformer.
+In the [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы#qa-span|previous chapter]], BERT answered a question about a workshop log by finding the start and end of an answer in the text. In GPT‑1's 2018 RACE experiments, the passage and question come with several candidate answers. The model picks one. For each task, the authors change how they package the input and what the output head predicts; the Transformer blocks stay the same.
 
-Before the head is added, the same Transformer trains to predict
-the next token in ordinary text. Fine-tuning starts from those
-weights and updates them on labeled examples for a particular task.
-The authors compare this procedure with training from scratch on
-the same tasks ([paper, §§3–5](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)).
+Given `A cat sleeps` and `An animal rests`, the target is one of
+three labels: entailment, neutral, or contradiction.
+[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5]]
+generates the label as text. GPT‑1 uses a classifier that reads the
+last token's state and assigns one score to each of the three classes.
+
+Before adding a classifier, the authors train the Transformer
+to predict the next token. For a labeled task they start from
+the pretrained weights, add a head, and update both.
+[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык|GPT‑2]]
+will use the vocabulary head for new tasks without separate
+fine-tuning.
 
 <a id="stage-one-what-bookscorpus-teaches"></a>
 
@@ -53,7 +56,7 @@ projection, all blocks, and input representations.
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/ntp-review-2026-10/d2l-gpt-decoder.png|Targets are shifted one token. The causal mask lets the prediction for book read this, but not book itself.]]
 
 *Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola,
-[Dive into Deep Learning, Figure 11.9.6](https://en.d2l.ai/chapter_attention-mechanisms-and-transformers/large-pretraining-transformers.html#fig-gpt-decoder-only),
+[Dive into Deep Learning, Figure 11.9.6](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_attention-mechanisms-and-transformers/large-pretraining-transformers.md#L260-L276),
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 The complete [author SVG](https://raw.githubusercontent.com/d2l-ai/d2l-en/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/gpt-decoder-only.svg) is rendered without cropping or redrawing.*
 
@@ -190,7 +193,9 @@ position's state. The vocabulary readout still produces its own scores, one per 
 
 <a id="stage-two-express-each-task-as-a-sequence"></a>
 
-## Predicting a class from the Extract state
+<a id="predicting-a-class-from-the-extract-state"></a>
+
+## Fine-tuning a classifier
 
 Return to `A cat sleeps` and `An animal rests`. The premise now
 appears in full: `sleeps` is part of the input. The label says
@@ -204,7 +209,9 @@ to the token table.
 
 <a id="textual-entailment"></a>
 
-### From a sentence pair to three logits
+<a id="from-a-sentence-pair-to-three-logits"></a>
+
+### Entailment: premise and hypothesis
 
 An ordered pair becomes
 `[Start, premise, Delim, hypothesis, Extract]`. Our example is:
@@ -217,7 +224,7 @@ label:  entailment
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt1-pretraining-2026-11-10/cs224n-decoder-classifier.png|Arrows from every input position meet at the final state h_T. Only that state goes into the linear classifier.]]
 
-*Christopher Manning, Stanford CS224N, [Lecture 9: Pretraining, slide 41](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1234/slides/cs224n-2023-lecture9-pretraining.pdf#page=41).
+*John Hewitt, Stanford CS224N, [Lecture 9: Pretraining, slide 41](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1234/slides/cs224n-2023-lecture9-pretraining.pdf#page=41).
 Right-hand diagram with original labels; [course resource reuse notice](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1234/#logistics).*
 
 In the diagram, input $w_T$ is our `Extract` token and $h_T$ is
@@ -299,30 +306,47 @@ after softmax instead of states would change the described architecture.
 
 </details>
 
-### Choosing an answer or story ending
+<a id="choosing-an-answer-or-story-ending"></a>
+<a id="gpt1-race-candidates"></a>
 
-Each candidate gets its own input:
-`[Start, context, question, Delim, answer, Extract]`.
-Story Cloze has no separate question: one of two possible endings follows
-the context. A shared linear head gives one scalar per sequence;
-softmax normalizes those scalars across candidates.
+### RACE and Story Cloze: scoring the candidates
 
-For scores $s_1=2$ and $s_2=0.5$,
+In [RACE](https://aclanthology.org/D17-1082/) there are four answer
+options per question, and only one is correct. An option can
+paraphrase the passage rather than quote a span. In
+[Section 3.3 of the GPT‑1 paper](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=4),
+the document and question are repeated in each input:
+`[Start, document, question, Delim, answer, Extract]`.
+Follow the `Multiple Choice` rows in the original diagram.
+
+Return to the Thursday entry from the question answering chapter.
+For the calculation, keep two options: A is “two requests,” B is
+“eight.” One input ends in `Delim two requests Extract`; the other
+ends in `Delim eight Extract`. Rather than predict a pair of span
+boundaries, the model reads the candidate answer as part of the input.
+Because the candidate precedes `Extract`, that state can use the
+candidate, the question, and the passage. The correct option's label
+is stored separately from both input sequences.
+
+One linear head gives a score per input. Suppose it assigns $s_1=2$
+to A and $s_2=0.5$ to B. Softmax over the two candidates gives
 
 $$
 P(y=1)=\frac{e^2}{e^2+e^{0.5}}\approx0.8176.
 $$
 
-If the first option is correct, CE is approximately 0.2014.
-This does not require its complete text to have continuation probability
-0.8176. The scalars come from a separate trained head; they are not
-summed language log-probabilities of the ending.
+For the correct option A the loss is $-\ln P(y=1)\approx0.2014$.
+The value 0.8176
+is the probability of choosing A from these two options. The language
+model head might assign a very different probability to “two requests”
+as a continuation. Story Cloze uses the same scoring procedure without
+a separate question: its candidates are two possible endings.
 
 With $B$ tasks and $C$ candidates, input shape is $[B,C,T]$. The first
 two axes flatten to $[BC,T]$ before the Transformer. After extracting
 $BC$ states and applying a scalar head, scores reshape to $[B,C]$.
-Candidates do not attend to each other; they interact through output
-normalization and shared weights.
+Attention does not mix candidates. Their scores meet only at the
+softmax, and all candidates train the same weights.
 
 <details id="gpt1-head-arithmetic">
 <summary>Code for the three head calculations</summary>
@@ -604,6 +628,10 @@ total_loss = classification_loss + .5 * lm_loss
 before_finetune = model.word.weight.detach().clone()
 before_head = choice_head.weight.detach().clone()
 total_loss.backward()
+weights = .5 / len(flat) / target_mask.sum(1, keepdim=True)
+torch.testing.assert_close(token_loss.grad, target_mask * weights)
+expected = (scores.detach().softmax(-1) - F.one_hot(labels, 2)) / len(labels)
+torch.testing.assert_close(scores.grad, expected)
 assert model.blocks[0].self_attn.in_proj_weight.grad.norm() > 0
 assert choice_head.weight.grad.norm() > 0
 assert torch.isfinite(total_loss)
@@ -627,7 +655,9 @@ print("updated: backbone and task head")
 
 <a id="reading-the-key-experiments"></a>
 
-## Effects of pre-training on labeled tasks
+<a id="effects-of-pre-training-on-labeled-tasks"></a>
+
+## Comparison with training from scratch
 
 Main results follow separate supervised fine-tuning on each task.
 The paper evaluates twelve datasets and reports improvements over the
@@ -647,8 +677,28 @@ reported score by 5.7 points. The comparisons use different datasets
 and baselines. The GLUE score of 72.8 in Table 4 and the average in
 the ablation below are calculated differently.
 
-Section 5, “Ablation studies,” removes parts of the recipe.
-Table 5 reports these average scores over selected tasks:
+<a id="gpt1-race-reasoning"></a>
+
+The overall test accuracy of 59.0% on RACE combines several kinds
+of questions. Some ask readers to match words; others require
+information from several sentences. The
+[RACE authors, Sections 3.2 and 5.4](https://aclanthology.org/D17-1082/)
+labeled question types and compared their original baselines.
+On the left, the first bar in each group shows Sliding Window.
+It scores about 42% on word matching and about 26% on questions
+that require combining several sentences. The chart does not
+include GPT‑1; its overall score of 59.0% does not tell us how
+it did on those two question types.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt1-pretraining-2026-11-10/lai-race-reasoning-fig1.png|Two RACE accuracy panels, one for middle school and one for high school. Each compares Sliding Window, Stanford Attentive Reader, and human annotators by question type.]]
+
+*Guokun Lai et al., [RACE, Figure 1](https://aclanthology.org/D17-1082.pdf#page=7), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both original panels and legends.*
+
+Comparisons with other models change both architecture and
+training. In [Table 5](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=8)
+the authors change parts of their procedure and take an unweighted
+mean across eight scores. They combine accuracy, F1, and correlation
+metrics; an average of 74.7 does not mean 74.7% correct answers:
 
 | Variant | Table 5 average |
 |---|---:|
@@ -660,9 +710,10 @@ Table 5 reports these average scores over selected tasks:
 Pre-training gives a 14.8-point average difference in this comparison.
 The auxiliary LM objective does not improve the mean: removing it raises
 the mean by 0.3 points. The authors nevertheless observe benefits on
-large datasets and declines on some small ones. The conclusion is
-limited to this experiment; positive $\lambda$ does not guarantee
-improvement on every task.
+some larger datasets and declines on some smaller ones. With the
+auxiliary objective, QNLI scores 88.1 instead of 86.9, while MRPC
+scores 82.3 instead of 84.9. The same $\lambda$ affects the two
+tasks differently.
 
 The LSTM comparison uses a particular single-layer network with 2048
 hidden units and the authors' training regime. It does not establish
@@ -682,7 +733,9 @@ ROCStories/Story Cloze, not all twelve experimental tasks.
 
 <a id="what-zero-shot-meant-in-this-work"></a>
 
-## Scoring answers without fine-tuning
+<a id="scoring-answers-without-fine-tuning"></a>
+
+## Choosing an answer from token probabilities
 
 Besides fine-tuning, the authors tried fixed rules without task-specific
 weight updates. Section 5, “Zero-shot Behaviors,” lists four ways to
@@ -695,13 +748,19 @@ derive answers from language probabilities:
 - DPRD substitutes a possible referent for a pronoun and scores mean
   log-probability of the text remaining after the substitution.
 
-RACE's normalization affects ranking across answer lengths.
-Suppose answer A has token probabilities $(0.8,0.8)$, while one-token
-answer B has probability $0.7$. Full-string probabilities are $0.64$
-and $0.7$, so the product prefers B. Mean log-probabilities are
-$\ln0.8\approx-0.2231$ and $\ln0.7\approx-0.3567$, so the mean prefers A.
-This reduces the direct length penalty but does not itself guarantee
-correctness or comparability across every candidate type.
+Compare that rule with [the trained head](#gpt1-race-candidates)
+using the same options: A is “two requests,” B is “eight.” Now the
+scores come from the pretrained vocabulary head. Suppose it predicts
+“two” with probability 0.5 and “eight” with probability 0.4, leaving
+0.1 for all other first tokens. If “two” comes first, the probability
+of “requests” in that new context is 0.6.
+
+The product is $0.5\cdot0.6=0.30$ for A and 0.40 for B. These are
+probabilities of seeing the given tokens in order, without scoring the
+end of the answer. The product ranks B first. The mean log-probability
+is $(\ln0.5+\ln0.6)/2\approx-0.6020$ for A and $\ln0.4\approx-0.9163$
+for B. The mean ranks A first. Length normalization can reverse the
+ranking without changing any token probability.
 
 In [Figure 2, right](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=7),
 solid lines are Transformer results and dashed lines are LSTM results.
@@ -740,8 +799,9 @@ of arbitrary text continuations.
 </details>
 
 <a id="legacy-and-the-transition-to-gpt-2"></a>
+<a id="from-the-classification-head-to-gpt2"></a>
 
-## From the classification head to GPT‑2
+## GPT‑2: a new role for the vocabulary head
 
 In our example, GPT-1 chooses a class from three logits above `Extract`.
 In [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык#gpt2-relation-prefix|the same example with GPT-2]],

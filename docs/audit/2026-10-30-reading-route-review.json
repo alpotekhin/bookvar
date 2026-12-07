@@ -138,7 +138,7 @@
       "stopBefore": "2026-11-22-discourse-dialogue-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md": {
-      "currentSha256": "2eeb1ff39a0c9187ad49d28661fcbf2ec4b81f89a2bdc30b9a91c9ce5cf4ab2f",
+      "currentSha256": "df5971100fdcab63d0d5ba31f2663104cb0839c37e07cc0bcf6e7eb71b159228",
       "stopBefore": "2026-11-22-semantic-roles-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03c Извлечение информации из документов.md": {
@@ -382,11 +382,11 @@
       "stopBefore": "2026-11-21-gpt2-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык.md": {
-      "currentSha256": "0ef00e2cac0e5944a6415ff5775ff247c5450892ad54ae8810fd8ba5777ee4ec",
+      "currentSha256": "2ac88c1e6b28890b41e67e7a723167200f01a061278ccf050694447e9d6e904d",
       "stopBefore": "2026-11-21-gpt1-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение.md": {
-      "currentSha256": "71c46983e225866cbbaf738b42797ff997cd82fa06de30c0177de09cbce20fa7",
+      "currentSha256": "52383f67f0694dac824527a384acdec5472cb69394998a40a7af810e06c25f11",
       "stopBefore": "2026-11-21-t5-editorial-pass.json"
     }
   },
@@ -8442,7 +8442,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first forty-three chapters have hash-pinned sequence journals, ending with 2026-12-01-discourse-coherence-reading-sequence.json. Next: Question answering."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first forty-six chapters have hash-pinned sequence journals, ending with 2026-12-01-gpt2-reading-sequence.json. Next: GPT-3."
     },
     {
       "id": "linked-figures",

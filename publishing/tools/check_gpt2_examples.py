@@ -62,6 +62,14 @@ with torch.no_grad():
         raise RuntimeError("position overflow accepted")
     except AssertionError:
         pass
+    logits,at_limit=model(torch.ones(1,1,dtype=torch.long),near_limit)
+    last_selected=logits[:,-1].argmax(dim=-1,keepdim=True)
+    assert last_selected.shape==(1,1) and at_limit[0][0].shape[-2]==16
+    try:
+        model(last_selected,at_limit)
+        raise RuntimeError("position overflow after selection accepted")
+    except AssertionError:
+        pass
 assert model.word.weight.grad.norm()>0 and model.blocks[0].qkv.weight.grad.norm()>0
 print("PASS all 16 chunkings/full logits, causality, cache lengths, position offset/context bound")
 
@@ -160,6 +168,19 @@ assert encoder.encode(translation + answer) == prefix_ids + answer_ids
 assert encoder.decode(answer_ids) == answer
 assert encoder.decode(answer_ids[:1]) == " L" and encoder.decode(answer_ids[1:2]) == "'"
 print("PASS GPT-2 translation prompt and reference continuation with the pinned tokenizer")
+
+summary = re.search(r'<a id="gpt2-tldr-prefix"></a>.*?~~~text\n(.*?)\n~~~', body, re.S)[1]
+article, marker = summary.rsplit("\n", 1)
+article_ids, summary_ids = encoder.encode(article), encoder.encode(summary)
+assert len(article_ids) == 22 and article_ids[-1] == 13
+assert marker == "TL;DR:" and encoder.encode(marker) == [14990, 26, 7707, 25]
+assert len(summary_ids) == 27 and summary_ids == article_ids + [198,14990,26,7707,25]
+assert encoder.decode(summary_ids) == summary
+with_marker = (29.34 + 8.27 + 26.58) / 3
+without_marker = (21.58 + 4.03 + 19.47) / 3
+assert (round(with_marker, 2), round(without_marker, 2)) == (21.40, 15.03)
+assert round(with_marker - without_marker, 2) == 6.37
+print("PASS TL;DR marker BPE, prefix positions and ROUGE-AVG comparison")
 
 source=(SOURCE/"model.py").read_text()
 excerpt=re.search(r'\x60\x60\x60python title="Original implementation — Modified MIT"\n(.*?)\n\x60\x60\x60',body,re.S)[1]

@@ -7,10 +7,10 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md"
 translation_status: current
-canonical_revision: "2eeb1ff39a0c9187ad49d28661fcbf2ec4b81f89a2bdc30b9a91c9ce5cf4ab2f"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "df5971100fdcab63d0d5ba31f2663104cb0839c37e07cc0bcf6e7eb71b159228"
+translation_reviewed: "2026-12-01"
+last_updated: 2026-12-01
+last_verified: 2026-12-01
 reference_terms:
   - label: "Question answering over documents"
     anchor: qa-task
@@ -31,40 +31,37 @@ primary_sources:
   - https://aclanthology.org/D16-1264/
   - https://aclanthology.org/P18-2124/
   - https://rajpurkar.github.io/SQuAD-explorer/
-  - https://github.com/google-research/bert/blob/master/run_squad.py
+  - https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py
   - https://aclanthology.org/2020.emnlp-main.437/
   - https://aclanthology.org/2021.eacl-main.74/
 ---
 
-How many requests were forwarded to the contractor on Thursday?
-The workshop's log says, “Staff sent the contractor two requests
-Thursday.” A reader can take “two requests” straight from the log.
-If the question is asked through a search of all the workshop's
-records, the system must find that entry first. Search might miss
-the entry, and even the right document might not name the contractor.
+The workshop log says, “Staff sent the contractor two requests
+Thursday.” The entry gives the count but does not name the contractor.
+If there are several logs, we also have to find the entry for the right
+Thursday. Taking “two requests” from the previous week's log can
+produce the right-looking answer from the wrong source.
 
 <a id="qa-task"></a>
 
-## The question, the passage, and the answer
+## Reading a passage and searching a collection
 
-In reading comprehension, the system gets a question and a
-passage. In [SQuAD 1.1](https://aclanthology.org/D16-1264/) the
-answer is a contiguous span in that passage. The annotation
-records the answer text and its offset. The offset distinguishes
-between multiple occurrences of the same phrase. “Two requests”
-in Thursday's entry answers our question; the same phrase in
-last week's log does not.
+In [SQuAD 1.1](https://aclanthology.org/D16-1264/) the model receives
+a question and a passage. The answer must be a contiguous span in that
+passage. Annotators record the answer text and its starting offset.
+If “two requests” appears twice, the offset tells the model which
+occurrence to find during training.
 
-In open-domain QA, the relevant passage must be found in a
-collection. [DrQA](https://aclanthology.org/P17-1171/) first
-retrieved Wikipedia articles, then extracted an answer from
-their text. To explain an error, we can check the two stages
-separately: did search find the right text, and did the reader
-extract the right answer from it?
+When no passage is given, the system searches a collection.
+[DrQA, Section 3](https://aclanthology.org/P17-1171/) used
+TF‑IDF vectors to retrieve five Wikipedia articles, then extracted
+an answer from their text. To diagnose a mistake, supply the relevant
+article and run the reader again. If it still gets the answer wrong,
+fixing retrieval alone will not solve the problem.
 
 <a id="qa-retrieval"></a>
 
-## Finding the relevant entry
+## Term-based and vector retrieval
 
 Suppose the archive contains these three passages:
 
@@ -80,14 +77,12 @@ If A ranks first and search returns one passage, the reader
 never sees B. If B ranks second, returning two passages gives
 the reader access to the evidence.
 
-[Dense Passage Retrieval](https://aclanthology.org/2020.emnlp-main.550/)
-uses separate encoders for questions and passages. Passage vectors
-can be computed and indexed ahead of time. At search time DPR
-encodes the question and looks up passages with large dot
-products. During training, the score of a question paired with
-a supporting passage competes with the scores of negative passages
-in a softmax. Among the negatives are high-ranking BM25 results
-that share terms with the question but do not contain its answer.
+For [Dense Passage Retrieval, Section 3.1](https://aclanthology.org/2020.emnlp-main.550/)
+the authors used two instances of BERT with separate weights.
+One encodes questions; the other encodes passages. Each vector
+is the final state at the `[CLS]` position. DPR can encode and
+index the passages ahead of time. For each new query, it encodes
+the question and looks up passages with the largest dot products.
 
 Take two-dimensional vectors for the example. The question has
 $v_q=(1,0.50)$ and B has $v_B=(0.30,0.84)$. Their dot product
@@ -99,8 +94,22 @@ is $1\cdot0.30+0.50\cdot0.84=0.72$.
 | B | (0.30, 0.84) | 0.72 |
 | C | (0.28, 0.36) | 0.46 |
 
-B now ranks first. The score of 0.72 orders it among the
-candidates; it is not the probability of answering correctly.
+<a id="qa-dpr-training"></a>
+
+At retrieval time B ranks first. To use the same scores for
+training, exponentiate them and divide by their sum. The target
+passage B gets 0.389 of the softmax mass and the loss
+$-\log(0.389)$ is about 0.945. Raising B's score or lowering the other two
+reduces the loss. Adding candidates would change the
+denominator. Neither the dot product of 0.72 nor the share of
+0.389 is the probability that a reader will answer correctly.
+
+In [DPR, Section 3.2](https://aclanthology.org/2020.emnlp-main.550/)
+the positive passages for other questions in the same batch
+also serve as negatives. The authors add high-ranking BM25 passages
+that do not contain the answer string. Passage A illustrates why:
+words such as “Thursday” and “contractor” occur in instructions
+as well as in records of completed work.
 
 If the supporting passages for three questions rank 2, 1, and
 3, search hits the first result in $1/3$ of cases and one of
@@ -124,10 +133,10 @@ similar-looking spans to choose from.
 
 <a id="qa-span"></a>
 
-## How BERT finds the start and end
+## Start and end positions in BERT
 
 BERT receives the question and passage in a single sequence:
-[CLS], question tokens, [SEP], passage tokens, [SEP]. Unlike
+`[CLS]`, question tokens, `[SEP]`, passage tokens, `[SEP]`. Unlike
 DPR's separate encoders, the reader lets the representation
 of each passage token depend on the question. The same token
 “Thursday” can have different features for “Which day?” and
@@ -160,11 +169,11 @@ separately from the question. The first four words are “Staff
 sent the contractor.” The table gives the three strongest
 candidates; other positions score lower.
 
-| Position | Word | Start $a_i$ | End $b_i$ |
-| ---: | --- | ---: | ---: |
-| 5 | two | 2.8 | 1.6 |
-| 6 | requests | 1.2 | 2.4 |
-| 7 | Thursday | 3.1 | 0.5 |
+| Word and position | Start | End |
+| --- | ---: | ---: |
+| two (5) | 2.8 | 1.6 |
+| requests (6) | 1.2 | 2.4 |
+| Thursday (7) | 3.1 | 0.5 |
 
 The highest-scoring start is 7 and the highest-scoring end
 is 6. We must discard $(7,6)$. With a three-token limit,
@@ -172,54 +181,71 @@ $(5,6)$ scores $2.8+2.4=5.2$, while $(5,5)$ scores 4.4.
 “Thursday” by itself scores 3.6. The resulting pair $(5,6)$
 returns “two requests.”
 
-A real model works with subtokens. The selected token indices
-must map back to character offsets to return the original
-string. Overlapping windows help on long documents: without
-overlap, the start and end of a short answer can fall on
-opposite sides of a window boundary.
+BERT scores subtokens. The
+[authors' implementation](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L769-L827)
+maps the selected subtoken positions back to the original words,
+then aligns the answer string with the original text to preserve
+its spelling and spacing. It splits long documents into overlapping
+windows so that a short answer need not straddle a cut.
 
 <a id="qa-no-answer"></a>
 
-## When the passage does not contain an answer
+## Abstention in SQuAD 2.0
 
-Change the question to “What was the contractor's name?” B
-contains the word “contractor,” but no name. A system forced
-to extract a span may return the closest-looking word anyway.
-[SQuAD 2.0](https://aclanthology.org/P18-2124/) adds plausible
-questions of this kind, written by annotators so that the
-paragraph has no answer.
+“What was the contractor's name?” is relevant to passage B,
+but the name is missing. In
+[SQuAD 2.0, Section 2](https://aclanthology.org/P18-2124/)
+annotators wrote unanswerable questions whose paragraphs
+were relevant and contained a plausible answer of the right
+type. For our example, take “Aster Ltd audited the requests.”
+It names a company without establishing that it was the contractor.
 
-In BERT for SQuAD 2.0, [CLS] denotes no answer. In training,
-both labels point to [CLS] for an unanswerable example. At
-inference we compare the sum of [CLS] logits, $s_\varnothing$,
-with the score of the best valid span, $s_{\mathrm{span}}$.
-The [authors' implementation](https://github.com/google-research/bert/blob/master/run_squad.py)
-returns an empty answer if $s_\varnothing-s_{\mathrm{span}}>\tau$.
-The threshold is tuned on held-out data. Increasing it makes
-the system return a span more often, including for questions
-the passage cannot answer.
+BERT marks no answer by putting both boundaries at `[CLS]`.
+The code uses this
+[label](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L410-L428)
+for windows that do not contain the full annotated answer as well.
+At inference it subtracts the best valid span score from the sum
+of the `[CLS]` logits. If the difference exceeds a threshold $\tau$,
+the model returns an empty string. The threshold is chosen on held-out
+data; raising it makes the model abstain less often.
 
-| Question about B | Best span | Span score | [CLS] score | Difference |
-| --- | --- | ---: | ---: | ---: |
-| How many requests were sent? | two requests | 5.2 | 2.0 | −3.2 |
-| What was the contractor's name? | contractor | 3.3 | 4.1 | 0.8 |
+| Quantity | How many? | Contractor's name? |
+| --- | --- | --- |
+| Best span | two requests | contractor |
+| Span score | 5.2 | 3.3 |
+| `[CLS]` score | 2.0 | 4.1 |
+| Difference | −3.2 | 0.8 |
 
-At $\tau=0.5$ the first answer stays and the second becomes
-empty. At $\tau=1$ the system would return “contractor.” These
-are illustrative values for one window, not confidence
-percentages. With several windows, the implementation also
-needs a rule to compare span and null scores across windows.
+At $\tau=0.5$, passage B yields “two requests” for the first
+question and an empty string for the second. At $\tau=1$ the
+second answer would be “contractor.” These are illustrative
+logits, not confidence percentages.
 
-An empty answer tells us what the system decided given the
-passages it saw. It cannot establish that the name is absent
-from the entire archive. First check whether the retrieved results
-contained a passage that answers the question. If not, give that
-passage to the reader to see whether fixing retrieval would suffice.
-If the passage was already there, inspect reading and answer selection.
+<a id="qa-null-across-windows"></a>
+
+### Combining scores across windows
+
+For the first question, suppose one window contains B and a
+neighboring window describes another part of the log. In that
+second window the best span scores 3.8 and `[CLS]` scores 7.0.
+Taking the maximum `[CLS]` score would let unrelated text
+override the answer: $7.0-5.2=1.8$. The
+[BERT code](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py#L769-L827)
+takes the minimum `[CLS]` score across windows and separately
+looks for the highest-ranking valid span. Here the difference is
+$2.0-5.2=-3.2$, so “two requests” remains the answer at a threshold
+of 0.5. If several windows contain a candidate start token, the
+code favors the window with more room to its nearer edge, with
+a small adjustment for window length. Both ends of the answer
+must still come from the same window.
+
+An empty answer means the system did not select a span in the
+windows it received. It cannot establish that the name is absent
+from the entire archive.
 
 <a id="qa-metrics"></a>
 
-## What Exact Match and F1 measure
+## Exact Match and token F1
 
 After normalization, SQuAD's Exact Match is one if the
 prediction matches any reference exactly. The English
@@ -234,12 +260,12 @@ Precision is $1/1$, recall is $1/2$, and F1 is $2/3$. “Two”
 could be a perfectly natural answer in conversation. The
 difference in score here follows from how we chose the reference.
 
-| Prediction | Reference | Exact Match | F1 |
-| --- | --- | ---: | ---: |
-| two requests | two requests | 1 | 1 |
-| two | two requests | 0 | 0.667 |
-| eight | two requests | 0 | 0 |
-| empty | empty | 1 | 1 |
+| Prediction | EM | F1 |
+| --- | ---: | ---: |
+| two requests | 1 | 1 |
+| two | 0 | 0.667 |
+| eight | 0 | 0 |
+| empty against an empty reference | 1 | 1 |
 
 With several references, each metric takes the best score
 before averaging over questions. SQuAD 2.0 also reports
@@ -250,7 +276,7 @@ hits as well as final answer quality.
 
 <a id="qa-generation"></a>
 
-## An answer that needs two entries
+## Generating an answer from several passages
 
 A generative model can answer a question without any documents.
 In [closed-book QA](https://aclanthology.org/2020.emnlp-main.437/) it relies on information learned during training.
@@ -277,14 +303,37 @@ one token at a time, as in
 
 *Gautier Izacard and Edouard Grave, [Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering, Figure 2](https://aclanthology.org/2021.eacl-main.74.pdf#page=2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original diagram.*
 
-This avoids encoder self-attention over tokens from all
-passages at once. The decoder has more states to read as
-passages are added, so cross-attention gets more expensive.
-Access to both entries does not guarantee the decoder takes
-eight from C and two from B. The labels in our example point
+If each input contains 64 tokens including the question, title,
+and passage, the encoder
+computes $2\cdot64^2=8192$ self-attention scores per head and layer
+for B and C. Running self-attention on one 128-token input instead
+would require $128^2=16384$. The decoder can still attend to all 128
+states. That compares numbers of attention scores, not the runtime
+of the whole model.
+The labels in our example point
 to the supporting passages; the original model learned to
 produce the answer string without such citations. The
 [[02 Areas/ML & DL/00 Учебник/15 Embeddings, Retrieval и RAG/63 RAG — полный конвейер|RAG chapter]] covers checking claims and their sources.
+
+<a id="qa-fid-passage-count"></a>
+
+### Passage counts in the FiD experiments
+
+The two-part question needs both B and C. If search returns
+A and B, “two requests” is present but the passages do not
+say how many requests had been closed by Wednesday.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/question-answering-2026-11-22/izacard-fid-passage-count-fig3.png|Three FiD plots: Exact Match of generated answers against the number of passages on Natural Questions, TriviaQA, and SQuAD.]]
+
+*Gautier Izacard and Edouard Grave, [Fusion-in-Decoder, Figure 3](https://aclanthology.org/2021.eacl-main.74.pdf#page=4), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All three panels cropped from the paper.*
+
+In the first panel, about 43% of answers on the Natural Questions
+development set match a reference with ten passages; with a hundred,
+about 46.5% do. This is Exact Match for the **generated answer**.
+The DPR plot instead measures whether any retrieved passage contains
+the answer string. Each point here uses the same number of passages
+in both training and evaluation. To isolate the effect of retrieving
+more passages at inference, we would have to keep the checkpoint fixed.
 
 <details>
 <summary>Check the retrieval, span, and metric calculations in Python</summary>
@@ -346,13 +395,16 @@ print("top B; span 5–6; null margin 0.8; partial F1 0.667")
 
 </details>
 
+The [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение|GPT-1 chapter]] first looks at pretraining on text continuation, then at fine-tuning
+for tasks that ask for a label or one of several possible answers.
+
 ## Sources
 
 - Danqi Chen, Adam Fisch, Jason Weston, and Antoine Bordes, [Reading Wikipedia to Answer Open-Domain Questions](https://aclanthology.org/P17-1171/), §§ 3.1–3.2: separate retrieval and reading.
 - Vladimir Karpukhin et al., [Dense Passage Retrieval](https://aclanthology.org/2020.emnlp-main.550/), §§ 3 and 5: dual encoders, negatives, and retrieval evaluation.
-- Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova, [BERT](https://aclanthology.org/N19-1423/), §§ 4.2–4.3 and [implementation](https://github.com/google-research/bert/blob/master/run_squad.py): boundaries, [CLS], and thresholding.
+- Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova, [BERT](https://aclanthology.org/N19-1423/), §§ 4.2–4.3 and [implementation](https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/run_squad.py): boundaries, [CLS], and thresholding.
 - Pranav Rajpurkar, Jian Zhang, Konstantin Lopyrev, and Percy Liang, [SQuAD](https://aclanthology.org/D16-1264/), § 6.1; Pranav Rajpurkar, Robin Jia, and Percy Liang, [SQuAD 2.0](https://aclanthology.org/P18-2124/), §§ 2–4: answer spans, unanswerable questions, and evaluation.
-- Gautier Izacard and Edouard Grave, [Fusion-in-Decoder](https://aclanthology.org/2021.eacl-main.74/), § 3: independent encoding and joint reading in the decoder.
+- Gautier Izacard and Edouard Grave, [Fusion-in-Decoder](https://aclanthology.org/2021.eacl-main.74/), §§ 3–4, Figures 2–3: independent encoding, joint reading in the decoder, and experiments with passage counts.
 
 **Previous:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста|Discourse coherence]].
 **Next:** [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение|GPT-1]].

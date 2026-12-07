@@ -32,16 +32,36 @@ describe('Question answering', () => {
     expect(math(en)).toEqual(math(ru));
     expect(execFileSync('python3', ['-c', blocks(ru)[0]], { encoding: 'utf8' }).trim())
       .toBe('top B; span 5–6; null margin 0.8; partial F1 0.667');
-    for (const [s, candidate] of [[ru, '3,3 | 4,1 | 0,8'], [en, '3.3 | 4.1 | 0.8']]) {
+    for (const [s, candidate] of [[ru, 'Разница | −3,2 | 0,8'], [en, 'Difference | −3.2 | 0.8']]) {
       expect(s).toContain('| ' + candidate + ' |');
     }
   });
 
-  it('uses the same three original figures with localized descriptions', () => {
+  it('documents the DPR training loss, the SQuAD multi-window rule, and the FiD attention counts', () => {
+    const masses = [0.50, 0.72, 0.46].map(Math.exp);
+    const positive = masses[1] / masses.reduce((a, b) => a + b, 0);
+    expect(positive.toFixed(3)).toBe('0.389');
+    expect((-Math.log(positive)).toFixed(3)).toBe('0.945');
+    const cls = [2.0, 7.0], spans = [5.2, 3.8];
+    expect(Math.max(...cls) - Math.max(...spans)).toBeCloseTo(1.8);
+    expect(Math.min(...cls) - Math.max(...spans)).toBeCloseTo(-3.2);
+    expect([2 * 64 ** 2, (2 * 64) ** 2]).toEqual([8192, 16384]);
+    for (const [s, values] of [
+      [ru, ['0,389', '0,945', '7{,}0-5{,}2=1{,}8', '2{,}0-5{,}2=-3{,}2', '46,5%']],
+      [en, ['0.389', '0.945', '7.0-5.2=1.8', '2.0-5.2=-3.2', '46.5%']],
+    ] as const) {
+      for (const value of [...values, '8192', '16384']) expect(s).toContain(value);
+      for (const id of ['qa-dpr-training', 'qa-null-across-windows', 'qa-fid-passage-count'])
+        expect(s).toContain('id="' + id + '"');
+      expect(s).toContain('run_squad.py#L769-L827');
+    }
+  });
+
+  it('uses the same four original figures with localized descriptions', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
-    expect(a).toHaveLength(3);
+    expect(a).toHaveLength(4);
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, ruAlt]] of a.entries()) {
       expect(b[i][1]).not.toBe(ruAlt);

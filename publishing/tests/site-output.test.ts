@@ -136,7 +136,10 @@ describe('static handbook output', () => {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ['karpukhin-dpr-fig1.png', 'devlin-bert-qa-fig4c.png', 'izacard-fid-fig2.png']) {
+      for (const id of ['qa-dpr-training', 'qa-null-across-windows', 'qa-fid-passage-count'])
+        expect(html).toContain('id="' + id + '"');
+      expect(html).toContain('https://aclanthology.org/2021.eacl-main.74.pdf#page=4');
+      for (const file of ['karpukhin-dpr-fig1.png', 'devlin-bert-qa-fig4c.png', 'izacard-fid-fig2.png', 'izacard-fid-passage-count-fig3.png']) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
       }
       for (const value of ['Fusion-in-Decoder', 'SQuAD 2.0', locale ? '0.667' : '0,667', 'creativecommons.org/licenses/by/4.0/']) {
@@ -6385,7 +6388,7 @@ describe('static handbook output', () => {
       const sequence = ['id="gpt2-relation-prefix"', '39793', '0.40', '0.20',
         'id="gpt2-pre-norm"', 'gpt2-output-projection-2.png',
         'gpt2-self-attention-qkv-3-2.png', 'id="gpt2-cache-code"',
-        'id="gpt2-translation-prefix"', 'id="gpt2-gpt3-coqa"'];
+        'id="gpt2-translation-prefix"', 'id="gpt2-tldr-prefix"', 'id="gpt2-gpt3-coqa"'];
       const offsets = sequence.map(token => main.indexOf(token));
       expect(offsets.every((value,i) => value >= 0 && (i === 0 || value > offsets[i-1]))).toBe(true);
       expect(main).toContain(`href="${prefix}/textbook/models/gpt-3/" rel="next"`);
@@ -6398,7 +6401,7 @@ describe('static handbook output', () => {
       const html = await readFile(join(distDir, locale, 'textbook/models/gpt-2/index.html'), 'utf8');
       const start = html.indexOf('id="gpt2-translation-prefix"');
       expect(start).toBeGreaterThan(-1);
-      const section = html.slice(start, html.indexOf('id="gpt2-gpt3-coqa"', start));
+      const section = html.slice(start, html.indexOf('id="gpt2-tldr-prefix"', start));
       expect(section).toMatch(/<img[^>]+src="[^"]*liu22-figure3-translation-prefix\.png"[^>]+alt="[^"]+"/);
       expect(section).toContain('https://aclanthology.org/2022.deelio-1.10.pdf#page=12');
       expect(section).toContain('https://creativecommons.org/licenses/by/4.0/');
@@ -6406,6 +6409,20 @@ describe('static handbook output', () => {
       expect(section).toContain('[406, 6, 25678, 559, 442, 12427, 13]');
       expect(section).toContain(`href="${prefix}/textbook/models/gpt-3/#`);
       expect(section).not.toContain('katex-error');
+    }
+  });
+  it('renders the same TL;DR worked prefix and source comparison between translation and CoQA', async () => {
+    for (const locale of ['', 'en']) {
+      const prefix = locale ? '/en' : '';
+      const html = await readFile(join(distDir, locale, 'textbook/models/gpt-2/index.html'), 'utf8');
+      const start = html.indexOf('id="gpt2-tldr-prefix"');
+      expect(start).toBeGreaterThan(-1);
+      const section = html.slice(start, html.indexOf('id="gpt2-gpt3-coqa"', start));
+      for (const token of ['TL;DR:', '[14990, 26, 7707, 25]', '21.40', '15.03', '31.55',
+        'old_feb24/10.pdf#page=22','language_models_are_unsupervised_multitask_learners.pdf#page=21'])
+        expect(section).toContain(token);
+      expect(section).toContain(`href="${prefix}/textbook/models/summarization/#sum-faithfulness"`);
+      expect(section).toContain(`href="${prefix}/textbook/models/question-answering/#qa-generation"`);
     }
   });
   it('renders the CoQA bridge and its attributed original in both editions', async () => {
@@ -6494,6 +6511,10 @@ describe('static handbook output', () => {
       expect(page).toMatch(/<img[^>]+src="[^"]*\/bert-gpt-elmo-figure3\.png"/);
       expect(page).toMatch(/<img[^>]+src="[^"]*\/d2l-gpt-decoder\.png"/);
       expect(page).toMatch(/<img[^>]+src="[^"]*\/cs224n-decoder-classifier\.png"[^>]+alt="[^"]+"/);
+      expect(page).toMatch(/<img[^>]+src="[^"]*\/lai-race-reasoning-fig1\.png"[^>]+alt="[^"]+"/);
+      expect(page).toContain('https://aclanthology.org/D17-1082.pdf#page=7');
+      expect(page).toContain('id="gpt1-race-candidates"');
+      expect(page).toContain('id="gpt1-race-reasoning"');
       expect(page).toContain('cs224n-2023-lecture9-pretraining.pdf#page=41');
       expect(page).toContain('cs224n-2023-lecture9-pretraining.pdf#page=44');
       expect(page).toContain('cs224n.1234/#logistics');
@@ -6505,6 +6526,8 @@ describe('static handbook output', () => {
     }
     expect(html).toContain('href="/textbook/models/gpt-2/#gpt2-relation-prefix"');
     expect(en).toContain('href="/en/textbook/models/gpt-2/#gpt2-relation-prefix"');
+    expect(html).toContain('href="/textbook/models/question-answering/#qa-span"');
+    expect(en).toContain('href="/en/textbook/models/question-answering/#qa-span"');
     for(const fact of ['head.grad','scores.retain_grad','token_loss.retain_grad',
       '0.020833','0.718351','2.085067','Неверный кандидат тоже участвует в LM-обучении',
       'Скрытое состояние заново вычисляется'])
@@ -6520,8 +6543,8 @@ describe('static handbook output', () => {
       const page=await readFile(join(distDir,prefix+'textbook/models/gpt-1/index.html'),'utf8');
       const main=page.slice(page.indexOf('sl-markdown-content'));
       const sequence=['d2l-gpt-decoder.png','0.083421','id="gpt1-decoder-architecture"',
-        'bert-gpt-elmo-figure3.png','cs224n-decoder-classifier.png','0.6652',
-        'id="gpt1-mit-lm"','2.085067','id="gpt1-two-update-code"','gpt2-relation-prefix'];
+        'bert-gpt-elmo-figure3.png','cs224n-decoder-classifier.png','0.6652','id="gpt1-race-candidates"',
+        'id="gpt1-mit-lm"','2.085067','id="gpt1-two-update-code"','lai-race-reasoning-fig1.png','gpt2-relation-prefix'];
       const offsets=sequence.map(token=>main.indexOf(token));
       expect(offsets.every((at,i)=>at>=0&&(i===0||at>offsets[i-1]))).toBe(true);
       expect(main).toContain('href="/'+prefix+'textbook/models/gpt-2/" rel="next"');
