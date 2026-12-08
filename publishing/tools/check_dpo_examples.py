@@ -156,6 +156,23 @@ def main():
     assert ns["mass_loss_after"] < ns["mass_loss_before"]
     assert ns["mass_exact_kl"] > 0 > ns["mass_pair_mean"]
 
+    # One actual DPO step: a shared weight also moves a response outside the pair.
+    shared = torch.tensor(0., dtype=torch.float64, requires_grad=True)
+    slopes = shared.new_tensor([1., 0., 3.])
+    start = (shared * slopes).log_softmax(0)
+    shared_ref = start.detach()
+    before_shared = loss(start[:1], start[1:2], shared_ref[:1], shared_ref[1:2])
+    shared_grad, = torch.autograd.grad(before_shared, shared)
+    torch.testing.assert_close(shared_grad, shared.new_tensor(-.25))
+    after_theta = shared.detach() - shared_grad  # SGD, lr=1
+    after_shared = (after_theta * slopes).log_softmax(0)
+    after_loss = loss(after_shared[:1], after_shared[1:2], shared_ref[:1], shared_ref[1:2])
+    assert (after_shared[:2] < start[:2]).all()
+    assert after_shared[2] > start[2]
+    assert after_loss < before_shared
+    assert [round(x, 3) for x in after_shared.exp().tolist()] == [.292, .227, .481]
+    assert round(after_loss.item(), 3) == .633
+
     print(json.dumps({"python_fences": len(blocks), "device": "cpu", "torch": torch.__version__,
         "transformers": transformers.__version__, "parameters": sum(p.numel() for p in policy.parameters()),
         "loss_before": ns["batch_dpo_loss"].item(), "loss_after": ns["updated_loss"].item(),
@@ -167,6 +184,11 @@ def main():
             "chosen_mean": ns["mass_chosen_mean"].item(),
             "pair_mean": ns["mass_pair_mean"].item(),
             "scope": "Two stipulated normalized policies, not an observed optimizer transition",
+        },
+        "shared_parameter_dpo_step": {
+            "parameter_after_sgd": after_theta.item(),
+            "probabilities_after": after_shared.exp().tolist(),
+            "loss_before": before_shared.item(), "loss_after": after_loss.item(),
         },
         "example_stdout": output.getvalue().splitlines(),
         "chapter_sha256": hashlib.sha256(text.encode()).hexdigest()}, indent=2))

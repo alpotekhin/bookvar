@@ -127,6 +127,24 @@ def main():
     actual_ratio = (new.detach() - old.detach()).exp()
     assert ((actual_ratio < .8) | (actual_ratio > 1.2)).sum().item() == 4
     assert (grads[0] == 0).sum().item() == 2
+    # Keep weights fixed and reproduce the collection distribution in the trainer.
+    sampling_logits = torch.tensor([math.log(4), 0.], dtype=dtype)
+    sampled_log_probs = (sampling_logits/2).log_softmax(-1)
+    raw_log_probs = sampling_logits.log_softmax(-1)
+    torch.testing.assert_close(sampled_log_probs.exp(), torch.tensor([2/3, 1/3], dtype=dtype))
+    torch.testing.assert_close(raw_log_probs.exp(), torch.tensor([.8, .2], dtype=dtype))
+    bad_ratio = (raw_log_probs[1]-sampled_log_probs[1]).exp().item()
+    assert math.isclose(bad_ratio, .6, abs_tol=1e-12)
+    old_b = sampled_log_probs[1].reshape(1, 1)
+    bad_new_b = raw_log_probs[1].reshape(1, 1).requires_grad_()
+    same_new_b = old_b.clone().requires_grad_()
+    unit_negative = -torch.ones_like(old_b)
+    single_mask = torch.ones_like(old_b, dtype=torch.bool)
+    assert torch.autograd.grad(loss(bad_new_b, old_b, unit_negative, single_mask),
+                              bad_new_b)[0].item() == 0.
+    assert torch.autograd.grad(loss(same_new_b, old_b, unit_negative, single_mask),
+                              same_new_b)[0].item() == 1.
+    assert math.isclose(4.50 - 4.46, .04, abs_tol=1e-12)
     # Masked NaN/huge logits must be excluded before subtraction/exp.
     padded_loss = loss(torch.cat([new, torch.tensor([[float("nan"), 1e30]], dtype=dtype)], -1),
                        torch.cat([old, torch.zeros((1, 2), dtype=dtype)], -1),
@@ -184,6 +202,7 @@ def main():
         "actor_loss": ns["actor_loss"].item(), "value_loss": ns["value_loss"].item(),
         "second_token": {"sampled_penalty": sampled_penalty, "changed_logp": changed_logp,
                          "penalty_if_recalculated": recalculated_penalty},
+        "same_weights_temperature_example": {"mixed_ratio": bad_ratio, "matched_ratio": 1.},
         "max_causal_alignment_error": max_alignment_error,
         "example_stdout": output.getvalue().splitlines(),
         "chapter_sha256": hashlib.sha256(text.encode()).hexdigest()}, indent=2))

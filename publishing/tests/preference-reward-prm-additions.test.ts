@@ -84,4 +84,18 @@ describe('preference/reward subject alignment and PRM boundary loss',()=>{
     expect(chapter.indexOf('id="rm-validation"')).toBeLessThan(chapter.indexOf('id="rm-self-rewarding"'));
     expect(read('publishing/tools/check_reward_modeling_examples.py')).toContain('wrong_slot_mean_gradient_factor');
   });
+  it('uses the original RewardBench figure and separates generation from selection errors',()=>{
+    const chapter=read(owners[1].source);
+    const asset=YAML.parse(read('05 Источники/asset-registry.yml')).assets
+      .find((x:any)=>x.id==='curated-rewardbench-pair-scoring-d5be785b8dd2');
+    expect(asset.license).toBe('CC BY 4.0');
+    expect(asset.source_image_url).toBe('https://arxiv.org/html/2403.13787v2/HERM_temp.png');
+    expect(chapter).toContain(asset.asset);
+    expect(hash(readFileSync(resolve(root,asset.asset)))).toBe(
+      'd5be785b8dd24a00b0f163c487e52e1b6f4e179e613ed7fb695c4450e68db77e');
+    const evaluation=chapter.split('id="rm-best-of-n-ceiling"')[1].split('## Переоптимизация')[0];
+    for(const phrase of ['25 задач','ещё 15 потеряны при отборе','60/75','78,2%','72,4%','69,6%',
+      'https://arxiv.org/html/2305.20050v1#S3.F3'])
+      expect(evaluation).toContain(phrase);
+  });
 });

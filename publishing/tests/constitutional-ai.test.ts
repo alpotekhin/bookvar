@@ -21,6 +21,8 @@ describe('Constitutional AI data construction and preference targets', () => {
     expect(report.gradient_checks).toBe(45);
     expect(report.language_model_calls).toBe(0);
     expect(report.q_a).toBeCloseTo(.2,14);
+    expect(report.judge_order_averaging.a).toBeCloseTo(.55,14);
+    expect(report.judge_order_averaging.b).toBeCloseTo(.45,14);
     expect(read(chapter).toString()).toContain('from all passes, not only the final version');
     expect(read(chapter).toString()).toContain('A pretrained student is');
     expect(read(chapter).toString()).toContain('uses a helpful RLHF model for feedback');

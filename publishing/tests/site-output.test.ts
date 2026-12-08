@@ -3436,19 +3436,24 @@ describe('static handbook output', () => {
         expect(index).toContain('href="/'+route+'/#'+anchor+'"');
       }
       expect(html.match(/<pre data-language="python"/g)).toHaveLength(6);
-      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(7);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(8);
       expect(html).toContain('second-latest inference');
       expect(html.match(/<details\b[^>]*id="rlvr-code-/g)).toHaveLength(6);
       const sequence = [
         'rlvr-equation-example', 'parser-vs-verifier', 'rlvr-code-parser',
         'rlvr-reward-components', 'rlvr-task-records', 'rlvr-rollout-records',
-        'rlvr-score-function', 'rlvr-reward-gradient', 'rlvr-false-acceptance',
+        'rlvr-score-function', 'rlvr-reward-gradient', 'rlvr-false-acceptance', 'rlvr-acceptance-drift',
         'rlvr-pass-at-k', 'rlvr-tulu-experiment',
       ];
       const offsets = sequence.map(id => html.indexOf(`id="${id}"`));
       expect(offsets.every((offset, i) => offset > (offsets[i - 1] ?? -1))).toBe(true);
       expect(html).toContain('id="разбор-ответа-и-проверка--разные-задачи"');
       expect(html).toContain('id="практика-и-первоисточники"');
+      expect(html).toContain('https://arxiv.org/html/2605.02909v3#S4.F4');
+      const verifierFigure = html.match(/<img[^>]+src="([^"]*\/egashira-conditional-advantage\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(verifierFigure).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir,decodeURIComponent(verifierFigure!)))).digest('hex'))
+        .toBe('709434d9828202b2926eca7f685739dc4426d5ee49b5bcc54b2de5770d00b575');
       expect(html).toContain('/'+locale+'textbook/post-training/grpo-deepseek-r1/#offpolicy-ratios');
       expect(html).not.toContain('katex-error');
       if(locale)expectCanonicalEditionNotice(html);
@@ -3478,7 +3483,7 @@ describe('static handbook output', () => {
     expect(html.match(/<pre data-language="python"/g)).toHaveLength(7);
     for (const name of ['fig1.png', 'reward-kl-frontier.png', 'm02-p74-irpo-loop.png',
       'tulu-preference-pipeline.png', 'tulu-prompt-policy-ablations.png',
-      'paired-results.png', 'math-prompts.svg'])
+      'paired-results.png', 'math-prompts.svg', 'dpo-probability-varying.svg'])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replaceAll('.', '\\.') + '"'));
     for (const anchor of ['dpo-rhf-objective', 'dpo-derivation', 'dpo-dataflow', 'dpo-offline-boundary', 'dpo-failures', 'проверка-понимания'])
       expect(html).toContain(`id="${anchor}"`);
@@ -3498,7 +3503,7 @@ describe('static handbook output', () => {
         expect(index).toContain('href="/'+route+'/#'+anchor+'"');
       }
       expect(html.match(/<pre data-language="python"/g)).toHaveLength(7);
-      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(7);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(8);
       expect(html.match(/<details\b[^>]*id="dpo-code-/g)).toHaveLength(7);
       const progression = ['dpo-stages', 'dpo-sequence-logp', 'dpo-preference-model',
         'dpo-rhf-objective', 'dpo-derivation', 'dpo-margin', 'dpo-gradient',
@@ -3518,6 +3523,12 @@ describe('static handbook output', () => {
       expect(html).toContain('paired-results.png');
       expect(html).toContain('math-prompts.svg');
       expect(html).toContain('id="dpo-ppo-rollout-prompts"');
+      expect(html).toContain('id="dpo-shared-parameter-step"');
+      expect(html).toContain('https://arxiv.org/html/2406.07327v2#S3.F2');
+      const dispersion = html.match(/<img[^>]+src="([^"]*\/dpo-probability-varying\.svg)"[^>]+alt="[^"]+"/)?.[1];
+      expect(dispersion).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir,decodeURIComponent(dispersion!)))).digest('hex'))
+        .toBe('0d4ef357b4a7d66ff20e5c14a33e8fe448c74ed90bbe0c62fde6317468c35689');
       expect(html).not.toContain('katex-error');
       if(locale)expectCanonicalEditionNotice(html);
     }
@@ -3530,7 +3541,7 @@ describe('static handbook output', () => {
       'clip_grad_norm_', '0.0475'])
       expect(text).toContain(value);
     expect(html.match(/<pre data-language="python"/g)).toHaveLength(6);
-    for (const name of ['value-fn-training.png', 'rlhf-overview.png', 'ppo-clip-viz.png', 'ppo-framework.png',
+    for (const name of ['value-fn-training.png', 'rlhf-overview.png', 'ppo-clip-viz.png', 'ppo-framework.png', 'ppo-tldr-reward-value.png',
       'areal-interruptible-timeline.png'])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replaceAll('.', '\\.') + '"'));
     for (const anchor of ['reinforce', 'baseline-advantage', 'ppo-roles', 'ppo-clip', 'ppo-reward-shaping', 'ppo-stale-rollouts',
@@ -3543,6 +3554,14 @@ describe('static handbook output', () => {
     expect(html).not.toContain('katex-error');
     for (const [edition, prefix] of [[html, ''], [en, 'en/']]) {
       expect(edition.match(/<details\b[^>]*id="ppo-code-/g)).toHaveLength(6);
+      expect(edition.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(6);
+      for (const evidence of ['id="ppo-tldr-reward-trace"', 'id="ppo-sampling-logprobs"',
+        'https://arxiv.org/html/2403.17031v1#S7.F9', '0.2/(1/3)=0.6'])
+        expect(edition).toContain(evidence);
+      const trace = edition.match(/<img[^>]+src="([^"]*\/ppo-tldr-reward-value\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(trace).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(trace!)))).digest('hex'))
+        .toBe('2bccaa80e8aefe709c84499045d7070e105a91224fa837dc84bf1b5c72b86e2b');
       const token = edition.match(/id="ppo-token-update"[\s\S]*?(?=<h3\b[^>]*id="градиент-ppo-clip")/)?.[0];
       for (const evidence of ['ref_logp', 'old_logp', 'new_logp', '0{,}01', '0{,}036'])
         expect(token).toContain(evidence);
@@ -3564,7 +3583,8 @@ describe('static handbook output', () => {
     expect(html.match(/<pre data-language="python"/g)).toHaveLength(7);
     for (const name of ['reward-model-hf.png', 'preference-rm-training.png',
       'prm-step-supervision.png', 'self-rewarding-loop.png', 'm02-p89-meta-rewarding-loop.png',
-      'evalplanner-plan-execution-loop.png', 'reward-overoptimization-best-of-n.png', 'reward-overoptimization-ppo.png', 'hh-calibration.png'])
+      'evalplanner-plan-execution-loop.png', 'reward-overoptimization-best-of-n.png', 'reward-overoptimization-ppo.png',
+      'hh-calibration.png', 'rewardbench-pair-scoring.png'])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replaceAll('.', '\\.') + '"'));
     expect(html).toContain('id="bradley-terry"');
     expect(html).toContain('id="reward-overoptimization"');
@@ -3574,7 +3594,7 @@ describe('static handbook output', () => {
   it('resolves preference/reward subject entries to both complete locale routes', async () => {
     const rows = [
       { route: 'preference-data', code: 5, figures: 7, anchor: 'pref-ranking-weights' },
-      { route: 'reward-modeling', code: 7, figures: 9, anchor: 'prm-boundary-loss' },
+      { route: 'reward-modeling', code: 7, figures: 10, anchor: 'prm-boundary-loss' },
     ];
     for (const locale of ['', 'en/']) {
       const reference = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
@@ -3594,7 +3614,7 @@ describe('static handbook output', () => {
       const route = locale + 'textbook/post-training/';
       const html = await readFile(join(distDir, route, 'reward-modeling/index.html'), 'utf8');
       const sections = ['preference-to-reward', 'bradley-terry', 'rm-soft-labels',
-        'prm-boundary-loss', 'rm-validation', 'rm-calibration',
+        'prm-boundary-loss', 'rm-validation', 'rm-calibration', 'rm-best-of-n-ceiling',
         'reward-overoptimization', 'rm-self-rewarding', 'rm-meta-rewarding', 'rm-evalplanner'];
       const positions = sections.map(id => html.indexOf('id="' + id + '"'));
       expect(positions.every((position, i) => position >= 0 && (!i || positions[i - 1] < position))).toBe(true);
@@ -3603,6 +3623,10 @@ describe('static handbook output', () => {
       expect(training).toContain('−0.8808');
       expect(html.match(/<details\b[^>]*id="rm-code-/g)).toHaveLength(7);
       expect(html).toContain('https://proceedings.mlr.press/v202/gao23h/gao23h.pdf#page=32');
+      expect(html).toContain('https://arxiv.org/html/2305.20050v1#S3.F3');
+      const evaluation = html.slice(positions[4], positions[7]);
+      expect(evaluation).toMatch(/<img[^>]+src="[^"]*\/rewardbench-pair-scoring\.png"[^>]+alt="[^"]+"/);
+      expect(evaluation).toContain('https://arxiv.org/html/2403.13787v2#S3.F1');
       for (const id of ['ручной-расчёт-неправильный-порядок',
         '6-совместное-улучшение-ответов-и-их-оценки', 'численная-проверка-функции-потерь'])
         expect(html.split('id="' + id + '"')).toHaveLength(2);
@@ -3820,13 +3844,13 @@ describe('static handbook output', () => {
       expect(html.match(/<pre data-language="python"/g)).toHaveLength(2);
       expect(html.match(/<details\b[^>]*id="cai-code-/g)).toHaveLength(2);
       for (const image of ['constitutional-ai-overview.png', 'revisions-tradeoff.png',
-        'rlhf-vs-rlaif.png', 'human-elo-frontier.png', 'absolute-harmfulness.svg'])
+        'rlhf-vs-rlaif.png', 'rlaif-judge-two-pass.svg', 'human-elo-frontier.png', 'absolute-harmfulness.svg'])
         expect(html).toMatch(new RegExp('<img[^>]+src="[^\"]*/' + image.replaceAll('.', '\\.') + '"'));
       expect(html).toContain('href="/' + locale + 'textbook/post-training/reward-modeling/#bradley-terry"');
       const anchors = [
         'hhh-три-группы-требований', 'constitutional-ai-принципы-превращаются-в-данные',
         'constitutional-data-example', 'cai-code-sft', 'cai-rlaif', 'cai-soft-labels',
-        'cai-code-preferences', 'оценка-поведения-после-обучения', 'cai-human-elo',
+        'cai-code-preferences', 'cai-labeler-order', 'оценка-поведения-после-обучения', 'cai-human-elo',
         'cai-harmfulness-score', 'что-измерять-у-своего-помощника',
       ];
       const positions = anchors.map(id => {
@@ -3837,6 +3861,12 @@ describe('static handbook output', () => {
       expect(positions.every((pos, i) => i === 0 || positions[i - 1] < pos)).toBe(true);
       expect(html).toContain('https://arxiv.org/html/2309.00267v2#S2.SS2.SSS2');
       expect(html).toContain('https://arxiv.org/html/2309.00267v2#S1.F2');
+      expect(html).toContain('https://arxiv.org/html/2309.00267v2#S2.F3');
+      expect(html).toContain('https://arxiv.org/html/2309.00267v2#A10.T11');
+      const svg = html.match(/<img[^>]+src="([^"]*\/rlaif-judge-two-pass\.svg)"[^>]+alt="[^"]+"/)?.[1];
+      expect(svg).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(svg!)))).digest('hex'))
+        .toBe('f18c1b08e9462efebff5e9371af416ae80d9d1fe9537befcdfee15e75257fba0');
       expect(html).toContain('7{,}5-1');
       expect(html).not.toContain('can be read before SFT');
       expect(html).not.toContain('katex-error');

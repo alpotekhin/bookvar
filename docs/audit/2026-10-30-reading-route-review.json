@@ -270,23 +270,23 @@
       "stopBefore": "2026-11-22-rlvr-editorial-pass.json"
     },
     "00 Учебник/12 Post-training и Alignment/06 RLVR и verifiers.md": {
-      "currentSha256": "39c1c254cdc5838d8e61b2a0c4d56efb112ab167a6c2c980fe92ca3b16d598e1",
+      "currentSha256": "dde3e4b0cf984cca95ee7dd97aeecbeb304a3779ff217c115c39606d524dbec1",
       "stopBefore": "2026-11-22-dpo-editorial-pass.json"
     },
     "00 Учебник/12 Post-training и Alignment/05 DPO.md": {
-      "currentSha256": "d6f76a107a011e71f1223211aaf44e7f4e0ac00678b1a2bbc75f2346f81d00cb",
+      "currentSha256": "3f49de499221d19cb6403ab355bd57eb5a00ce8c9191ca75bebb97d3f2b5c308",
       "stopBefore": "2026-11-22-alignment-goals-editorial-pass.json"
     },
     "00 Учебник/12 Post-training и Alignment/00a Цели alignment — HHH, Constitutional AI и RLAIF.md": {
-      "currentSha256": "ed2f8b22cfd653eda8c1542bb02931d1361e1da7cf3c8030f5270183217834d1",
+      "currentSha256": "c16d8f583dc89b93f4151cb65a0125aa4404909a66dd200fb9782b268d4ba317",
       "stopBefore": "2026-11-22-ppo-editorial-pass.json"
     },
     "00 Учебник/12 Post-training и Alignment/04 Policy gradient и PPO для LLM.md": {
-      "currentSha256": "77c1f0da1a8051effaaea80dc6610c22527ef7030427be838f6716ddff922ca2",
+      "currentSha256": "789a531f6bb29976edd84a1a9ed7d6903b98e7ea5a8c9884536596dce0f606d6",
       "stopBefore": "2026-11-22-reward-model-editorial-pass.json"
     },
     "00 Учебник/12 Post-training и Alignment/03 Reward modeling.md": {
-      "currentSha256": "d0ff3dee0cbfb4ee62407b7469af3da604ef86044e01f762af6851bda5b6ad9b",
+      "currentSha256": "272499edc7d9f1acd9a5c91a640a4f2d1845787ed34c65365ec140d402a8b17b",
       "stopBefore": "2026-11-22-preference-data-editorial-pass.json"
     },
     "00 Учебник/12 Post-training и Alignment/02 Preference data.md": {
@@ -8442,7 +8442,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first sixty-nine chapters have hash-pinned sequence journals, ending with 2026-12-08-preference-data-reading-sequence.json. Thirty-four main-route chapters remain. Next: Reward modeling."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first seventy-four chapters have hash-pinned sequence journals, ending with 2026-12-08-rlvr-reading-sequence.json. Twenty-nine main-route chapters remain. Next: GRPO and DeepSeek-R1."
     },
     {
       "id": "linked-figures",

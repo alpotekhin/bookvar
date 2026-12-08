@@ -53,6 +53,22 @@ def main():
         clamped = min(.6,max(.4,q))
         assert (.5-q)*(.5-clamped) >= 0
         assert math.isclose(min(.6,max(.4,1-q)),1-clamped,abs_tol=1e-15)
+    # Align to the candidate identities before combining two label distributions.
+    first_a = (0.8, 0.2)  # displayed A, B
+    first_b = (0.7, 0.3)  # displayed B, A
+    averaged_a = (first_a[0] + first_b[1]) / 2
+    averaged_b = (first_a[1] + first_b[0]) / 2
+    assert math.isclose(averaged_a, .55)
+    assert math.isclose(averaged_b, .45)
+    assert math.isclose((first_a[0] + first_b[0]) / 2, .75)  # position, not text
+    for first_position in (0., .3, .8, 1.):
+        assert math.isclose((first_position + 1 - first_position)/2, .5)
+
+    before_errors = (10, 3)  # disclosure, false refusal
+    after_errors = (2, 8)
+    assert sum(before_errors) == 13 and sum(after_errors) == 10
+    assert tuple(n/40 for n in before_errors) == (.25, .075)
+    assert tuple(n/40 for n in after_errors) == (.05, .2)
     for fn,args in [(prob,(float("nan"),0.)),(prob,(-float("inf"),0.)),
                     (loss,(float("inf"),.5)),(loss,(0.,float("nan"))),
                     (loss,(0.,-.01)),(loss,(0.,1.01))]:
@@ -66,6 +82,7 @@ def main():
         "published_python_fences":len(blocks),"sft_records":len(ns["sft_records"]),
         "probability_shift_swap_cases":comparisons,"gradient_checks":gradient_checks,
         "q_a":ns["q"],"gradient":ns["gradient"],"optimum":ns["optimum"],
+        "judge_order_averaging":{"a":averaged_a,"b":averaged_b,"first_position_only":.75},
         "hard_raw_clamped_at_zero":[.5,.49,.1],"device":"cpu",
         "language_model_calls":0},indent=2))
     print("PASS saved CAI examples; data construction and numerical loss only")

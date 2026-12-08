@@ -131,6 +131,30 @@ def main():
     torch.testing.assert_close(ns["calibration_loss"],
         torch.tensor([-.8*math.log(.8)-.2*math.log(.2),
                       -.8*math.log(.99)-.2*math.log(.01)], dtype=torch.float64))
+    # Rescale signed gaps without changing which candidate wins.
+    temperature = math.log(99)/math.log(4)
+    scaled = ns["signed_gaps"][1]/temperature
+    torch.testing.assert_close(scaled, ns["signed_gaps"][0])
+    assert torch.equal(scaled > 0, ns["signed_gaps"][1] > 0)
+    torch.testing.assert_close(-F.logsigmoid(scaled).mean(), ns["calibration_loss"][0])
+
+    scores_before, scores_after = (2., 1.), (-1., -2.)
+    assert scores_before[0]-scores_before[1] == scores_after[0]-scores_after[1]
+    assert [sum(score > 0 for score in pair)
+            for pair in (scores_before, scores_after)] == [2, 0]
+
+    # Each row represents correctness of 16 sampled answers to one query.
+    candidates = torch.zeros(100, 16, dtype=torch.bool)
+    candidates[:60, 0] = True
+    candidates[60:75, 1] = True
+    ranker_scores = -torch.arange(16).expand(100, -1)  # row winners: column 0
+    ceiling = candidates.any(-1)
+    selected = candidates.gather(1, ranker_scores.argmax(-1, keepdim=True)).squeeze(1)
+    assert not (selected & ~ceiling).any()
+    assert int((~ceiling).sum()) == 25
+    assert int((ceiling & ~selected).sum()) == 15
+    assert int(selected.sum()) == 60
+    assert int(selected.sum())/int(ceiling.sum()) == .8
     assert math.isclose(1-.99**64, .47440351247443794)
 
     # PRM boundary classification: only annotated positions contribute.
@@ -171,6 +195,18 @@ def main():
         "pl_probability": ns["pl_loss"].neg().exp().item(),
         "pair_probability_product": ns["pair_losses"].sum().neg().exp().item(),
         "calibration_loss": ns["calibration_loss"].tolist(),
+        "temperature_example": {
+            "temperature": temperature, "order_changes": 0,
+            "loss_before": ns["calibration_loss"][1].item(),
+            "loss_after": -F.logsigmoid(scaled).mean().item(),
+        },
+        "best_of_n_ceiling": {
+            "queries": 100, "candidates_per_query": 16,
+            "any_correct": int(ceiling.sum()),
+            "selected_correct": int(selected.sum()),
+            "selection_errors": int((ceiling & ~selected).sum()),
+            "generation_errors": int((~ceiling).sum()),
+        },
         "prm_boundaries": {
             "labeled": 5, "ignored": 3,
             "loss_before": ns["prm_step_loss"].item(),

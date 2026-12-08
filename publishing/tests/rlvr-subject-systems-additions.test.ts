@@ -54,7 +54,9 @@ describe('RLVR subjects and source-scoped rollout/learner explanation',()=>{
     expect(reviewed).toEqual(figures(original()).map(m=>m[1]));
     const crossover='02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/rlvr-pass-k-2026-11-14/yue-figure-2.svg';
     expect(figs.filter(m=>m[1]===crossover)).toHaveLength(1);
-    expect(figs.filter(m=>m[1]!==crossover).map(m=>m[1])).toEqual(reviewed);
+    const verifierErrors='02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/rlvr-verifier-errors-2026-12-08/egashira-conditional-advantage.png';
+    expect(figs.filter(m=>m[1]===verifierErrors)).toHaveLength(1);
+    expect(figs.filter(m=>m[1]!==crossover && m[1]!==verifierErrors).map(m=>m[1])).toEqual(reviewed);
     const assets=YAML.parse(read('05 Источники/asset-registry.yml')).assets;
     for(const image of figs){
       expect(image[2]?.trim()).toBeTruthy();

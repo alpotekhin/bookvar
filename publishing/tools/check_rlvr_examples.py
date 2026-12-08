@@ -49,6 +49,18 @@ def main():
     assert parse("FINAL: 4\r\n") == Decimal(4)
     assert parse("FINAL: 4.0000000000000000000000000000000000000000000000000000000000000000") == 4
     assert reward("3x=18-6=10; x=4\nFINAL: 4", Decimal(4))["correct"] == 1
+    # Load the actual displayed task and rollout and replay the recorded verdict.
+    json_examples = [json.loads(chunk) for chunk in
+                     re.findall(r"^\x60{3}json\n(.*?)^\x60{3}\s*$", text, re.M | re.S)]
+    task = next(row for row in json_examples if row.get("id") == "linear-0042")
+    rollout = next(row for row in json_examples if row.get("prompt_id") == task["id"])
+    expected_answer = Decimal(task["verifier"]["answer"])
+    assert parse(rollout["completion"]) == Decimal(rollout["parsed"])
+    replay = reward(rollout["completion"], expected_answer)
+    assert replay["correct"] == (rollout["verdict"] == "pass")
+    assert all(replay[k] == v for k, v in rollout["reward_components"].items())
+    assert replay["total"] == 1.1
+    assert parse(rollout["completion"].replace("\n", " ")) is None
 
     # Independent exact objective differentiates p, unlike the REINFORCE surrogate.
     z = torch.zeros(4, dtype=torch.float64, requires_grad=True)
@@ -86,6 +98,16 @@ def main():
     assert math.isclose(.9**8, .43046721)
     assert math.isclose(18/113, .1592920353982301)
 
+    def positive_rewards(correct, false_positive_percent):
+        return (correct * 95 // 100,
+                (1000 - correct) * false_positive_percent // 100)
+
+    before_audit = positive_rewards(100, 2)
+    after_audit = positive_rewards(80, 5)
+    assert before_audit == (95, 18)
+    assert after_audit == (76, 46)
+    assert sum(before_audit) == 113 < 122 == sum(after_audit)
+
     # Independent attempts on each of two tasks in the crossover example.
     def coverage(probs, k):
         return math.fsum(-math.expm1(k * math.log1p(-p)) for p in probs) / len(probs)
@@ -121,6 +143,8 @@ def main():
         "device":"cpu", "gradient":grad.tolist(), "reward_before":ns["mean_reward"].item(),
         "reward_after":ns["updated_reward"].item(), "pass_at_k_cases":pass_cases,
         "course_check":"format gate only; symbolic grading not executed",
+        "rollout_log_replay":replay,
+        "acceptance_drift":{"before":before_audit,"after":after_audit},
         "example_stdout":output.getvalue().splitlines(),
         "chapter_sha256":hashlib.sha256(text.encode()).hexdigest()}, indent=2))
     print("PASS actual RLVR fences; no model training, unsafe code execution or quality claim")

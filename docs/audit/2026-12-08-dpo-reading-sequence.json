@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 73: preference ratios, the role of the reference, and probability displacement after an actual gradient step.",
+  "files": [
+    {
+      "source": "00 Учебник/12 Post-training и Alignment/05 DPO.md",
+      "before_sha256": "d6f76a107a011e71f1223211aaf44e7f4e0ac00678b1a2bbc75f2346f81d00cb",
+      "after_sha256": "3f49de499221d19cb6403ab355bd57eb5a00ce8c9191ca75bebb97d3f2b5c308",
+      "changes": [
+        {
+          "old": "title: \"DPO: обучение на парах ответов\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\nreference_terms:\n  - anchor: dpo-stages\n    label: \"Какие этапы RLHF заменяет DPO\"\n",
+          "new": "title: \"DPO: обучение на парах ответов\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-12-08\nlast_verified: 2026-12-08\nreference_terms:\n  - anchor: dpo-stages\n    label: \"Какие этапы RLHF заменяет DPO\"\n"
+        },
+        {
+          "old": "  - https://arxiv.org/abs/2404.19733\n  - https://arxiv.org/abs/2406.09279\n  - https://arxiv.org/abs/2411.15124\nsource_unit_id:\n  - assignment-05-safety-supplement-dpo-objective-and-training\n  - assignment-05-safety-supplement-task-look-at-hh\n",
+          "new": "  - https://arxiv.org/abs/2404.19733\n  - https://arxiv.org/abs/2406.09279\n  - https://arxiv.org/abs/2411.15124\n  - https://arxiv.org/abs/2406.07327v2\nsource_unit_id:\n  - assignment-05-safety-supplement-dpo-objective-and-training\n  - assignment-05-safety-supplement-task-look-at-hh\n"
+        },
+        {
+          "old": "запрос и правильный ответ. Для Direct Preference Optimization (DPO)\nсохраняют оба ответа и отмечают, какой предпочтительнее.\n\nЧтобы вычислить потерю, нужны четыре числа: вероятности двух ответов\nу обучаемой и у замороженной опорной модели. Допустим, опорная модель\nпорождает верный ответ в 1,22 раза чаще ошибочного, а обучаемая в\n2,72 раза чаще. Потеря зависит от того, насколько различаются эти отношения.\nЕсли бы обе модели давали одно и то же отношение, функция потерь\nне видела бы усиления предпочтения, даже если бы обе чаще давали\nправильный ответ. Ниже получим эти отношения из логарифмов вероятностей\nи вычислим потерю для пары.\n\n<a id=\"dpo-stages\"></a>\n\n",
+          "new": "запрос и правильный ответ. Для Direct Preference Optimization (DPO)\nсохраняют оба ответа и отмечают, какой предпочтительнее.\n\nОпорная модель считает верный ответ в 1,22 раза вероятнее ошибочного,\nа обучаемая — в 2,72 раза. В этой паре предпочтение правильного\nответа усилилось относительно опоры. Если обе модели дают одинаковое\nотношение, разрыв DPO равен нулю, даже когда правильный ответ у обеих\nмоделей вероятнее неправильного. Для расчёта нужны четыре числа:\nвероятность каждого ответа у каждой модели.\n\n<a id=\"dpo-stages\"></a>\n\n"
+        },
+        {
+          "old": "работать с длинными ответами, для которых произведение вероятностей\nможет округлиться до нуля.\n\nЕсли в шаблоне есть токен конца ответа, его вероятность включают в\nсумму. Токены запроса из суммы исключают: они задают условие для\nкаждого предсказания. Ниже на пакете из двух пар отдельно проверим\nмаски запроса, заполнителя и настоящего EOS.\n\nПри добавлении токена к сумме прибавляется неположительное число.\nОднако каждый ответ DPO оценивает относительно опорной модели.\n",
+          "new": "работать с длинными ответами, для которых произведение вероятностей\nможет округлиться до нуля.\n\nЕсли шаблон добавляет EOS как часть целевого ответа, его вероятность\nвходит в сумму. Токены запроса остаются на входе модели, но их\nвероятности в сумму не входят: запрос задаёт условие для каждого\nследующего предсказания.\n\nПри добавлении токена к сумме прибавляется неположительное число.\nОднако каждый ответ DPO оценивает относительно опорной модели.\n"
+        },
+        {
+          "old": "\\exp\\left(\\frac{r(x,y)}{\\beta}\\right).\n$$\n\nОпорная модель задаёт исходную массу каждого ответа. Умножаем её\nна $\\exp(r/\\beta)$, так что более высокая награда даёт больший множитель.\nДеление на $Z(x)$ возвращает сумму вероятностей к единице. Так выглядит\nоптимум в задаче, где можно выбрать любое распределение на носителе\nопорной модели; у конкретной сети выбор ограничен её параметрами.\n\nЦелевую функцию также можно записать как\n\n",
+          "new": "\\exp\\left(\\frac{r(x,y)}{\\beta}\\right).\n$$\n\nДля каждого ответа умножаем опорную вероятность на $\\exp(r/\\beta)$\nи делим полученные веса на их сумму $Z(x)$. Если у опорной модели\nB в 100 раз вероятнее A, увеличение веса A в $e$ раз\nвсё ещё оставляет B впереди.\nФормула описывает оптимум по всем допустимым распределениям, а\nконкретная нейросеть может представить не каждое из них.\n\nЦелевую функцию также можно записать как\n\n"
+        },
+        {
+          "old": "\\end{aligned}}\n$$\n\nУсреднение идёт по готовым записям $(x,y_w,y_l)$ набора $\\mathcal D$.\nДля каждой записи достаточно посчитать четыре логарифма вероятностей.\nНи отдельная сеть награды, ни генерация новых ответов в этом шаге не\nнужны. Качество результата по-прежнему зависит от того, согласуются ли\nметки с моделью Брэдли — Терри и какие ответы попали в набор.\n\n<a id=\"dpo-margin\"></a>\n\n",
+          "new": "\\end{aligned}}\n$$\n\nПотерю усредняют по записям $(x,y_w,y_l)$ из набора $\\mathcal D$.\nВ каждом слагаемом четыре логарифма вероятностей уже записанных\nответов; запускать оценщика или генерировать новый ответ для этой\nпотери не требуется. Какую сторону обучаемая модель должна\nпредпочитать, определяет метка в наборе.\n\n<a id=\"dpo-margin\"></a>\n\n"
+        },
+        {
+          "old": "Вероятность, что помощник сгенерирует выбранный текст, равна\n$e^{-3}\\approx0.050$.\n\nЕсли текущая модель повысит логарифмы вероятностей обоих ответов относительно\nопорной на одинаковые `+0.4`, разность останется нулевой: DPO не обнаружит\nусиления предпочтения выбранного ответа.\n\n<a id=\"dpo-gradient\"></a>\n\n",
+          "new": "Вероятность, что помощник сгенерирует выбранный текст, равна\n$e^{-3}\\approx0.050$.\n\nЕсли после шага оба логарифма относительно опоры равны `+0.4`,\nобе вероятности выше опорных в $e^{0.4}$ раза. Их отношение\nравно опорному, поэтому логит пары равен нулю.\n\n<a id=\"dpo-gradient\"></a>\n\n"
+        },
+        {
+          "old": "$\\beta=0.1$, $0.5$ и $5$ соответственно: зависимости «чем меньше, тем сильнее»\nздесь нет. При $m=0$ коэффициент равен $\\beta/2$.\n\n$\\beta$ нельзя называть скоростью обучения: скорость обучения меняет величину\nшага оптимизатора, тогда как $\\beta$ меняет саму статистическую задачу.\nКроме того, он не задаёт жёсткий верхний предел KL: расхождение нужно измерять\nна новых генерациях. Его значение зависит также от данных, длительности\nобучения и того, суммирует ли реализация логарифмы вероятностей или усредняет\nих по токенам.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/dpo-review-2026-09/reward-kl-frontier.png|Награда и KL в опыте DPO на тональности IMDb]]\n\n",
+          "new": "$\\beta=0.1$, $0.5$ и $5$ соответственно: зависимости «чем меньше, тем сильнее»\nздесь нет. При $m=0$ коэффициент равен $\\beta/2$.\n\nСкорость обучения не меняет точку минимума функции потерь, а\n$\\beta$ для мягкой метки её меняет: при доле побед 0,75 выше\nполучились разные целевые разрывы. Заданное $\\beta$ не устанавливает\nверхнюю границу фактического KL. Его проверяют на новых генерациях,\nособенно если меняются данные, число шагов или нормировка по длине.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/dpo-review-2026-09/reward-kl-frontier.png|Награда и KL в опыте DPO на тональности IMDb]]\n\n"
+        },
+        {
+          "old": "\n## Опорная модель\n\nПосле SFT сохраняют одну контрольную точку и берут из неё обе модели.\nОбучаемая копия начинает менять вероятности ответов; замороженная копия\nизмеряет те же ответы в исходном распределении. Поэтому сравнивать\nможно изменения от одного и того же состояния.\n\nИногда неизвестно, какая модель породила ответы в наборе, или её веса\nнедоступны. В [Rafailov et al., §4](https://arxiv.org/html/2305.18290v3#S4)\n",
+          "new": "\n## Опорная модель\n\nОбычная начальная точка — один чекпойнт после SFT для обеих моделей.\nИз него обучаемая копия начинает обновлять веса, а опорная продолжает\nвычислять вероятности тех же текстов с исходными весами.\n\nИногда неизвестно, какая модель породила ответы в наборе, или её веса\nнедоступны. В [Rafailov et al., §4](https://arxiv.org/html/2305.18290v3#S4)\n"
+        },
+        {
+          "old": "| Критик | обычно да | нет |\n| Новые ответы | исследует | не видит |\n\nФункция потерь DPO выводится из той же задачи максимизации награды с ограничением\nпо KL-дивергенции. Однако практические алгоритмы не становятся полностью\nэквивалентными. Заранее собранные данные не меняются вслед за моделью,\nпредпосылки модели Брэдли — Терри могут нарушаться, а PPO способен исследовать\nответы, которых не было в исходных парах.\n\n<a id=\"dpo-controlled-comparison\"></a>\n\n",
+          "new": "| Критик | обычно да | нет |\n| Новые ответы | исследует | не видит |\n\nВ PPO текущая стратегия генерирует ответы, которых ещё не было в\nсравнениях. Модель награды ставит им оценки, и они участвуют в\nобновлении. Офлайн-DPO продолжает работать с исходными парами даже\nпосле того, как модель научилась избегать встречающихся в них ошибок.\n\n<a id=\"dpo-controlled-comparison\"></a>\n\n"
+        },
+        {
+          "old": "<a id=\"вероятность-отвергнутого-ответа-падает-быстрее-чем-растёт-вероятность-выбранного\"></a>\n### Обе вероятности могут уменьшаться\n\nТочность на парах может расти только за счёт резкого снижения вероятности\nотвергнутых ответов, хотя вероятность выбранных ответов тоже падает. Поэтому\nоценки выбранных и отвергнутых ответов, разность между ними и исходные логарифмы\nвероятностей следует наблюдать раздельно. Например, переход\n$\\Delta_w:0\\to-1$ и $\\Delta_l:0\\to-3$ увеличивает разрыв с нуля до двух,\nхотя оба ответа стали менее вероятными. Освободившаяся вероятность может\nперейти к третьим ответам, которых вообще не было в сравнении. Только генерация\nновых текстов покажет, улучшились ли эти ответы.\n\n<span id=\"смещение-в-пользу-длины\"></span>\n<span id=\"шумные-метки-и-нетранзитивность\"></span>\n",
+          "new": "<a id=\"вероятность-отвергнутого-ответа-падает-быстрее-чем-растёт-вероятность-выбранного\"></a>\n### Обе вероятности могут уменьшаться\n\nЕсли $\\Delta_w$ опустилась с 0 до −1, а $\\Delta_l$ с 0 до −3,\nразрыв вырос с нуля до двух, хотя оба ответа стали менее вероятными.\nНа одной паре видно, что потеря уменьшится. Чтобы узнать, куда ушла\nвероятность, нужно посмотреть на другие ответы.\n\n<a id=\"dpo-shared-parameter-step\"></a>\n\n#### Один шаг с общим параметром\n\nПусть у модели всего три ответа, а их логиты равны\n$(\\theta,0,3\\theta)$. Здесь один параметр меняет и выбранный ответ,\nи третий, которого в паре нет. При $\\theta=0$ все ответы имеют\nвероятность $1/3$; это же распределение оставим опорным. Разность\nлогарифмов вероятностей первых двух ответов равна $\\theta$: общий\nзнаменатель softmax сокращается. При $\\beta=0.5$ градиент DPO по\n$\\theta$ в нуле равен $-0.25$. Шаг спуска с темпом 1 даёт $\\theta=0.25$.\n\n| Ответ | До шага | После шага |\n|---|---:|---:|\n| Выбранный | $1/3$ | 0,292 |\n| Отвергнутый | $1/3$ | 0,227 |\n| Вне пары | $1/3$ | 0,481 |\n\nПотеря упала с 0,693 до 0,633. Выбранный логит вырос на 0,25, но\nлогит третьего ответа вырос на 0,75. Поэтому знаменатель softmax вырос\nнастолько, что вероятность выбранного ответа всё равно упала.\nЗдесь это результат одного вычисленного шага. Ниже, в примере\nс точным KL, два распределения задаются заранее для другого расчёта.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/dpo-displacement-2026-12-08/dpo-probability-varying.svg|В опыте Yan et al. вероятность выбранных ответов сначала растёт, а затем падает; средняя вероятность ответов вне набора чуть растёт в конце.]]\n\n*Левая панель Figure 2 из [Yan et al.](https://arxiv.org/html/2406.07327v2#S3.F2):\nпо горизонтали эпохи обучения, по вертикали вероятности в небольшой\nмодели с десятью ответами. Синяя линия — средняя вероятность выбранных\nответов; она сначала растёт, а после пика снижается. Зелёная и красная\nлинии для отвергнутых ответов к этому моменту уже близки к нулю.\nФиолетовая линия для ответов вне набора поздно начинает расти.\nПоказана полная левая панель, без изменений, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*\n\nYan et al. много раз показывали учебной модели одни и те же ответы:\nграфик показывает возможный ход оптимизации, но не предсказывает,\nна какой эпохе это случится с языковой моделью. В реальной проверке\nпоэтому сопоставляют разрыв, вероятности выбранных и отвергнутых\nтекстов и качество новых генераций. Вероятность конкретной удачной\nформулировки может упасть и без ухудшения ответа, если её место\nзаняла другая удачная формулировка\n([Razin et al., §2](https://arxiv.org/html/2410.08847v4#S2)).\n\n<span id=\"смещение-в-пользу-длины\"></span>\n<span id=\"шумные-метки-и-нетранзитивность\"></span>\n"
+        },
+        {
+          "old": "\n## Диагностика обучения\n\nПри проверке DPO нужно различать три результата: функция потерь вычисляется\nправильно; модель научилась разделять пары; новые ответы действительно стали\nлучше. Первый проверяется численными примерами, второй — отложенными парами,\nтретий — отдельным набором запросов с генерацией.\n\n| Наблюдение | Что можно заключить |\n|---|---|\n",
+          "new": "\n## Диагностика обучения\n\nЧисленный тест подтверждает, что функция потерь и маски работают.\nОтложенные пары проверяют, как модель ранжирует уже написанные\nответы. Чтобы узнать, стало ли лучше то, что она пишет сама,\nнужна ещё проверка с генерацией.\n\n| Наблюдение | Что можно заключить |\n|---|---|\n"
+        },
+        {
+          "old": "- Rafailov et al., [Direct Preference Optimization: Your Language Model is\n  Secretly a Reward Model](https://arxiv.org/abs/2305.18290). Особенно Figure 1,\n  Equations 1–7, gradient после Eq. 7, Figure 2 и Appendix A.\n\n<span id=\"объяснения-и-код\"></span>\n\n",
+          "new": "- Rafailov et al., [Direct Preference Optimization: Your Language Model is\n  Secretly a Reward Model](https://arxiv.org/abs/2305.18290). Особенно Figure 1,\n  Equations 1–7, gradient после Eq. 7, Figure 2 и Appendix A.\n- Yan et al., [3D-Properties, §3.2](https://arxiv.org/html/2406.07327v2#S3.SS2) —\n  эксперимент с перераспределением вероятности между ответами при DPO.\n\n<span id=\"объяснения-и-код\"></span>\n\n"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "62a4f5acd21250ad33da10b6d46fe808b035f53667b2e1c8ee1ecbf8fd328c6d",
+      "after_sha256": "267297d1df32a95cecae82abbb9e1ea2b05e8341429687b77438ecae28cde127",
+      "changes": [
+        {
+          "old": "    rights_status: source-license-verified\n    last_verified: \"2026-11-14\"\n    used_in: [ \"00 Учебник/12 Post-training и Alignment/06 RLVR и verifiers.md\" ]\n  - id: curated-dpo-ivison-table-55b8b339b4c7\n    asset: 00 Учебник/Assets/Figures/curated/dpo-ivison-2026-11-14/paired-results.png\n    author: Hamish Ivison et al.\n",
+          "new": "    rights_status: source-license-verified\n    last_verified: \"2026-11-14\"\n    used_in: [ \"00 Учебник/12 Post-training и Alignment/06 RLVR и verifiers.md\" ]\n  - id: curated-dpo-probability-varying-0d4ef357b4a7\n    asset: 00 Учебник/Assets/Figures/curated/dpo-displacement-2026-12-08/dpo-probability-varying.svg\n    title: \"3D-Properties — likelihood change under DPO (Figure 2, left panel)\"\n    author: Yuzi Yan et al.\n    source_url: https://arxiv.org/html/2406.07327v2#S3.F2\n    source_image_url: https://arxiv.org/html/2406.07327v2/probability_varying.svg\n    source_asset: 00 Учебник/Assets/Figures/curated/dpo-displacement-2026-12-08/dpo-probability-varying.svg\n    source_asset_sha256: 0d4ef357b4a7d66ff20e5c14a33e8fe448c74ed90bbe0c62fde6317468c35689\n    sha256: 0d4ef357b4a7d66ff20e5c14a33e8fe448c74ed90bbe0c62fde6317468c35689\n    source_viewbox: [0, 0, 720, 432]\n    bytes: 47985\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    license_evidence: 05 Источники/Originals/dpo-displacement-2026-12-08/arxiv-v2-abstract.html\n    license_evidence_sha256: 14ad31368e84bf24259704fa0b388295c984f9f37c6adb4a6e0d7ea7fab31d1f\n    rights_evidence: https://arxiv.org/abs/2406.07327v2\n    modifications: \"None; complete original author SVG of the left panel, separately published by the authors.\"\n    derivation: source-svg-copy\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-08\"\n    used_in: [ \"00 Учебник/12 Post-training и Alignment/05 DPO.md\" ]\n  - id: curated-dpo-ivison-table-55b8b339b4c7\n    asset: 00 Учебник/Assets/Figures/curated/dpo-ivison-2026-11-14/paired-results.png\n    author: Hamish Ivison et al.\n"
+        }
+      ]
+    },
+    {
+      "source": "publishing/tools/check_dpo_examples.py",
+      "before_sha256": "900c06a463a57b9c2860ce55aac22dbe5662839b4d6405a29f4dde3524e8bbba",
+      "after_sha256": "da10727a25731943af26814de60fb6768286b2ee4071ddd07187effb6535f364",
+      "changes": [
+        {
+          "old": "    assert ns[\"mass_loss_after\"] < ns[\"mass_loss_before\"]\n    assert ns[\"mass_exact_kl\"] > 0 > ns[\"mass_pair_mean\"]\n\n    print(json.dumps({\"python_fences\": len(blocks), \"device\": \"cpu\", \"torch\": torch.__version__,\n        \"transformers\": transformers.__version__, \"parameters\": sum(p.numel() for p in policy.parameters()),\n        \"loss_before\": ns[\"batch_dpo_loss\"].item(), \"loss_after\": ns[\"updated_loss\"].item(),\n",
+          "new": "    assert ns[\"mass_loss_after\"] < ns[\"mass_loss_before\"]\n    assert ns[\"mass_exact_kl\"] > 0 > ns[\"mass_pair_mean\"]\n\n    # One actual DPO step: a shared weight also moves a response outside the pair.\n    shared = torch.tensor(0., dtype=torch.float64, requires_grad=True)\n    slopes = shared.new_tensor([1., 0., 3.])\n    start = (shared * slopes).log_softmax(0)\n    shared_ref = start.detach()\n    before_shared = loss(start[:1], start[1:2], shared_ref[:1], shared_ref[1:2])\n    shared_grad, = torch.autograd.grad(before_shared, shared)\n    torch.testing.assert_close(shared_grad, shared.new_tensor(-.25))\n    after_theta = shared.detach() - shared_grad  # SGD, lr=1\n    after_shared = (after_theta * slopes).log_softmax(0)\n    after_loss = loss(after_shared[:1], after_shared[1:2], shared_ref[:1], shared_ref[1:2])\n    assert (after_shared[:2] < start[:2]).all()\n    assert after_shared[2] > start[2]\n    assert after_loss < before_shared\n    assert [round(x, 3) for x in after_shared.exp().tolist()] == [.292, .227, .481]\n    assert round(after_loss.item(), 3) == .633\n\n    print(json.dumps({\"python_fences\": len(blocks), \"device\": \"cpu\", \"torch\": torch.__version__,\n        \"transformers\": transformers.__version__, \"parameters\": sum(p.numel() for p in policy.parameters()),\n        \"loss_before\": ns[\"batch_dpo_loss\"].item(), \"loss_after\": ns[\"updated_loss\"].item(),\n"
+        },
+        {
+          "old": "            \"pair_mean\": ns[\"mass_pair_mean\"].item(),\n            \"scope\": \"Two stipulated normalized policies, not an observed optimizer transition\",\n        },\n        \"example_stdout\": output.getvalue().splitlines(),\n        \"chapter_sha256\": hashlib.sha256(text.encode()).hexdigest()}, indent=2))\n    print(\"PASS actual DPO fences; CPU only, no downloads or language-quality claim\")\n",
+          "new": "            \"pair_mean\": ns[\"mass_pair_mean\"].item(),\n            \"scope\": \"Two stipulated normalized policies, not an observed optimizer transition\",\n        },\n        \"shared_parameter_dpo_step\": {\n            \"parameter_after_sgd\": after_theta.item(),\n            \"probabilities_after\": after_shared.exp().tolist(),\n            \"loss_before\": before_shared.item(), \"loss_after\": after_loss.item(),\n        },\n        \"example_stdout\": output.getvalue().splitlines(),\n        \"chapter_sha256\": hashlib.sha256(text.encode()).hexdigest()}, indent=2))\n    print(\"PASS actual DPO fences; CPU only, no downloads or language-quality claim\")\n"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "sources": [
+      "https://arxiv.org/html/2305.18290v3#S3",
+      "https://arxiv.org/html/2305.18290v3#S4",
+      "https://arxiv.org/html/2406.07327v2#S3.F2",
+      "https://arxiv.org/abs/2406.07327v2",
+      "https://arxiv.org/html/2410.08847v4#S2"
+    ],
+    "editorial": [
+      "State the two ratios rather than equating a preference probability to generation probability; unpack the role of the reference and the soft-target beta example.",
+      "Compute one actual SGD step on a three-answer normalized policy with a shared parameter, and compare its observed transition to the separate stipulated-KL example.",
+      "Read the licensed author figure as an illustrative small-model learning curve, not a claim about a fixed epoch of failure in LLM training."
+    ],
+    "preserved": "All seven earlier source figures, fenced programs, display equations, source-unit comments and fragment targets are preserved.",
+    "added_figure": {
+      "asset": "00 Учебник/Assets/Figures/curated/dpo-displacement-2026-12-08/dpo-probability-varying.svg",
+      "sha256": "0d4ef357b4a7d66ff20e5c14a33e8fe448c74ed90bbe0c62fde6317468c35689",
+      "license": "CC BY 4.0",
+      "modifications": "none; complete native SVG of left panel"
+    }
+  }
+}

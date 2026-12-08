@@ -1864,6 +1864,29 @@ assets:
     rights_status: source-license-verified
     last_verified: "2026-11-14"
     used_in: [ "00 Учебник/12 Post-training и Alignment/07 GRPO и DeepSeek-R1.md" ]
+  - id: curated-rlvr-verifier-errors-709434d98282
+    asset: 00 Учебник/Assets/Figures/curated/rlvr-verifier-errors-2026-12-08/egashira-conditional-advantage.png
+    title: "Delay, Plateau, or Collapse — conditional advantage and final oracle reward (Figure 4)"
+    author: Kazuki Egashira et al.
+    source_url: https://arxiv.org/html/2605.02909v3#S4.F4
+    source_image_url: https://arxiv.org/html/2605.02909v3/plot_token_dot.png
+    source_asset: 00 Учебник/Assets/Figures/curated/rlvr-verifier-errors-2026-12-08/egashira-conditional-advantage.png
+    source_asset_sha256: 709434d9828202b2926eca7f685739dc4426d5ee49b5bcc54b2de5770d00b575
+    sha256: 709434d9828202b2926eca7f685739dc4426d5ee49b5bcc54b2de5770d00b575
+    dimensions_px: [788, 557]
+    bytes: 61771
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/rlvr-verifier-errors-2026-12-08/arxiv-v3-abstract.html
+    license_evidence_sha256: 236574c9e97c357f4666b87d5e48666b4e859bb8d8e73ac1c7f7bbefd986eb9d
+    rights_evidence: https://arxiv.org/abs/2605.02909v3
+    modifications: "None; full source PNG with original axes and colour scale."
+    derivation: source-png-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in: [ "00 Учебник/12 Post-training и Alignment/06 RLVR и verifiers.md" ]
   - id: curated-rlvr-pass-k-408381de34bf
     asset: 00 Учебник/Assets/Figures/curated/rlvr-pass-k-2026-11-14/yue-figure-2.svg
     author: Yang Yue et al.
@@ -1883,6 +1906,29 @@ assets:
     rights_status: source-license-verified
     last_verified: "2026-11-14"
     used_in: [ "00 Учебник/12 Post-training и Alignment/06 RLVR и verifiers.md" ]
+  - id: curated-dpo-probability-varying-0d4ef357b4a7
+    asset: 00 Учебник/Assets/Figures/curated/dpo-displacement-2026-12-08/dpo-probability-varying.svg
+    title: "3D-Properties — likelihood change under DPO (Figure 2, left panel)"
+    author: Yuzi Yan et al.
+    source_url: https://arxiv.org/html/2406.07327v2#S3.F2
+    source_image_url: https://arxiv.org/html/2406.07327v2/probability_varying.svg
+    source_asset: 00 Учебник/Assets/Figures/curated/dpo-displacement-2026-12-08/dpo-probability-varying.svg
+    source_asset_sha256: 0d4ef357b4a7d66ff20e5c14a33e8fe448c74ed90bbe0c62fde6317468c35689
+    sha256: 0d4ef357b4a7d66ff20e5c14a33e8fe448c74ed90bbe0c62fde6317468c35689
+    source_viewbox: [0, 0, 720, 432]
+    bytes: 47985
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/dpo-displacement-2026-12-08/arxiv-v2-abstract.html
+    license_evidence_sha256: 14ad31368e84bf24259704fa0b388295c984f9f37c6adb4a6e0d7ea7fab31d1f
+    rights_evidence: https://arxiv.org/abs/2406.07327v2
+    modifications: "None; complete original author SVG of the left panel, separately published by the authors."
+    derivation: source-svg-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in: [ "00 Учебник/12 Post-training и Alignment/05 DPO.md" ]
   - id: curated-dpo-ivison-table-55b8b339b4c7
     asset: 00 Учебник/Assets/Figures/curated/dpo-ivison-2026-11-14/paired-results.png
     author: Hamish Ivison et al.
@@ -1950,6 +1996,29 @@ assets:
     provenance_confirmation: source-license-verified
     rights_status: source-license-verified
     last_verified: "2026-11-22"
+    used_in: [ "00 Учебник/12 Post-training и Alignment/00a Цели alignment — HHH, Constitutional AI и RLAIF.md" ]
+  - id: curated-lee-rlaif-judge-two-pass-f18c1b08e946
+    asset: 00 Учебник/Assets/Figures/curated/rlaif-lee-2026-11-22/rlaif-judge-two-pass.svg
+    title: "RLAIF — two-pass LLM preference labeling (Figure 3)"
+    author: Harrison Lee et al.
+    source_url: https://arxiv.org/html/2309.00267v2#S2.F3
+    source_image_url: https://arxiv.org/html/2309.00267v2/cot_fig.svg
+    source_asset: 00 Учебник/Assets/Figures/curated/rlaif-lee-2026-11-22/rlaif-judge-two-pass.svg
+    source_asset_sha256: f18c1b08e9462efebff5e9371af416ae80d9d1fe9537befcdfee15e75257fba0
+    sha256: f18c1b08e9462efebff5e9371af416ae80d9d1fe9537befcdfee15e75257fba0
+    source_viewbox: [0, 0, 775.2622, 361.0309]
+    bytes: 396169
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/rlaif-lee-2026-11-22/arxiv-abs-2309.00267v2.html
+    license_evidence_sha256: a0ededbb23cdf5386967f3d7a7cd35aa70ba98fd1c3fcd36479c70f42f5de4d8
+    rights_evidence: https://arxiv.org/abs/2309.00267v2
+    modifications: "None; complete vector source with original text paths, only local SVG references."
+    derivation: source-svg-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
     used_in: [ "00 Учебник/12 Post-training и Alignment/00a Цели alignment — HHH, Constitutional AI и RLAIF.md" ]
   - id: curated-cai-human-elo-9fd352f1052c
     asset: 00 Учебник/Assets/Figures/curated/cai-evaluation-2026-11-14/human-elo-frontier.png
@@ -28155,6 +28224,54 @@ assets:
   - {"id":"curated-preference-tulu-fig7-0f6af783ed68","asset":"00 Учебник/Assets/Figures/curated/preference-2026-10-23/tulu3-figure7-preference-pipeline.svg","title":"Tülu 3 Figure 7: Preference data pipeline","author":"Nathan Lambert et al.","source_url":"https://arxiv.org/html/2411.15124v5#S5.F7","source_image_url":"https://arxiv.org/html/2411.15124v5/ufpp_pipeline.svg","sha256":"0f6af783ed68021599f43846f0237cf32901a228d167de51f7a9923968be165f","source_asset_sha256":"0f6af783ed68021599f43846f0237cf32901a228d167de51f7a9923968be165f","bytes":487192,"source_viewbox":[0,0,780,226],"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"05 Источники/Originals/sft-2026-10-23/tulu3-v5.html","license_evidence_sha256":"0a437403a0fce0cab42931983f67753c1260df36df66dbd34abfe4603e9ef0ef","metadata_status":"verified","rights_status":"source-license-verified","provenance_confirmation":"source-license-verified","derivation":"source-svg-copy","modifications":"Complete original author SVG, no drawing, cropping or translation. The model identifiers are part of the authors’ figure.","used_in":["00 Учебник/12 Post-training и Alignment/02 Preference data.md"],"last_verified":"2026-11-14"}
   - {"id":"curated-preference-tulu-fig8-0341caf88ba9","asset":"00 Учебник/Assets/Figures/curated/preference-2026-10-23/tulu3-figure8-unique-prompts.svg","title":"Tülu 3 Figure 8: Scaling the number of distinct prompts","author":"Nathan Lambert et al.","source_url":"https://arxiv.org/html/2411.15124v5#S5.F8","source_image_url":"https://arxiv.org/html/2411.15124v5/pref_scaling_v2.svg","sha256":"0341caf88ba9e5cb2c168ca98770a9e430ef9397de3fac8b9b921c0b54bce16b","source_asset_sha256":"0341caf88ba9e5cb2c168ca98770a9e430ef9397de3fac8b9b921c0b54bce16b","bytes":28947,"source_viewbox":[0,0,478.9706,406.9944],"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"05 Источники/Originals/sft-2026-10-23/tulu3-v5.html","license_evidence_sha256":"0a437403a0fce0cab42931983f67753c1260df36df66dbd34abfe4603e9ef0ef","metadata_status":"verified","rights_status":"source-license-verified","provenance_confirmation":"source-license-verified","derivation":"source-svg-copy","modifications":"Unmodified author SVG with all axes and bars. The HTML legend is separate; the same bar order is stated in the caption.","used_in":["00 Учебник/12 Post-training и Alignment/02 Preference data.md"],"last_verified":"2026-11-14"}
   - {"id":"curated-preference-tulu-fig9-bf2f73a3e332","asset":"00 Учебник/Assets/Figures/curated/preference-2026-10-23/tulu3-figure9-more-pairs.svg","title":"Tülu 3 Figure 9: More pairs from a fixed prompt set","author":"Nathan Lambert et al.","source_url":"https://arxiv.org/html/2411.15124v5#S5.F9","source_image_url":"https://arxiv.org/html/2411.15124v5/pref_unique.svg","sha256":"bf2f73a3e332831df451ef8a8b40bf0c5b5b416fba16e844cbd1e10a2f99365e","source_asset_sha256":"bf2f73a3e332831df451ef8a8b40bf0c5b5b416fba16e844cbd1e10a2f99365e","bytes":22830,"source_viewbox":[0,0,478.9706,406.9944],"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"05 Источники/Originals/sft-2026-10-23/tulu3-v5.html","license_evidence_sha256":"0a437403a0fce0cab42931983f67753c1260df36df66dbd34abfe4603e9ef0ef","metadata_status":"verified","rights_status":"source-license-verified","provenance_confirmation":"source-license-verified","derivation":"source-svg-copy","modifications":"Unmodified author SVG with all axes and bars. The HTML legend is separate; the same bar order is stated in the caption.","used_in":["00 Учебник/12 Post-training и Alignment/02 Preference data.md"],"last_verified":"2026-11-14"}
+  - id: curated-ppo-tldr-reward-value-2bccaa80e8ae
+    asset: "00 Учебник/Assets/Figures/curated/ppo-tldr-2026-12-08/ppo-tldr-reward-value.png"
+    title: "TL;DR PPO — reward and critic value per generated token (Figure 9)"
+    author: "Shengyi Huang et al."
+    source_url: "https://arxiv.org/html/2403.17031v1#S7.F9"
+    source_image_url: "https://arxiv.org/html/2403.17031v1/images/reward_vs_value.png"
+    source_asset: "05 Источники/Originals/ppo-tldr-2026-12-08/ppo-tldr-reward-value.png"
+    source_asset_sha256: "2bccaa80e8aefe709c84499045d7070e105a91224fa837dc84bf1b5c72b86e2b"
+    sha256: "2bccaa80e8aefe709c84499045d7070e105a91224fa837dc84bf1b5c72b86e2b"
+    width: 2420
+    height: 696
+    bytes: 130387
+    license: "CC BY 4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    license_evidence: "05 Источники/Originals/ppo-tldr-2026-12-08/arxiv-v1-abstract.html"
+    license_evidence_sha256: "26f9d9a906ce51b429b70b45cec2dd51b721f425403ab895a1bd1a5b0f904fc1"
+    rights_evidence: "https://arxiv.org/abs/2403.17031v1"
+    modifications: "Complete author PNG, copied byte for byte. No crop, redraw, translation or recompression."
+    used_in: ["00 Учебник/12 Post-training и Alignment/04 Policy gradient и PPO для LLM.md"]
+    metadata_status: "verified"
+    rights_status: "source-license-verified"
+    provenance_confirmation: "source-license-verified"
+    derivation: "source-raster-copy"
+    last_verified: "2026-12-08"
+  - id: curated-rewardbench-pair-scoring-d5be785b8dd2
+    asset: "00 Учебник/Assets/Figures/curated/rewardbench-2026-12-08/rewardbench-pair-scoring.png"
+    title: "RewardBench — scoring a chosen and a rejected completion (Figure 1)"
+    author: "Nathan Lambert et al."
+    source_url: "https://arxiv.org/html/2403.13787v2#S3.F1"
+    source_image_url: "https://arxiv.org/html/2403.13787v2/HERM_temp.png"
+    source_asset: "05 Источники/Originals/rewardbench-2026-12-08/rewardbench-pair-scoring.png"
+    source_asset_sha256: "d5be785b8dd24a00b0f163c487e52e1b6f4e179e613ed7fb695c4450e68db77e"
+    sha256: "d5be785b8dd24a00b0f163c487e52e1b6f4e179e613ed7fb695c4450e68db77e"
+    width: 794
+    height: 304
+    bytes: 57086
+    license: "CC BY 4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    license_evidence: "05 Источники/Originals/rewardbench-2026-12-08/arxiv-v2-abstract.html"
+    license_evidence_sha256: "a01f98b0b47ab0050ba9857eedb97c5556e863868934ad62a1346b52e0a367bc"
+    rights_evidence: "https://arxiv.org/abs/2403.13787v2"
+    modifications: "Complete author PNG, copied byte for byte. No crop, redraw, translation or recompression."
+    used_in: ["00 Учебник/12 Post-training и Alignment/03 Reward modeling.md"]
+    metadata_status: "verified"
+    rights_status: "source-license-verified"
+    provenance_confirmation: "source-license-verified"
+    derivation: "source-raster-copy"
+    last_verified: "2026-12-08"
   - id: curated-preference-tulu-figure11-6ec82c33adc0
     asset: "00 Учебник/Assets/Figures/curated/preference-2026-10-23/tulu3-figure11-policy-source.png"
     title: "Tülu 3 — DPO results by source of the compared completions (Figure 11)"
