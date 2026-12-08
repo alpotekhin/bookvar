@@ -26,6 +26,19 @@ describe('sequence models explanation',()=>{
     expect(current.match(/!\[\[[^|\]]+\|[^\]]+\]\]/g)).toHaveLength(27);
     expect(current).toContain('**Дальше:**');
   });
+  it('distinguishes KV, recurrent matrices and the short-convolution tail in Qwen3-Next',()=>{
+    const example=current.indexOf('id="seq-qwen3-next-cache"');
+    expect(example).toBeGreaterThan(current.indexOf('id="seq-delta-rule"'));
+    expect(example).toBeLessThan(current.indexOf('id="seq-hybrid-memory"'));
+    const kvBytes=2*12*32768*2*256*2;
+    const stateBytes=36*32*128*128*4;
+    const convBytes=36*(2*16+32)*128*4*2;
+    const mib=2**20;
+    expect([kvBytes,stateBytes,convBytes,(kvBytes+stateBytes+convBytes)].map(b=>b/mib))
+      .toEqual([768,72,2.25,842.25]);
+    for (const fact of ['2,25 МиБ','842,25 МиБ','74,25 МиБ','Kimi Linear: отдельное затухание по координатам'])
+      expect(current.slice(example)).toContain(fact);
+  });
   it('keeps six executable examples and explicit operator boundaries',()=>{
     expect(body.match(/~~~python\n/g)).toHaveLength(6);
     for(const s of ['def diagonal_recurrence(','def selective_ssm(','def ssd_chunked(',

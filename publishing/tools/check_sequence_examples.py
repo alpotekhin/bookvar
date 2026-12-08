@@ -39,6 +39,34 @@ delta = lambda t: t * full_per_token - (t * hybrid_per_token + recurrent_bytes)
 assert (delta(71), delta(72), delta(73)) == (-96 * 1024, 0, 96 * 1024)
 print('PASS phonebook collision and keyed readout; hybrid buffer crossover at 72 tokens')
 
+# Qwen3-Next Instruct, B=1, 32768 positions; Transformers v4.57.1 torch fallback.
+full_layers, recurrent_layers = 12, 36
+kv_shape = (2, full_layers, 32768, 2, 256)
+state_shape = (recurrent_layers, 32, 128, 128)
+conv_shape = (recurrent_layers, (16 + 16 + 32) * 128, 4)
+kv_bytes, state_bytes, conv_bytes = (
+    math.prod(shape) * dtype_bytes
+    for shape, dtype_bytes in ((kv_shape, 2), (state_shape, 4), (conv_shape, 2))
+)
+assert (kv_bytes, state_bytes, conv_bytes) == (805306368, 75497472, 2359296)
+assert (kv_bytes + state_bytes + conv_bytes) / 2**20 == 842.25
+assert (state_bytes + conv_bytes) / 2**20 == 74.25
+
+# KDA Eq. 1 uses a diagonal decay before the same key-directed correction.
+S = np.array([[10.], [20.]])
+k = np.array([1., 0.])
+v = np.array([30.])
+alpha = np.array([.5, .8])
+decayed = alpha[:, None] * S
+patched = decayed + np.outer(k, v - k @ decayed)
+expanded = (np.eye(2) - np.outer(k, k)) @ np.diag(alpha) @ S + np.outer(k, v)
+np.testing.assert_array_equal(patched, [[30.], [16.]])
+np.testing.assert_array_equal(expanded, patched)
+_, scalar_decay = ns['gated_delta'](k[None], k[None], v[None],
+                                   np.array([.5]), np.array([1.]), S)
+np.testing.assert_array_equal(scalar_decay, [[30.], [10.]])
+print('PASS Qwen3-Next cache geometry and KDA diagonal-vs-scalar decay')
+
 # Independent scalar LTI unrolling, including nonzero initial state.
 rng = np.random.default_rng(73)
 T, D, N = 7, 3, 2

@@ -3,8 +3,8 @@ title: Masked diffusion — MDLM, LLaDA and block generation
 type: textbook-chapter
 status: canonical
 source_language: en
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 reference_terms:
   - anchor: masking-process
     label: "MDLM: поглощающее маскирование и обучающий вход"
@@ -55,10 +55,11 @@ primary_sources:
 
 # Masked diffusion — MDLM, LLaDA and block generation
 
-An autoregressive model fills the positions of `The cat sleeps here` in
-order. A masked diffusion model can fill position 3 first and then use
-`sleeps` to help predict the missing tokens before and after it. It starts
-with four output positions, all masked.
+Start with four masks and suppose the sampler fills position 3 with
+`sleeps`. On the next pass, both the missing subject to its left and
+the missing word to its right can use `sleeps` as context. An
+autoregressive model generating `The cat sleeps here` would have to
+produce `The cat` before it could produce `sleeps`.
 
 | Reverse-process state | Sequence (positions 1–4) |
 |---|---|
@@ -67,9 +68,11 @@ with four output positions, all masked.
 | Later | `The` `[MASK]` `sleeps` `here` |
 | Complete | `The` `cat` `sleeps` `here` |
 
-This toy trajectory treats each word as one token. A reverse step can
-reveal several positions or none. The basic MDLM sampler keeps a token
-once revealed; ReMDM later relaxes that constraint.
+Each word stands for one token. At each step the model proposes a
+distribution for every mask using the same input sequence. The sampler
+then decides which positions to fill. It can reveal several positions
+or none. In the basic MDLM sampler a revealed token stays visible;
+ReMDM can mask it again.
 
 The predictor uses [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|bidirectional self-attention]],
 as in [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03 BERT, RoBERTa и DeBERTa|BERT]].
@@ -465,8 +468,10 @@ The figure's parallelism label refers to positions within a block;
 successive blocks still depend on earlier ones. Its quality labels
 summarize the paper's comparisons, not guarantees for every checkpoint.
 
-A fixed mask array fixes the number of output positions. Block diffusion
-instead factorizes a sequence into successive blocks:
+In the four-position example, the sampler cannot append a fifth position
+to the array it started with. Block diffusion can append another block
+after finishing the current one. It factorizes the sequence into
+successive conditional distributions:
 
 $$
 p_\theta(x)=\prod_{b=1}^{B}p_\theta(x^{(b)}\mid x^{(<b)}).
@@ -476,7 +481,6 @@ Each conditional is a diffusion process within the current block. Blocks
 are generated in order, while positions inside a block can be revealed
 together or in arbitrary order. A block size of one recovers a tokenwise
 factorization; a single full-sequence block gives the opposite endpoint.
-Sampling efficiency and training variance still depend on the recipe.
 
 In BD3-LMs, attention is block-causal. A token can see all positions in
 its own block and earlier blocks, but not later blocks. With four tokens
@@ -518,11 +522,38 @@ clean stream with a block-causal mask. Earlier clean states cannot
 relay `here` to the predictor because they cannot attend forward.
 
 The vectorized algorithm concatenates the noisy and clean streams in
-one forward pass. It processes two copies of each position, and the
-mask makes each noisy block see only its own noisy inputs and the clean
-prefix it will have at generation time. See
+one forward pass. It processes two copies of each position. The
+attention mask gives each noisy block the same kind of context it will
+have during generation: its own noisy inputs and a clean prefix. See
 [Block Diffusion §3.2](https://arxiv.org/html/2503.09573v3#S3.SS2) and
 [Appendix B.6](https://arxiv.org/html/2503.09573v3#A2.SS6).
+
+<a id="diffusion-single-token-variance"></a>
+
+### Training with one-token blocks
+
+A one-token block gives the model the same prediction to make as next-token
+training: recover one token given the clean prefix. Under the NELBO, the
+token contributes to the sampled loss only when it is masked. With full
+masking, it contributes on every draw. Arriola et al. compared those two
+training runs with autoregressive training, including a control with a
+random batch size.
+
+![[00 Учебник/Assets/Figures/curated/masked-diffusion-2026-10-29/block-diffusion-train-nll.svg|Training NLL on LM1B for one-token blocks: the standard NELBO curve fluctuates more than the full-masking run]]
+
+*Marianne Arriola et al., [Block Diffusion v3, Figure 2](https://arxiv.org/html/2503.09573v3#S4.F2),
+[original SVG](https://arxiv.org/html/2503.09573v3/bs1.svg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The horizontal axis is training steps, the vertical axis is training NLL
+per token. The runs use 16B tokens from LM1B. Compare the dark red NELBO
+curve with the blue full-masking run and the two AR controls. The SVG is
+the full original.*
+
+In a separate measurement after 328M tokens, the authors report a drop in
+loss variance from 1.52 to 0.11 with full masking
+([§4.2](https://arxiv.org/html/2503.09573v3#S4.SS2)). That number is for
+the loss estimator; the variance of its gradients is a separate quantity.
+The experiment uses one-token blocks. Always masking a longer block would
+remove the partially visible states that its sampler sees.
 
 <a id="remasking-and-refinement"></a>
 <span id="remdm-permits-a-committed-token-to-become-uncertain-again"></span>
@@ -612,7 +643,8 @@ observed tokens given their prefixes gives the sequence log-likelihood.
 A masked diffusion model defines the sequence probability by summing over
 latent trajectories. The expected NELBO bounds the negative log-likelihood
 from above; exponentiating its per-token value bounds perplexity from above.
-A Monte Carlo estimate of that bound still has sampling error.
+A finite Monte Carlo estimate can fall below the true bound. The upper
+bound applies to the expectation, not to each sampled estimate.
 
 <a id="llada-fixed-mask-likelihood"></a>
 ### Likelihood estimation with a fixed number of masks
@@ -634,6 +666,24 @@ a masking probability of 0.25 and then happened to get two masks; its
 denominator was $L t=1$, giving 0.916291. The two draws look the same,
 but their mask counts were sampled differently. Neither draw by itself
 gives a sequence likelihood.
+
+<a id="diffusion-mask-set-coefficient"></a>
+
+To compare the schemes in expectation, isolate the pattern that masks
+positions 2 and 4 and leaves 1 and 3 visible. Under independent masking,
+its probability is $t^2(1-t)^2$. Weighting by $1/(4t)$ and averaging over
+uniform $t$ gives the coefficient on the two target losses:
+
+$$
+\int_0^1 \frac{t(1-t)^2}{4}\,dt=\frac{1}{48}.
+$$
+
+The fixed-count scheme draws two masks with probability $1/4$. It chooses
+this pair with probability $1/6$ and averages the two losses, so the
+coefficient is $(1/4)(1/6)(1/2)=1/48$. This comparison uses the full
+linear mask-rate range and a predictor that gives the same probabilities
+for this pattern at every $t$. The coefficients agree after averaging,
+even though the two individual losses above differ.
 
 <details id="mdlm-estimator-weights">
 <summary>Why averaging over the masking rate gives the same weight</summary>
@@ -667,12 +717,35 @@ reverse-transition probabilities need updating. A newly revealed token
 or a different time embedding invalidates that prediction. A prefix KV
 cache, by contrast, can stay valid while the active block changes.
 
-For an output of $L$ tokens split into $B$ blocks, with $K$ denoising passes
-per block, the nominal denoiser count is $BK$, not merely $K$.
-Cache-building passes and stopping checks may add work. This count is
-still not FLOPs or elapsed time: a full block pass can reuse weights
-across many positions and use the GPU differently from tokenwise decode.
-See [[00 Учебник/14 Inference и оптимизация/55a Физика LLM inference — prefill, decode и roofline|prefill and decode]]
+<a id="diffusion-serving-pass-count"></a>
+
+Take a 128-token prompt and a 128-token answer. Use eight blocks of 16
+tokens and eight denoiser passes per block. In
+[Block Diffusion, Algorithm 2](https://arxiv.org/html/2503.09573v3#S3.SS2),
+each finished block gets one more pass on its clean tokens before its
+keys and values are appended. The last denoiser pass saw the sequence
+before the sampler filled its final masks, so its keys and values do
+not describe the finished block. Count the clean pass even for the
+final block, as the algorithm does:
+
+| Work after prompt prefill | Passes | Query positions |
+|---|---:|---:|
+| Denoise eight blocks | 64 | 1,024 |
+| Append eight clean blocks | 8 | 128 |
+| Total for block diffusion | 72 | 1,152 |
+| Autoregressive decode | 127 | 127 |
+
+The autoregressive prefill supplies the first token's logits; each
+subsequent pass produces one more. The table leaves out a final
+autoregressive cache write that is unnecessary to emit the answer.
+In the diffusion rows, each pass processes 16 queries. Each of those
+queries can read 144 keys in the first block (128 cached plus 16 active)
+and 256 in the last. The cached keys save recomputation of earlier
+blocks, but the queries still attend to them.
+
+Fewer calls therefore need not mean fewer FLOPs, and neither count
+measures elapsed time. A block pass and a one-token pass use the GPU
+differently. See [[00 Учебник/14 Inference и оптимизация/55a Физика LLM inference — prefill, decode и roofline|prefill and decode]]
 and [[00 Учебник/10 ML Systems/03 Измерение производительности и roofline|performance measurement]]
 for the corresponding hardware model.
 

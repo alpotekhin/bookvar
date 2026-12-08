@@ -1329,8 +1329,8 @@ describe('static handbook output', () => {
   });
   it('connects all33 diffusion and selection subjects to full explanations in both interfaces',async()=>{
     const journal=JSON.parse(await readFile(join(rootDir,'docs/audit/2026-11-05-diffusion-selection-subject-additions.json'),'utf8'));
-    const topics=[{route:'textbook/pretraining/masked-diffusion-language-models',programs:4,figures:4},
-      {route:'textbook/pretraining/selection-engineering-evaluation',programs:10,figures:5}];
+    const topics=[{route:'textbook/pretraining/masked-diffusion-language-models',programs:4,figures:5,displays:9},
+      {route:'textbook/pretraining/selection-engineering-evaluation',programs:10,figures:5,displays:8}];
     for(const prefix of ['', 'en/']){
       const index=await readFile(join(distDir,prefix,'reference/index.html'),'utf8');
       for(const [i,topic] of topics.entries()){
@@ -1344,7 +1344,7 @@ describe('static handbook output', () => {
         }
         expect(html.match(/<pre data-language="python"/g)).toHaveLength(topic.programs);
         expect(html.match(/<img\b[^>]*\ssrc="/g)).toHaveLength(topic.figures);
-        expect(html.match(/class="katex-display"/g)).toHaveLength(8);
+        expect(html.match(/class="katex-display"/g)).toHaveLength(topic.displays);
         expect(html).not.toContain('katex-error');
         expect(html).not.toContain('This content is not available in your language yet.');
       }
@@ -1810,16 +1810,18 @@ describe('static handbook output', () => {
     expect(answer).toContain('href="/' + route + '#lora-update"');
     expect(answer).not.toContain('/curated/lora/fig1.png');
   });
-  it('renders masked diffusion with four source figures, optional programs and main-course navigation', async () => {
+  it('renders masked diffusion with five source figures, optional programs and main-course navigation', async () => {
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale, 'textbook/pretraining/masked-diffusion-language-models/index.html'), 'utf8');
       for (const anchor of ['masking-process', 'weighted-mask-loss', 'reverse-transition', 'complete-toy-sampler',
-        'llada-training-and-selection', 'block-diffusion-and-kv', 'remasking-and-refinement', 'likelihood-and-serving'])
+        'llada-training-and-selection', 'block-diffusion-and-kv', 'diffusion-single-token-variance',
+        'remasking-and-refinement', 'likelihood-and-serving', 'diffusion-mask-set-coefficient', 'diffusion-serving-pass-count'])
         expect(html).toContain(`id="${anchor}"`);
-      for (const name of ['mdlm-overview.png', 'block-diffusion-overview.svg', 'remasking-overview.svg', 'remasking-loop.svg'])
+      for (const name of ['mdlm-overview.png', 'block-diffusion-overview.svg', 'block-diffusion-train-nll.svg',
+        'remasking-overview.svg', 'remasking-loop.svg'])
         expect(html).toContain('masked-diffusion-2026-10-29/' + name);
       expect(html.match(/<pre\b/g)).toHaveLength(5);
-      expect(html.match(/class="katex-display"/g)).toHaveLength(8);
+      expect(html.match(/class="katex-display"/g)).toHaveLength(9);
       expect(html).not.toContain('katex-error');
       expect(html).toContain('CC BY 4.0');
       expect(html).toContain('textbook/pretraining/mae-masked-autoencoders/');
@@ -1831,6 +1833,10 @@ describe('static handbook output', () => {
       expect(cache).toBeGreaterThan(fixedCount);
       expect(html.slice(fixedCount, cache)).toContain('0.458145');
       expect(html.slice(fixedCount, cache)).toContain('0.916291');
+      expect(html.slice(fixedCount, cache)).toContain('1/48');
+      const costs = html.slice(html.indexOf('id="diffusion-serving-pass-count"'));
+      for (const value of ['1,024','1,152']) expect(costs).toContain(value);
+      expect(costs.match(/>127<\/td>/g)).toHaveLength(2);
       const links = html.match(/<a\b[^>]*>/g) ?? [];
       for (const [rel, path] of [['next','inference/decoding'],['prev','pretraining/scaling-laws']])
         expect(links.some(tag => tag.includes('rel="' + rel + '"')
@@ -3334,6 +3340,19 @@ describe('static handbook output', () => {
       const text = html.slice(example, html.indexOf('<h2', example));
       expect(text).toContain(locale ? '0.27' : '0{,}27');
       expect(text).toContain('=1/3');
+      let previous = example;
+      for (const id of ['decoding-temperature-top-p', 'decoding-repetition-logit-offset', 'decoding-stream-stop-buffer']) {
+        const index = html.indexOf('id="' + id + '"');
+        expect(index).toBeGreaterThan(previous);
+        previous = index;
+      }
+      for (const value of ['0.8423', '0.7932', '0.7311'])
+        expect(prose).toContain(locale ? value : value.replace('.', ','));
+      const stream = html.slice(previous, html.indexOf('<details', previous));
+      expect(stream).toContain('<table>');
+      for (const piece of ['OK:st', 'OK:stopera', 'OK:', 'OK:style'])
+        expect(stream).toMatch(new RegExp('<code\\b[^>]*>' + piece + '</code>'));
+      expect(html).toContain('github.com/vllm-project/vllm/blob/v0.11.2/vllm/v1/engine/detokenizer.py#L75-L89');
       for (const id of ['temperature-меняет-контраст-вероятностей',
         'остановка-тоже-относится-к-декодированию', 'практика-и-первоисточники'])
         expect(html.split('id="' + id + '"')).toHaveLength(2);
@@ -3996,7 +4015,7 @@ describe('static handbook output', () => {
     for (const value of ['three_point_minimum', 'N=6.236B, D=80.185B', 'L-BFGS',
       'LSE', 'However, this led to poor results at smaller batch sizes',
       'the attention logits in a Transformer', 'MuAdam', 'ARC Challenge',
-      'липшицева', 'n^{-2/(d+2)}'])
+      'липшицева', 'n^{-2/(d+2)}', '75,5', '151,0', '51,9', '96,3', '277,8'])
       expect(text).toContain(value);
     for (const name of ['porian-figure1.svg', 'sp-coordinates.png', 'mup-coordinates.png'])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replaceAll('.', '\\.') + '"'));
@@ -4026,8 +4045,9 @@ describe('static handbook output', () => {
   it('presents the IsoFLOP example before extrapolation and separates the Llama 3 forecast from the run', async () => {
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale + 'textbook/pretraining/scaling-laws/index.html'), 'utf8');
-      const ids = ['joint-model-data-scaling','isoflops-experiment','scaling-quadratic-code',
-        'scaling-log-fit','isoflop-parabola-bias','scaling-budget-projection','scaling-llama-budget'];
+      const ids = ['scaling-context-flops','joint-model-data-scaling','isoflops-experiment','scaling-quadratic-code',
+        'scaling-log-fit','isoflop-parabola-bias','scaling-budget-projection','scaling-exponent-sensitivity',
+        'scaling-llama-budget'];
       const positions = ids.map(id => html.indexOf('id="' + id + '"'));
       expect(positions.every(i => i >= 0)).toBe(true);
       expect(positions).toEqual([...positions].sort((a,b) => a-b));
@@ -4037,6 +4057,7 @@ describe('static handbook output', () => {
       for (const value of ['402 млрд', '16,55 трлн', '41 токен', '405 млрд', '15,6 трлн', '39 токен'])
         expect(llama.replace(/\s+/g, ' ')).toContain(value);
       expect(html).toContain('href="/'+locale+'textbook/pretraining/masked-diffusion-language-models/"');
+      expect(html).toContain('href="/'+locale+'textbook/pretraining/next-token-objective/#ntp-bpb-tokenizer-comparison"');
       const article = html.slice(html.indexOf('id="scaling-history"'), html.indexOf('</main>'));
       expect(article.length).toBeGreaterThan(1000);
       expect(article.match(/href="[^"]*\/practice\//g) ?? []).toEqual([]);
@@ -4193,6 +4214,8 @@ describe('static handbook output', () => {
     for (const value of ['scoring_windows', 'num_valid_tokens - batch_size', '3, 1 и 0',
       '3, 2 и 1', '3{,}1748', '2{,}3784', 'RMSNorm', 'матрица', '16/9'])
       expect(text).toContain(value);
+    for (const value of ['4095/8192', '6 байт UTF-8', '0,50', '4 из 6'])
+      expect(text).toContain(value);
     for (const name of ['d2l-language-model-data.png', 'd2l-gpt-decoder.png', 'mtp-overview.png',
       'ppl-full.gif', 'ppl-chunked.gif', 'ppl-sliding.gif'])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replaceAll('.', '\\.') + '"'));
@@ -4206,7 +4229,8 @@ describe('static handbook output', () => {
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale + 'textbook/pretraining/next-token-objective/index.html'), 'utf8');
       const ids = ['ntp-packed-document-boundary','ntp-token-normalization-ddp','перплексия',
-        'multi-token-training-objective','deepseek-sequential-mtp'];
+        'ntp-bpb-tokenizer-comparison','multi-token-training-objective','deepseek-sequential-mtp',
+        'ntp-mtp-packed-boundaries'];
       const order = ids.map(id => html.indexOf('id="' + id + '"'));
       expect(order.every(index => index >= 0)).toBe(true);
       expect(order).toEqual([...order].sort((a,b) => a-b));

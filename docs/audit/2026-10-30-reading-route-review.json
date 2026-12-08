@@ -306,19 +306,19 @@
       "stopBefore": "2026-11-22-decoding-editorial-pass.json"
     },
     "00 Учебник/14 Inference и оптимизация/54 Декодирование и выбор следующего токена.md": {
-      "currentSha256": "470bd39c9463365f9f12896d666f4d4ff8e955075a77806e75031ee4b5888183",
+      "currentSha256": "42b74792e43e5e33d3261fddb47776a7c5b7753849db2d220cbc8d4ba5390404",
       "stopBefore": "2026-11-22-masked-diffusion-editorial-pass.json"
     },
     "00 Учебник/11 Pre-training и Scaling/41j Диффузионные языковые модели — MDLM и LLaDA.md": {
-      "currentSha256": "3e18229bdda45a87e291d5e7112be52e86c41005b48a974ab903c53d3294659a",
+      "currentSha256": "3c70074342c4d7e6900866e889a8d5a86ccfa9df23b5ac5e126c0a309991e20c",
       "stopBefore": "2026-11-22-scaling-laws-editorial-pass.json"
     },
     "00 Учебник/11 Pre-training и Scaling/43 Scaling laws.md": {
-      "currentSha256": "4a70ceecb3e3d943ed0f5b68d84690f87c179f86a959180675bed5cf685ea258",
+      "currentSha256": "7ac251d9c46db9a23c5b8f994901743ee52312969f838f6fafdc0257a720465d",
       "stopBefore": "2026-11-22-ntp-objective-editorial-pass.json"
     },
     "00 Учебник/11 Pre-training и Scaling/42 Next-token prediction.md": {
-      "currentSha256": "132534860bc4c416f008a0d46f35cf12bc0ac9f72ca022876b7f50531f908cdf",
+      "currentSha256": "bb134a3f8a05cfa103209f9ab179a096a3d6fa717921f46174212cd25aba1671",
       "stopBefore": "2026-11-22-corpus-dedup-editorial-pass.json"
     },
     "00 Учебник/11 Pre-training и Scaling/41a Дедупликация, PII и контроль качества корпуса.md": {
@@ -8442,7 +8442,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first sixty-one chapters have hash-pinned sequence journals, ending with 2026-12-08-corpus-dedup-reading-sequence.json. Forty-two main-route chapters remain. Next: Pretraining objective."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first sixty-five chapters have hash-pinned sequence journals, ending with 2026-12-08-decoding-reading-sequence.json. Thirty-eight main-route chapters remain. Next: Language model post-training."
     },
     {
       "id": "linked-figures",
@@ -8564,10 +8564,11 @@
   "additionalEditionReads": [
     {
       "path": "en/00 Textbook/14 Inference and optimization/54 Decoding and next-token selection.md",
-      "lines": 829,
-      "wholeReadRevision": "7b280782736d3f81e8d1eb6b31cc87a4541ca0e01df911efd25ea5f8779aab42",
-      "currentSha256": "0d7c5da19a434e037bcff27aff1721f1857573666788f23755197cd55eb02c80",
-      "review": "Complete existing English body read and compared with the complete RU owner. Final delta frontmatter-only; no translation authored or body replaced."
+      "lines": 907,
+      "linesAtWholeRead": 886,
+      "wholeReadRevision": "d1b7598a03195e0fb425a9bcb9329ee9ce1f0d809d3ec1f1afdc0b1dff4fddb5",
+      "currentSha256": "3be7f650b110d55991e659d0b755845099ca7a84e483592ea950e725e268dd9f",
+      "review": "Read both editions in full; revised the opening and strategy discussion and added three matching worked examples. All six source figures and Python listings remain unchanged."
     },
     {
       "path": "en/00 Textbook/14 Inference and optimization/55b Scheduling — continuous batching, chunked prefill, and prefix caching.md",

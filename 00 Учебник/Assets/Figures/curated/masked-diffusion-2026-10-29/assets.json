@@ -124,5 +124,37 @@
     "used_in": [
       "00 Учебник/11 Pre-training и Scaling/41j Диффузионные языковые модели — MDLM и LLaDA.md"
     ]
+  },
+  {
+    "id": "curated-masked-diffusion-block-diffusion-train-nll-1225472e6a8f",
+    "asset": "00 Учебник/Assets/Figures/curated/masked-diffusion-2026-10-29/block-diffusion-train-nll.svg",
+    "author": "Marianne Arriola and coauthors",
+    "source_url": "https://arxiv.org/html/2503.09573v3#S4.F2",
+    "source_image_url": "https://arxiv.org/html/2503.09573v3/bs1.svg",
+    "source_asset": "05 Источники/Originals/masked-diffusion-2026-10-29/block-diffusion-train-nll.svg",
+    "source_asset_sha256": "1225472e6a8faf284409df569edaed69e6a4cff66d89d49b5575842e88e3d80f",
+    "sha256": "1225472e6a8faf284409df569edaed69e6a4cff66d89d49b5575842e88e3d80f",
+    "bytes": 98464,
+    "source_viewbox": [
+      0,
+      0,
+      974.88,
+      600
+    ],
+    "source_page_snapshot": "05 Источники/Originals/masked-diffusion-2026-10-29/block-diffusion-v3.html",
+    "source_page_sha256": "97f24d3ed934967bd7eb8bce15e10a943b00c360e8680a23b43afc62f5709e69",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "license_evidence": "05 Источники/Originals/masked-diffusion-2026-10-29/block-diffusion-v3.html",
+    "license_evidence_sha256": "97f24d3ed934967bd7eb8bce15e10a943b00c360e8680a23b43afc62f5709e69",
+    "derivation": "source-svg-copy",
+    "modifications": "Complete unmodified Figure 2 from versioned arXiv HTML.",
+    "metadata_status": "verified",
+    "rights_status": "source-license-verified",
+    "provenance_confirmation": "source-license-verified",
+    "last_verified": "2026-12-08",
+    "used_in": [
+      "00 Учебник/11 Pre-training и Scaling/41j Диффузионные языковые модели — MDLM и LLaDA.md"
+    ]
   }
 ]

@@ -102,6 +102,12 @@ def main():
     }
     for name, values in expected.items():
         torch.testing.assert_close(ns["filtered_probabilities"][name], torch.tensor(values, dtype=f64))
+    for temperature, count in ((.5, 2), (1., 3), (2., 4)):
+        scores = p.log() / temperature
+        filtered = logits_process.TopPLogitsWarper(.8)(ns["history"], scores)
+        assert torch.isfinite(filtered)[0].nonzero().flatten().tolist() == list(range(count))
+    assert round(ns["probabilities_at"](.5)[0, :2].sum().item(), 4) == .8423
+    assert round(ns["probabilities_at"](2.)[0, :3].sum().item(), 4) == .7932
     # The worked example fixes the first uniform draw; E denotes EOS.
     first = ns["filtered_probabilities"]["top-p=0.8"][0]
     chosen = torch.searchsorted(first.cumsum(0), torch.tensor(.60, dtype=f64)).item()
@@ -140,6 +146,12 @@ def main():
     shifted = logits_process.RepetitionPenaltyLogitsProcessor(1.2)(
         ns["penalty_history"], ns["penalty_logits"]+2)
     assert not torch.allclose(shifted.softmax(-1), ns["penalized"].softmax(-1))
+    pair = torch.tensor([[2., 1.], [0., -1.]], dtype=f64)
+    torch.testing.assert_close(*pair.softmax(-1))
+    penalized_pair = logits_process.RepetitionPenaltyLogitsProcessor(2.)(
+        torch.tensor([[0], [0]]), pair)
+    torch.testing.assert_close(penalized_pair, torch.tensor([[1., 1.], [0., -1.]], dtype=f64))
+    assert [round(x, 4) for x in penalized_pair.softmax(-1)[:, 0].tolist()] == [.5, .7311]
     assert math.isclose(2*.3+.2, .8)
     assert torch.isfinite(ns["ngram_scores"]).tolist() == [[True, False, True, True, True]]
     assert ns["criterion"](torch.tensor([[ns["vocabulary"]["stop"]]]), None).item()

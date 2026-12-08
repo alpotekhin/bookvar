@@ -2,8 +2,8 @@
 title: "Decoding and next-token selection"
 type: textbook-chapter
 status: canonical
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 prerequisites:
   - "[[02 Areas/ML & DL/00 Учебник/11 Pre-training и Scaling/42 Next-token prediction|Next-token objective]]"
 next: "[[02 Areas/ML & DL/00 Учебник/12 Post-training и Alignment/00 Карта модуля и источники]]"
@@ -15,10 +15,11 @@ primary_sources:
   - https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/generation/logits_process.py
   - https://arxiv.org/abs/1904.09751v2
   - https://arxiv.org/abs/2407.01082
+  - https://github.com/vllm-project/vllm/blob/v0.11.2/vllm/v1/engine/detokenizer.py
 locale: en
 translation_status: current
-canonical_revision: "470bd39c9463365f9f12896d666f4d4ff8e955075a77806e75031ee4b5888183"
-translation_reviewed: "2026-11-22"
+canonical_revision: "42b74792e43e5e33d3261fddb47776a7c5b7753849db2d220cbc8d4ba5390404"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/14 Inference и оптимизация/54 Декодирование и выбор следующего токена.md"
 ---
 
@@ -26,12 +27,14 @@ translation_of: "00 Учебник/14 Inference и оптимизация/54 Д�
 
 # Decoding and next-token selection
 
-Suppose a language model has read the prompt and started its answer.
-Its next forward pass returns one logit per vocabulary token. A decoding
-rule can turn those scores into probabilities, exclude some candidates,
-and select a token. Adding the token to the prefix changes the input to
-the next forward pass. The loop ends, for example, when it selects EOS
-or reaches the length limit.
+After `The`, the model in the tree below gives `nice` a probability of
+0.5 and `dog` a probability of 0.4. The other tokens share the remaining
+0.1. Greedy decoding takes `nice`. Sampling from the top two can pick
+`dog` with probability $4/9$: divide 0.4 by the retained mass of 0.9.
+
+The model supplied the same logits in both cases. The choice changes
+its input on the next pass: the distribution after `The nice` need not
+resemble the one after `The dog`.
 
 <a id="от-логитов-к-распределению"></a>
 
@@ -59,24 +62,11 @@ The exponentials then do not exceed one. The logits $[1002,1001,1000]$
 give the same distribution without requiring the exponential of 1002.
 Library softmax implementations use such numerically stable operations.
 
-The subsequent procedure includes both transforming this distribution
-and selecting a continuation.
-
-1. A **distribution transformation** changes eligible tokens or their
-   relative probabilities: temperature, top-k, top-p, repetition penalties
-   and token bans.
-2. A **search strategy** selects one or more paths: greedy decoding,
-   random sampling or beam search.
-
-`top_p=0.9` is not a complete search method: it truncates the
-distribution, after which a token must still be selected.
-`temperature=0.7` introduces no randomness if selection still uses
-`argmax`.
-
-The selected token becomes part of the prefix. The next model call
-computes a different distribution, conditional on that choice. The model
-does not receive its entire future answer in advance or automatically
-revise earlier choices.
+Temperature and penalties change token scores; filters such as top-k
+and top-p exclude candidates. The decoder then takes the maximum,
+samples a token or keeps several continuations in a beam. Setting
+`top_p=0.9` changes the candidate set, without saying how to choose from
+it. Applying `temperature=0.7` before `argmax` leaves the choice greedy.
 
 If transformations replace $p$ with $q$, sampling follows $q$. The
 probability of the resulting string **under the original model** still
@@ -297,9 +287,9 @@ one temperature. The nice/dog ratio would require $T\approx0.189$,
 whereas nice/car would require $T\approx0.444$. The next example
 calculates the distribution exactly for stated temperatures.
 
-Temperature does not identify factually incorrect tokens. It changes
-the contrast of an existing ranking. A low value may reinforce an
-incorrect maximum; a high value may increase an undesirable tail.
+If the model ranked an incorrect token first, lowering $T$ makes it
+even more probable. Raising $T$ gives more probability to the other
+tokens, including plausible alternatives and tokens in the tail.
 
 <a id="расчёт-на-одном-распределении"></a>
 
@@ -532,9 +522,17 @@ print(p_then_k.tolist())  # [[4/7, 3/7, 0.0, 0.0, 0.0]]
 For sampling, Transformers 4.57.1 applies temperature → top-k → top-p
 → min-p when those filters are configured. Repetition penalties and
 most hard constraints are added earlier. The order is specified in
-[_get_logits_processor](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/generation/utils.py).
+[_get_logits_processor](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/generation/utils.py#L1263-L1283).
 A server with a different order or defaults can produce a different
 distribution from parameters with the same names.
+
+<a id="decoding-temperature-top-p"></a>
+
+Disable top-k and set `top_p=0.8`. At $T=0.5$, A and B have mass
+0.8423 and both survive. At $T=1$, the filter needs A, B and C, whose
+mass is 0.9. At $T=2$, those three sum to 0.7932, so D survives too.
+The rank order stays fixed; the cutoff moves because the cumulative
+probabilities change.
 
 To sample the original untruncated distribution in this version, explicitly
 set `do_sample=True, temperature=1.0, top_k=0, top_p=1.0` and enable
@@ -573,10 +571,20 @@ prompt by default. A term from a document can therefore be penalized
 even when the answer must repeat it. `RepetitionPenaltyLogitsProcessor`
 can exclude an initial portion using `prompt_ignore_length`.
 
-Because it treats signs differently, this penalty depends on the absolute
-logit offset. Softmax agrees for $z$ and $z+c$, but the penalized
-distributions may differ. This particular operation cannot be viewed
-as a universal transformation of probabilities alone.
+<a id="decoding-repetition-logit-offset"></a>
+
+Compare logits `[2, 1]` and `[0, -1]` for A and B. Subtracting 2 from
+both leaves softmax unchanged. If only A has appeared and $r=2$, the
+first vector becomes `[1, 1]`, so A drops to probability 0.5. In the
+second vector A is already at zero, so the scores stay `[0, -1]`
+and A still has probability 0.7311. A shift inside softmax is harmless;
+the same shift before this penalty can change the output distribution.
+
+In Transformers 4.57.1, [sampling](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/generation/utils.py#L2799-L2803)
+passes raw logits to the processors, while
+[beam search](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/generation/utils.py#L3277-L3282)
+passes log-softmax scores. The input to the penalty matters when
+comparing the two paths.
 
 <a id="frequency-presence-и-запрет-n-грамм"></a>
 
@@ -689,12 +697,28 @@ illustrates these cases for the marker `stop`:
 | stop, then at | The latest step creates no new match; an ordinary loop would have stopped one step earlier |
 
 `StopStringCriteria` returns a stop flag and leaves the IDs unchanged.
-Suppose a server must hide `stop` and anything after it, even when they
-are part of a generated token. After receiving `st`, the server holds
-those letters in a buffer because they could start the marker. Receiving
-`opera` makes the buffer read `stopera`. Under this rule the server
-drops both `stop` and `era`, even though both token IDs remain in the
-sequence. It could not retract `st` if it had already sent it.
+The server decides which decoded characters to send. When stop
+strings are excluded from the response, [vLLM V1 0.11.2](https://github.com/vllm-project/vllm/blob/v0.11.2/vllm/v1/engine/detokenizer.py#L75-L89)
+holds back the last $m-1$ characters of unfinished text, with $m$ the
+length of the longest stop string. A partial match stays in that buffer.
+It checks for a completed match [before sending more text](https://github.com/vllm-project/vllm/blob/v0.11.2/vllm/v1/engine/detokenizer.py#L129-L163).
+
+<a id="decoding-stream-stop-buffer"></a>
+
+With `stop` as the only marker, the buffer holds three characters.
+Here `opera` completes the marker in the middle of generation:
+
+| New piece | Before trimming | Visible to client |
+|---|---|---|
+| `OK:st` | `OK:st` | `OK` |
+| `opera` | `OK:stopera` | `OK:` |
+
+After the first send, the server holds `:st`. On the match it trims
+from the beginning of `stop` and sends only the colon. The client
+never receives `era`, even though the generated token IDs remain in
+the sequence. If the second piece is `yle`, the text is `OK:style`;
+there is no match and normal completion flushes the rest. The buffer
+holds decoded characters, not three tokens.
 
 Test the four cases with the real `StopStringCriteria`. The small
 vocabulary supplies an ID-to-string mapping; the token splits are
@@ -736,19 +760,16 @@ for tokens, expected in stop_cases:
 <span id="choosing-a-strategy"></span>
 ## Comparing strategies
 
-For JSON extraction, start with greedy decoding or low-temperature
-sampling under a grammar. A schema check verifies the format; compare
-the extracted values with the source to evaluate the answer itself.
+For JSON extraction, a grammar constrains the format. Comparing the
+filled fields with the source tests whether the extracted values are
+correct, for greedy decoding as well as low-temperature sampling.
 
-For translation or speech recognition, try beam search with length
-normalization. Measure quality and latency at several beam widths.
-For open-ended dialogue, try top-p or min-p at a moderate temperature
-and measure factual accuracy, diversity and repetition separately.
-
-Draw several independent samples when you need alternatives. Check
-whether they solve the problem in different ways or merely rephrase
-one answer. For code, run the tests on each candidate and report
-pass@k alongside the cost of generating and checking the candidates.
+For translation or speech recognition, compare quality and latency
+across beam widths. For open-ended dialogue, count diversity, factual
+accuracy and repetition separately: changing top-p can affect them
+differently. For code, report pass@k alongside the cost of generating
+and checking $k$ candidates. Several samples can still be rephrasings
+of one answer.
 
 Parameter values do not transfer mechanically between models. Logit
 calibration, vocabulary and chat templates differ. Updating a model

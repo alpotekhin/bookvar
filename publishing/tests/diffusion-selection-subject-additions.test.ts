@@ -78,7 +78,8 @@ describe('diffusion and selection-engineering subject alignment',()=>{
   }
   it('checks all nine complete original image files against the asset registry',()=>{
     const registry=YAML.parse(read('05 Источники/asset-registry.yml')).assets;
-    const placements=chapters.flatMap((row:any)=>figures(read(row.source)));
+    const placements=chapters.flatMap((row:any)=>figures(
+      beforeTopicConsolidation(read(row.source),row.source,root,own)));
     expect(placements).toHaveLength(9);
     for(const path of placements){
       const asset=path.replace(/^02 Areas\/ML & DL\//,'');

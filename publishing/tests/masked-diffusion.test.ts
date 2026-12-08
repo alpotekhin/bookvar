@@ -31,10 +31,10 @@ describe('masked diffusion language models',()=>{
     expect(report.chapter_sha256).toBe(hash(path));
     expect(receipt.checker_sha256).toBe(hash('publishing/tools/check_masked_diffusion_examples.py'));
   });
-  it('preserves four complete licensed original figures with their primary bytes',()=>{
+  it('ships five complete licensed original figures with their primary bytes',()=>{
     const specs=JSON.parse(read('00 Учебник/Assets/Figures/curated/masked-diffusion-2026-10-29/assets.json'));
     const registry=parse(read('05 Источники/asset-registry.yml')).assets;
-    expect(specs).toHaveLength(4);
+    expect(specs).toHaveLength(5);
     for(const spec of specs){
       expect(body).toContain(spec.asset);
       expect(spec.license).toBe('CC BY 4.0');
@@ -45,6 +45,12 @@ describe('masked diffusion language models',()=>{
       expect(read(spec.license_evidence)).toMatch(/License: CC BY 4\.0/);
       expect(registry.find((r:any)=>r.asset===spec.asset)?.used_in).toContain(path);
     }
+    const trainFigure = specs.find((entry:any)=>entry.asset.endsWith('/block-diffusion-train-nll.svg'));
+    expect(trainFigure.sha256).toBe('1225472e6a8faf284409df569edaed69e6a4cff66d89d49b5575842e88e3d80f');
+    expect(read(trainFigure.source_page_snapshot)).toMatch(/id="S4\.F2"[^\n]*bs1\.svg/);
+    const figureSvg = read(trainFigure.asset);
+    expect(figureSvg).not.toMatch(/<(?:script|foreignObject)\b|\bon[a-z]+=/i);
+    for (const [, href] of figureSvg.matchAll(/\bhref="([^"]+)"/g)) expect(href.startsWith('#')).toBe(true);
   });
   it('places the canonical chapter on the main path and in both subject indexes',()=>{
     const book=loadManifest(resolve(root,'publishing/navigation.yml')).sections.find(s=>s.id==='textbook')!;
@@ -85,5 +91,25 @@ describe('masked diffusion language models',()=>{
     }
     expect((0.5 * 0.75 + 0.5 * 0.5)).toBeCloseTo(0.625, 12);
     expect(text).toContain('0.5=0.625');
+    const sameSet = text.split('id="diffusion-mask-set-coefficient"')[1].split('### Denoiser calls')[0];
+    expect(sameSet).toContain('\\,dt=\\frac{1}{48}');
+    expect(sameSet).toContain('(1/4)(1/6)(1/2)=1/48');
+    // Integrate t(1-t)^2/4 by its antiderivative, independently of the caption.
+    expect((1 / 2 - 2 / 3 + 1 / 4) / 4).toBeCloseTo((1 / 4) * (1 / 6) * (1 / 2), 12);
+  });
+  it('counts denoising forwards, clean KV appends and AR decode after prefill',()=>{
+    const section = body.split('id="diffusion-serving-pass-count"')[1].split('Fewer calls')[0];
+    const [prompt, answer, block] = section.match(/(\d+)-token prompt and a (\d+)-token answer\. Use eight blocks of (\d+)/)!.slice(1).map(Number);
+    const nBlocks = answer / block;
+    expect(nBlocks).toBe(8);
+    const denoising = nBlocks * 8;
+    const rows = [...section.matchAll(/^\| [^|]+\| ([\d,]+) \| ([\d,]+) \|$/gm)]
+      .map(row=>row.slice(1).map(n=>Number(n.replaceAll(',', ''))));
+    expect(rows).toEqual([
+      [denoising,denoising*block], [nBlocks,answer],
+      [denoising+nBlocks,(denoising+nBlocks)*block], [answer-1,answer-1],
+    ]);
+    expect(section).toContain(`read ${prompt+block} keys in the first block`);
+    expect(section).toContain(`and ${prompt+answer} in the last`);
   });
 });

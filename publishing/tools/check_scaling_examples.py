@@ -86,6 +86,27 @@ def opening_and_llama_budgets():
     RESULTS["llama_tokens_per_parameter"] = {"forecast": forecast_ratio, "actual": actual_ratio}
 
 
+def context_flops_example():
+    section = TEXT.split('<a id="scaling-context-flops"></a>', 1)[1].split(
+        '<a id="joint-model-data-scaling"></a>', 1)[0]
+    layers, width = map(int, need(r"\$L=(\d+)\$ слоёв.*?\$d=(\d+)\$", section).groups())
+    base = 6 * (10_000_000 + 50_000 * width)
+    rows = table("| Токенов в контексте | Линейные слои")
+    assert [int(row[0]) for row in rows] == [4096, 8192]
+    attention_costs = []
+    for context, linear_cost, attention_cost in rows:
+        t = int(context)
+        causal_pairs = sum(range(1, t + 1))
+        one_forward = layers * causal_pairs * 4 * width
+        per_token_training = 3 * one_forward / t
+        assert per_token_training == 6 * layers * width * (t + 1)
+        approx(base / 1e6, number(linear_cost), 0.05)
+        approx(per_token_training / 1e6, number(attention_cost), 0.05)
+        attention_costs.append(per_token_training)
+    assert attention_costs[0] < base < attention_costs[1]
+    RESULTS["causal_attention_flops_per_token"] = attention_costs
+
+
 def isoflop_example():
     coefficient, power = need(r"C_1=(\d+)\\cdot10\^\{(\d+)\}").groups()
     compute = int(coefficient) * 10**int(power)
@@ -139,6 +160,14 @@ def isoflop_example():
     ).groups()
     for parameters, tokens in [(lower, d_lower), (upper, d_upper)]:
         approx(args[0] / (6 * int(parameters) * 1e18), int(tokens), 0.5)
+    sensitivity = table("| Показатель $a$ | Параметры, млрд")
+    assert [number(row[0]) for row in sensitivity] == [0.50, 0.73]
+    for power, parameters, tokens in sensitivity:
+        n_alt, d_alt = namespace["project_budget"](*args[:3], number(power))
+        approx(n_alt / 1e9, number(parameters), 0.05)
+        approx(d_alt / 1e9, number(tokens), 0.05)
+        approx(6 * n_alt * d_alt / args[0], 1, 1e-12)
+    RESULTS["common_anchor_projection_billions"] = sensitivity
     invalid = 0
     for position in range(4):
         candidates = [0, -1, math.nan, math.inf]
@@ -560,7 +589,7 @@ def structure_and_assets():
 
 
 if __name__ == "__main__":
-    for check in [opening_and_llama_budgets, mean_example, nonparametric_example, isoflop_example, fitted_examples, batch_and_wsd_examples,
+    for check in [opening_and_llama_budgets, context_flops_example, mean_example, nonparametric_example, isoflop_example, fitted_examples, batch_and_wsd_examples,
                   deepseek_example, historical_fit_examples, mup_examples, inference_example,
                   emergence_example, isoflop_bias_example,
                   structure_and_assets]:

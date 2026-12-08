@@ -54,6 +54,18 @@ def main():
     close(6 * math.log(2) / (12 * math.log(2)), 0.5)  # 12 raw bytes: BPB.
     print("PASS: executed all four chapter code blocks; NLL, masks, PPL, BPB")
 
+    byte_count = len("кот".encode("utf-8"))
+    assert byte_count == 6
+    alternatives = [[1 / 8], [1 / 2, 1 / 2, 1 / 4]]
+    bits = [-math.log2(math.prod(probs)) for probs in alternatives]
+    perplexities = [2 ** (loss / len(probs)) for loss, probs in zip(bits, alternatives)]
+    bpbs = [loss / byte_count for loss in bits]
+    assert bits == [3, 4]
+    close(perplexities, [8, 2 ** (4 / 3)])
+    close(bpbs, [0.5, 2 / 3])
+    assert perplexities[0] > perplexities[1] and bpbs[0] < bpbs[1]
+    print("PASS: different tokenizers reverse the PPL order on the same six bytes")
+
     # The actual chapter function agrees with explicitly pre-shifted targets.
     expected = F.cross_entropy(logits[:, :-1].reshape(-1, 4), ids[:, 1:].reshape(-1))
     close(loss_fn(logits, ids, mask).detach(), expected.detach())
@@ -116,6 +128,12 @@ def main():
     assert keep.tolist() == [[False, True, True, True, False, True, True, True]]
     assert namespace["right"].tolist().count(3) == 2
     assert (3, 0) not in zip(namespace["left"].tolist(), namespace["right"].tolist())
+    keep_horizon_two = doc[:, :-2] == doc[:, 2:]
+    assert keep_horizon_two.tolist() == [[True, True, False, False, True, True]]
+    assert [(i, i + 2) for i in range(6) if not keep_horizon_two[0, i]] == [(2, 4), (3, 5)]
+    eos_only = packed[:, :-2] != 3
+    assert eos_only[0, 2] and not keep_horizon_two[0, 2]
+    assert doc[0, 3] != doc[0, 4]  # The first MTP module reads the intervening BOS.
     embedding = torch.randn(6, 5)
     readout = torch.randn(5, 6)
     causal = torch.ones(8, 8, dtype=torch.bool).tril()
@@ -144,7 +162,7 @@ def main():
         assert int(bool(logits_for_grad.grad[0, 3].count_nonzero())) == expected
         assert logits_for_grad.grad[0, 2].count_nonzero() > 0  # EOS is still predicted.
         assert logits_for_grad.grad[0, 6].count_nonzero() > 0
-    print("PASS: packed versus separate loss and logits; independent boundary controls")
+    print("PASS: packed versus separate loss and logits; NTP and MTP horizon boundaries")
 
     close((3 * 1 + 1 * 3) / 4, 1.5)
     close((1 + 3) / 2, 2)
