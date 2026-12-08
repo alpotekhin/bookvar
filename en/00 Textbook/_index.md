@@ -116,7 +116,7 @@ For a prefix of 16,384 tokens, the [[02 Атлас моделей/Сравнен
 - [[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/02 MLA и сжатие KV-cache|MLA and KV-cache compression]]
 - [[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|Long context: extension, sparsity, and evaluation]]
 - [[02 Areas/ML & DL/00 Учебник/09 Dense FFN и Mixture of Experts/02 Mixture of Experts — routing, capacity и serving|Mixture of Experts: routing, capacity, and serving]]
-- [[02 Areas/ML & DL/00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры|Mamba, RWKV, RetNet, and hybrid architectures]]
+- [[02 Areas/ML & DL/00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры|Recurrent memory: SSMs, linear attention, and hybrids]]
 
 <a id="ix-обучение-llm"></a>
 <a id="viii-обучение-llm"></a>

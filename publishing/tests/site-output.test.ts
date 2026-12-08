@@ -4261,18 +4261,20 @@ describe('static handbook output', () => {
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replaceAll('.', '\\.') + '"'));
     expect(html.match(/<pre data-language=/g)).toHaveLength(6); // Five Python examples and the JSON audit record.
     for (const value of ['difference_bits', 'perceptual_bits', 'remove_any_earlier',
-      'Colour collision', 'caption diversity']) expect(text).toContain(value);
+      'Colour collision', 'разнообразие подписей']) expect(text).toContain(value);
     expect(html).toContain('href="/licenses/imagehash-BSD-2-Clause.txt"');
     expect(html).toContain('href="/licenses/semdedup-CC-BY-NC-4.0.txt"');
     for (const id of ['pii', 'harm-policy', 'exact-dedup', 'minhash-lsh', 'image-deduplication', 'contamination', 'audit-log'])
       expect(html).toContain('id="' + id + '"');
-    const ids = ['exact-dedup','minhash-lsh','pii','harm-policy','contamination','audit-log','image-deduplication'];
+    const ids = ['exact-dedup','minhash-lsh','lsh-candidate-workload','pii','harm-policy','contamination',
+      'qnli-field-overlap','audit-log','image-deduplication'];
     const positions = ids.map(id => html.indexOf('id="' + id + '"'));
     expect(positions).toEqual([...positions].sort((a,b)=>a-b));
     for(const panel of ['exact-code','minhash-code','log-json','dhash-code','phash-code','semantic-code'])
       expect(html).toMatch(new RegExp('<details\\b[^>]*id="dedup-'+panel+'"'));
-    expect(text).toContain('Документ D');
-    expect(text).toContain('индекс теста находит');
+    expect(text).toMatch(/Документ\s+D/);
+    for (const value of ['43,33 пары', '98,11', '240,36 пары', '5463 тестовых строк',
+      '2931 совпадение', 'от 0 до 97']) expect(text).toContain(value);
     expect(text).not.toContain('Собрать воспроизводимый корпус и сравнить два способа');
     expect(html).not.toContain('katex-error');
     expect(html).toContain('href="/textbook/pretraining/data-pipeline/"');
@@ -4348,8 +4350,8 @@ describe('static handbook output', () => {
     expect(html.match(/<img[^>]+src="[^"]*m04-p147-two-stage-training\.png"/g)).toHaveLength(1);
     expect(html).toContain('alt="OLMo: warmup, длинная косинусная стадия и короткое линейное снижение до нуля"');
     for (const value of ['truncated normal distribution', 'three separate times for 50B tokens',
-      '8,388,608,000', '16.78B', '150B-token sequential continuation',
-      '600B tokens', '60.5 to 43.0', 'MMLU-Pro', '43.4 percentage points'])
+      '8,388,608,000', '16,78 млрд', 'ни один не проходил через все 150 млрд',
+      '600 млрд', '60,5 до 43,0', 'MMLU-Pro', '43,4 процентного пункта'])
       expect(text).toContain(value);
     expect(html).toContain('href="https://arxiv.org/html/2501.00656v1#bib.bib123"');
     expect(html).toContain('href="/sources/papers/olmo2-dolmino/"');
@@ -4386,9 +4388,11 @@ describe('static handbook output', () => {
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale+'textbook/pretraining/data-and-pretraining/index.html'), 'utf8');
       for (const anchor of ['corpus-extraction-to-targets', 'dolmino-source-vs-mixture-share',
-        'olmo-early-loss-vs-anneal', 'corpus-same-budget-olmo', 'gpt3-overlap-vs-memorization'])
+        'olmo-early-loss-vs-anneal', 'olmo-input-token-vs-target-count',
+        'corpus-same-budget-olmo', 'gpt3-overlap-vs-memorization'])
         expect(html).toContain('id="'+anchor+'"');
-      for (const value of ['[17, 31, 24, 2]', '[17, 9, 24, 2]', '50.6 → 61.2', '5,7 пункта'])
+      for (const value of ['[17, 31, 24, 2]', '[17, 9, 24, 2]', '50.6 → 61.2', '5,7 пункта',
+        '8192 входных токена', '8190', '1,79 нат', '89,9%'])
         expect(html).toContain(value);
       expect(html).toContain('href="/'+locale+'textbook/pretraining/data-pipeline/"');
       expect(html).not.toContain('<h2 id="дальнейший-маршрут">');
@@ -4406,8 +4410,8 @@ describe('static handbook output', () => {
     for(const locale of ['', 'en/']) {
       const html=await readFile(join(distDir,locale+'textbook/pretraining/data-pipeline/index.html'),'utf8');
       const text=html.replace(/<[^>]*>/g,'').replace(/\s+/g,' ');
-      for(const value of ['20.8 billion documents','30.4 trillion tokens','TB of text',
-        'sum to 47%','remove 23.1%','not training-token weights']) expect(text).toContain(value);
+      for(const value of ['32,9 млрд документов','20,8 млрд документов','30,4 трлн токенов',
+        '1,6 ТБ текста','в сумме дают 47%','23,1% документов','Это доли байтов, не веса']) expect(text).toContain(value);
       for(const anchor of ['redpajama-releases','roots-multilingual-corpus'])
         expect(html).toContain('id="'+anchor+'"');
       expect(html.match(/<img[^>]+src="[^"]*corpus-releases-2026-10-29\/roots-oscar-filtered\.png"/g))
@@ -4421,7 +4425,7 @@ describe('static handbook output', () => {
     for(const locale of ['', 'en/']){
       const html=await readFile(join(distDir,locale+'textbook/pretraining/data-pipeline/index.html'),'utf8');
       const card=await readFile(join(distDir,locale+'sources/papers/fineweb/index.html'),'utf8');
-      for(const a of ['common-crawl-record-range','fineweb-deduplication-scope','mixture-after-deduplication'])
+      for(const a of ['common-crawl-record-range','fineweb-deduplication-scope','mixture-after-deduplication','mixture-input-vs-loss'])
         expect(html).toContain('id="'+a+'"');
       for(const panel of ['record-json','pareto-code','mixture-code','pile-table','dolma-table','olmix-table'])
         expect(html).toMatch(new RegExp('<details\\b[^>]*id="collection-'+panel+'"'));
@@ -4431,6 +4435,9 @@ describe('static handbook output', () => {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/'+f.replaceAll('.','\\.')+'"'));
       expect(html).toContain('160581106-160593800');
       expect(html).toContain('206 Partial Content');
+      expect(html).toContain('Content-Range');
+      expect(html).toContain('2047 из 3070');
+      expect(html).toContain('href="/'+locale+'textbook/pretraining/data-and-pretraining/#olmo-input-token-vs-target-count"');
       expect(html).toContain('href="/'+locale+'sources/papers/fineweb/"');
       expect(card).toContain('href="/textbook/pretraining/data-pipeline/#fineweb-deduplication-scope"');
       expect(html).not.toContain('katex-error');
@@ -4736,6 +4743,9 @@ describe('static handbook output', () => {
     expect(html).not.toContain('katex-error');
     expect(html).toContain('id="seq-phonebook-collision"');
     expect(html).toContain('id="seq-hybrid-memory-worked"');
+    expect(html).toContain('id="seq-qwen3-next-cache"');
+    expect(html).toContain('842,25 МиБ');
+    expect(html).toContain('Поправки внутри блока Gated DeltaNet');
     expect(html).not.toMatch(/<h2[^>]+id="практика"/);
     expect(html.match(/<details\b[^>]+id="seq-[^"]+-code"/g)).toHaveLength(7);
     expect(html).toMatch(/<strong>Назад:<\/strong>[\s\S]{0,300}href="\/textbook\/moe\/mixture-of-experts\/"/);
@@ -4758,6 +4768,8 @@ describe('static handbook output', () => {
         'https://www.cs.cmu.edu/~mgormley/courses/10423/slides/lecture21-ssm.pdf#page=34',
       ]) expect(html).toContain('href="' + url + '"');
       expect(html).toContain('768 МиБ');
+      expect(html).toContain('842,25 МиБ');
+      expect(html).toContain('Kimi Linear: отдельное затухание по координатам');
       expect(html).not.toContain('katex-error');
     }
     for (const file of ["00 Учебник/Assets/Figures/curated/alternatives-transformer-2026/berkeley-bahdanau-attention.png","00 Учебник/Assets/Figures/curated/alternatives-transformer-2026/berkeley-qwen3-next-gdn.png","00 Учебник/Assets/Figures/curated/alternatives-transformer-2026/berkeley-seq2seq-bottleneck.png","00 Учебник/Assets/Figures/curated/alternatives-transformer-2026/berkeley-transformer-language-model.png","00 Учебник/Assets/Figures/curated/alternatives-transformer-2026/cmu-hybrid-models.png","00 Учебник/Assets/Figures/curated/alternatives-transformer-2026/cmu-linear-attention.png","00 Учебник/Assets/Figures/curated/alternatives-transformer-2026/mamba-selective-scan-course.png","00 Учебник/Assets/Figures/curated/alternatives-transformer-2026/stanford-cs230-lstm.png","00 Учебник/Assets/Figures/curated/alternatives-transformer-2026/stanford-cs230-rnn-unrolled.png","00 Учебник/Assets/Figures/curated/stanford-cs336-2026/architectures/qwen-next-hybrid-architecture.jpg"])

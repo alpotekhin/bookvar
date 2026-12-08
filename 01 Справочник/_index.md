@@ -541,7 +541,7 @@ last_updated: 2026-10-30
 - [[00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|Длинный контекст — расширение, разреженность и оценивание]]
 - [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual|Нормализация, остаточные связи и SwiGLU]]
   - [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual#gemma2-sandwich-norm|Gemma 2 — RMSNorm до и после каждого подслоя]]
-- [[00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры|После полного внимания: SSM, Mamba, linear attention, TTT и гибриды]]
+- [[00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры|Рекуррентная память: SSM, линейное внимание и гибриды]]
   - [[00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры#seq-memory|Адресуемая и сжатая память]]
   - [[00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры#seq-complexity|Prefill, decode и асимптотика]]
   - [[00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры#seq-ssm|Непрерывная и дискретная SSM]]

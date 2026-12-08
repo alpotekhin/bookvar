@@ -322,19 +322,19 @@
       "stopBefore": "2026-11-22-corpus-dedup-editorial-pass.json"
     },
     "00 Учебник/11 Pre-training и Scaling/41a Дедупликация, PII и контроль качества корпуса.md": {
-      "currentSha256": "c975a9c002ade8c78f834f1925d1dde6f9b966c6e913f0869bfc8250aa774030",
+      "currentSha256": "a10a8e17d45215ddf9e0213666159c84c7c0854966ca5fc16bc776b627106d02",
       "stopBefore": "2026-11-22-data-collection-editorial-pass.json"
     },
     "00 Учебник/11 Pre-training и Scaling/41 Сбор, очистка и смеси данных.md": {
-      "currentSha256": "97ca8232726c52c35c4b85198af344dd5ddef77148b7a79a60d2e32432052700",
+      "currentSha256": "a7d453a92fd26de14c05de22e7fe8111bab5ad1007ecc1b8880c3d3e3b2854eb",
       "stopBefore": "2026-11-22-data-pretraining-editorial-pass.json"
     },
     "00 Учебник/11 Pre-training и Scaling/01 Данные и pre-training.md": {
-      "currentSha256": "f57929fc391d20ce33291fb2e80f83b991cbe305ba76548b0fd3b0676c48f0ce",
+      "currentSha256": "67c02458805f978d5d0fee2601589e07cbed6bb696d69b08b7f84ac2623329b3",
       "stopBefore": "2026-11-21-sequence-models-editorial-pass.json"
     },
     "00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры.md": {
-      "currentSha256": "c864451c4d06f558656bc2291702e29695f293f85619dc051683ce29fe9a2e32",
+      "currentSha256": "126fdf021ea8f35885ca095b6bbb192133ddee8dd3202b7f0a1a4426626df001",
       "stopBefore": "2026-11-21-moe-editorial-pass.json"
     },
     "00 Учебник/09 Dense FFN и Mixture of Experts/02 Mixture of Experts — routing, capacity и serving.md": {
@@ -8442,7 +8442,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first fifty-seven chapters have hash-pinned sequence journals, ending with 2026-12-08-moe-reading-sequence.json. Forty-six main-route chapters remain. Next: State-space models, Mamba, linear attention, and hybrids."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first sixty-one chapters have hash-pinned sequence journals, ending with 2026-12-08-corpus-dedup-reading-sequence.json. Forty-two main-route chapters remain. Next: Pretraining objective."
     },
     {
       "id": "linked-figures",

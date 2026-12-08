@@ -2,8 +2,8 @@
 title: Дедупликация, PII и контроль качества корпуса
 type: textbook-chapter
 status: canonical
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 source_unit_id:
   - assignment-04-task-mask-pii
   - assignment-04-deliverable-mask-pii-010
@@ -40,18 +40,16 @@ primary_sources:
 
 # Дедупликация, PII и контроль качества корпуса
 
-В предыдущей главе удаление копий уменьшило запас научных текстов и
-изменило допустимый вес источника в смеси. Чтобы получить этот запас,
-нужно решить, что считать копией. Новая дата на зеркале меняет байты файла, хотя статья
-может остаться прежней. Добавленный абзац тоже меняет байты, но его уже
-понадобится учитывать при выборе между версиями.
+На одном зеркале у статьи поменялась только дата, на другом появился
+новый пример. Побайтное сравнение покажет три разных файла. Если убрать
+оформление, первый повтор может исчезнуть, но версию с новым примером
+придётся сравнить с оригиналом и решить, стоит ли её сохранять. В
+[[00 Учебник/11 Pre-training и Scaling/41 Сбор, очистка и смеси данных#fineweb-deduplication-scope|FineWeb]]
+от того, какие копии оставляли, зависел состав целого снимка.
 
-Сначала найдём совпадения и выберем, какие документы оставить. Затем проверим
-два случая, которые равенство документов не решает: в оставшемся тексте
-могут быть персональные данные, а в корпусе из уникальных документов
-могут остаться тексты проверочных задач. Реальный пример того, как порядок
-выбора копий изменил состав корпуса, есть в
-[[00 Учебник/11 Pre-training и Scaling/41 Сбор, очистка и смеси данных#fineweb-deduplication-scope|разборе FineWeb]].
+Даже единственная оставленная копия может содержать личный адрес или
+условие проверочной задачи. Для них нужны другие проверки: первая ищет
+чувствительные фрагменты, вторая сравнивает корпус с тестом, а не с ним самим.
 
 <a id="exact-dedup"></a>
 <a id="точные-повторы-простая-семантика-непростой-объект"></a>
@@ -65,12 +63,10 @@ primary_sources:
 
 ### Единица сравнения и нормализация
 
-Проверка равенства имеет смысл только после выбора единицы сравнения. Можно
-сравнивать файлы побайтно, извлечённый текст документа, отдельные строки или
-фрагменты заданной длины. Эти варианты решают разные задачи. Совпадение всей
-статьи позволяет убрать зеркало; повтор строки меню не означает, что повторяется
-её основное содержание; общая цитата в двух разных статьях не превращает их в
-один документ.
+Если задача — убрать зеркало, сравнивают весь извлечённый текст. Если
+нужно вырезать меню, сравнивают строки между страницами. Одинаковая
+цитата тоже может быть повтором на уровне фрагмента, хотя обе статьи,
+в которых она встречается, нужно оставить.
 
 Нормализация определяет, какие различия мы сознательно перестаём учитывать.
 Например, после приведения Unicode к NFC, свёртки регистра и схлопывания
@@ -91,11 +87,10 @@ primary_sources:
 
 ### Хэш-корзина и проверка равенства
 
-Хэш представляет длинную строку коротким ключом. Все документы с одним ключом
-собирают в корзину; после этого дорогую проверку равенства выполняют лишь
-внутри корзины. Одинаковые строки всегда дают одинаковый хэш при одной
-реализации и параметрах. Обратное неверно: у разных строк иногда совпадает
-ключ. Это **коллизия хэша**, а не обнаруженный повтор.
+Сначала по хэшу находят корзину, затем сравнивают строки только с записями
+из неё. Одинаковые строки при одной функции и параметрах попадут в одну
+корзину. Разные тоже могут попасть туда из-за коллизии. Перед удалением
+повтора это различие проверяет сравнение самих строк.
 
 Если $M$ различных объектов независимо и равномерно распределены по $2^q$
 ключам, ожидаемое число совпавших пар равно
@@ -264,13 +259,11 @@ $$
 J(A,B)=\frac{|A\cap B|}{|A\cup B|}.
 $$
 
-Для этих коротких фраз он равен $1/5$, а не доле одинаковых слов. Размер
-шингла существенно влияет на результат: замена одного внутреннего слова
-может изменить до $n$ соседних шинглов. При малом $n$ чаще совпадают обычные
-обороты; при большом растёт чувствительность к небольшим редакторским
-изменениям. Преобразование в **множество** также отбрасывает частоты: повторить
-один и тот же абзац десять раз — не то же самое, что получить десятикратный
-вес его шинглов.
+У фраз совпадают три отдельных слова, но Жаккар по парам слов равен
+$1/5$. При замене слова внутри текста может измениться до $n$ шинглов.
+Например, при $n=2$ меняются обе пары со словом «сидит».
+Множество также не считает повторы: десять вхождений одного шингла
+дают один элемент, а не десять.
 
 Токенизацию здесь не обязательно выполнять токенизатором самой языковой
 модели. В [Assignment 4, §3.2](https://github.com/stanford-cs336/assignment4-data/blob/0555bea66369872d912652debf10b115ca0688c8/cs336_assignment4_data.pdf)
@@ -354,9 +347,10 @@ $0.049$: результат `0.6` в одном запуске лекционн�
 дополнительного совпадения: это компоненты разных хэш-функций. Пропуск номера
 полосы в ключе создаёт лишние пары.
 
-Пусть истинный Жаккар равен $s$. Один компонент совпадает с вероятностью $s$,
-все $r$ компонентов одной полосы — с вероятностью $s^r$. При независимости
-полос ни одна из $b$ полос не совпадает с вероятностью $(1-s^r)^b$. Значит,
+Пусть истинный Жаккар равен $s$, а компоненты подписи независимы.
+Все $r$ значений одной полосы совпадают с вероятностью $s^r$.
+Чтобы пара не стала кандидатом, должны различаться все $b$ полос,
+что происходит с вероятностью $(1-s^r)^b$. Вычитая её из единицы, получаем
 
 $$
 P_{\mathrm{cand}}(s)=1-(1-s^r)^b.
@@ -379,6 +373,16 @@ $J\ge0.8$, эти параметры слишком строгие: в идеа�
 больше половины пар ровно на границе будут пропущены. Переразбиение той же
 подписи на десять полос по пять компонентов повышает полноту, но создаёт
 больше кандидатов с небольшим сходством и удорожает последующую проверку.
+
+<a id="lsh-candidate-workload"></a>
+
+Пусть точный порог равен 0,8. В условной выборке 100 пар имеют
+$J=0{,}8$, а 10 000 пар — $J=0{,}3$. При пяти полосах по десять
+компонентов на точную проверку в среднем попадут 43,33 пары у порога
+и 0,30 ниже него. При десяти полосах по пять компонентов — уже 98,11
+и 240,36 пары. Точная проверка отсеет все пары с $J=0{,}3$,
+но среди пропущенных искать не будет. Во втором случае проверок
+больше, зато индекс находит почти все пары у порога.
 
 При фиксированном $r$ увеличение $b$ повышает вероятность кандидата. При
 фиксированном $b$ увеличение $r$ снижает её для $0<s<1$. В обоих случаях
@@ -445,13 +449,11 @@ A_{FN}=\int_\tau^1(1-P_{\mathrm{cand}}(s))\,ds.
 \end{gathered}
 $$
 
-Это площади относительно равномерной меры по сходству, не измеренные
-precision и recall корпуса. Если почти все реальные пары непохожи,
-даже небольшая левая часть кривой может создать много лишних проверок.
-Если много пар находится у порога, изменения полос сильнее влияют
-на пропуски. Поэтому параметры проверяют на распределении сходств
-своего корпуса. Сам рисунок показывает мягкую границу поиска,
-но не определяет долю ошибок для любых данных.
+При интегрировании все значения $s$ учитываются одинаково. Реальные
+пары так не распределены: как в примере выше, пар с низким сходством
+может быть намного больше, чем пар у порога. Поэтому площади определяют
+выбор параметров библиотеки, а число проверок и пропусков оценивают
+по парам своего корпуса.
 
 <span id="полный-алгоритм"></span>
 
@@ -599,10 +601,12 @@ $J(A,B)=J(B,C)=3/4$, но $J(A,C)=1/2$.
 | Прямое сравнение с сохранёнными, порядок $B,A,C$ | Только $B$: у $A$ и $C$ есть рёбра к $B$ |
 
 Документ $D$ ни с кем не связан и сохраняется во всех трёх вариантах.
-Порядок нужно зафиксировать даже при прямом сравнении. Например, если у
-одной копии сохранился код, а у другой нет, можно дать приоритет первой.
-При равном качестве оставляют устойчивый идентификатор как последнее
-правило выбора, чтобы перестановка входных файлов не меняла корпус.
+Порядок должен следовать из правила выбора, а не из очередности
+файлов. Например, можно поставить вперёд версию с целым кодом, а при
+равных оценках отсортировать по устойчивому идентификатору. Если
+оставляют один документ на связную компоненту, в журнале стоит
+сохранить, что $C$ удалили по цепочке $C$–$B$–$A$, а не по прямому
+совпадению с $A$.
 
 <span id="рецепт-neardup-что-проверяется-после-minhash"></span>
 
@@ -645,7 +649,7 @@ $$
 Если поменять местами именно количества, получатся 20 полос по 450
 значений и вероятность около $4{,}9\cdot10^{-43}$ — почти все пары
 с $J=0{,}8$ будут пропущены. В
-[примере Lecture 14](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_14.py#L315-L325)
+[примере Lecture 14](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_14.py#L312-L321)
 числа статьи подставлены без такого переобозначения; это не воспроизводит
 описанный в приложении A режим высокой полноты. При переносе рецепта
 нужно сопоставлять смысл каждого параметра и формулу, а не только
@@ -685,20 +689,17 @@ ACL 2022, CC BY 4.0. Из оригинального PDF выделен толь
 <!-- source_unit_id: assignment-04-deliverable-mask-pii-013 -->
 <!-- source_unit_id: assignment-04-deliverable-mask-pii-014 -->
 
-Персональные данные (personally identifiable information, PII) нельзя надёжно
-определить по внешнему виду строки. Последовательность из четырёх чисел через
-точку может быть IP-адресом, версией программы или примером из документации.
-Имя человека может обозначать автора статьи, историческую фигуру или участника
-частной переписки. Поэтому полезно разделить два этапа: **найти возможную
-сущность** и **решить, что делать с её появлением в данном контексте**.
+Четыре числа через точку могут оказаться IP-адресом или номером версии.
+Даже правильный IPv4 может быть вымышленным адресом в учебнике, а не
+сведением о человеке. При обработке персональных данных (PII) сначала
+находят возможную сущность, затем по контексту решают, что с ней делать.
 
 В [Assignment 4 CS336, §2.4](https://github.com/stanford-cs336/assignment4-data/blob/0555bea66369872d912652debf10b115ca0688c8/cs336_assignment4_data.pdf)
 первый шаг намеренно ограничен электронными адресами, распространёнными
 американскими форматами телефонов и IPv4. Функция возвращает изменённый текст
-и число замен. Это хороший небольшой интерфейс для отладки, но не полный
-детектор персональных данных: он не охватывает произвольные международные
-номера, адреса проживания, идентификаторы, обфускацию и сочетания косвенных
-признаков.
+и число замен. По этим проверкам нельзя судить о её работе на адресах
+проживания, иных форматах телефонов и сочетаниях признаков, по которым
+можно узнать человека.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/corpus-dedup-review-2026-10/presidio-analyze-anonymize.png|Presidio сначала определяет тип и границы сущности, затем передаёт найденный фрагмент отдельному модулю преобразования.]]
 
@@ -759,13 +760,11 @@ MIT. Изображение не изменено.*
 границы в исходном тексте, разрешают перекрытия, затем применяют замены справа
 налево либо собирают результат из неизменённых промежутков.
 
-Наконец, сам журнал обработки может стать источником утечки. Для диагностики
-необязательно сохранять найденные телефоны и адреса в обычный лог: достаточно
-типа сущности, количества, версии детектора и идентификатора записи. Даже хэш
-короткого предсказуемого значения не делает его безопасным для публикации —
-исходник можно пытаться подобрать перебором. Ручные примеры для анализа ошибок
-хранят отдельно с ограниченным доступом. Ни успешные тесты, ни отсутствие
-срабатываний не доказывают, что в корпусе не осталось персональных данных.
+В обычный журнал достаточно записать тип сущности, число срабатываний,
+версию детектора и идентификатор документа. Сам адрес или телефон там
+не нужен. Даже хэш короткого предсказуемого значения не стоит
+публиковать вместо него: совпадение можно проверить перебором.
+Примеры для ручного разбора хранят отдельно с ограниченным доступом.
 
 <a id="dolma-pii-policy"></a>
 <span id="dolma-что-измерили-после-маскирования"></span>
@@ -788,11 +787,10 @@ MIT. Изображение не изменено.*
 В [приложении с экспериментами](https://arxiv.org/html/2402.00159v2#A15.SS3)
 сравнили модели, обученные на данных без этого фильтра, с удалением всех
 сработавших документов и с сочетанием удаления и маскирования.
-На панели C4 три кривые практически накладываются друг на друга при
-одинаковом числе обработанных токенов. Из этого сравнения видно,
-что выбор фильтра мало повлиял на перплексию на данном наборе текстов.
-Выяснить, сколько адресов сохранилось в корпусе или запомнила модель,
-по этому графику нельзя: ни одна ось этого не измеряет.
+На панели C4 у трёх моделей почти одинаковая перплексия на одних и тех
+же отметках числа обучающих токенов. Это сравнение предсказания текста
+на C4. Чтобы узнать, сколько адресов осталось в корпусе или может
+воспроизвести модель, нужны отдельные проверки.
 
 ![[00 Учебник/Assets/Figures/curated/corpus-quality-2026-11-14/dolma-figure31-c4.svg|На проверочном наборе C4 кривые перплексии трёх моделей почти совпадают на протяжении обучения.]]
 
@@ -928,15 +926,21 @@ English, доля составила 42%, а для отнесённых к Whit
 Смысловая близость помогает найти дополнительные случаи, но даёт больше
 неоднозначных кандидатов, чем точное длинное совпадение.
 
-Например, в QNLI модель получает вопрос и предложение и должна определить,
-содержит ли предложение ответ. При поиске точных совпадений после
-нормализации регистра и пунктуации [Dodge et al., табл. 2](https://arxiv.org/html/2104.08758v2#S4.T2)
-нашли в C4.en 53,6% предложений из теста, но лишь 1,8% вопросов.
-Предложение из Википедии могло попасть в обучение задолго до составления
-вопроса. Проценты относятся к двум отдельным полям: их нельзя сложить
-или принять бо́льший за долю целых задач с известной меткой. Разница между
-наличием фрагмента в корпусе и выигрышем модели на этих примерах разобрана в
-[[00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация|главе о контаминации]].
+<a id="qnli-field-overlap"></a>
+
+В QNLI модель получает вопрос и предложение и решает, содержит ли
+предложение ответ. [Dodge и соавторы, таблица 4](https://arxiv.org/html/2104.08758v2#A1.T4)
+искали в C4.en точные совпадения после нормализации регистра и пунктуации.
+Из 5463 тестовых строк нашли 2931 совпадение по предложению и 97 по
+вопросу: 53,6% и 1,8% по округлению в статье.
+
+Число строк с совпадениями по обоим полям может быть от 0 до 97:
+таблица не показывает, какие именно совпадения пришлись на одни строки.
+Даже когда оба текста есть в корпусе, они могли встретиться в разных
+документах, без тестовой метки. Предложение из Википедии, например,
+могло попасть в корпус до составления вопроса. Как проверять влияние
+найденных совпадений на результат модели, разобрано
+[[00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация|в главе об оценивании]].
 
 Для внутренней проверки корпуса полезно разделить три задачи:
 
@@ -1092,19 +1096,17 @@ PII-маскирования не должен снова изменять уж�
 
 <!-- image-dedup-addition: start -->
 <a id="image-deduplication"></a>
-## Image duplicates: bytes, perceptual hashes, and embeddings
+<span id="image-duplicates-bytes-perceptual-hashes-and-embeddings"></span>
+## Дедупликация изображений
 
-*Optional extension for image–text corpora.*
+У двух PNG могут быть одинаковые пиксели и разные метаданные.
+Такую копию можно найти после декодирования. Две фотографии одной пары
+обуви с разных ракурсов уже не совпадут по пикселям. Энкодер может считать
+их близкими; он может поставить рядом и фотографии двух разных пар обуви.
+От задачи зависит, какое из этих совпадений считать повтором.
 
-Two files can decode to the same picture while containing different metadata
-or compression streams. Two photographs can show the same product from
-different angles. Two photographs of different products can also look similar.
-These cases require different decisions: removing a second encoding of a
-picture is not the same operation as reducing the number of examples of a
-visual concept.
-
-[ImageHash's rationale](https://github.com/JohannesBuchner/imagehash/blob/a906ed9f7d13c5e1eb2b75da85e7918769d9bb9a/README.rst#rationale)
-explains the first distinction in its original English:
+[Авторы ImageHash](https://github.com/JohannesBuchner/imagehash/blob/a906ed9f7d13c5e1eb2b75da85e7918769d9bb9a/README.rst#rationale)
+объясняют, чем перцептивный хэш отличается от криптографического:
 
 > Image hashes tell whether two images look nearly identical.
 > This is different from cryptographic hashing algorithms (like MD5, SHA-1)
@@ -1112,51 +1114,51 @@ explains the first distinction in its original English:
 > In image fingerprinting, we actually want our similar inputs to have
 > similar output hashes as well.
 
-*Johannes Buchner and ImageHash contributors, ImageHash README, revision
-`a906ed9`. Original excerpt, [BSD-2-Clause notice](/licenses/imagehash-BSD-2-Clause.txt).*
+*Johannes Buchner и участники ImageHash, README, ревизия `a906ed9`.
+Оригинальная цитата, [BSD-2-Clause](/licenses/imagehash-BSD-2-Clause.txt).*
 
-### Define the image record before comparing it
+<span id="define-the-image-record-before-comparing-it"></span>
+### Файл, пиксели или аннотированная запись
 
-For file-level matching, compute a digest of the original bytes, then verify
-equality inside matching digest groups as in the text algorithm above. This
-finds copied files but misses a PNG saved again with a different comment.
-For pixel-level matching, decode the file and compare dimensions, colour mode,
-and the pixel array under a specified decoding policy. Applying EXIF rotation,
-converting colour profiles, flattening transparency, and selecting the first
-frame of an animation are transformations, not neutral implementation details.
-The same policy must be used for all records and recorded with its version.
+Совпавшие хэши файлов проверяют сравнением исходных байтов, как в примере
+с текстом. Если PNG сохранили заново с другим комментарием, его байты
+изменятся. Тогда можно сравнить размеры, режим цвета и массив пикселей
+после декодирования. Нужно зафиксировать, учитывает ли декодер
+поворот EXIF, какой применяет профиль цвета, как обрабатывает прозрачность
+и какой кадр берёт у анимации. Иначе одни и те же файлы могут дать разные
+массивы.
 
-An image–caption record contains more information than the image alone.
-Two equal image files may have complementary descriptions, different region
-annotations, or contradictory labels. Keep their provenance and annotation
-relationships even if the image bytes are stored once. If one training record
-is to survive, choose its annotation by a declared rule; do not silently keep
-whichever caption happens to arrive first.
+Файл можно хранить один раз, сохранив несколько связанных с ним
+подписей, меток и разметок областей. Если в обучении должна остаться
+ровно одна запись, правило выбора нужно задать и для аннотаций.
+Например, первая пришедшая подпись может называть только объект,
+а вторая объяснять действие на снимке.
 
-### A perceptual hash discards information deliberately
+<span id="a-perceptual-hash-discards-information-deliberately"></span>
+### dHash и pHash: что переживает сжатие
 
-The horizontal difference hash, dHash, resizes a grayscale image to
-$(h+1)\times h$ pixels and stores one bit per adjacent horizontal comparison:
+Горизонтальный dHash переводит изображение в оттенки серого, уменьшает
+его до $(h+1)\times h$ пикселей и записывает по одному биту на сравнение
+соседних пикселей в каждой строке:
 
 $$
 b_{r,c}=\mathbf 1[P_{r,c+1}>P_{r,c}].
 $$
 
-At $h=8$ this gives 64 bits. Hamming distance counts differing bits; it does
-not count differing pixels and does not measure the probability of a duplicate.
-For a row `[10, 30, 20, 40, 30]`, the four bits are `1010`. Adding 20 to every
-entry without clipping preserves all four comparisons. This explains one
-kind of brightness tolerance and also a source of collisions.
+При $h=8$ получается 64 бита. Расстояние Хэмминга считает позиции, где
+различаются эти биты. Для строки `[10, 30, 20, 40, 30]` подпись равна
+`1010`. Если прибавить 20 к каждому числу без обрезания значений, все
+четыре сравнения сохранятся. Поэтому изменение яркости иногда не меняет
+хэш.
 
-The following small images make every comparison inspectable. A and B have
-the same pixels but different PNG metadata. C is A with increased brightness;
-D is horizontally reflected A. Red and blue are distinct uniform RGB images.
-The chosen policy treats B and C as alternate versions of A but preserves
-colour distinctions. The arrays are arithmetic fixtures, not a natural-image
-quality benchmark.
+В листинге у $A$ и $B$ одинаковые пиксели, но разные метаданные PNG.
+$C$ — осветлённая версия $A$, $D$ — зеркальная. Отдельно создаются
+однотонные красное и синее изображения. Правило считает осветление
+допустимым, но красное и синее изображение должны остаться разными:
+на этой паре и проверяется ограничение хэша.
 
 <details id="dedup-dhash-code">
-<summary>dHash collision fixture (Python)</summary>
+<summary>Совпадение dHash у разных изображений (Python)</summary>
 
 ```python
 import hashlib
@@ -1201,30 +1203,27 @@ print("Colour collision:", distance("red", "blue"))
 
 </details>
 
-*The dHash computation follows the complete
-[ImageHash `dhash` function](https://github.com/JohannesBuchner/imagehash/blob/a906ed9f7d13c5e1eb2b75da85e7918769d9bb9a/imagehash/__init__.py#L302-L321).
-The fixture, encoding comparison and checks are textbook additions.*
+*Вычисление повторяет [`dhash` из ImageHash](https://github.com/JohannesBuchner/imagehash/blob/a906ed9f7d13c5e1eb2b75da85e7918769d9bb9a/imagehash/__init__.py#L302-L321).
+Изображения в примере сделаны специально для сравнения.*
 
-At the illustrative candidate threshold $d_H\le1$, A–B and A–C pass,
-but so does red–blue. A–D does not pass, even if a particular application
-wants to regard reflection as a duplicate. Grayscale conversion discards
-colour; constant images have no positive horizontal differences. A zero
-hash distance therefore does not justify automatic removal. A colour-sensitive
-task must check colour or retain the pair; a reflection-invariant task needs
-another candidate-generation method or an explicitly reflected comparison.
+При пороге $d_H\le1$ на проверку попадут $A$–$B$, $A$–$C$ и пара
+красного с синим. У однотонных изображений нет горизонтальных перепадов,
+а цвет хэш уже отбросил. Зато $A$–$D$ порог не пройдёт. Если по правилам
+задачи зеркальная копия считается повтором, нужно сравнить её и после
+отражения либо использовать другой поиск кандидатов.
 
-pHash uses a different compression of the image. In the pinned
-[ImageHash `phash`](https://github.com/JohannesBuchner/imagehash/blob/a906ed9f7d13c5e1eb2b75da85e7918769d9bb9a/imagehash/__init__.py#L259-L279),
-the default pipeline converts to grayscale, resizes to $32\times32$, applies
-a discrete cosine transform along both axes, takes the upper-left $8\times8$
-low-frequency block, and thresholds its coefficients at their median.
-Low frequencies describe broad spatial variation; high-frequency detail is
-discarded. This implementation includes the DC coefficient in that block
-and median. Other variants can exclude it, so two libraries both called
-“pHash” need not produce compatible signatures.
+Закреплённая реализация
+[`phash` в ImageHash](https://github.com/JohannesBuchner/imagehash/blob/a906ed9f7d13c5e1eb2b75da85e7918769d9bb9a/imagehash/__init__.py#L259-L279)
+тоже переводит изображение в оттенки серого, но затем уменьшает до
+$32\times32$ и считает дискретное косинусное преобразование по обеим осям.
+Она берёт левый верхний блок $8\times8$ с низкими частотами и записывает
+единицу для каждого коэффициента выше медианы блока. Мелкие детали
+вне блока не участвуют. В этой версии постоянная составляющая (DC)
+учитывается и в блоке, и при вычислении медианы. Вариант, который её
+исключает, может дать другую подпись для тех же пикселей.
 
 <details id="dedup-phash-code">
-<summary>pHash collision fixture (Python)</summary>
+<summary>Совпадение pHash у однотонных изображений (Python)</summary>
 
 ```python
 import numpy as np
@@ -1248,73 +1247,71 @@ assert np.count_nonzero(red_bits != blue_bits) == 0
 
 </details>
 
-*Adapted from the same ImageHash implementation, with explicit imports and
-an inspectable collision example; [BSD-2-Clause](/licenses/imagehash-BSD-2-Clause.txt).*
+*Вычисление адаптировано из той же реализации ImageHash,
+[BSD-2-Clause](/licenses/imagehash-BSD-2-Clause.txt).*
 
-Resizing and low-frequency compression can tolerate some recompression and
-rescaling, but do not guarantee invariance to crops, rotation, overlays, or
-small text edits. A hash threshold must be validated for the selected hash
-size, preprocessing, image domain and duplicate definition. A threshold of
-four differing bits means different things for a 16-bit and a 256-bit hash.
+Изменение размера и отбрасывание высоких частот помогают пережить
+некоторые перекодирования. Обрезка, поворот или наложенный текст могут
+сильнее изменить подпись. Порог приходится проверять для конкретных
+размера хэша и изображений: четыре бита разницы из 16 и четыре из 256
+не означают одно и то же.
 
-### Semantic deduplication compares learned representations
+<span id="semantic-deduplication-compares-learned-representations"></span>
+### Дедупликация по эмбеддингам
 
-An encoder maps each image to $z_i=f_\theta(x_i)$. With nonzero vectors,
-normalization gives $u_i=z_i/\|z_i\|_2$ and cosine similarity
-$s_{ij}=u_i^\top u_j$. The model checkpoint and its resize/crop policy define
-which differences are preserved in $z_i$. A pair of shoes and a different pair
-of shoes can have high cosine similarity; a changed serial number may barely
-move the embedding. Semantic selection can reduce repeated concepts, but is
-not a test that two files depict the same physical object.
+Энкодер строит вектор $z_i=f_\theta(x_i)$ для каждого изображения.
+Ненулевые векторы нормируют: $u_i=z_i/\|z_i\|_2$. Тогда косинусное
+сходство равно $s_{ij}=u_i^\top u_j$. Каким различиям модель придаёт
+вес, зависит от её весов и обработки изображения. Например, фотографии
+разных изделий могут лежать рядом, а замена серийного номера почти
+не менять вектор. Большой косинус ещё не означает, что на снимках
+один и тот же экземпляр.
 
 [SemDeDup](https://github.com/facebookresearch/SemDeDup/tree/6b4194511202c29b0e1ac8c730996777449ea2a4)
-first computes embeddings, clusters them with k-means, orders each cluster,
-and computes similarities within that cluster. Its default preference is for
-examples farther from the centroid. The pair threshold is
+считает эмбеддинги, разбивает их на кластеры методом k-means и задаёт
+порядок изображений внутри каждого кластера. По умолчанию раньше идут
+примеры дальше от центроида. Порог попарного сравнения:
 
 $$
 s_{ij}>1-\epsilon.
 $$
 
-Increasing $\epsilon$ lowers the required similarity and removes more records
-for fixed embeddings, clusters and order. The repository README reverses this
-direction in one argument description; the implemented comparison in
+Рост $\epsilon$ понижает порог: при тех же эмбеддингах, кластерах
+и порядке удалится больше записей. В README одно описание параметра
+утверждает обратное, но в
 [`_process_shard`](https://github.com/facebookresearch/SemDeDup/blob/6b4194511202c29b0e1ac8c730996777449ea2a4/semdedup.py#L149-L153)
-is `M > 1 - eps`. Equality at the threshold is retained by this code.
+стоит `M > 1 - eps`. При равенстве порогу эта проверка запись не удаляет.
 
 ![[00 Учебник/Assets/Figures/curated/image-id-selection-2026-10-29/semdedup-intro.png|Left: records removed from clusters fade. Right: CLIP trained on half of the examples reaches similar accuracy in fewer iterations in the authors' experiment.]]
 
-*Amro Abbas, Kushal Tirumala, Dániel Simig, Surya Ganguli and Ari S. Morcos,
-SemDeDup, [complete repository figure](https://github.com/facebookresearch/SemDeDup/blob/6b4194511202c29b0e1ac8c730996777449ea2a4/intro_fig.png),
-[CC BY-NC 4.0](/licenses/semdedup-CC-BY-NC-4.0.txt), unchanged.
-Left: comparison is restricted to clusters; faded points are removed.
-The drawn circles illustrate similarity neighbourhoods, not literal radii
-measured on these two schematic axes. Right: the authors' CLIP ViT-B/16
-experiment on LAION-440M, not a result of the code below. Both datasets
-were trained for 32 epochs, so retaining half the examples reduces iterations
-at the same batch size. The horizontal axis counts training iterations,
-not data-preparation cost. See [paper §4.1 and Figure 1](https://arxiv.org/html/2303.09540v3#S4.SS1).*
+*Amro Abbas, Kushal Tirumala, Dániel Simig, Surya Ganguli и Ari S. Morcos,
+[SemDeDup, исходный рисунок](https://github.com/facebookresearch/SemDeDup/blob/6b4194511202c29b0e1ac8c730996777449ea2a4/intro_fig.png),
+[CC BY-NC 4.0](/licenses/semdedup-CC-BY-NC-4.0.txt). Слева бледные точки —
+примеры, которые удаляются после сравнения внутри кластеров. Круги
+схематически обозначают близкие изображения. Справа опыт с CLIP ViT-B/16
+на LAION-440M. Обе модели обучались по 32 эпохи: при равном размере батча
+по меньшему набору получается меньше шагов. Ось считает шаги обучения,
+не стоимость подготовки данных. См. [статью, §4.1 и рисунок 1](https://arxiv.org/html/2303.09540v3#S4.SS1).*
 
-For cluster sizes $n_1,\ldots,n_k$, the number of unordered comparisons is
-$\sum_c n_c(n_c-1)/2$. Roughly balanced clusters reduce the quadratic term
-to order $N^2/k$; an oversized cluster can still dominate. Embedding inference,
-clustering and storing vectors are additional costs. Pairs assigned to different
-clusters are not checked by this within-cluster stage, even if they are close.
-An approximate neighbour index adds its own candidate-recall limitation.
+Для кластеров размеров $n_1,\ldots,n_k$ потребуется
+$\sum_c n_c(n_c-1)/2$ попарных сравнений. При примерно равных размерах
+получаем порядок $N^2/k$, но один большой кластер может поглотить
+основную часть вычислений. Эмбеддинги ещё нужно посчитать, разбить
+на кластеры и где-то хранить. Близкую пару из двух разных кластеров
+эта стадия не увидит.
 
-The selection rule also needs to be stated precisely. The pinned code removes
-record $j$ if it resembles *any earlier record*, including an earlier record
-that will itself be removed. It does not guarantee that every removed record
-resembles a final survivor. Consider normalized vectors at angles 0°, 10°,
-and 20° in an already ordered cluster. Adjacent cosine similarities are
-about 0.9848; the first and last have similarity about 0.9397. At
-$\epsilon=0.02$, the threshold is 0.98. B is removed because of A, and C
-because of B. A policy comparing only with retained representatives instead
-keeps A and C. Neither rule is interchangeable with an unspecified “cluster
-and keep one” instruction.
+В закреплённом коде запись $j$ сравнивается со всеми более ранними
+записями в кластере, даже с теми, которые сами будут удалены.
+Пусть в кластере векторы $A$, $B$, $C$ идут в порядке углов
+0°, 10°, 20°. У соседей косинус около 0,9848, а у крайних —
+0,9397. При $\epsilon=0{,}02$ порог равен 0,98: $B$ удалится
+из-за близости к $A$, а $C$ — из-за близости к $B$, хотя сам $B$
+тоже помечен к удалению.
+Если сравнивать только с сохранёнными изображениями, останутся
+$A$ и $C$. Это тот же эффект цепочки, что и у текстовых документов выше.
 
 <details id="dedup-semantic-code">
-<summary>Comparing the two selection rules (Python)</summary>
+<summary>Два правила выбора представителя (Python)</summary>
 
 ```python
 import numpy as np
@@ -1339,39 +1336,34 @@ print(similarities.round(6), remove_any_earlier, survivors)
 
 </details>
 
-This is an assigned-vector calculation of the selection rule, not CLIP
-inference or a reproduction of the paper's accuracy. A real run must keep
-record IDs aligned with embedding rows and specify tie-breaking and order.
-Changing the order changes which records survive. Zero vectors require a
-separate error policy before cosine normalization.
+Листинг проверяет выбор на заданных векторах; CLIP здесь не запускается.
+При обработке корпуса идентификатор изображения должен оставаться
+привязанным к строке эмбеддинга после сортировки. Для нулевого вектора
+нужно отдельное решение: нормировать его для косинусного сравнения нельзя.
 
-### Verify candidates and measure false removals
+<span id="verify-candidates-and-measure-false-removals"></span>
+### Проверка найденных пар изображений
 
-For near-identical-image cleanup, inspect candidate pairs at native resolution,
-including text, small objects, colour and annotations. Record the reason for
-keeping one representative: duplicate file, equivalent encoding, accepted
-transform, or reviewed semantic redundancy. An automatic verifier may use
-pixel alignment or local features, but its own thresholds and failure cases
-must be evaluated. A high embedding score is evidence for review, not human
-verification hidden inside a number.
+У пары с большим сходством стоит сравнить изображения в исходном
+разрешении, включая мелкий текст, цвет и аннотации. Повторное
+кодирование, допустимый поворот и сходство объектов — разные причины
+объединения. В журнале стоит записать, какую из них подтвердили.
 
-Suppose a labelled audit contains 20 genuinely duplicate pairs and 80 distinct
-pairs. A candidate rule returns 18 duplicates and 12 distinct pairs. Its
-precision is $18/30=0.60$ and recall $18/20=0.90$. A second-stage reviewer
-accepts 17 duplicates and one distinct pair: precision becomes $17/18$,
-but recall falls to $17/20$. The two initially missed pairs cannot be recovered
-by verifying returned candidates. Pair-level numbers also do not determine
-record-level deletion rates when one image has many partners.
+Пусть в проверке есть 20 пар копий и 80 пар разных изображений.
+Поиск вернул 18 копий и 12 разных пар: точность $18/30=0{,}60$,
+полнота $18/20=0{,}90$. После повторной проверки из них приняли
+17 копий и одну разную пару. Точность поднялась до $17/18$, полнота
+упала до $17/20$. Две пропущенные на первом этапе пары в проверку
+так и не попали. Эти метрики относятся к парам; если у одного
+снимка много копий, по ним нельзя подсчитать, сколько снимков удалено.
 
-Choose thresholds on a development sample containing recompression, crops,
-overlays, same-category distinct objects, rare visual attributes and pairs
-near the boundary. Audit retained records as well as deleted ones. Group
-confirmed versions of the same original before creating train/test splits;
-otherwise recompressed copies can leak across the split. Evaluate the resulting
-training set against full-data and equal-size random baselines at stated
-token/example or compute budgets, including the cost of deduplication.
-For image–text training, also check caption diversity and image–caption
-consistency. Reducing a record count alone establishes none of these outcomes.
+Пороги проверяют на перекодированных и обрезанных копиях, наложенном
+тексте и похожих снимках разных объектов. Подтверждённые версии одного
+оригинала помещают в одну часть при разбиении на обучение и тест.
+В обучающем сравнении полезны две контрольные выборки: полный набор
+и случайная подвыборка того же размера, что и после дедупликации.
+Для пар «изображение — текст» отдельно проверяют, сохранились ли
+разнообразие подписей и их соответствие изображениям.
 <!-- image-dedup-addition: end -->
 
 **Назад:** [[02 Areas/ML & DL/00 Учебник/11 Pre-training и Scaling/41 Сбор, очистка и смеси данных|Сбор, очистка и смеси данных]].

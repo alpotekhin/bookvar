@@ -109,9 +109,10 @@ def check_original_recipe(text):
 def main():
     text = CHAPTER.read_text('utf-8')
     target_rows = re.findall(
-        r'^\| (С отступом|Без отступа) \| `\[([0-9, ]+)\]` → `\[([0-9, ]+)\]` \|$',
+        r'^\| (Сохранён|Удалён) \| <code[^>]*>\[([0-9, ]+)\]</code><br>→ '
+        r'<code[^>]*>\[([0-9, ]+)\]</code> \|$',
         text, flags=re.M)
-    assert [kind for kind, _, _ in target_rows] == ['С отступом', 'Без отступа']
+    assert [kind for kind, _, _ in target_rows] == ['Сохранён', 'Удалён']
     sequences = []
     for _, ids, labels in target_rows:
         sequence = list(map(int, ids.split(',')))
@@ -120,6 +121,7 @@ def main():
         sequences.append(sequence)
     assert sequences == [[17, 31, 24, 2], [17, 9, 24, 2]]
     assert isclose(-log(1 / 8) + log(3 / 4), log(6))
+    assert f'{log(6):.2f}'.replace('.', ',') + ' нат' in text
     assert (10 * (len(sequences[0]) - 1), len(sequences[0]) - 1) == (30, 3)
     print('PASS: corrupted extraction changes next-token labels; same-prefix loss term and duplicate counts')
 
@@ -140,6 +142,17 @@ def main():
     assert olmo[0] / sum(olmo) > 0.95
     dolmino = [47.2, 16.6, 2.45, 5.85, 7.11, 20.8]
     assert isclose(sum(dolmino), 100.01)
+    estimated_mix_size = 752 * .0323 / .472
+    assert isclose(estimated_mix_size, 51.46101694915)
+    assert f'{estimated_mix_size:.1f}'.replace('.', ',') + ' млрд' in text
+
+    # OLMo pinned train_batch normalizes by input_ids.numel(), not by valid labels.
+    inputs = 2 * 4096
+    shifted = 2 * (4096 - 1)
+    unmasked = shifted - (4096 - 1)
+    assert (inputs, shifted, unmasked) == (8192, 8190, 4095)
+    assert 0 < unmasked / inputs < 0.5
+    assert all(value in text for value in ('8192 входных токена', '8190', '4095 оставшихся целей'))
     # The microanneal example is a counterfactual teaching calculation,
     # not a newly executed OLMo training run.
     assert 200e6 + 200e6 == 400e6

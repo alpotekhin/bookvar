@@ -201,6 +201,22 @@ unweighted = Fraction(sum(sample_errors), 40)
 assert weighted == Fraction(14, 125) and unweighted == Fraction(3, 20)
 print("PASS stratified-audit weights: 11.2 percent vs incorrect unweighted 15 percent")
 
+candidate_probability = lambda s, b, r: 1 - (1 - s**r)**b
+near, far = Fraction(4, 5), Fraction(3, 10)
+assert [round(100 * candidate_probability(near, b, r), 2)
+        for b, r in [(5, 10), (10, 5)]] == [Fraction("43.33"), Fraction("98.11")]
+assert [round(10000 * candidate_probability(far, b, r), 2)
+        for b, r in [(5, 10), (10, 5)]] == [Fraction("0.30"), Fraction("240.36")]
+print("PASS expected LSH verification workloads around the threshold and below it")
+
+rows, sentence_hits, question_hits = 5463, 2931, 97
+min_joint = max(0, sentence_hits + question_hits - rows)
+max_joint = min(sentence_hits, question_hits)
+sentences = set(range(sentence_hits))
+assert len(sentences & set(range(rows - question_hits, rows))) == min_joint == 0
+assert len(sentences & set(range(question_hits))) == max_joint == 97
+print("PASS QNLI field-match overlap bounds; both endpoints are attainable")
+
 old = before_topic_consolidation(text, str(REL), "2026-11-22-data-collection-editorial-pass.json")
 old_ids = set(re.findall(r"<!-- source_unit_id: (.*?) -->", old))
 new_ids = set(re.findall(r"<!-- source_unit_id: (.*?) -->", text))

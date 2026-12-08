@@ -569,7 +569,8 @@ sections:
               - label: Mixture of Experts — маршрутизация, ёмкость и выполнение
                 label_en: Mixture of Experts — routing, capacity, and serving
                 route: textbook/moe/mixture-of-experts
-              - label: Mamba, RWKV, RetNet и гибридные архитектуры
+              - label: "Рекуррентная память: SSM, линейное внимание и гибриды"
+                label_en: "Recurrent memory: SSMs, linear attention, and hybrids"
                 route: textbook/modern-llm/sequence-model-alternatives
           - label: VII. Предобучение языковой модели
             label_en: VII. Language-model pre-training

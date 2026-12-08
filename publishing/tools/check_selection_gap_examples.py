@@ -12,18 +12,23 @@ import time
 import numpy as np
 import torch
 from PIL import Image
+from topic_consolidation_baseline import before_topic_consolidation
 
 ROOT = Path(__file__).resolve().parents[2]
 source_dir = ROOT / "05 Источники/Originals/image-id-selection-2026-10-29"
 journal = json.loads((ROOT / "docs/audit/2026-10-29-selection-gaps-additions.json").read_text())
 scopes = {}
 for row in journal["files"]:
-    text = (ROOT / row["source"]).read_text()
+    current = (ROOT / row["source"]).read_text()
+    text = before_topic_consolidation(current, row["source"])
     assert hashlib.sha256(text.encode()).hexdigest() == row["after_sha256"]
-    block = re.search(r"<!-- " + row["marker"] + r"-addition: start -->.*?<!-- "
-                      + row["marker"] + r"-addition: end -->\n\n", text, re.S).group()
+    block_pattern = (r"<!-- " + row["marker"] + r"-addition: start -->.*?<!-- "
+                     + row["marker"] + r"-addition: end -->\n\n")
+    block = re.search(block_pattern, text, re.S).group()
     assert hashlib.sha256(block.encode()).hexdigest() == row["block_sha256"]
-    codes = re.findall(r"```python\n(.*?)\n```", block, re.S)
+    current_block = re.search(block_pattern, current, re.S).group()
+    codes = re.findall(r"```python\n(.*?)\n```", current_block, re.S)
+    assert codes == re.findall(r"```python\n(.*?)\n```", block, re.S)
     assert len(codes) == row["new_programs"]
     scopes[row["marker"]] = []
     for i, code in enumerate(codes):

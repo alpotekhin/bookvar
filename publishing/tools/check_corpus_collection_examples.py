@@ -147,6 +147,19 @@ z = sum(pi / li for pi, li in zip(p, lengths))
 assert [pi / li / z for pi, li in zip(p, lengths)] == [Fraction(9, 10), Fraction(1, 10)]
 print('PASS: document-vs-token weighting and inverse conversion')
 
+# Source attribution comes from the shifted labels, then the mask is applied.
+web, code = 2048, 2048
+targets = [web - 1, code - 1]
+targets[1] -= 1024
+assert targets == [2047, 1023]
+assert sum(targets) == 3070
+assert Fraction(targets[0], sum(targets)) > Fraction(2, 3)
+assert abs(Fraction(targets[0], sum(targets)) - Fraction(2, 3)) == Fraction(1, 9210)
+assert '2047 из 3070' in chapter and '| Цели, учтённые в loss | 2047 | 1023 |' in chapter
+assert 160_593_800 - 160_581_106 + 1 == 12_695
+assert all(value in chapter for value in ('Content-Range', '66 093', '12 695'))
+print('PASS: distinct range length and WARC block length; equal input shares and unequal active-target shares')
+
 # UniMax-style water filling in token units. Original paper uses characters.
 sizes = {'web': 800, 'code': 80, 'science': 20}
 cap = 2
@@ -213,8 +226,10 @@ print('PASS: source units, explicit anchors, five unchanged listings, eleven att
 
 # Independent filter rates overlap; they are not a sequential retention chain.
 assert math.isclose(sum([6.0, 0.2, 2.7, 9.9, 1.1, 18.1, 9.0]), 47.0)
-assert all(value in chapter for value in ['sum to 47%', 'remove 23.1%', '18.1% here'])
+assert all(value in chapter for value in ['в сумме дают 47%', '23,1% документов', '18,1% исходных документов'])
 assert 23.1 < 47.0
+assert [round(100 * (1 - dedup / raw)) for dedup, raw in [(20.8, 32.9), (30.4, 50.6)]] == [37, 40]
+assert all(value in chapter for value in ['32,9 млрд', '50,6 трлн', '20,8 млрд', '30,4 трлн'])
 release_assets = json.loads((ROOT / '00 Учебник/Assets/Figures/curated/corpus-releases-2026-10-29/assets.json').read_text())
 assert len(release_assets) == 1
 figure = release_assets[0]
