@@ -73,6 +73,32 @@ def main():
     torch.testing.assert_close(factor_sum, direct_sum + cross_terms)
     assert not torch.allclose(factor_sum, direct_sum)
 
+    # Include unequal ranks and non-unit mixing weights and LoRA scales.
+    a2, b2 = a2[:1], b2[:, :1]
+    c1s1, c2s2 = .7 * 1.5, -.2 * .5
+    stacked_a = torch.cat([c1s1 * a1, c2s2 * a2], dim=0)
+    stacked_b = torch.cat([b1, b2], dim=1)
+    assert stacked_a.shape == (3, 3) and stacked_b.shape == (4, 3)
+    torch.testing.assert_close(stacked_b @ stacked_a, c1s1 * (b1 @ a1) + c2s2 * (b2 @ a2))
+    basis = torch.eye(2, dtype=dtype)
+    combined = basis[:, :1] @ basis[:1] + 2 * basis[:, 1:] @ basis[1:]
+    torch.testing.assert_close(combined, torch.diag(torch.tensor([1., 2.], dtype=dtype)))
+    assert torch.linalg.matrix_rank(combined).item() == 2
+    anchor_factors = torch.tensor([1., 1.], dtype=dtype)
+    rescaled = torch.tensor([2., .5], dtype=dtype)
+    torch.testing.assert_close(anchor_factors.prod(), rescaled.prod())
+    assert (rescaled - anchor_factors).square().sum().item() == 1.25
+    one_query = torch.tensor([1.], dtype=dtype)
+    for cached_value in (2., 4.):
+        state = torch.tensor([[cached_value]], dtype=dtype)
+        assert attention(one_query, state, state).item() == cached_value
+    # AdamW decays a parameter with a zero gradient, but skips a None gradient.
+    zero_grad = torch.nn.Parameter(torch.tensor(1., dtype=dtype))
+    no_grad = torch.nn.Parameter(torch.tensor(1., dtype=dtype))
+    zero_grad.grad = torch.zeros_like(zero_grad)
+    torch.optim.AdamW([zero_grad, no_grad], lr=.1, weight_decay=.1).step()
+    assert math.isclose(zero_grad.item(), .99) and no_grad.item() == 1.
+
     assert 20 * 4096 == 81920
     assert 2 * 32 * 20 * 8 * 128 == 1310720
     assert 1310720 * 2 / 1e6 == 2.62144

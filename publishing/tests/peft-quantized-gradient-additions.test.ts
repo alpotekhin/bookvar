@@ -39,7 +39,9 @@ describe('PEFT quantized-base worked gradient',()=>{
     expect(programs(old)).toHaveLength(18);
     expect(programs(body).filter(x=>!x.includes('q_original ='))).toEqual(programs(old));
     expect(equations(reviewed())).toEqual(equations(old));
-    expect(equations(body)).toHaveLength(equations(old).length);
+    const newComposition = equations(body).filter(formula => formula.includes('B_*A_*'));
+    expect(newComposition).toHaveLength(1);
+    expect(equations(body)).toHaveLength(equations(old).length + newComposition.length);
     expect(equations(body).find(formula=>formula.includes('M_{\\mathrm{frozen'))).toContain('M_{\\mathrm{trainable\\ state}}');
     expect(matter(body).data.source_language).toBe('en');
   });

@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import math
+from itertools import product
 from pathlib import Path
 import re
 
@@ -91,10 +92,22 @@ def main():
     probability = 1 / (1 + math.exp(-0.9))
     assert math.isclose(probability, 0.7109495026, abs_tol=1e-10)
     assert math.isclose(math.log((2/3)/(1/3)), math.log(2))
+    unanimous_likelihood = [(1 + math.exp(-gap)) ** -3 for gap in (0., 1., 2., 4.)]
+    assert 0 < unanimous_likelihood[0] < unanimous_likelihood[1] < unanimous_likelihood[2]
+    assert unanimous_likelihood[2] < unanimous_likelihood[3] < 1
     observed, expected = (45+35)/100, 0.55**2 + 0.45**2
     kappa = (observed-expected)/(1-expected)
     assert math.isclose(kappa, 0.59595959596, abs_tol=1e-11)
     assert math.comb(4, 2) == 6 and math.comb(8, 2) == 28
+    p_train = 0.8
+    split_probability = [1 - p_train**m - (1 - p_train)**m for m in (6, 28)]
+    enumerated = sum(
+        math.prod(p_train if bit else 1 - p_train for bit in placement)
+        for placement in product((False, True), repeat=6)
+        if any(placement) and not all(placement)
+    )
+    assert math.isclose(split_probability[0], enumerated)
+    assert [round(100*p, 1) for p in split_probability] == [73.8, 99.8]
     assert math.isclose(28/34, 0.8235294118, abs_tol=1e-10)
     assert math.isclose(sum([1/6]*6), sum([1/28]*28))
     pair_mean = (6 * .2 + 28 * .8) / 34
@@ -141,6 +154,7 @@ def main():
                       "ranking_pairs": len(pairs), "tied_ranking_strict_pairs": len(ns["strict_pairs"]),
                       "train_pairs": len(ns["train_pairs"]), "validation_pairs": len(ns["valid_pairs"]),
                       "bradley_terry_probability": probability, "kappa": kappa,
+                      "pair_split_leakage_percent": [round(100*p, 1) for p in split_probability],
                       "independent_cycle_probability": cycle,
                       "pair_weighted_loss": pair_mean, "group_weighted_loss": group_mean,
                       "tulu_example_means": criteria,

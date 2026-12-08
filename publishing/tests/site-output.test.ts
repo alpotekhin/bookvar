@@ -1712,16 +1712,32 @@ describe('static handbook output', () => {
       expect(section).not.toContain('katex-error');
     }
   });
-  it('publishes the same PEFT chapter, thirteen source figures and nineteen examples in both locale routes', async () => {
+  it('publishes the same PEFT chapter, fourteen source figures and nineteen examples in both locale routes', async () => {
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale, 'textbook/post-training/fine-tuning-peft/index.html'), 'utf8');
       expect(html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
-      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(13);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(14);
       expect(html.match(/<pre\b/g)).toHaveLength(19);
       expect(html.match(/<details\b[^>]*id="peft-code-/g)).toHaveLength(19);
       const requantization = html.match(/id="qlora-requantized-merge"[\s\S]*?(?=<h3\b)/)?.[0];
       expect(requantization).toContain('1.2/0.5=2.4');
       expect(requantization).toContain('reconstruct 1');
+      const serving = html.match(/id="lora-serving-cache-identity"[\s\S]*?(?=<a id="lora-weighted-concatenation")/)?.[0];
+      expect(serving).toContain('kv_cache_utils.py#L450-L461');
+      expect(serving).toContain('would give 2 instead of 4');
+      const servingImage = serving!.match(/<img[^>]+src="([^"]*\/slora-overview\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(servingImage).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(servingImage!)))).digest('hex'))
+        .toBe('bc85723b3dcfbf51e5b1ad414a6d6602795df73c2b31dca7cb56dc0a29ff0046');
+      const notice = 'licenses/slora-c1ddf488-Apache-2.0.txt';
+      expect(serving).toContain('href="/' + notice + '"');
+      expect(createHash('sha256').update(await readFile(join(distDir, notice))).digest('hex'))
+        .toBe('c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4');
+      const composition = html.match(/id="lora-weighted-concatenation"[\s\S]*?(?=<h2\b)/)?.[0];
+      expect(composition).toContain('B_*A_*');
+      expect(composition).toContain('rank-one adapter');
+      const factorPenalty = html.match(/id="lora-factor-penalty"[\s\S]*?(?=<h3\b)/)?.[0];
+      expect(factorPenalty).toContain('1.25');
       const budget = html.match(/id="peft-memory-budget"[\s\S]*?<\/table>/)?.[0];
       for (const subtotal of ['84 GB', '14.05 GB', '3.66 GB'])
         expect(budget).toContain(subtotal);
@@ -3557,7 +3573,7 @@ describe('static handbook output', () => {
   });
   it('resolves preference/reward subject entries to both complete locale routes', async () => {
     const rows = [
-      { route: 'preference-data', code: 5, figures: 6, anchor: 'pref-ranking-weights' },
+      { route: 'preference-data', code: 5, figures: 7, anchor: 'pref-ranking-weights' },
       { route: 'reward-modeling', code: 7, figures: 9, anchor: 'prm-boundary-loss' },
     ];
     for (const locale of ['', 'en/']) {
@@ -3629,6 +3645,21 @@ describe('static handbook output', () => {
       const audit = html.slice(positions[4], positions[5]);
       expect(audit).toContain('https://arxiv.org/html/2306.05685v4#S3.SS4');
       expect(audit).toContain('ошибку');
+      expect(audit).toContain('14 из 20 сравнений');
+      expect(audit).toContain('3 из 20');
+      const leakage = html.match(/id="pref-pair-split-leakage"[\s\S]*?(?=<h3\b)/)?.[0];
+      expect(leakage).toContain('1-p^m-(1-p)^m');
+      expect(leakage).toContain('73,8%');
+      expect(leakage).toContain('99,8%');
+      const vote = html.match(/id="pref-unanimous-votes"[\s\S]*?(?=<h2\b)/)?.[0];
+      expect(vote).toContain('3 из 3');
+      const sourceImpact = html.match(/id="pref-sampling-source-experiment"[\s\S]*?(?=<a id="pref-dialogue-history")/)?.[0];
+      expect(sourceImpact).toContain('https://arxiv.org/html/2411.15124v5#S5.F11');
+      expect(sourceImpact).toContain('120 тыс.');
+      const sourceFigure = sourceImpact!.match(/<img[^>]+src="([^"]*\/tulu3-figure11-policy-source\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(sourceFigure).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(sourceFigure!)))).digest('hex'))
+        .toBe('6ec82c33adc004e26c5931f8bd40ddb42edb1be96d0cdc09894c00a370d6a0e3');
       expect(html).toMatch(new RegExp('<a[^>]*rel="prev"[^>]*href="/' + route + 'fine-tuning-peft/"|<a[^>]*href="/' + route + 'fine-tuning-peft/"[^>]*rel="prev"'));
       expect(html).toMatch(new RegExp('<a[^>]*rel="next"[^>]*href="/' + route + 'reward-modeling/"|<a[^>]*href="/' + route + 'reward-modeling/"[^>]*rel="next"'));
     }
@@ -3694,10 +3725,22 @@ describe('static handbook output', () => {
       expect(accumulation).toBeDefined();
       for (const claim of ['1/16', '1/10', 'вчетверо', 'huggingface.co/docs/transformers/grad_accumulation'])
         expect(accumulation).toContain(claim);
+      const endMarker = html.match(/id="sft-end-marker-supervision"[\s\S]*?<\/tbody>/)?.[0];
+      expect(endMarker).toBeDefined();
+      expect(endMarker).toContain('assistant_masks');
+      expect([...endMarker!.matchAll(/<td[^>]*>(Да|Нет)<\/td><td[^>]*>([045])<\/td>/g)]
+        .map(row => row.slice(1, 3))).toEqual([['Да','5'],['Да','4'],['Нет','4'],['Нет','0']]);
       const flan = html.match(/id="sft-flan-held-out-task"[\s\S]*?(?=<h3\b)/)?.[0];
       expect(flan).toContain('https://arxiv.org/html/2109.01652v5#S2');
       expect(flan).toContain('A cat sleeps.');
       expect(flan).toContain('при предобучении');
+      const mix = html.match(/id="sft-tulu-length-distribution"[\s\S]*?(?=<h3\b)/)?.[0];
+      expect(mix).toContain('https://arxiv.org/html/2411.15124v5#S4.F2');
+      expect(mix).toContain('50 и 350 целей');
+      const histogram = mix!.match(/<img[^>]+src="([^"]*\/tulu3-figure2-mixture-lengths\.svg)"[^>]+alt="[^"]+"/)?.[1];
+      expect(histogram).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(histogram!)))).digest('hex'))
+        .toBe('dfcdd0141a1663830ce67038a22538caa0d4a8a1ad50f29110496a76ca781093');
       const sweep = html.match(/id="sft-tulu-loss-sweep"[\s\S]*?(?=<h2\b)/)?.[0];
       expect(sweep).toContain('https://arxiv.org/html/2411.15124v5#S4.F5');
       expect(sweep).toContain('не сравнивает сумму с корректно вычисленным');
@@ -3720,10 +3763,21 @@ describe('static handbook output', () => {
         expect(exercise).toContain(url);
       expect(exercise).toContain('\\log 4-\\log 2=\\log 2');
       expect(explanation).toContain('вероятность каждого ответа упала');
+      const pair = exercise!.slice(exercise!.indexOf('id="posttraining-dpo-pair-loss"'));
+      expect(pair).toContain('0{,}6931');
+      expect(pair).toContain('0,4055');
+      expect(pair).toContain('id="posttraining-preference-paths"');
+      const figure = pair.match(/<img[^>]+src="([^"]*\/dpo\/fig1\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(figure).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(figure!)))).digest('hex'))
+        .toBe('af51c080272561bcb736aef8b56c1ef220465f89b8ad3bf045014922941e89c4');
       const scores = exercise!.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0];
       expect([...scores!.matchAll(/<td[^>]*>([01])<\/td>/g)].map(match => match[1])).toEqual(['1', '1', '0', '0']);
       const compare = html.match(/id="tulu-stage-comparison"[\s\S]*?(?=<h2\b)/)?.[0];
       expect(compare).toBeDefined();
+      const value = html.match(/id="posttraining-tulu-value-model"[\s\S]*?(?=<a id="tulu-stage-comparison")/)?.[0];
+      expect(value).toContain('модель ценности');
+      expect(value).toContain('выставляет балл проверяющая программа');
       expect(compare).toContain('https://arxiv.org/html/2411.15124v5#S7.T31');
       expect(compare).toContain('pass@10');
       for (const id of ['что-меняется-между-prompting-sft-preference-learning-и-rlvr',
@@ -3732,6 +3786,8 @@ describe('static handbook output', () => {
         expect(html.split('id="' + id + '"')).toHaveLength(2);
       const previous = (html.match(/<a\b[^>]*>/g) ?? []).find(tag => tag.includes('rel="prev"'));
       expect(previous).toContain('href="/' + locale + 'textbook/inference/decoding/"');
+      const next = (html.match(/<a\b[^>]*>/g) ?? []).find(tag => tag.includes('rel="next"'));
+      expect(next).toContain('href="/' + locale + 'textbook/post-training/sft-instruction-data/"');
       for (const row of [/31,5[\s\S]*?42,0[\s\S]*?43,7/, /32,3[\s\S]*?33,0[\s\S]*?35,4/, /11,5[\s\S]*?9,5[\s\S]*?7,4/]) {
         expect(compare).toMatch(row);
       }

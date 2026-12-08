@@ -3,8 +3,8 @@ title: Fine-tuning and PEFT — adapters, LoRA, QLoRA and soft prompts
 type: textbook-chapter
 status: canonical
 source_language: en
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 aliases: [Fine-tuning, PEFT, LoRA, QLoRA, Prompt tuning, Prefix tuning]
 previous: "[[00 Учебник/12 Post-training и Alignment/01 SFT и instruction data]]"
 next: "[[00 Учебник/12 Post-training и Alignment/02 Preference data]]"
@@ -83,17 +83,17 @@ primary_sources:
   - https://arxiv.org/html/1612.00796v2
   - https://arxiv.org/html/1905.12558v3
   - https://arxiv.org/html/1712.03847v1
+  - https://arxiv.org/html/2311.03285v3#S4.SS1
 ---
 
 # Fine-tuning and PEFT
 
-A 7-billion-parameter model stored at two bytes per weight takes 14 GB.
-If invoice extraction, support and summarization each get a fully
-fine-tuned checkpoint, storing the three copies takes 42 GB. With a
-shared base and three BF16 LoRA adapters of about 4.2 million parameters
-each, the stored weights instead take 14 GB plus about 25 MB. This
-counts weight files, not training memory or serving caches. Every request
-still runs the base network.
+Suppose one model handles invoice extraction, customer support and
+summarization. A fully fine-tuned 7B copy for each task needs 42 GB
+of BF16 weights in total. A shared base and three BF16 LoRA adapters
+of 4.2 million parameters each need 14 GB plus about 25 MB. These are
+checkpoint sizes. Every request still runs the base network, and neither
+figure includes the KV cache or the memory needed for training.
 
 The [[00 Учебник/12 Post-training и Alignment/01 SFT и instruction data|SFT chapter]]
 described which tokens contribute to the loss. Here we keep that choice
@@ -431,8 +431,11 @@ $$
 \end{aligned}
 $$
 
-At initialization the gradient of $A$ is zero, but the gradient of $B$
-need not be. After $B$ changes, gradients can update $A$ as well. If both
+At initialization the loss gradient of $A$ is zero, but that of $B$
+need not be. Once $B$ changes, the loss can produce a gradient for $A$.
+The first SGD step below leaves $A$ unchanged; an optimizer with
+decoupled weight decay can still shrink $A$ if its gradient is a tensor
+of zeros. If both
 factors were initialized to zero, both gradients would be zero and this
 bilinear branch could not start learning through ordinary gradient descent.
 The usual PEFT initialization uses Kaiming-uniform for $A$ and zero for $B$;
@@ -525,13 +528,13 @@ between the numbers of trainable parameters.
 CC BY-NC-SA 4.0. The drawing omits the scale $s$; in the equations below it
 must be included unless absorbed into a factor.*
 
-For a plain linear layer in deterministic inference, compute
+For a plain linear layer in evaluation mode, compute
 $W_{\mathrm{merged}}=W_0+sBA$ once. Then
-$W_{\mathrm{merged}}x=W_0x+sBAx$, and the extra branch no longer needs
-to execute. This algebraic equality explains the “no additional inference
-latency” claim for a merged LoRA projection. Training-time dropout in the
-LoRA branch must be disabled for this comparison. Quantized weights add a
-rounding step, so a quantized merge is not the same exact arithmetic identity.
+$W_{\mathrm{merged}}x=W_0x+sBAx$, so inference needs only one projection.
+The equality is algebraic; floating-point roundoff can differ between
+the two paths. If the merged weight must be quantized again, rounding
+can also change the update itself, as in the
+[[#qlora-requantized-merge|QLoRA example below]].
 
 <details id="peft-code-merge">
 <summary>Code: the floating-point merge</summary>
@@ -568,12 +571,33 @@ that two base checkpoints have compatible representations. A **merged
 checkpoint** stores the resulting model weights and is correspondingly
 larger.
 
-For the three tasks at the start, separate merged checkpoints again
-store three full weight files. With unmerged adapters, a server can
-keep one base and select a branch per request. A batch with several
-adapters then needs LoRA factors selected by request; a single shared
-merged matrix cannot represent the batch. Implementations differ in
-how they batch those extra projections.
+<a id="lora-serving-cache-identity"></a>
+
+For the three tasks at the start, merging each adapter means storing
+three full weight files again. An unmerged server can batch the shared
+$W_0x$ computation across requests, then add a different $sBAx$ for
+each request. For example, [S-LoRA, §4.1](https://arxiv.org/html/2311.03285v3#S4.SS1)
+keeps adapters in host memory and loads the ones used by the current
+batch into GPU memory.
+
+![[00 Учебник/Assets/Figures/curated/peft-2026-10-29/slora-overview.png|The S-LoRA server fetches adapters 2 and 5 from host memory and stores them alongside the KV cache; the GPU holds one copy of the base weights.]]
+
+*Ying Sheng et al., [S-LoRA, Figure 2](https://arxiv.org/html/2311.03285v3#S4.F2),
+[original repository PNG](https://github.com/S-LoRA/S-LoRA/blob/c1ddf488781ea7f551cd0bb07bfd097124c93411/figures/overview.png),
+[Apache-2.0](/licenses/slora-c1ddf488-Apache-2.0.txt). The full image is
+unchanged. Only adapters 2 and 5 are needed in this batch; their tensors
+share a memory pool with KV blocks, not the contents of those blocks.*
+
+Identical prompt tokens need not give identical keys and values.
+Suppose a head attends to exactly one cached position. Its attention
+weight is 1, so a value of 2 yields output 2. If another adapter changes
+that value to 4, using the first adapter's
+[[00 Учебник/14 Inference и оптимизация/55 KV-cache, пакетирование и PagedAttention|cached prefix]]
+would give 2 instead of 4. In a real model an adapter on the value
+projection can change V at that layer. For example,
+[vLLM V1 0.11.2](https://github.com/vllm-project/vllm/blob/v0.11.2/vllm/v1/core/kv_cache_utils.py#L450-L461)
+includes the LoRA name in the block's hash inputs. Sharing one copy of
+$W_0$ and sharing computed prefix states are separate decisions.
 
 Adding two adapters also requires choosing what to add:
 a sum of completed weight updates does not include the cross terms
@@ -586,8 +610,30 @@ $$
 \end{aligned}
 $$
 
-The two cross terms are absent from the desired sum of independent updates.
-Adapter composition must specify its operation and then be evaluated.
+<a id="lora-weighted-concatenation"></a>
+
+To add the updates exactly, concatenate along the rank dimension
+instead. Let $c_i$ be the mixing weight and $s_i$ the original LoRA
+scale. Absorb both into the new $A$ factor, and use unit scale for the
+result:
+
+$$
+\begin{aligned}
+A_* &= \begin{bmatrix}c_1s_1A_1\\c_2s_2A_2\end{bmatrix},\quad
+B_* = [B_1\ B_2],\\
+B_*A_* &= c_1s_1 B_1A_1 + c_2s_2 B_2A_2.
+\end{aligned}
+$$
+
+Take two rank-one updates on a two-dimensional projection: the first
+changes only the first diagonal entry by 1, the second changes only the
+second diagonal entry by 1. Weighting them by 1 and 2 gives
+$\operatorname{diag}(1,2)$, which has rank 2. A new rank-one adapter
+cannot represent that sum exactly. Concatenation keeps $r_1+r_2$
+factor slots, even if the actual matrix rank turns out to be smaller.
+[PEFT's pinned concatenation implementation](https://github.com/huggingface/peft/blob/fee923eb6e0382236478e4259bc69f4aeaab6813/src/peft/tuners/lora/model.py#L893-L912)
+uses this operation. It creates one new adapter from compatible
+projections; it is different from selecting an adapter per request.
 
 <a id="qlora-training"></a>
 <span id="qlora-training-through-a-quantized-frozen-base"></span>
@@ -697,13 +743,13 @@ not to reproduce NF4, double quantization or BF16 rounding.
 
 #### Merging and rounding
 
-In the same uniform quantizer, take one reconstructed weight of 1
-and a learned update of 0.2. For an input of 1, the unmerged layer
-returns $1+0.2=1.2$. Storing the merged weight in floating point keeps
-that sum. To store it again on the original grid with scale 0.5,
-we round $1.2/0.5=2.4$ to code 2 and reconstruct 1. The update disappears
-in this example. A different scale or codebook changes the error; the
-floating-point merge identity alone cannot predict it.
+Take one reconstructed weight of 1 and a learned update of 0.2.
+For an input of 1, the unmerged layer returns $1+0.2=1.2$. A merge
+in floating point preserves that sum up to roundoff. To store it on
+the original grid with scale 0.5, round $1.2/0.5=2.4$ to code 2 and
+reconstruct 1. The update disappears on this grid. Changing the scale
+or codebook changes the error, so compare the deployed model to the
+unmerged model rather than relying on the floating-point identity.
 
 ### NF4, double quantization and paged optimizers
 
@@ -1435,8 +1481,8 @@ assert stdev(retained_scores) < stdev(seed_scores)
 
 A validation-based early-stopping or run-allocation rule can be a legitimate
 algorithm. State that rule, its total compute budget and the fate of the
-terminated runs. Do not report only the surviving runs as if they were all
-the independent restarts. A low standard deviation is also insufficient
+terminated runs. Report failed or degenerate runs with the surviving
+restarts. A low standard deviation is also insufficient
 if every seed predicts the majority class.
 
 ![[00 Учебник/Assets/Figures/curated/small-data-finetuning-2026-10-29/mosbach-stability.png|Original development-score distributions across 25 fine-tuning seeds]]
@@ -1691,13 +1737,20 @@ This is a local, diagonal approximation; it discards interactions between
 parameters and does not prove that a shared good solution exists.
 See [Kirkpatrick et al., §2 and Eq. 3](https://arxiv.org/html/1612.00796v2#S2).
 
-The last calculation also shows why frozen LoRA base weights do not guarantee
-retention. The base weight is still 1, but the enabled update changes its output
-on the old input from 1 to -1. A penalty on the frozen base alone is identically
-zero. To constrain an adapter-enabled model, choose a penalty on its actual
-trainable parameterization or effective update, or evaluate old behaviour through
-replay. These choices are not interchangeable with applying a Fisher estimated
-for the original base directly to LoRA factor coordinates.
+The base weight in the last calculation stays at 1. Enabling the adapter
+changes its output on an old input from 1 to −1, although a penalty on
+movement of the base alone is zero.
+
+<a id="lora-factor-penalty"></a>
+
+A penalty on LoRA factors can also behave differently from a penalty
+on the effective update. With unit scale, the scalar factors $(A,B)=(1,1)$
+and $(2,0.5)$ both give $BA=1$. The squared distance from the first pair
+to the second is $(2-1)^2+(0.5-1)^2=1.25$, while the effective weight
+has not moved at all. So a factor-space penalty depends on the chosen
+representation, and a Fisher diagonal estimated for the original weights
+cannot be assigned to the factors as if the coordinates matched.
+Replay instead tests the adapted function directly on old examples.
 
 <a id="fisher-for-ewc"></a>
 <span id="estimating-the-fisher-square-before-averaging"></span>
@@ -1829,12 +1882,12 @@ later adaptation can be compared with the same reference.
 
 ## Comparing adaptations
 
-Keep the task and data fixed when comparing parameterizations. For a
-small classification dataset, compare a fixed-representation head,
-selected-layer tuning and full fine-tuning under an explicit model-
-selection budget. For instruction tuning, preserve the chat template,
-target mask and generation evaluation while varying the trainable modules.
-An adapter does not repair incorrect targets or test contamination.
+To compare frozen features, selected-layer tuning and full fine-tuning on
+a classifier, start with the same encoder and data splits. Give each
+method a stated budget for choosing its hyperparameters. To compare LoRA
+with full SFT, also hold the chat template, target mask and generation
+evaluation fixed. Otherwise a difference in the targets can be mistaken
+for an effect of changing the trainable weights.
 
 Record the actual names and shapes of trainable tensors before training.
 A fused QKV projection, rectangular GQA projections and a separate
@@ -1842,20 +1895,18 @@ classifier cannot be treated as interchangeable module names. Save the
 base revision alongside the adapter configuration. If vocabulary rows
 or a new output head are trained, those changes must also be saved.
 
-Learning rate, rank, scaling, dropout, training duration and data mixture
-are experimental choices. Count **optimizer updates** as well as epochs:
-2,400 examples with batch 32 and three epochs give about 225 updates
-before any special sampling or dropped final batch. A claim about
-“three epochs” without the dataset, batching and validation procedure
-does not specify an equivalent optimization budget.
+Report how many optimizer updates were made and how many trials went
+into choosing the best run. A larger run may see more data, or it may
+show the same examples more often; either can explain a change in
+accuracy without the adapter design being responsible.
 
-Inspect both the downstream task and retained capabilities on held-out
-data. Restoring the untouched base by disabling an adapter restores its
-weights, but does not prove that the adapter-enabled model preserved
-every earlier ability. Report failed or degenerate runs rather than
-silently dropping them from the mean. A small trainable parameter count
-does not establish generalization, freedom from forgetting or superiority
-over full fine-tuning.
+For the invoice adapter, keep a separate test of ordinary questions and
+run it on the base, the enabled adapter and the deployed checkpoint.
+Testing the base after disabling the adapter only verifies that you can
+return to the original model. It says nothing about answers produced
+with the adapter enabled. If the deployed checkpoint is quantized after
+the merge, the last comparison also captures errors introduced by that
+rounding.
 
 <span id="sources-and-reproduced-material"></span>
 

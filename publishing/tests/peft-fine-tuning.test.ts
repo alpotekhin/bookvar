@@ -91,7 +91,7 @@ describe('canonical fine-tuning and PEFT chapter', () => {
     const prose = body.replace(/\s+/g, ' ');
     for (const phrase of ['first update', '0.81', '18 million parameters', '87.5',
       'not a universal', 'zero prompt changes', 'not the inference KV-cache',
-      'Report failed or degenerate runs', 'not a full-model fine-tuning result'])
+      'Report failed or degenerate runs', 'calculations on small tensors, without pretrained weights'])
       expect(prose.includes(phrase), phrase).toBe(true);
   });
 

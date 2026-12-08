@@ -37,7 +37,11 @@ describe('preference/reward subject alignment and PRM boundary loss',()=>{
       expect(hash(old)).toBe(row.before_sha256);
       expect(programs(value)).toHaveLength(counts[i].code);
       expect(programs(value).filter(x=>!x.startsWith('prm_step_logits ='))).toEqual(programs(old));
-      expect([...value.matchAll(/^\$\$([\s\S]*?)\$\$/gm)].map(m=>m[1]).sort())
+      const equations=[...value.matchAll(/^\$\$([\s\S]*?)\$\$/gm)].map(m=>m[1]);
+      const splitEquation=(equation:string)=>equation.trim()===
+        'P_{\\mathrm{split}}=1-p^m-(1-p)^m.';
+      expect(equations.filter(splitEquation)).toHaveLength(i===0?1:0);
+      expect(equations.filter(equation=>!splitEquation(equation)).sort())
         .toEqual([...old.matchAll(/^\$\$([\s\S]*?)\$\$/gm)].map(m=>m[1]).sort());
       expect(matter(value).data.source_unit_id).toEqual(matter(old).data.source_unit_id);
       for(const[,id]of old.matchAll(/<(?:a|span) id="([^"]+)"/g))expect(value).toContain('id="'+id+'"');

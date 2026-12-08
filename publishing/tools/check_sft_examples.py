@@ -55,6 +55,17 @@ def check_template_masks(ids, assistant_mask):
     negative = tok.apply_chat_template(messages, chat_template=start + without_target + end, **kwargs)
     assert negative["input_ids"] == full["input_ids"]
     assert negative["assistant_masks"] == full["assistant_masks"][:-1] + [0]
+    assert sum(negative["assistant_masks"][1:]) == 4
+    tok.truncation_side = "right"
+    for limit, count in [(9, 4), (5, 0)]:
+        shortened = tok.apply_chat_template(
+            messages, chat_template=start + reply + end,
+            truncation=True, max_length=limit, **kwargs,
+        )
+        assert shortened["input_ids"] == full["input_ids"][:limit]
+        assert shortened["assistant_masks"] == full["assistant_masks"][:limit]
+        assert 104 not in shortened["input_ids"]
+        assert sum(shortened["assistant_masks"][1:]) == count
 
 
 def main():
@@ -77,6 +88,16 @@ def main():
     target_ids = ids[:, 1:][am[:, 1:].bool() & attn[:, 1:].bool()]
     assert target_ids.tolist() == [41, 72, 51, 88, 104]
     assert torch.where(am[:, 1:].bool() & attn[:, 1:].bool())[1].tolist() == [4, 5, 6, 7, 8]
+    built_in_targets = ns["labels"]
+    wrong_labels = torch.nn.functional.pad(built_in_targets[:, 1:], (0, 1), value=-100)
+    with torch.no_grad():
+        logits = model(ids, attention_mask=attn).logits
+        double_shift = model(ids, attention_mask=attn, labels=wrong_labels).loss
+        manual_wrong = torch.nn.functional.cross_entropy(
+            logits[0, 3:8].float(), target_ids
+        )
+    assert wrong_labels[0, 5].item() == 72  # logit 4 predicts this target after the internal shift
+    torch.testing.assert_close(double_shift, manual_wrong)
     assert (ns["padded_assistant"][:, 1:].bool() &
             ns["padded_attention"][:, 1:].bool()).sum().item() == 5
 
@@ -178,6 +199,7 @@ def main():
         "accumulation_max_error": (full_grad - correct).abs().max().item(),
         "mean_of_means_max_error": (full_grad - naive).abs().max().item(),
         "template_end_marker_negative_control": True,
+        "right_truncation_target_counts": {"limit_9": 4, "limit_5": 0},
     }, indent=2))
     print("PASS published SFT loss/update/packing; EOS, padding, empty targets, prompt gradients, mixture arithmetic")
 

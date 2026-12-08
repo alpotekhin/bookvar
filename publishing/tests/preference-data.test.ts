@@ -14,6 +14,7 @@ describe('preference data chapter examples', () => {
     expect(report.tied_ranking_strict_pairs).toBe(5);
     expect(report.train_pairs).toBe(12);
     expect(report.validation_pairs).toBe(6);
+    expect(report.pair_split_leakage_percent).toEqual([73.8, 99.8]);
     expect(report.independent_cycle_probability).toBeCloseTo(0.09453439083199781, 12);
     expect(report.pair_weighted_loss).toBeCloseTo(0.6941176470588236, 12);
     expect(report.group_weighted_loss).toBe(0.5);

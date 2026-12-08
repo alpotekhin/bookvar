@@ -9367,7 +9367,7 @@ assets:
     publication_status: retired
     former_used_in: ["03 Исследовательские линии/RLHF → DPO → RLVR.md"]
     retirement_reason: Replaced on the published overview by Rafailov et al. Figure 1. The archived concept retains the illustration credited to Cameron Wolfe; reuse of that image is unconfirmed.
-  - {"id":"curated-dpo-af51c0802725","asset":"00 Учебник/Assets/Figures/curated/dpo/fig1.png","author":"Rafael Rafailov et al.","source_url":"https://arxiv.org/abs/2305.18290v3","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","modifications":"Original raster copied byte-for-byte from the identified primary source. No crop, redraw, translated labels, resizing or recompression.","used_in":["00 Учебник/12 Post-training и Alignment/05 DPO.md","Concepts/Training/DPO.md","Concepts/Training/RLHF.md","Papers/DPO.md","03 Исследовательские линии/RLHF → DPO → RLVR.md"],"metadata_status":"verified","provenance_confirmation":"source-license-verified","source_asset":"05 Источники/Originals/publication-asset-provenance-2026-10-29/dpo-teaser.png","source_image_url":"https://arxiv.org/html/2305.18290v3/figures/diagrams/teaser.png","source_asset_sha256":"af51c080272561bcb736aef8b56c1ef220465f89b8ad3bf045014922941e89c4","sha256":"af51c080272561bcb736aef8b56c1ef220465f89b8ad3bf045014922941e89c4","dimensions_px":[2380,478],"bytes":273473,"source_page_snapshot":"05 Источники/Originals/publication-asset-provenance-2026-10-29/dpo-arxiv-v3.html","source_page_sha256":"44db9b2b1c0c8bb664e2c8482b57d7eedfe7afc9321eb644fb6309f8906fe795","license_evidence":"05 Источники/Originals/publication-asset-provenance-2026-10-29/dpo-arxiv-v3.html","license_evidence_sha256":"44db9b2b1c0c8bb664e2c8482b57d7eedfe7afc9321eb644fb6309f8906fe795","rights_status":"source-license-verified","last_verified":"2026-10-29","derivation":"source-raster-copy"}
+  - {"id":"curated-dpo-af51c0802725","asset":"00 Учебник/Assets/Figures/curated/dpo/fig1.png","author":"Rafael Rafailov et al.","source_url":"https://arxiv.org/abs/2305.18290v3","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","modifications":"Original raster copied byte-for-byte from the identified primary source. No crop, redraw, translated labels, resizing or recompression.","used_in":["00 Учебник/12 Post-training и Alignment/00 Карта модуля и источники.md","00 Учебник/12 Post-training и Alignment/05 DPO.md","Concepts/Training/DPO.md","Concepts/Training/RLHF.md","Papers/DPO.md","03 Исследовательские линии/RLHF → DPO → RLVR.md"],"metadata_status":"verified","provenance_confirmation":"source-license-verified","source_asset":"05 Источники/Originals/publication-asset-provenance-2026-10-29/dpo-teaser.png","source_image_url":"https://arxiv.org/html/2305.18290v3/figures/diagrams/teaser.png","source_asset_sha256":"af51c080272561bcb736aef8b56c1ef220465f89b8ad3bf045014922941e89c4","sha256":"af51c080272561bcb736aef8b56c1ef220465f89b8ad3bf045014922941e89c4","dimensions_px":[2380,478],"bytes":273473,"source_page_snapshot":"05 Источники/Originals/publication-asset-provenance-2026-10-29/dpo-arxiv-v3.html","source_page_sha256":"44db9b2b1c0c8bb664e2c8482b57d7eedfe7afc9321eb644fb6309f8906fe795","license_evidence":"05 Источники/Originals/publication-asset-provenance-2026-10-29/dpo-arxiv-v3.html","license_evidence_sha256":"44db9b2b1c0c8bb664e2c8482b57d7eedfe7afc9321eb644fb6309f8906fe795","rights_status":"source-license-verified","last_verified":"2026-10-29","derivation":"source-raster-copy"}
   - id: curated-dpo-6172e6344252
     asset: 00 Учебник/Assets/Figures/curated/dpo/fig3.png
     author: null
@@ -28155,6 +28155,76 @@ assets:
   - {"id":"curated-preference-tulu-fig7-0f6af783ed68","asset":"00 Учебник/Assets/Figures/curated/preference-2026-10-23/tulu3-figure7-preference-pipeline.svg","title":"Tülu 3 Figure 7: Preference data pipeline","author":"Nathan Lambert et al.","source_url":"https://arxiv.org/html/2411.15124v5#S5.F7","source_image_url":"https://arxiv.org/html/2411.15124v5/ufpp_pipeline.svg","sha256":"0f6af783ed68021599f43846f0237cf32901a228d167de51f7a9923968be165f","source_asset_sha256":"0f6af783ed68021599f43846f0237cf32901a228d167de51f7a9923968be165f","bytes":487192,"source_viewbox":[0,0,780,226],"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"05 Источники/Originals/sft-2026-10-23/tulu3-v5.html","license_evidence_sha256":"0a437403a0fce0cab42931983f67753c1260df36df66dbd34abfe4603e9ef0ef","metadata_status":"verified","rights_status":"source-license-verified","provenance_confirmation":"source-license-verified","derivation":"source-svg-copy","modifications":"Complete original author SVG, no drawing, cropping or translation. The model identifiers are part of the authors’ figure.","used_in":["00 Учебник/12 Post-training и Alignment/02 Preference data.md"],"last_verified":"2026-11-14"}
   - {"id":"curated-preference-tulu-fig8-0341caf88ba9","asset":"00 Учебник/Assets/Figures/curated/preference-2026-10-23/tulu3-figure8-unique-prompts.svg","title":"Tülu 3 Figure 8: Scaling the number of distinct prompts","author":"Nathan Lambert et al.","source_url":"https://arxiv.org/html/2411.15124v5#S5.F8","source_image_url":"https://arxiv.org/html/2411.15124v5/pref_scaling_v2.svg","sha256":"0341caf88ba9e5cb2c168ca98770a9e430ef9397de3fac8b9b921c0b54bce16b","source_asset_sha256":"0341caf88ba9e5cb2c168ca98770a9e430ef9397de3fac8b9b921c0b54bce16b","bytes":28947,"source_viewbox":[0,0,478.9706,406.9944],"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"05 Источники/Originals/sft-2026-10-23/tulu3-v5.html","license_evidence_sha256":"0a437403a0fce0cab42931983f67753c1260df36df66dbd34abfe4603e9ef0ef","metadata_status":"verified","rights_status":"source-license-verified","provenance_confirmation":"source-license-verified","derivation":"source-svg-copy","modifications":"Unmodified author SVG with all axes and bars. The HTML legend is separate; the same bar order is stated in the caption.","used_in":["00 Учебник/12 Post-training и Alignment/02 Preference data.md"],"last_verified":"2026-11-14"}
   - {"id":"curated-preference-tulu-fig9-bf2f73a3e332","asset":"00 Учебник/Assets/Figures/curated/preference-2026-10-23/tulu3-figure9-more-pairs.svg","title":"Tülu 3 Figure 9: More pairs from a fixed prompt set","author":"Nathan Lambert et al.","source_url":"https://arxiv.org/html/2411.15124v5#S5.F9","source_image_url":"https://arxiv.org/html/2411.15124v5/pref_unique.svg","sha256":"bf2f73a3e332831df451ef8a8b40bf0c5b5b416fba16e844cbd1e10a2f99365e","source_asset_sha256":"bf2f73a3e332831df451ef8a8b40bf0c5b5b416fba16e844cbd1e10a2f99365e","bytes":22830,"source_viewbox":[0,0,478.9706,406.9944],"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","license_evidence":"05 Источники/Originals/sft-2026-10-23/tulu3-v5.html","license_evidence_sha256":"0a437403a0fce0cab42931983f67753c1260df36df66dbd34abfe4603e9ef0ef","metadata_status":"verified","rights_status":"source-license-verified","provenance_confirmation":"source-license-verified","derivation":"source-svg-copy","modifications":"Unmodified author SVG with all axes and bars. The HTML legend is separate; the same bar order is stated in the caption.","used_in":["00 Учебник/12 Post-training и Alignment/02 Preference data.md"],"last_verified":"2026-11-14"}
+  - id: curated-preference-tulu-figure11-6ec82c33adc0
+    asset: "00 Учебник/Assets/Figures/curated/preference-2026-10-23/tulu3-figure11-policy-source.png"
+    title: "Tülu 3 — DPO results by source of the compared completions (Figure 11)"
+    author: "Nathan Lambert et al."
+    source_url: "https://arxiv.org/html/2411.15124v5#S5.F11"
+    source_image_url: "https://arxiv.org/html/2411.15124v5/figures_images/post-training/dpo/pref_onpolicy.png"
+    source_asset: "05 Источники/Originals/preference-2026-10-23/tulu3-figure11-policy-source.png"
+    source_asset_sha256: "6ec82c33adc004e26c5931f8bd40ddb42edb1be96d0cdc09894c00a370d6a0e3"
+    sha256: "6ec82c33adc004e26c5931f8bd40ddb42edb1be96d0cdc09894c00a370d6a0e3"
+    width: 2628
+    height: 2444
+    bytes: 131564
+    license: "CC BY 4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    license_evidence: "05 Источники/Originals/sft-2026-10-23/tulu3-v5.html"
+    license_evidence_sha256: "0a437403a0fce0cab42931983f67753c1260df36df66dbd34abfe4603e9ef0ef"
+    modifications: "Complete author PNG, copied byte for byte. No crop, redraw, translation or recompression."
+    used_in: ["00 Учебник/12 Post-training и Alignment/02 Preference data.md"]
+    metadata_status: "verified"
+    rights_status: "source-license-verified"
+    provenance_confirmation: "source-license-verified"
+    derivation: "source-raster-copy"
+    last_verified: "2026-12-08"
+  - id: curated-peft-slora-figure2-bc85723b3dcf
+    asset: "00 Учебник/Assets/Figures/curated/peft-2026-10-29/slora-overview.png"
+    title: "S-LoRA — host and GPU allocation for a multi-adapter batch (Figure 2)"
+    author: "Ying Sheng et al."
+    commit: "c1ddf488781ea7f551cd0bb07bfd097124c93411"
+    source_url: "https://arxiv.org/html/2311.03285v3#S4.F2"
+    source_image_url: "https://raw.githubusercontent.com/S-LoRA/S-LoRA/c1ddf488781ea7f551cd0bb07bfd097124c93411/figures/overview.png"
+    source_asset: "05 Источники/Originals/peft-2026-10-29/slora-overview.png"
+    source_asset_sha256: "bc85723b3dcfbf51e5b1ad414a6d6602795df73c2b31dca7cb56dc0a29ff0046"
+    sha256: "bc85723b3dcfbf51e5b1ad414a6d6602795df73c2b31dca7cb56dc0a29ff0046"
+    width: 2528
+    height: 1184
+    bytes: 271250
+    license: "Apache-2.0"
+    license_url: "https://github.com/S-LoRA/S-LoRA/blob/c1ddf488781ea7f551cd0bb07bfd097124c93411/LICENSE"
+    license_evidence: "site/public/licenses/slora-c1ddf488-Apache-2.0.txt"
+    license_evidence_sha256: "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    license_notice: "site/public/licenses/slora-c1ddf488-Apache-2.0.txt"
+    modifications: "Complete author-repository PNG, byte for byte. No crop, relabeling or resampling."
+    used_in: ["00 Учебник/12 Post-training и Alignment/01a Fine-tuning и PEFT — adapters, LoRA, QLoRA и soft prompts.md"]
+    metadata_status: "verified"
+    rights_status: "source-license-verified"
+    provenance_confirmation: "pinned-upstream-repository"
+    derivation: "source-raster-copy"
+    last_verified: "2026-12-08"
+  - id: curated-sft-tulu-figure2-dfcdd0141a16
+    asset: "00 Учебник/Assets/Figures/curated/sft-2026-10-23/tulu3-figure2-mixture-lengths.svg"
+    title: "Tülu 3 — SFT data by source and sequence length (Figure 2)"
+    author: "Nathan Lambert et al."
+    source_url: "https://arxiv.org/html/2411.15124v5#S4.F2"
+    source_image_url: "https://arxiv.org/html/2411.15124v5/tulu3_final.svg"
+    source_asset: "05 Источники/Originals/sft-2026-10-23/tulu3-figure2-mixture-lengths.svg"
+    source_asset_sha256: "dfcdd0141a1663830ce67038a22538caa0d4a8a1ad50f29110496a76ca781093"
+    sha256: "dfcdd0141a1663830ce67038a22538caa0d4a8a1ad50f29110496a76ca781093"
+    bytes: 239123
+    source_viewbox: [0, 0, 608, 384]
+    license: "CC BY 4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    license_evidence: "05 Источники/Originals/sft-2026-10-23/tulu3-v5.html"
+    license_evidence_sha256: "0a437403a0fce0cab42931983f67753c1260df36df66dbd34abfe4603e9ef0ef"
+    modifications: "Complete author SVG, byte for byte. The original HTML includes a separate legend table linked from the caption."
+    used_in: ["00 Учебник/12 Post-training и Alignment/01 SFT и instruction data.md"]
+    metadata_status: "verified"
+    rights_status: "source-license-verified"
+    provenance_confirmation: "source-license-verified"
+    derivation: "source-svg-copy"
+    last_verified: "2026-12-08"
   - id: curated-sft-tulu-figure5-6cda6319b36a
     asset: "00 Учебник/Assets/Figures/curated/sft-loss-2026-11-14/tulu3-figure5-loss-vs-lr.svg"
     title: "Tülu 3 — SFT loss reduction and learning rate (Figure 5)"
