@@ -55,6 +55,12 @@ for capacity in range(5):
                                scalar_moe(x,ids,weights,up,down,keep),atol=1e-14)
 assert not np.allclose(ns['y_limited'],ns['y'])
 assert not np.allclose(ns['dispatch_combine'](x,ids,weights[:,::-1],up,down),ns['y'])
+reordered = [2,0,1,3]
+kept_reordered = ns['capacity_mask'](ids[reordered],4,2)
+selected_for_expert_zero = {
+    reordered[row] for row in np.where((ids[reordered] == 0) & kept_reordered)[0]
+}
+assert selected_for_expert_zero == {0,2}
 print('PASS scalar dispatch/combine, 24 permutations, capacity 0..4, wrong-weight control')
 
 def finite_gradient(fn, a, step=1e-6):
@@ -157,6 +163,25 @@ np.testing.assert_array_equal(np.bincount(owners[ids[kept]]), [4, 2])
 remote_after = int((remote_mask & kept).sum())
 vector_bytes = 2 * 2
 assert (2*remote_after*vector_bytes, (remote+remote_after)*vector_bytes) == (16, 24)
+
+# One remote activation per (token, device); both experts still run.
+partials = {}
+for token, row in enumerate(ids):
+    for branch, expert in enumerate(row):
+        destination = int(owners[expert])
+        weighted = scalar_moe(x[token:token+1], ids[token:token+1, branch:branch+1],
+                              weights[token:token+1, branch:branch+1], up, down)[0]
+        key = (token, destination)
+        partials[key] = partials.get(key, np.zeros_like(x[token])) + weighted
+remote_pairs = {key for key in partials if key[1] != origins[key[0]]}
+assert remote_pairs == {(1, 1), (2, 0), (3, 0)}
+assert ((len(remote_pairs) + remote) * vector_bytes,
+        2 * len(remote_pairs) * vector_bytes) == (28, 24)
+combined_by_device = np.zeros_like(x)
+for (token, _), output in partials.items():
+    combined_by_device[token] += output
+np.testing.assert_allclose(combined_by_device, ns['y'], atol=1e-14)
+print('PASS per-destination deduplication: weighted result preserved; 28/24 bytes under the two return policies')
 retained_weights = np.where(kept, weights, 0.)
 retained_weights /= retained_weights.sum(axis=1, keepdims=True)
 renorm = scalar_moe(x, ids, retained_weights, up, down, kept)
@@ -174,6 +199,12 @@ np.testing.assert_allclose(finite_gradient(task_with_copies, logits), 0, atol=3e
 print('PASS four-token EP ledger, local/remote load, 32/16/24 logical bytes and normalized copy control')
 assert 3*1024*2048==6291456 and 8*6291456==50331648
 assert 8*6291456*2/2**20==96 and 2*6291456*2/2**20==24
+same_pair = np.tile([[0, 1]], (4, 1))
+disjoint_pairs = np.arange(8).reshape(4, 2)
+assert same_pair.size == disjoint_pairs.size == 8
+expert_bytes = 3*1024*2048*2
+assert [len(np.unique(routes))*expert_bytes//2**20
+        for routes in (same_pair, disjoint_pairs)] == [24, 96]
 assert math.comb(8,2)==28 and math.comb(16,4)==1820
 assert math.ceil(1.25*4096*2/8)==1280
 assert 2*4096*2*4096*2/2**20==128

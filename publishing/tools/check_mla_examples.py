@@ -189,6 +189,15 @@ for elements, expected_bytes in [(32768,16*2**30),(2048,2**30),(256,128*2**20),(
 assert 128*(128+64+128) == 40960
 assert 40960//8 == 5120 and 512+64 == 576
 assert (2*512+64)/(128+64+128) == 3.4
+history, heads, scalar_bytes = 8192, 128, 2
+key_width, value_width, positional_width, latent_width = 128, 128, 64, 512
+full_score = history * heads * (key_width + positional_width)
+full_value = history * heads * value_width
+latent_score = history * heads * (latent_width + positional_width)
+latent_value = history * heads * latent_width
+assert (full_score + full_value, latent_score + latent_value) == (335_544_320, 1_140_850_688)
+assert (scalar_bytes * (full_score + full_value),
+        scalar_bytes * history * (latent_width + positional_width)) == (640 * 2**20, 9 * 2**20)
 h,r,d,c,s = 128,1536,128,512,4096
 assert h*(r*d+d*c+c*s) == 301989888
 assert h*(r*c+c*s) == 369098752

@@ -566,7 +566,8 @@ sections:
                 route: textbook/modern-llm/mla-kv-compression
               - label: Длинный контекст — расширение, разреженность и оценивание
                 route: textbook/modern-llm/long-context
-              - label: Mixture of Experts — routing, capacity и serving
+              - label: Mixture of Experts — маршрутизация, ёмкость и выполнение
+                label_en: Mixture of Experts — routing, capacity, and serving
                 route: textbook/moe/mixture-of-experts
               - label: Mamba, RWKV, RetNet и гибридные архитектуры
                 route: textbook/modern-llm/sequence-model-alternatives

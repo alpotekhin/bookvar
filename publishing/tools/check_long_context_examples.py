@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import itertools
+import json
 import math
 import re
 import numpy as np
@@ -35,6 +36,11 @@ for i, block in enumerate(blocks, 1):
     else:
         np.testing.assert_allclose(ns['csa_pool'], [[2.,20.],[3.75,45.]])
         np.testing.assert_allclose(ns['hca_pool'], [[4.,40.]])
+        for stride, pool in ((2, ns['csa_pool']), (4, ns['hca_pool'])):
+            for t in range(5):
+                last_pos = np.arange(stride - 1, 4, stride)
+                np.testing.assert_array_equal(ns['visible_pool'](pool, t, stride),
+                                              pool[last_pos <= t])
         np.testing.assert_allclose(ns['csa_out'], [[19.75/3,205/3]])
         np.testing.assert_allclose(ns['hca_out'], [[20/3,200/3]])
     print('PASS published block', i)
@@ -100,7 +106,8 @@ qsa_blocks = {p // 4 for p in evidence}
 qsa_keys = {4 * i + j for i in qsa_blocks for j in range(4)}
 assert len(qsa_blocks) == 2 and evidence <= qsa_keys <= past
 pooled_blocks = {p // 128 for p in evidence}
-assert pooled_blocks == {16, 240} and max(pooled_blocks) < t // 128
+assert pooled_blocks == {16, 240} and max(pooled_blocks) < (t + 1) // 128
+assert (t + 1) // 128 == 256
 assert {sum(row) for row in ((17, 23), (17, 31))} == {40, 48}
 print('PASS shared report example: full, local, selected and pooled access; eight-layer path')
 
@@ -145,6 +152,24 @@ updated = tglobal_single_attention(states)
 assert 7 not in tglobal_keys[3] and prior[3, 1] == 0
 assert math.isclose(updated[3, 1], 1 / (5 * math.sqrt(1 + 1e-6)))
 print('PASS LongT5 extra columns, no direct key 7, same-layer influence through g1')
+
+# Pin the reference source behind the compressed block boundary and use the
+# separate V4-Pro configuration for the single-layer capacity calculation.
+source_dir = ROOT / '05 Источники/Architecture/DeepSeek V4 2026-10-29'
+source_bytes = (source_dir / 'model.py').read_bytes()
+assert hashlib.sha256(source_bytes).hexdigest() == 'ce962f1face79d4f633d36436576214057a7e11443c9789935e1deb5c6cd1d71'
+args = json.loads((source_dir / 'config.json').read_text())
+length = 32_768
+main_width, index_width = args['head_dim'], args['index_head_dim']
+window, budget = args['sliding_window'], args['index_topk']
+n_csa, n_hca = length // 4, length // 128
+assert (n_csa, n_hca) == (8192, 256)
+assert (min(budget, n_csa) + window, n_hca + window) == (1152, 384)
+csa_bytes = 2 * (main_width * (n_csa + window) + index_width * n_csa)
+hca_bytes = 2 * main_width * (n_hca + window)
+assert (csa_bytes, hca_bytes) == (10_616_832, 393_216)
+assert (csa_bytes / 2**20, hca_bytes / 2**20) == (10.125, 0.375)
+print('PASS compressed-block availability at the last token and V4-Pro layer payload/reads')
 
 # A causal stack cannot transmit a changed future value to an earlier query.
 mask = ns['causal_pattern']
@@ -196,8 +221,6 @@ assert 1000*16*131072 == 2097152000
 assert 15000*480*131072 == 943718400000
 assert math.isclose(2/2,1) and math.isclose(2/3,.6666666666666666)
 print('PASS memory, pair counts, scaling, training-token arithmetic and metric example')
-print('PASS CPU explanation checks; no sparse GPU kernel or full-model quality claim')
-print('chapter SHA256',hashlib.sha256(CHAPTER.read_bytes()).hexdigest())
 
 # CSA/HCA: an independent scalar reference normalizes across positions per feature.
 def scalar_pool(values_a, logits_a, stride, values_b=None, logits_b=None):
@@ -240,9 +263,10 @@ for stride in (1,2,3,8):
                 changed_a, za_pool, stride,
                 changed_b if overlap else None, zb_pool if overlap else None
             )
-            # A query reads only complete preceding groups, not its own group.
+            # A query may read its own group once the last token is visible.
+            included = [(i+1)*stride-1 <= query for i in range(len(actual))]
             np.testing.assert_allclose(
-                altered[:query//stride], actual[:query//stride], atol=2e-14
+                ns['visible_pool'](altered, query, stride), actual[included], atol=2e-14
             )
 # The first overlapped entry must not silently add zero-valued padding to its denominator.
 first_pool = ns['pool_position_groups'](
@@ -281,3 +305,5 @@ np.testing.assert_allclose(left_pool, right_pool, atol=1e-14)
 assert 1048576//4 == 262144 and 1048576//128 == 8192
 assert 1024+128 == 1152 and 8192+128 == 8320
 print('PASS CSA/HCA scalar pooling, padding, prefix/tail, causality, shared softmax and rotation')
+print('PASS CPU explanation checks; no sparse GPU kernel or full-model quality claim')
+print('chapter SHA256',hashlib.sha256(CHAPTER.read_bytes()).hexdigest())

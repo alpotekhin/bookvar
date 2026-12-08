@@ -34,6 +34,18 @@ describe('MLA chapter explanation and scope',()=>{
       'больший вес получает вторая позиция', '8 вместо 14 чисел'])
       expect(body.slice(worked,code)).toContain(fact);
   });
+  it('distinguishes the payload size from attention arithmetic for two executions of the same layer',()=>{
+    const start=body.indexOf('id="mla-decode-layer-budget"');
+    const end=body.indexOf('id="эксперименты-память-нельзя-оценивать-отдельно-от-качества"');
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    for (const fact of ['640 MiB','9 MiB','335 544 320','1 140 850 688','8192',
+      'включая текущую','без тензорного параллелизма','не измерение трафика HBM'])
+      expect(body.slice(start,end).replace(/\u202f/g,' ')).toContain(fact);
+    expect(body).toContain('до поправок YaRN');
+    expect(body).toContain('По индексу можно заново вычислить');
+    expect(body).toContain('mla_attention--chunked-prefill');
+  });
   it('keeps five originals, preserves historical assets and does not reintroduce the disputed operation plot',()=>{
     const embeds=[...body.matchAll(/!\[\[02 Areas\/ML & DL\/([^\]|]+)(?:\|[^\]]+)?\]\]/g)].map(m=>m[1]);
     expect(embeds).toHaveLength(5);

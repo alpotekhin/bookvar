@@ -4811,8 +4811,10 @@ describe('static handbook output', () => {
       'olmoe-granularity','olmoe-lbl','olmoe-lbltoks','olmoe-zloss'])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/moe-2026-10-23/'+name+'\\.png"'));
     for(const s of ['dispatch_combine','capacity_mask','router_losses','node_limited_route',
-      '0.99024','route_scale','32 байта','16 байт','24 байта'])expect(text).toContain(s);
+      '0.99024','route_scale','32 байта','16 байт','24 байта','28 байт'])expect(text).toContain(s);
     expect(html).toContain('id="moe-four-token-dispatch-ledger"');
+    expect(html).toContain('id="moe-batch-weight-reads"');
+    expect(html).toContain('id="report-formula-and-released-gate"');
     expect(html.match(/id="router-и-top-k"/g)).toHaveLength(1);
     for(const id of ['dispatch','capacity','losses','node']){
       const details=html.match(new RegExp('<details\\b[^>]*id="moe-'+id+'-code"[^>]*>'))?.[0];
@@ -4862,6 +4864,10 @@ describe('static handbook output', () => {
     for (const figure of ['deepseek-v4-csa.png', 'deepseek-v4-hca.png']) expect(html).toContain(figure);
     expect(html).toContain('compressed-sparse-attention-csa-hca');
     expect(html).toContain('id="long-context-two-evidence-positions"');
+    expect(html).toContain('id="v4-compressed-boundary-example"');
+    expect(html).toContain('id="v4-cache-and-read-budget"');
+    for(const fact of ['Объём кэша BF16, MiB','>10,125</td>','>0,375</td>','vllm-project.github.io/assets/interactive_pages/c4a.html'])
+      expect(html).toContain(fact);
     expect(html).toContain('id="как-честно-оценивать-длинный-контекст"');
     for(const id of ['global-mask','window-cache','cla','dsa','block-mask','pooling']){
       const details=html.match(new RegExp('<details\\b[^>]*id="long-context-'+id+'-code"[^>]*>'))?.[0];
@@ -4883,6 +4889,8 @@ describe('static handbook output', () => {
       '80 чисел','20 чисел','13 254 000 640','8 H800','420 млрд','860,2 до 34,6',
       '4,0 процентного пункта','50,9%, у MHA 51,6%'])expect(text).toContain(s);
     expect(html).toContain('id="mla-decoupled-worked-example"');
+    expect(html).toContain('id="mla-decode-layer-budget"');
+    for(const fact of ['640 MiB','9 MiB','335 544 320','1 140 850 688']) expect(text).toContain(fact);
     expect(html).toContain('id="пример-одинаковое-внимание-с-полным-и-сжатым-кэшем"');
     for(const id of ['mla-two-latents-code','mla-rope-obstruction-code','mla-layer-code','mla-history-code']){
       const summary=html.match(new RegExp('<details\\b[^>]*id="'+id+'"[^>]*>'))?.[0];

@@ -56,6 +56,21 @@ describe('long-context explanation and reading order',()=>{
     expect(body).toContain('moba_visible(11, 4, [2, 3], 2) == list(range(4, 12))');
     expect(body).toContain('qsa_visible(11, 4, [.7, 1.2, .2], 2) == list(range(8))');
   });
+  it('distinguishes the V4 block boundary from cache capacity and the main attention budget',()=>{
+    const boundary=body.indexOf('id="v4-compressed-boundary-example"');
+    const budget=body.indexOf('id="v4-cache-and-read-budget"');
+    const next=body.indexOf('id="recurrence-compression-и-retrieval"');
+    expect(boundary).toBeGreaterThan(0);
+    expect(budget).toBeGreaterThan(boundary);
+    expect(next).toBeGreaterThan(budget);
+    for (const fact of ['(i+1)m-1', 'visible_pool(csa_pool, 2, 2)) == 1',
+      'visible_pool(csa_pool, 3, 2)) == 2','b5968e9190ef611bbf34a7229255be88a0e937c1'])
+      expect(body.slice(boundary,budget)).toContain(fact);
+    for (const fact of ['8192 | 256','1024 | 256','Объём кэша BF16, MiB | 10,125 | 0,375'])
+      expect(body.slice(budget,next)).toContain(fact);
+    expect(body.match(/<!-- source-excerpt: deepseek-v4-/g)).toHaveLength(4);
+    expect(body).toContain('id="example-coordinate-wise-pooling-and-a-causal-block-boundary"');
+  });
   it('keeps stable anchors, three course units and the MLA→long-context→FFN sequence',()=>{
     expect(fm.source_unit_id).toHaveLength(3);
     expect(fm.previous).toContain('02 MLA');

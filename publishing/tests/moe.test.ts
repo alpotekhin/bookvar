@@ -49,6 +49,19 @@ describe('MoE explanation and source figures',()=>{
     const exchange=body.slice(ep,body.indexOf('id="moe-latent"'));
     for(const fact of ['32$ байта','16 байт','24 байта','выполняет $4+2=6$','| 4 | 1, 2 | 2 |'])
       expect(exchange).toContain(fact);
+    for(const fact of ['28 байт','три вектора туда и три обратно','## Параллелизм экспертов'])
+      expect(body).toContain(fact);
+  });
+  it('distinguishes per-token FFNs, per-batch expert weights and the reference collective',()=>{
+    const weightsCase = body.indexOf('id="moe-batch-weight-reads"');
+    const recap = body.indexOf('id="moe-recap"');
+    expect(weightsCase).toBeGreaterThan(body.indexOf('id="moe-serving"'));
+    expect(recap).toBeGreaterThan(weightsCase);
+    const example = body.slice(weightsCase,recap);
+    for(const fact of ['Одна пара | 2 | 24','Пары без пересечений | 8 | 96',
+      'не измерение трафика HBM'])expect(example).toContain(fact);
+    expect(body).toContain('dist.all_reduce(y)');
+    expect(body).toContain('id="report-formula-and-released-gate"');
   });
   it('preserves named anchors and neighboring chapter links',()=>{
     for(const id of ['moe-routing-mechanisms','moe-load-balancing','moe-systems-capacity',

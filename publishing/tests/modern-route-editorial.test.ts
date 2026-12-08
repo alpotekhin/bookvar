@@ -45,10 +45,16 @@ describe('modern route editorial corrections', () => {
     const text = read(long);
     const prior = beforeTopicConsolidation(text, long, root, '2026-11-10-qwen38-flash-next-additions.json');
     const originals = teachingMaterial(prior).code;
+    const preBoundaryCorrection = teachingMaterial(beforeTopicConsolidation(
+      text, long, root, '2026-12-08-mla-reading-sequence.json',
+    )).code;
     const current = teachingMaterial(text).code;
     expect(originals).toHaveLength(5);
     expect(current).toHaveLength(6);
-    expect(current.filter(block => !block.includes('def qsa_visible'))).toEqual(originals);
+    expect(preBoundaryCorrection.filter(block => !block.includes('def qsa_visible'))).toEqual(originals);
+    expect(current.filter((block, i) => block !== preBoundaryCorrection[i])).toEqual([
+      expect.stringContaining('def visible_pool(pooled, t, stride):'),
+    ]);
     expect(text).not.toContain('Все четыре блока NumPy');
     expect(text).toContain('Примеры NumPy в главе можно');
   });

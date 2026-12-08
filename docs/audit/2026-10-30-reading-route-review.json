@@ -338,15 +338,15 @@
       "stopBefore": "2026-11-21-moe-editorial-pass.json"
     },
     "00 Учебник/09 Dense FFN и Mixture of Experts/02 Mixture of Experts — routing, capacity и serving.md": {
-      "currentSha256": "ea02b06d185ded78b29db95855fea37f78bf7fa3ec9d57486c51f63d5b29cb4f",
+      "currentSha256": "d69829c54dd02ba1625bd15731bd4ab99ee1354a708f9cbf8bbdef4ee5d68879",
       "stopBefore": "2026-11-21-long-context-editorial-pass.json"
     },
     "00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание.md": {
-      "currentSha256": "c2a408c523668f25d904c56636a786924a109c6af42c44406645f96051d436f8",
+      "currentSha256": "3dfc7118ee12d25f5753a289aa47a9c73af972803f2e736dab3721d4deb14170",
       "stopBefore": "2026-11-21-mla-editorial-pass.json"
     },
     "00 Учебник/08 Эффективный Attention и длинный контекст/02 MLA и сжатие KV-cache.md": {
-      "currentSha256": "be96b0bbe4998afd9d888fdf71fa88af203591f9330e6239dc1b3e41057ed575",
+      "currentSha256": "05bef0b09201d48b4a483531dde26d8164646f6c5cef193835137ea5f3a313a4",
       "stopBefore": "2026-11-21-gqa-editorial-pass.json"
     },
     "00 Учебник/08 Эффективный Attention и длинный контекст/01 MHA, MQA и GQA.md": {
@@ -8442,7 +8442,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first fifty-four chapters have hash-pinned sequence journals, ending with 2026-12-08-gqa-reading-sequence.json. Forty-nine main-route chapters remain. Next: MLA and KV-cache compression."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first fifty-seven chapters have hash-pinned sequence journals, ending with 2026-12-08-moe-reading-sequence.json. Forty-six main-route chapters remain. Next: State-space models, Mamba, linear attention, and hybrids."
     },
     {
       "id": "linked-figures",
