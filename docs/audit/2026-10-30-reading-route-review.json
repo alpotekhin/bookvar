@@ -238,19 +238,19 @@
       "stopBefore": "2026-11-22-vision-connectors-editorial-pass.json"
     },
     "00 Учебник/16 Multimodal Models/64a Connectors и fusion.md": {
-      "currentSha256": "f97077d23ee2d51d15e5b454ac148c3ca90a69985a1828edeba60a92fb17971a",
+      "currentSha256": "9ea48ff72d391921a22e4b1927029cc5936b8d974ceb710f85576b4c51beca27",
       "stopBefore": "2026-11-22-vision-encoders-editorial-pass.json"
     },
     "00 Учебник/16 Multimodal Models/64 Мультимодальные модели.md": {
-      "currentSha256": "b580672f262588eca508200a55b408a42edd47388da321bb00e97c46cc88e8a0",
+      "currentSha256": "e3a0912f81e4479c504ccbb51d3b632277d8dab50548f15e1bf0335bb0a96a8d",
       "stopBefore": "2026-11-22-rag-editorial-pass.json"
     },
     "00 Учебник/15 Embeddings, Retrieval и RAG/63 RAG — полный конвейер.md": {
-      "currentSha256": "a7d2b5244d65240c99864b53aaca9c73221a5fdb90cff626a325c3dc9b82aa13",
+      "currentSha256": "b5511963f0309e9c39f3c1c2286dc5ca27104e0fabbb54a6d033f0aa238320db",
       "stopBefore": "2026-11-22-reranking-editorial-pass.json"
     },
     "00 Учебник/15 Embeddings, Retrieval и RAG/62 Reranking — cross-encoder и late interaction.md": {
-      "currentSha256": "42633499333bc33388e62fdaef32c76f94cf254780b7ebdb9b27d2cbb1ab8dc6",
+      "currentSha256": "82427833b1964fdab21848c5fbfee202cd1f18afef07b156b117cb37f3538b98",
       "stopBefore": "2026-11-22-retrieval-editorial-pass.json"
     },
     "00 Учебник/15 Embeddings, Retrieval и RAG/61 Retrieval — от BM25 до dense и hybrid.md": {
@@ -8446,7 +8446,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first eighty-one chapters have hash-pinned sequence journals, ending with 2026-12-08-hybrid-retrieval-reading-sequence.json. Twenty-two main-route chapters remain. Next: Document reranking."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first eighty-five chapters have hash-pinned sequence journals, ending with 2026-12-08-vision-connectors-reading-sequence.json. Eighteen main-route chapters remain. Next: Resolution, tiling, and spatial positions."
     },
     {
       "id": "linked-figures",

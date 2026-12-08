@@ -98,6 +98,17 @@ def main():
     size = 2 * 32 * 128 * 2
     assert [n * 32 * size / 2**20 for n in (616, 72, 40)] == [308, 36, 20]
     assert 64 * 8 * size / 2**20 == 8
+    prefix_kv = (40 + 64) * 32 * size / 2**20
+    separate_kv = (40 * 32 + 64 * 8) * size / 2**20
+    assert (prefix_kv, separate_kv) == (52, 28)
+    weights = np.array([.5, .5])
+    values = np.array([10., 1.])
+    first_update = weights @ values
+    injected = values.copy()
+    injected[0] += 2.
+    second_update = weights @ injected
+    assert (first_update, second_update) == (5.5, 6.5)
+    assert values[1] == injected[1]
     scores = np.log([.8, .1, .1])
     scores_delta = np.array([0., 1e-5, 0.])
     for positives, expected in [([.5, .5, 0.], -.3833333333), ([1., 0., 0.], .0666666667)]:
@@ -149,18 +160,29 @@ def main():
         ("qwen3-vl.png", "stanford-cs336-2026/multimodal/qwen3-vl.png")
     ]:
         assert sha(pinned/original) == sha(base/target)
+    idefics2 = base / "idefics2-2026-12-08/idefics2-decoder-input.png"
+    license_path = SOURCE.parent / "idefics2-2026-12-08/arxiv-v1-abstract.html"
+    assert sha(idefics2) == "91593ceeae020534468c6fd0e0cc8c54ce21a91932ee52f94e925c702e87d7fa"
+    assert sha(license_path) == "7bab16bb21b981b7a81d5d641539573b81e121241d5d9430f585cb22b632cdd6"
+    assert 'href="http://creativecommons.org/licenses/by/4.0/"' in license_path.read_text()
+    with Image.open(idefics2) as native:
+        assert native.size == (552, 247)
+        native.verify()
     def figures(text):
         return [
             item.removeprefix("02 Areas/ML & DL/")
             for item in re.findall(r"!\[\[([^\]|]+)", text)
         ]
-    assert len(figures(chapter)) == 7
+    assert len(figures(chapter)) == 8
     assert figures(chapter) == figures(english)
     print(json.dumps({
         "chapter_sha256":[sha(CHAPTER), sha(ENGLISH)], "standalone_and_shared_code_runs":24,
         "qformer_mask_sizes":mask_cases, "resampler_permutations":48,
         "gate_gradient_samples":50, "visual_kv_mib":kv_mib,
         "multi_caption_loss_gradient_controls":2,
+        "same_64_visual_positions_kv_mib":[prefix_kv, separate_kv],
+        "attention_before_after_deepstack":[first_update, second_update],
+        "native_idefics2_figure":sha(idefics2),
         "common_scan_positions":{"llava":576, "blip2":32, "flamingo_cross":64, "qwen3_vl":144},
         "pixel_identical_new_crops":3, "pixel_identical_existing_figure_repairs":1,
         "native_pheye_figure":pheye["sha256"],

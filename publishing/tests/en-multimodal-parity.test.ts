@@ -39,6 +39,12 @@ describe('English multimodal substantive parity evidence', () => {
       .map(row => row[1]);
     expect(figures(en)).toHaveLength(2);
     expect(figures(en)).toEqual(figures(canonical));
+    for (const edition of [en, canonical]) {
+      expect(edition).toContain('siglip2-2026-12-08/siglip2-training.png');
+      expect(edition).toContain('https://arxiv.org/html/2502.14786v1#S2.SS4.SSS2');
+      for (const value of ['1.313262', '0.9526', '0.7311', '128', '40.8', '45.4'])
+        expect(edition).toContain(value);
+    }
   });
 
   it('records real execution of all 75 canonical examples with unchanged Python ASTs', () => {

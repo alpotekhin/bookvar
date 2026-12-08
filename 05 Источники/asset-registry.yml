@@ -1913,6 +1913,106 @@ assets:
     rights_status: source-license-verified
     last_verified: "2026-12-08"
     used_in: [ "00 Учебник/15 Embeddings, Retrieval и RAG/60 Embeddings и metric learning.md" ]
+  - id: curated-idefics2-decoder-input-91593ceeae02
+    asset: 00 Учебник/Assets/Figures/curated/idefics2-2026-12-08/idefics2-decoder-input.png
+    title: "Idefics2: pooled visual positions in the decoder input (Figure 2)"
+    author: Hugo Laurençon, Léo Tronchon, Matthieu Cord, Victor Sanh
+    source_url: https://arxiv.org/html/2405.02246v1#S2.F2
+    source_image_url: https://arxiv.org/html/2405.02246v1/architecture_idefics2.png
+    source_asset: 00 Учебник/Assets/Figures/curated/idefics2-2026-12-08/idefics2-decoder-input.png
+    source_asset_sha256: 91593ceeae020534468c6fd0e0cc8c54ce21a91932ee52f94e925c702e87d7fa
+    sha256: 91593ceeae020534468c6fd0e0cc8c54ce21a91932ee52f94e925c702e87d7fa
+    dimensions_px: [552, 247]
+    bytes: 19734
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/idefics2-2026-12-08/arxiv-v1-abstract.html
+    license_evidence_sha256: 7bab16bb21b981b7a81d5d641539573b81e121241d5d9430f585cb22b632cdd6
+    rights_evidence: https://arxiv.org/abs/2405.02246v1
+    modifications: "None; full native author PNG."
+    derivation: source-png-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: 2026-12-08
+    used_in:
+      - 00 Учебник/16 Multimodal Models/64a Connectors и fusion.md
+      - en/00 Textbook/16 Multimodal Models/64a Connectors and fusion.md
+  - id: curated-siglip2-training-8a664e232ca5
+    asset: 00 Учебник/Assets/Figures/curated/siglip2-2026-12-08/siglip2-training.png
+    title: "SigLIP 2: pretraining signals for global and local features (Figure 1, v1)"
+    author: Michael Tschannen et al.
+    source_url: https://arxiv.org/abs/2502.14786v1
+    source_image_url: https://arxiv.org/pdf/2502.14786v1#page=2
+    source_pdf_sha256: b840240c075aad94d46f739712c594cb6848d0bf0e5b516da5d8da7586ad6bb9
+    source_page: 2
+    sha256: 8a664e232ca5526faf20ec736c10c46f4ddfca88593328e73c1bccbe5ca55981
+    dimensions_px: [1152, 999]
+    crop_px: [1524, 408, 1152, 999]
+    render_dpi: 360
+    bytes: 115368
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/siglip2-2026-12-08/arxiv-v1-abstract.html
+    license_evidence_sha256: 2b41db74cdcff3b7d77bbcee01af128c16f500125d28181f28945fcf4e448df8
+    rights_evidence: https://arxiv.org/abs/2502.14786v1
+    modifications: "Rasterized at 360 dpi; extracted the complete diagram without the printed caption. No labels removed."
+    derivation: source-pdf-render
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in:
+      - 00 Учебник/16 Multimodal Models/64 Мультимодальные модели.md
+      - en/00 Textbook/16 Multimodal Models/64 Multimodal models.md
+  - id: curated-ragchecker-metrics-874b271fe054
+    asset: 00 Учебник/Assets/Figures/curated/ragchecker-2026-12-08/ragchecker-metric-simplified.png
+    title: "RAGChecker: retriever, generator and overall metrics (Figure 1, v2)"
+    author: Dongyu Ru et al.
+    source_url: https://arxiv.org/html/2408.08067v2#S3.F1
+    source_image_url: https://arxiv.org/html/2408.08067v2/figures/ragchecker_metric_simplified.png
+    source_asset: 00 Учебник/Assets/Figures/curated/ragchecker-2026-12-08/ragchecker-metric-simplified.png
+    source_asset_sha256: 874b271fe054e48c2c436dcea837fcc8fafd521f41b2388b8fa5e7918897c0fe
+    sha256: 874b271fe054e48c2c436dcea837fcc8fafd521f41b2388b8fa5e7918897c0fe
+    dimensions_px: [2004, 2005]
+    bytes: 328869
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/ragchecker-2026-12-08/arxiv-v2-abstract.html
+    license_evidence_sha256: 183358e6c7646dc3c6b7d4a8d48a86148a2c36ae35c9587a08eaef9f8f735406
+    rights_evidence: https://arxiv.org/abs/2408.08067v2
+    modifications: "None; full native author PNG."
+    derivation: source-png-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in: [ "00 Учебник/15 Embeddings, Retrieval и RAG/63 RAG — полный конвейер.md" ]
+  - id: curated-plaid-scoring-pipeline-9ef2d2448552
+    asset: 00 Учебник/Assets/Figures/curated/reranking-plaid-2026-12-08/plaid-scoring-pipeline.png
+    title: "PLAID: centroid filters and full MaxSim (Figure 5, all four stages)"
+    author: Keshav Santhanam, Omar Khattab, Christopher Potts, Matei Zaharia
+    source_url: https://arxiv.org/html/2205.09707v1#S4
+    source_image_url: https://arxiv.org/pdf/2205.09707v1#page=5
+    source_pdf_sha256: abb5b497b543a24755218f457228b5bdb6291652d41504a5dcb143892c18d256
+    source_page: 5
+    sha256: 9ef2d24485529b4d01cb3394bb2e9c99c3212de27377cb47b61b1e3ced67dd4e
+    dimensions_px: [2090, 870]
+    crop_px: [235, 350, 2090, 870]
+    render_dpi: 300
+    bytes: 173861
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/reranking-plaid-2026-12-08/arxiv-v1-abstract.html
+    license_evidence_sha256: 88237212285a6334325d43f6062f03d22f057439fc8ae84592e48dbdfcdac89e
+    rights_evidence: https://arxiv.org/abs/2205.09707v1
+    modifications: "Rasterized at 300 dpi; extracted the four complete panels without the printed caption. No labels or panels removed."
+    derivation: source-pdf-render
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in: [ "00 Учебник/15 Embeddings, Retrieval и RAG/62 Reranking — cross-encoder и late interaction.md" ]
   - id: curated-olsson-induction-qk-ov-d613f07cb7f1
     asset: 00 Учебник/Assets/Figures/curated/interpretability-induction-2026-12-08/olsson-induction-qk-ov.png
     title: "Induction heads: key and query shifting (both panels and caption)"

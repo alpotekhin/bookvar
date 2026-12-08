@@ -4,11 +4,11 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "f97077d23ee2d51d15e5b454ac148c3ca90a69985a1828edeba60a92fb17971a"
-translation_reviewed: "2026-11-22"
+canonical_revision: "9ea48ff72d391921a22e4b1927029cc5936b8d974ceb710f85576b4c51beca27"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/16 Multimodal Models/64a Connectors и fusion.md"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/16 Multimodal Models/64 Multimodal models]]"
 next:
   - "[[en/00 Textbook/16 Multimodal Models/64b Resolution, tiling, and spatial positions]]"
@@ -17,6 +17,7 @@ primary_sources:
   - https://arxiv.org/abs/2408.03326
   - https://arxiv.org/abs/2301.12597
   - https://arxiv.org/abs/2204.14198
+  - https://arxiv.org/abs/2405.02246v1
   - https://arxiv.org/abs/2511.21631
   - https://cs336.stanford.edu/
   - https://cs231n.stanford.edu/slides/2025/lecture_16.pdf
@@ -25,17 +26,16 @@ primary_sources:
 # Connecting a vision encoder to an LLM
 
 In the [[en/00 Textbook/16 Multimodal Models/64 Multimodal models#vlm-crop-evidence|previous chapter]],
-the table cell fell outside the crop. This time the scan includes
-the cell. A $24\times24$ patch grid gives us 576 vectors, and
-“How many days are allowed for review?” becomes a sequence of
-text tokens. Where can the question read the features of that cell?
+the answer cell fell outside the crop. This scan includes it. A
+$24\times24$ grid supplies 576 patch vectors. To answer “When are the
+backups cleared?”, the decoder needs to connect those text tokens to
+the features of the answer cell.
 
-LLaVA places the features in the same sequence as the text.
+LLaVA puts all 576 vectors in the same sequence as the text.
 BLIP-2 first combines the grid into 32 vectors. Flamingo produces
-64 vectors and keeps them in separate memory for the text to read
-through cross-attention. The scan has the same grid in these
-examples so we can compare the interfaces. The actual systems use
-different vision encoders.
+64 and stores them separately for the text to read with cross-attention.
+We hold the grid fixed to compare the interfaces. Released models use
+different encoders and grid sizes.
 
 ## Feature width and sequence length
 
@@ -256,7 +256,9 @@ assert np.isclose(matching_prob[1], .8807970779)
 
 </details>
 
-Real batches also need padding masks. The three objectives share parameters but cannot exchange masks without changing what information is available to the prediction.
+In a batch, padding masks further restrict these links. ITM permits
+bidirectional attention to the caption, but padding positions are
+still masked.
 
 <a id="vlm-qformer-positives"></a>
 
@@ -497,6 +499,39 @@ each of the eight cross-attention layers of the third. This does not
 predict a latency ratio: the latter adds projections and layers, and
 compression happens before decoding and can discard visual detail.
 
+<a id="vlm-idefics2-prefix"></a>
+
+### Idefics2 puts the 64 vectors in the decoder input
+
+The [Idefics2 architecture](https://arxiv.org/html/2405.02246v1#S2)
+also uses a Perceiver Resampler with 64 outputs per image in its
+standard configuration. After projection and pooling, those vectors
+are inserted into the text sequence. The decoder reads them through
+its regular causal self-attention.
+
+![[00 Учебник/Assets/Figures/curated/idefics2-2026-12-08/idefics2-decoder-input.png|Idefics2: projected and pooled visual states are inserted among text embeddings at the LLM input]]
+
+*Hugo Laurençon, Léo Tronchon, Matthieu Cord, Victor Sanh,
+[What matters when building vision-language models?, Figure 2](https://arxiv.org/html/2405.02246v1#S2.F2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Original PNG, unchanged. Green positions come from the image encoder;
+red positions carry text. The LLM predicts text on the right.*
+
+Use the [[#vlm-visual-kv|same cache assumptions]]: 40 text positions,
+32 layers, and 0.5 MiB for a position across all layers. With 64
+visual positions in the input, self-KV uses $104\cdot0.5=52$ MiB.
+Separate memory uses 20 MiB of self-KV plus 8 MiB of cross-KV, or
+28 MiB in total. This is a calculation with matched widths, not a
+memory measurement of Idefics2 or Flamingo.
+
+The Idefics2 authors compared the two arrangements in
+[Table 3](https://arxiv.org/html/2405.02246v1#S3.T3).
+With both backbones frozen, cross-attention scored 66.7 and the
+64-vector input scored 60.3. Adding LoRA to the backbones reversed
+the order: 67.3 versus 69.5. These are averages over four tasks;
+the cross-attention model had more trainable parameters in that
+experiment. The connector comparison depends on how the model is trained.
+
 <a id="vlm-deepstack"></a>
 
 <span id="6-early-fusion-и-deep-fusion"></span>
@@ -540,7 +575,14 @@ assert np.array_equal(hidden[visual_mask] - before[visual_mask], np.ones((2, 3))
 
 </details>
 
-This tests only the masked additions. The real decoder places different blocks between them; adding all three feature sets once at the input would compute something else. Repeated injection requires intermediate features and alignment even though sequence length is unchanged.
+The addition leaves the text rows unchanged at that point. The next
+block can use the updated visual states when it builds its keys and
+values. Suppose a text position attends equally to a visual value of
+10 and a text value of 1. Its attention update is 5.5. With a visual
+value of 12 after an injection, the next block's update is 6.5 at
+the same weights. The block that already finished before that injection
+cannot see this change. Moving all additions to the input would therefore
+change the computation.
 
 “Early fusion” describes where modalities meet, not whether they share a discrete vocabulary. LLaVA supplies continuous vectors that its output head cannot emit as image IDs. Chameleon instead uses discrete image codes in the autoregressive stream. Both can fuse early, but their generation contracts differ.
 
@@ -638,4 +680,5 @@ When replacing components, preserve preprocessing, feature-layer selection, grid
 - [LLaVA-1.5, §3.3](https://arxiv.org/abs/2310.03744v2), [LLaVA-OneVision, §3.1](https://arxiv.org/abs/2408.03326v1), and [Stanford CS336 Lecture 17](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_17.py).
 - [BLIP-2, §3.1–3.3](https://proceedings.mlr.press/v202/li23q.html) and its [LAVIS stage-one implementation](https://github.com/salesforce/LAVIS/blob/05cb670f47296522e24e7727e366b4a997d28582/lavis/models/blip2_models/blip2_qformer.py).
 - [Flamingo, §2.1–2.3 and Appendix A.1.1–A.1.3](https://arxiv.org/abs/2204.14198v2), [Qwen3-VL, §2–2.2](https://arxiv.org/abs/2511.21631v1), and [VILA, §3.1–3.3](https://arxiv.org/abs/2312.07533v2).
+- Laurençon et al., [Idefics2, §2, §3.2–3.3](https://arxiv.org/html/2405.02246v1#S2): a resampler feeding a causal decoder, and comparisons with separate cross-attention.
 - Previous: [[en/00 Textbook/16 Multimodal Models/64 Multimodal models|ViT, CLIP, and SigLIP]]. Next: [[en/00 Textbook/16 Multimodal Models/64b Resolution, tiling, and spatial positions|Resolution and spatial positions]].

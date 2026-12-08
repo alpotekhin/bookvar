@@ -36,9 +36,42 @@ it('keeps earlier programs, derivations and figures while adding the worked pair
   expect(blocks(body).filter(b=>!b.includes('def ndcg_swap_weights'))).toEqual(blocks(old));
   expect(math(body)).toHaveLength(9);
   expect(math(body).filter(b=>!b.includes('w_{ij}'))).toEqual(math(old));
-  expect(images(body)).toHaveLength(8);
-  expect(images(body).map(m=>m[1])).toEqual(images(old).map(m=>m[1]));
+  expect(images(body)).toHaveLength(9);
+  expect(images(body).map(m=>m[1]).filter(p=>!p.endsWith('/plaid-scoring-pipeline.png')))
+    .toEqual(images(old).map(m=>m[1]));
   expect(images(body).every(m=>m[2]?.trim())).toBe(true);
+});
+
+it('reconstructs the four PLAID stages and reproduces the cutoff reversal',()=>{
+  const example=body.split('id="rerank-plaid"')[1].split('id="rerank-retrieval-rounds"')[0];
+  const scores=[...example.matchAll(/^\| \$q_\d\$ \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|$/gm)]
+    .map(row=>row.slice(1).map(Number));
+  const vector=(x:number,y:number)=>[x,y,Math.sqrt(1-x*x-y*y)];
+  const dot=(a:number[],b:number[])=>a.reduce((s,v,i)=>s+v*b[i],0);
+  const best=(values:number[])=>values.indexOf(Math.max(...values));
+  const q=[[1,0,0],[0,1,0]];
+  const centers=[vector(.8,.1),vector(.2,.8),vector(.7,.7)];
+  const docs=[[...centers.slice(0,2)],[vector(.9,.1),vector(.55,.8)]];
+  const assignment=docs.map(d=>d.map(t=>best(centers.map(c=>dot(c,t)))));
+  expect(assignment).toEqual([[0,1],[0,2]]);
+  expect(scores).toEqual(q.map(row=>centers.map(c=>dot(row,c))));
+  const probes=scores.map(best);
+  expect(probes).toEqual([0,1]);
+  const candidates=assignment.flatMap((ids,i)=>ids.some(id=>probes.includes(id))?[i]:[]);
+  expect(candidates).toEqual([0,1]);
+  const kept=centers.map((_,j)=>Math.max(...scores.map(row=>row[j]))>=.75);
+  expect(kept).toEqual([true,true,false]);
+  const maxsim=(rows:number[][])=>rows.reduce((s,row)=>s+Math.max(...row),0);
+  const proxy=(prune:boolean)=>candidates.map(i=>maxsim(scores.map(row=>
+    assignment[i].filter(j=>!prune||kept[j]).map(j=>row[j]))));
+  expect(proxy(true)).toEqual([1.6,.9]);
+  expect(proxy(false)).toEqual([1.6,1.5]);
+  const decoded=docs.map(d=>maxsim(q.map(row=>d.map(t=>dot(row,t)))));
+  expect(decoded[0]).toBeCloseTo(1.6);
+  expect(decoded[1]).toBeCloseTo(1.7);
+  expect(best(proxy(false))).toBe(0);
+  expect(best(decoded)).toBe(1);
+  expect(example).toContain('он исчез на отсечке перед декодированием');
 });
 
 it('indexes all subject anchors in the canonical and English fallback routes',()=>{

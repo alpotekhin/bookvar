@@ -75,6 +75,18 @@ def main():
             return sigmoid(np.full((B, B), b))
         assert neutral_loss(bias) <= neutral_loss(bias+.1)
         assert neutral_loss(bias) <= neutral_loss(bias-.1)
+    logits = spaces[4]["logits"]
+    competing = logits.copy()
+    competing[0, 1] = 1.
+    np.testing.assert_allclose(
+        [np.logaddexp(0, logits[0, 1]), np.logaddexp(0, competing[0, 1])],
+        [.313262, 1.313262], atol=5e-7, rtol=0)
+    assert np.isclose(sigmoid(competing) - sigmoid(logits), .5)
+    row_probability = lambda row: np.exp(row[0]) / np.exp(row).sum()
+    np.testing.assert_allclose(
+        [row_probability(logits[0]), row_probability(competing[0])],
+        [.9526, .7311], atol=5e-5, rtol=0)
+    assert ((256 // 16)**2) // 2 == 128
     prob = spaces[3]["class_probabilities"]
     image, labels = spaces[3]["image"], spaces[3]["labels"]
     assert prob(image, labels, 1).argmax() == prob(image, labels, 100).argmax()
@@ -130,11 +142,23 @@ def main():
         assert page.size == (3060, 3960)
         assert ImageChops.difference(page.crop(rectangle), Image.open(target).convert("RGB")).getbbox() is None
         assert filename in chapter and filename in english
-    assert len(re.findall(r"!\[\[", chapter)) == len(re.findall(r"!\[\[", english)) == 6
+    siglip2 = curated / "siglip2-2026-12-08/siglip2-training.png"
+    license_path = SOURCE.parent / "siglip2-2026-12-08/arxiv-v1-abstract.html"
+    assert digest(siglip2) == "8a664e232ca5526faf20ec736c10c46f4ddfca88593328e73c1bccbe5ca55981"
+    assert digest(license_path) == "2b41db74cdcff3b7d77bbcee01af128c16f500125d28181f28945fcf4e448df8"
+    assert 'href="http://creativecommons.org/licenses/by/4.0/"' in license_path.read_text()
+    with Image.open(siglip2) as image:
+        assert image.size == (1152, 999)
+        image.verify()
+    for edition in (chapter, english):
+        assert 'id="vlm-siglip2"' in edition and siglip2.name in edition
+        assert len(re.findall(r"!\[\[", edition)) == 7
     print(json.dumps({"chapter_sha256": [digest(CHAPTER), digest(EN_CHAPTER)],
         "standalone_and_shared_blocks": 24,
         "patch_permutations": 24, "loss_gradient_samples": 40,
         "paired_metric_cases": 81, "pixel_identical_paper_figures": 5,
+        "siglip2_source_asset_dimensions_and_license": True,
+        "same_logits_loss_comparison_and_patch_count": True,
         "unchanged_course_figures": 1, "crop_controls": 3,
         "pretrained_model_run": False}, indent=2))
 

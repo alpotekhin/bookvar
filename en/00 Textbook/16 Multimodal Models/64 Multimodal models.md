@@ -1,40 +1,39 @@
 ---
-title: "64. From images to visual tokens: ViT and CLIP"
+title: "Visual tokens: ViT, CLIP, and SigLIP"
 type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "b580672f262588eca508200a55b408a42edd47388da321bb00e97c46cc88e8a0"
-translation_reviewed: "2026-11-22"
+canonical_revision: "e3a0912f81e4479c504ccbb51d3b632277d8dab50548f15e1bf0335bb0a96a8d"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/16 Multimodal Models/64 Мультимодальные модели.md"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[00 Учебник/15 Embeddings, Retrieval и RAG/63 RAG — полный конвейер]]"
 next: "[[en/00 Textbook/16 Multimodal Models/64a Connectors and fusion]]"
 primary_sources:
   - https://arxiv.org/abs/2010.11929
   - https://arxiv.org/abs/2103.00020
   - https://arxiv.org/abs/2303.15343
+  - https://arxiv.org/abs/2502.14786v1
   - https://cs336.stanford.edu/
   - https://cs231n.stanford.edu/slides/2025/lecture_16.pdf
   - https://arxiv.org/abs/1912.06430
   - https://arxiv.org/html/2004.11362v5#S3.SS2.SSS2
 ---
 
-# From images to visual tokens: ViT and CLIP
+# Visual tokens: ViT, CLIP, and SigLIP
 
 In the [[00 Учебник/15 Embeddings, Retrieval и RAG/63 RAG — полный конвейер#rag-example-answer|RAG example]],
-the retention periods were available as text. Suppose search instead finds
-a scan, with the period in the bottom-right cell of a table. Finding that
-page and reading a particular cell are different tasks. A page embedding
-may be enough for search; reading the cell requires both the digits and
-their location.
+the backup retention period was available as text. Suppose search finds a
+scan instead, with a 7 in the bottom-right cell of a table. A page embedding
+may help find the document. Reading the retention period also takes
+recognizing the digit and mapping it to the correct row and column.
 
-Vision Transformer (ViT) turns an image into a sequence of features, one
-per patch. CLIP trains an image encoder and a text encoder to match images
-with captions. SigLIP changes the loss for that task. Vector similarity
-can select a caption from a list, but an answer in free text requires a
-decoder that receives the relevant image features.
+A Vision Transformer (ViT) produces one feature vector per image patch.
+CLIP and SigLIP can use ViT as their image encoder. They train global
+image and text embeddings with different losses. The patch features
+can also serve as input to a decoder that answers questions about the page.
 
 <span id="две-задачи-понять-чужую-модальность-и-породить-её"></span>
 
@@ -224,7 +223,7 @@ removes complete regions.
 
 <span id="3-от-классификации-к-общему-пространству-изображения-и-текста"></span>
 
-## CLIP replaces a fixed classifier with a text encoder
+## How CLIP matches images and captions
 
 A conventional image classifier predicts one of a fixed set of labels. CLIP instead trains an image encoder and a text encoder to produce normalized vectors in one space. For a batch of $B$ matched pairs, it computes
 
@@ -564,6 +563,13 @@ would shrink every gradient by $B$, requiring a corresponding optimization
 choice. Comparing the raw CLIP and SigLIP loss values is not a comparison
 of model quality.
 
+Change the top-right logit in the example from −1 to 1. In SigLIP, the
+negative pair's term rises from 0.313262 to 1.313262. The other three terms
+stay fixed, so the loss increases by 0.5. In CLIP's first row, the probability
+of the matched caption drops from 0.9526 to 0.7311 even though its own logit
+is still 2. This comparison holds the other logits fixed. The encoder
+weights are shared when training either model.
+
 <a id="vlm-siglip-blocks"></a>
 
 ![[00 Учебник/Assets/Figures/curated/vision-objectives-2026-11-09/siglip-parallelism.png|Four panels show local features, local 4-by-4 blocks, exchange of text features and the final cross-device sum.]]
@@ -599,6 +605,47 @@ For a pair at logit $z=0$, the derivative of its binary loss is
 $+0.5$ with a negative label and $-0.5$ with a positive label, before
 division by $B$. Pairwise sigmoid removes the shared denominator;
 it does not correct a wrong target.
+
+<a id="vlm-siglip2"></a>
+
+### SigLIP 2: training patch features
+
+“A retention table” describes scans with either seven or nine days in
+the answer cell. Matching the page to that caption can teach the encoder
+to retrieve the right kind of document. [SigLIP 2, §2.2–2.3](https://arxiv.org/html/2502.14786v1#S2)
+keeps that objective and adds supervision for features used in localization.
+
+![[00 Учебник/Assets/Figures/curated/siglip2-2026-12-08/siglip2-training.png|SigLIP 2 training: global sigmoid loss, a decoder over patch features, and self-supervision with an EMA teacher]]
+
+*Michael Tschannen et al.,
+[SigLIP 2, Figure 1, PDF page 2](https://arxiv.org/pdf/2502.14786v1#page=2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The complete diagram was extracted without the printed caption. The dashed
+outline marks the original SigLIP. The percentages indicate when each
+loss is active during the main training run, not the loss weights.*
+
+The LocCa decoder uses cross-attention to read the patch grid before
+pooling. It predicts three things: a caption for the whole image, a caption
+for a given box, and the box for a given phrase. “Bottom row of the table”
+could be the target when the box is given, or the input when the decoder
+must locate it. The decoder shapes the patch features during pretraining;
+it is not part of the released encoder.
+
+For the final 20% of the main run, a teacher copies the moving average of
+the image encoder's weights and supplies targets without taking gradients.
+One loss matches student features from local crops to the teacher's
+global view. For the other, both get the same view, but the student gets
+mask tokens in half the patch positions. On a 256-position grid, it
+predicts 128 teacher feature vectors at masked positions, not RGB pixels.
+The image–text objective continues to use the original images.
+
+In [Table 2](https://arxiv.org/html/2502.14786v1#S3.T2), the authors freeze
+the vision encoder and train a segmentation head. At 384 px, the So/14
+variant goes from 40.8 to 45.4 mIoU on ADE20k. That compares two complete
+training recipes; it does not isolate a contribution from masking or
+measure OCR. NaFlex separately adapts the grid to a patch budget while
+limiting aspect-ratio distortion. The authors omit the two EMA-teacher
+losses for NaFlex ([§2.4.2](https://arxiv.org/html/2502.14786v1#S2.SS4.SSS2)).
 
 <span id="dual-encoders-and-generative-vlms-are-different-systems"></span>
 
@@ -672,5 +719,6 @@ wrong, compare the encoder output with the features sent to the decoder.
 - Dosovitskiy et al., [An Image is Worth 16×16 Words](https://arxiv.org/abs/2010.11929).
 - Radford et al., [Learning Transferable Visual Models From Natural Language Supervision](https://arxiv.org/abs/2103.00020).
 - Zhai et al., [Sigmoid Loss for Language Image Pre-Training](https://arxiv.org/abs/2303.15343v4), Algorithm 1 and §3.3.
+- Tschannen et al., [SigLIP 2, §2–3](https://arxiv.org/html/2502.14786v1#S2): decoder targets, patch-level supervision, and localization evaluation.
 - Stanford CS336, [Lecture 17: Multimodality](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_17.py).
 - Next: [[en/00 Textbook/16 Multimodal Models/64a Connectors and fusion|Connectors and fusion]].

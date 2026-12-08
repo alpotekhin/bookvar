@@ -231,7 +231,9 @@ def main():
                'maxsim-для-двух-кандидатов', '5-cascade-и-бюджет-вычислений',
                '6-метрики-и-ablation', '7-типичные-ошибки', 'источники-и-дальнейшее-чтение']
     assert all(page.find(id=name) for name in anchors)
-    assert len(article.select('img')) == 8 and len(article.select('pre')) == 8
+    assert len(article.select('img')) == 9 and len(article.select('pre')) == 8
+    assert article.select_one('#rerank-plaid')
+    assert article.select_one('img[src$="/plaid-scoring-pipeline.png"]')
     assert len(article.select('details[id^="rerank-code-"]')) == 8
     assert not article.select('.katex-error') and len(article.select('.katex-display')) == 9
     assert article.select_one('a[href$="/textbook/retrieval/sparse-dense-hybrid/"]')

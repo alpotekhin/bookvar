@@ -103,6 +103,27 @@ def main():
                 coverage_for(pack(candidates, 3000)[0])]
     assert expected == [(.5, 0), (1, 1), (.5, 0)]
 
+    def claim_counts(chosen, response):
+        support = [{source_spans[s] for s in by_id[key]["spans"] if s in source_spans}
+                   for key in chosen]
+        context = set().union(*support)
+        ratio = lambda a, b: f"{a}/{b}"
+        return [
+            ratio(sum(bool(chunk & required) for chunk in support), len(support)),
+            ratio(len(required & context), len(required)),
+            ratio(len(required & context & response), len(required & context)),
+            ratio(len(required & response), len(required)),
+            ratio(len(response & context), len(response)),
+        ]
+
+    response = {"p4-exception"}  # The same incomplete answer with both inputs.
+    metrics = list(zip(claim_counts(plain, response),
+                       claim_counts(pack(candidates, 6144)[0], response)))
+    assert metrics == [("2/2", "2/2"), ("1/2", "2/2"), ("1/1", "1/2"),
+                       ("1/2", "1/2"), ("1/1", "1/1")]
+    assert claim_counts(pack(candidates, 6144)[0], required) == [
+        "2/2", "2/2", "2/2", "2/2", "2/2"]
+
     assets = json.loads((FIGURES / "assets.json").read_text())
     assert len(assets) == 5
     for row in assets:
@@ -121,12 +142,21 @@ def main():
         assert digest(ROOT / source["path"]) == source["sha256"]
     for block in re.findall(r"^```json\n(.*?)^```", chapter, re.M | re.S):
         json.loads(block)
-    assert len(re.findall(r"!\[\[", chapter)) == 10
+    metric_image = ROOT / "00 Учебник/Assets/Figures/curated/ragchecker-2026-12-08/ragchecker-metric-simplified.png"
+    metric_license = SOURCES.parent / "ragchecker-2026-12-08/arxiv-v2-abstract.html"
+    assert digest(metric_image) == "874b271fe054e48c2c436dcea837fcc8fafd521f41b2388b8fa5e7918897c0fe"
+    assert digest(metric_license) == "183358e6c7646dc3c6b7d4a8d48a86148a2c36ae35c9587a08eaef9f8f735406"
+    license_record = BeautifulSoup(metric_license.read_text(), "html.parser")
+    assert license_record.select_one("div.abs-license a")["href"] == "http://creativecommons.org/licenses/by/4.0/"
+    with Image.open(metric_image) as native:
+        assert native.size == (2004, 2005)
+        native.verify()
+    assert len(re.findall(r"!\[\[", chapter)) == 11
     for locale in ("", "en/"):
         page = ROOT / f"site/dist/{locale}textbook/rag/full-pipeline/index.html"
         soup = BeautifulSoup(page.read_text(), "html.parser")
         article = soup.select_one(".sl-markdown-content")
-        assert article is not None and len(article.select("img")) == 10
+        assert article is not None and len(article.select("img")) == 11
         assert len(article.select('details[id^="rag-code-"]')) == 9
         assert len(article.select(".katex-display")) == 5 and not article.select(".katex-error")
         figures = [img["src"] for img in article.select("img")]
@@ -139,6 +169,12 @@ def main():
             assert len(citations) == 2 and citations[0].get_text() == citations[1].get_text()
         example_table = article.select_one("#rag-example-coverage").find_next("table")
         assert [r.select("td")[-1].get_text(strip=True) for r in example_table.select("tbody tr")] == ["1/2", "2/2", "1/2"]
+        metrics_table = article.select_one("#rag-claim-diagnostics").find_next("table")
+        rendered_metrics = [tuple(td.get_text(strip=True) for td in r.select("td")[-2:])
+                            for r in metrics_table.select("tbody tr")]
+        assert rendered_metrics == metrics
+        assert article.select_one('a[href="https://arxiv.org/html/2408.08067v2#S3.F1"]')
+        assert article.select_one('img[src$="/ragchecker-metric-simplified.png"]')
         assert article.select_one(f'a[href="/{locale}textbook/retrieval/reranking/#rerank-e42-case"]')
         assert article.select_one(f'a[href="/{locale}textbook/multimodal/models/"]')
         assert not locale or soup.select_one('[aria-label="English edition status"]')
@@ -147,7 +183,8 @@ def main():
         "posterior_gradients": 2, "context_order_budget_cases": 42,
         "citation_subset_cases": 512, "figure_pixel_crops": 5,
         "unchanged_hf_images": 2, "adaptive_retrieval_checks": 4,
-        "context_selection_controls": expected, "rendered_locales": 2,
+        "context_selection_controls": expected, "claim_metric_controls": metrics,
+        "original_ragchecker_asset_license_and_dimensions": True, "rendered_locales": 2,
         "ppr": graph["r"].tolist(),
         "llm_quality_run": False}, ensure_ascii=False, indent=2))
 

@@ -1625,6 +1625,12 @@ last_updated: 2026-10-30
 
 ### Мультимодальные модели
 
+- [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели|Визуальные токены: ViT, CLIP и SigLIP]]
+  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-patch-projection|ViT — участки изображения и линейная проекция]]
+  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-clip-objective|CLIP — симметричная контрастивная потеря]]
+  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-multi-positive|Контрастивное обучение — несколько правильных подписей]]
+  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-siglip-blocks|SigLIP — вычисление потерь блоками]]
+  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-winoground|Winoground — проверка сопоставления в обе стороны]]
 - [[00 Учебник/16 Multimodal Models/64g Диффузионные и flow-модели изображений|Как генерируются изображения: diffusion, latent diffusion и flow matching]]
   - [[00 Учебник/16 Multimodal Models/64g Диффузионные и flow-модели изображений#diffusion-forward-noise|DDPM — прямое зашумление и обучающая цель]]
   - [[00 Учебник/16 Multimodal Models/64g Диффузионные и flow-модели изображений#diffusion-score|Diffusion — связь предсказанного шума со score]]
@@ -1663,12 +1669,6 @@ last_updated: 2026-10-30
   - [[00 Учебник/16 Multimodal Models/64a Connectors и fusion#vlm-qformer-positives|BLIP‑2 — несколько подписей одного изображения]]
   - [[00 Учебник/16 Multimodal Models/64a Connectors и fusion#vlm-visual-kv|VLM — визуальный префикс и отдельный KV-кэш]]
   - [[00 Учебник/16 Multimodal Models/64a Connectors и fusion#vlm-deepstack|Qwen3‑VL — дополнительные признаки DeepStack]]
-- [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели|От изображения к визуальным токенам: ViT и CLIP]]
-  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-patch-projection|ViT — участки изображения и линейная проекция]]
-  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-clip-objective|CLIP — симметричная контрастивная потеря]]
-  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-multi-positive|Контрастивное обучение — несколько правильных подписей]]
-  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-siglip-blocks|SigLIP — вычисление потерь блоками]]
-  - [[00 Учебник/16 Multimodal Models/64 Мультимодальные модели#vlm-winoground|Winoground — проверка сопоставления в обе стороны]]
 - [[00 Учебник/16 Multimodal Models/64b Разрешение, tiling и пространственные позиции|Разрешение, плитки и позиции изображения]]
   - [[00 Учебник/16 Multimodal Models/64b Разрешение, tiling и пространственные позиции#vlm-pixel-budget|VLM — бюджет визуальных токенов]]
   - [[00 Учебник/16 Multimodal Models/64b Разрешение, tiling и пространственные позиции#vlm-molmo-overlap|Molmo — перекрытие и сборка сетки]]

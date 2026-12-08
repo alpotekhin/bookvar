@@ -1115,9 +1115,14 @@ describe('static handbook output', () => {
       const origin = chapter.indexOf('/rag-sequence-token.png"');
       expect(flow).toBeGreaterThan(0);
       expect(origin).toBeGreaterThan(flow);
-      const series = ['rag-app-pipeline', 'rag-original', 'rag-example-answer', 'rag-example-coverage'];
+      const series = ['rag-app-pipeline', 'rag-original', 'rag-example-answer', 'rag-example-coverage', 'rag-claim-diagnostics'];
       const positions = series.map(id => chapter.indexOf(`id="${id}"`));
       expect(positions.every((pos, i) => pos > (positions[i - 1] ?? -1))).toBe(true);
+      const ragchecker = chapter.match(/<img[^>]+src="([^"]+\/ragchecker-metric-simplified\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(ragchecker).toBeDefined();
+      const metricsImage = await readFile(join(distDir, decodeURIComponent(ragchecker!)));
+      expect(createHash('sha256').update(metricsImage).digest('hex')).toBe('874b271fe054e48c2c436dcea837fcc8fafd521f41b2388b8fa5e7918897c0fe');
+      expect(chapter).toContain('https://arxiv.org/html/2408.08067v2#S3.F1');
       for (const id of ['rag-source-policy', 'rag-source-backup']) {
         expect(chapter).toContain(`id="${id}"`);
         expect(chapter).toContain(`#${id}"`);
@@ -7839,12 +7844,18 @@ describe('static handbook output', () => {
       expect(chapter).toContain(`href="/${locale}textbook/retrieval/reranking/"`);
       if (locale) expectCanonicalEditionNotice(chapter);
       const reranking = await readFile(join(distDir, locale, 'textbook/retrieval/reranking/index.html'), 'utf8');
-      expect(reranking.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(8);
+      expect(reranking.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(9);
       expect(reranking.match(/<details\b[^>]*id="rerank-code-/g)).toHaveLength(8);
       const rerankingAnchors = ['rerank-e42-case', 'rerank-cross-encoder', 'rerank-hard-negatives',
-        'rerank-maxsim', 'rerank-token-index', 'rerank-rankgpt', 'rerank-oracle'];
+        'rerank-maxsim', 'rerank-token-index', 'rerank-plaid', 'rerank-rankgpt', 'rerank-oracle'];
       const rerankingOffsets = rerankingAnchors.map(id => reranking.indexOf(`id="${id}"`));
       expect(rerankingOffsets.every((n, i) => n > (rerankingOffsets[i - 1] ?? -1))).toBe(true);
+      const plaid = reranking.match(/<img[^>]+src="([^"]+\/plaid-scoring-pipeline\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(plaid).toBeDefined();
+      const plaidBytes = await readFile(join(distDir, decodeURIComponent(plaid!)));
+      expect(createHash('sha256').update(plaidBytes).digest('hex')).toBe('9ef2d24485529b4d01cb3394bb2e9c99c3212de27377cb47b61b1e3ced67dd4e');
+      expect(reranking).toContain('https://arxiv.org/pdf/2205.09707v1#page=5');
+      expect(reranking).toContain('он исчез на отсечке перед декодированием');
       expect(reranking).toContain(`href="/${locale}textbook/retrieval/sparse-dense-hybrid/#ret-fusion-limits"`);
       expect(reranking).toContain(`href="/${locale}textbook/rag/full-pipeline/"`);
       if (locale) expectCanonicalEditionNotice(reranking);
@@ -8078,11 +8089,11 @@ describe('static handbook output', () => {
     }
   });
 
-  it('renders the vision-encoder chapter with all six source figures and its stable sections', async () => {
+  it('renders the vision-encoder chapter with all seven source figures and its stable sections', async () => {
     const html = await readFile(join(distDir, 'textbook/multimodal/models/index.html'), 'utf8');
     for (const name of ['vit-figure1-patch-sequence.png', 'clip-figure1-training-and-zero-shot.png',
       'clip-objectives.png', 'clip-zero-shot-linear-probe.png', 'siglip-parallelism.png',
-      'siglip-batch-size.png']) {
+      'siglip-batch-size.png', 'siglip2-training.png']) {
       expect(html).toContain(name);
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replace(/\./g, '\\.') + '"'));
     }
@@ -8114,7 +8125,15 @@ describe('static handbook output', () => {
       expect(html).toContain(`href="/${prefix}textbook/rag/full-pipeline/#rag-example-answer"`);
       expect(html).toContain(`href="/${prefix}textbook/multimodal/connectors-fusion/"`);
       expect(html.match(/<details\b[^>]*id="vlm-code-/g)).toHaveLength(6);
-      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(6);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(7);
+      const recipe = html.match(/<img[^>]+src="([^"]+\/siglip2-training\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(recipe).toBeDefined();
+      const recipeBytes = await readFile(join(distDir, decodeURIComponent(recipe!)));
+      expect(createHash('sha256').update(recipeBytes).digest('hex')).toBe('8a664e232ca5526faf20ec736c10c46f4ddfca88593328e73c1bccbe5ca55981');
+      expect(html).toContain('id="vlm-siglip2"');
+      expect(html).toContain('https://arxiv.org/pdf/2502.14786v1#page=2');
+      expect(html).toContain('0.9526');
+      expect(html).toContain('0.7311');
       expect(html).not.toContain('aria-label="English edition status"');
       expect(html).not.toContain('katex-error');
       expect(html).not.toContain('This content is not available in your language yet.');
@@ -8125,7 +8144,7 @@ describe('static handbook output', () => {
     const html = await readFile(join(distDir, 'textbook/multimodal/connectors-fusion/index.html'), 'utf8');
     for (const name of ['llava-figure1-projector.png', 'llava-onevision.png',
       'blip2-qformer.png', 'blip2-attention-masks.png', 'blip2-llm-connection.png',
-      'pheye-dense-cross-attention.png', 'qwen3-vl.png'])
+      'pheye-dense-cross-attention.png', 'idefics2-decoder-input.png', 'qwen3-vl.png'])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + name.replace(/\./g, '\\.') + '"'));
     expect(html).toContain('class="katex');
     expect(html).not.toContain('class="katex-error');
@@ -8148,6 +8167,12 @@ describe('static handbook output', () => {
       expect(html).toContain('href="/' + prefix + 'textbook/multimodal/models/#vlm-multi-positive"');
       expect(html).toContain('href="/' + prefix + 'textbook/multimodal/models/#vlm-crop-evidence"');
       expect(html).toContain('href="/' + prefix + 'textbook/multimodal/visual-tokenization-resolution/"');
+      expect(html).toContain('id="vlm-idefics2-prefix"');
+      expect(html).toContain('https://arxiv.org/html/2405.02246v1#S2.F2');
+      const idefics2 = html.match(/<img[^>]+src="([^"]+\/idefics2-decoder-input\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(idefics2).toBeDefined();
+      const idefics2Bytes = await readFile(join(distDir, decodeURIComponent(idefics2!)));
+      expect(createHash('sha256').update(idefics2Bytes).digest('hex')).toBe('91593ceeae020534468c6fd0e0cc8c54ce21a91932ee52f94e925c702e87d7fa');
       for (const name of ['projection', 'qformer', 'resampler', 'mask', 'deepstack', 'gradient'])
         expect(html).toContain('id="connectors-code-' + name + '"');
       expect(html.indexOf('id="vlm-visual-kv"')).toBeGreaterThan(html.indexOf(prefix
@@ -8156,7 +8181,8 @@ describe('static handbook output', () => {
         expect(html).toContain('id="' + anchor + '"');
         expect(reference).toContain('href="/' + prefix + route + '#' + anchor + '"');
       }
-      for (const result of ['0.3833', '0.0667', '308 MiB', '36 MiB', '20 MiB', '8 MiB', '144', '57.6', '68.8'])
+      for (const result of ['0.3833', '0.0667', '308 MiB', '36 MiB', '20 MiB', '8 MiB', '28 MiB',
+        '144', '57.6', '68.8', '66.7', '60.3', '67.3', '69.5', '5.5', '6.5'])
         expect(html).toContain(result);
       expect(html).not.toContain('katex-error');
       expect(html).not.toContain('This content is not available in your language yet.');
