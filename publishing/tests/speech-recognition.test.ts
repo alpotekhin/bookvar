@@ -69,7 +69,32 @@ describe('Automatic speech recognition', () => {
     }
   });
 
-  it('keeps six original licensed figures, cited and described in both languages', () => {
+  it('checks window-relative timestamps and the two-update agreement example', () => {
+    const time = (position: number) => (64 + position * 0.02).toFixed(2);
+    expect([time(62), time(120)]).toEqual(['65.24', '66.40']);
+    const updates = [
+      [ru, ['я слышу тихий', 'я слышу слабый шум', 'я слышу слабый шум']],
+      [en, ['I hear quiet', 'I hear faint noise', 'I hear faint noise']],
+    ] as const;
+    for (const [chapter, hypotheses] of updates) {
+      expect(chapter.replaceAll(',', '.')).toContain(time(62));
+      expect(chapter.replaceAll(',', '.')).toContain(time(120));
+      let accepted = 0;
+      const newCounts = hypotheses.map((hypothesis, i) => {
+        if (i === 0) return 0;
+        const current = hypothesis.split(' ').slice(accepted);
+        const previous = hypotheses[i - 1].split(' ').slice(accepted);
+        let agreed = 0;
+        while (agreed < current.length && current[agreed] === previous[agreed]) agreed++;
+        accepted += agreed;
+        return agreed;
+      });
+      expect(newCounts).toEqual([0, 2, 2]);
+      expect(accepted).toBe(4);
+    }
+  });
+
+  it('keeps seven original licensed figures, cited and described in both languages', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
@@ -77,6 +102,7 @@ describe('Automatic speech recognition', () => {
       'mit-source-filter.png', 'torchaudio-mel-triangles.png',
       'hannun-ctc-collapse.svg', 'hannun-ctc-forward.svg',
       'xu-rnnt-tdt-fig1.png', 'radford-whisper-task-fig1.png',
+      'machacek-whisper-streaming-fig1.png',
     ]);
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, ruAlt]] of a.entries()) {

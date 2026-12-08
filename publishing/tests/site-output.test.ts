@@ -80,14 +80,15 @@ describe('static handbook output', () => {
       expect(html).toContain('class="katex"');
       expect(html).toContain('href="/' + locale + 'textbook/multimodal/speech-recognition/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/multimodal/evaluation-serving/" rel="next"');
-      for (const id of ['tts-text', 'tts-duration', 'tts-acoustic', 'tts-vocoder', 'tts-codec', 'tts-evaluation']) {
+      for (const id of ['tts-text', 'tts-duration', 'tts-acoustic', 'tts-vocoder', 'tts-bigvgan', 'tts-codec', 'tts-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ["popov-grad-tts-fig2.png","kim-vits-fig1.png","yang-uniaudio-codecformer-fig3.png"]) {
+      for (const file of ["popov-grad-tts-fig2.png","bigvgan-generator.png","kim-vits-fig1.png","yang-uniaudio-codecformer-fig3.png"]) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
       }
       for (const value of ['CodecFormer', '4, 12', '4800', locale ? '200 ms' : '200 мс',
+        '5120', locale ? '213.3 ms' : '213,3 мс', 'https://arxiv.org/html/2206.04658v2#S2.F1',
         'creativecommons.org/licenses/by/4.0/']) expect(html).toContain(value);
     }
   });
@@ -104,14 +105,15 @@ describe('static handbook output', () => {
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('href="/' + locale + 'textbook/multimodal/video-audio-omni/" rel="prev"');
       expect(html).toContain('href="/' + locale + 'textbook/multimodal/speech-synthesis/" rel="next"');
-      for (const id of ['asr-input', 'asr-formants', 'asr-log-mel', 'asr-ctc', 'asr-forward', 'asr-transducer', 'asr-whisper', 'asr-evaluation']) {
+      for (const id of ['asr-input', 'asr-formants', 'asr-log-mel', 'asr-ctc', 'asr-forward', 'asr-transducer', 'asr-whisper', 'asr-whisper-timestamps', 'asr-local-agreement', 'asr-evaluation']) {
         expect(html).toContain('id="' + id + '"');
         expect(index).toContain('href="/' + locale + route + '/#' + id + '"');
       }
-      for (const file of ["mit-source-filter.png","torchaudio-mel-triangles.png","hannun-ctc-collapse.svg","hannun-ctc-forward.svg","xu-rnnt-tdt-fig1.png","radford-whisper-task-fig1.png"]) {
+      for (const file of ["mit-source-filter.png","torchaudio-mel-triangles.png","hannun-ctc-collapse.svg","hannun-ctc-forward.svg","xu-rnnt-tdt-fig1.png","radford-whisper-task-fig1.png","machacek-whisper-streaming-fig1.png"]) {
         expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/' + file.replace('.', '\\.') + '"[^>]+alt="[^"]+"'));
       }
       for (const value of ['Token-and-Duration Transducer', locale ? '0.5832' : '0,5832',
+        'LocalAgreement-2', 'word_timestamps=True', locale ? '66.40' : '66,40',
         locale ? '315 ms' : '315 мс', 'creativecommons.org/licenses/by/4.0/',
         '9/32', '1/32', 'creativecommons.org/licenses/by-nc-sa/4.0/',
         '/licenses/pytorch-audio-v2.8.0-BSD-2-Clause.txt']) expect(html).toContain(value);
@@ -332,7 +334,7 @@ describe('static handbook output', () => {
         route: 'textbook/agents/conversation-structure', prev: 'textbook/multimodal/unified-sequence-chameleon', next: 'textbook/agents/module-map',
         anchors: ['dialogue-turns', 'dialogue-grounding', 'dialogue-state', 'dialogue-trippy',
           'dialogue-policy', 'dialogue-confirmation', 'dialogue-evaluation'],
-        figures: ['cao-schema-dst-fig1.png', 'heck-trippy-fig2.png', 'peng-dialogue-manager-fig2.png'],
+        figures: ['cao-schema-dst-fig1.png', 'heck-trippy-fig1.png', 'heck-trippy-fig2.png', 'peng-dialogue-manager-fig2.png'],
       },
     ];
     for (const locale of ['', 'en/']) {
@@ -355,6 +357,11 @@ describe('static handbook output', () => {
         }
         if (chapter.route.endsWith('/conversation-structure')) {
           expect(html).toContain('https://aclanthology.org/P18-1203.pdf#page=3');
+          expect(html).toContain('https://aclanthology.org/2020.sigdial-1.4.pdf#page=1');
+          expect(html).toContain('https://arxiv.org/pdf/2005.02877v4#page=1');
+          expect(html).toContain('https://aclanthology.org/2020.nlp4convai-1.13.pdf#page=3');
+          expect(html).toMatch(/<code\b[^>]*>restaurant-area<\/code>/);
+          expect(html).toMatch(/<code\b[^>]*>hotel-area<\/code>/);
           expect(html).toContain('class="katex-display"');
           expect(html.indexOf('id="dialogue-policy"')).toBeLessThan(html.indexOf('id="dialogue-evaluation"'));
         } else {
@@ -7357,8 +7364,18 @@ describe('static handbook output', () => {
       expect(html).toContain('id="практический-корпус"');
       expect(html).toContain('14:05');
       expect(html).toContain(prefix ? 'unknown count, not zero' : 'неизвестный остаток за нулевой');
+      expect(html).toContain(prefix ? 'two catalogue calls and three model calls' : 'каталог вызывается дважды, а модель — трижды');
+      expect(html).toContain('available=1');
+      expect(html).toContain('available=2');
+      expect(html.indexOf('available=1')).toBeLessThan(html.indexOf('available=2'));
       expect(html).toMatch(/<img[^>]+src="[^"]*\/swe-agent-overview\.png"[^>]+alt="[^"]+"/);
       expect(html).toContain('href="https://arxiv.org/html/2405.15793v3#S1.F1"');
+      const sourceTrace = html.match(/<img[^>]+src="([^"]*\/toolsandbox-trace\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(sourceTrace).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(sourceTrace!)))).digest('hex'))
+        .toBe('90d2eb262f57820781ce514e30ea2d8cc3a40885667d19741324701a163cd069');
+      expect(html).toContain('href="https://arxiv.org/html/2408.04682v2#S1.F1"');
+      expect(html).toContain('href="https://creativecommons.org/licenses/by-sa/4.0/"');
       expect(html).toContain(`href="/${prefix}textbook/agents/conversation-structure/" rel="prev"`);
       expect(html).toContain(`href="/${prefix}textbook/agents/tool-use/"`);
       expect(html).toContain(`href="/${prefix}sources/genai-agents/"`);
@@ -7650,6 +7667,17 @@ describe('static handbook output', () => {
         expect(reference).toContain('href="/' + prefix + chapter + '#' + term + '"');
       }
       expect(html).toMatch(/<img[^>]+src="[^"]*\/harness-context-2026-11-09\/management-strategies\.png"/);
+      const byTurn = html.match(/<img[^>]+src="([^"]*\/complexity-trap-context-by-turn\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(byTurn).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(byTurn!)))).digest('hex'))
+        .toBe('312034e6ef1c47dfcc458ad8d711cf20d368df25c383fbae5cc2ebb510a32556');
+      expect(html).toContain('href="https://arxiv.org/html/2508.21433v3#A4.F9"');
+      expect(html).toContain('href="https://arxiv.org/html/2508.21433v3/data/preliminary_experiments.png"');
+      expect(html).toContain('GPT-4.1-mini');
+      expect(html).toContain('previous_response_id');
+      expect(html).toContain('SessionStart');
+      expect(html).toContain(prefix ? 'The solid lines are measured' : 'Сплошные линии — измерения');
+      expect(html).toContain('read_by_idempotency_key');
       expect(html).not.toContain('aria-label="English edition status"');
       expect(html.match(/<details id="harness-code-/g)).toHaveLength(7);
       const results = prefix ? ['54.8%', '53.8%'] : ['54,8%', '53,8%'];
@@ -7671,6 +7699,14 @@ describe('static handbook output', () => {
     expect(html).not.toContain('aria-label="English edition status"');
     expect(html.match(/<details id="tool-use-code-/g)).toHaveLength(11);
     expect(html.indexOf('id="tool-call-contract"')).toBeLessThan(html.indexOf('id="react-hotpotqa-trajectories"'));
+    expect(html.indexOf('id="объём-и-полнота-ответа"')).toBeGreaterThan(html.indexOf('id="4-наблюдение-должно-отвечать-на-следующий-вопрос"'));
+    expect(html.indexOf('id="объём-и-полнота-ответа"')).toBeLessThan(html.indexOf('id="react-hotpotqa-trajectories"'));
+    expect(html).toContain(locale ? 'ReAct: choosing actions from observations' : 'ReAct: поиск и действия по наблюдениям');
+    expect(html).toContain(locale ? 'Toolformer: selecting data and deciding when to call' : 'Toolformer: отбор позиций и частота вызовов');
+    expect(html).toContain('notifications/initialized');
+    expect(html).toContain('nextCursor');
+    expect(html).toContain('https://modelcontextprotocol.io/specification/2025-11-25/server/utilities/pagination');
+    expect(html).toContain('task-7/create-1');
     expect(html).toContain(locale ? 'What the application checks before execution' : 'Что приложение проверяет перед исполнением');
     expect(html).toContain(`href="/${locale}textbook/agents/module-map/"`);
     expect(html).toContain(`href="/${locale}textbook/agents/harness-context-engineering/"`);
@@ -7751,6 +7787,7 @@ describe('static handbook output', () => {
       for (const [figure, digest, source] of [
         ['samuel-ovrelid-vq-figure1.png', 'e888c94fa80891363d546d8baad62a585168810ecdd82023eeb666b380e58c5d', 'https://aclanthology.org/2023.findings-acl.890.pdf#page=2'],
         ['emu3-figure1.png', 'c16ba6fccd32d9db9f748c171ecf5eefc408b57b54aa2dcf8b9667a3f6c7aafc', 'https://arxiv.org/html/2409.18869v1/emu3_arch5.png'],
+        ['showo-comparison.png', '4ea8ec7ec003f37dff5f11f3274fbe0382527d4199d794dd888c88bb4cb11439', 'https://raw.githubusercontent.com/showlab/Show-o/45a5a2de01d1ebd10cd5864d29310a76476cdf23/docs/characteristic_comparison.png'],
       ]) {
         const image = chapter.match(new RegExp('<img[^>]+src="([^"]*/' + figure.replace('.', '\\.') + ')"[^>]+alt="[^"]+"'))?.[1];
         expect(image, figure).toBeDefined();
@@ -7761,7 +7798,13 @@ describe('static handbook output', () => {
       expect(emu3).toContain('4096');
       expect(emu3).toContain('1024');
       expect(emu3).toContain('https://arxiv.org/html/2409.18869v1#S2.SS4');
-      for (const id of ["chameleon-mixed-response","chameleon-vq-codebook","chameleon-vq-gradient","chameleon-token-sequence","chameleon-output-mask","chameleon-image-cfg","chameleon-image-budget","chameleon-qknorm","chameleon-zloss","chameleon-mixed-evaluation"]) {
+      expect(chapter).toContain('https://ai.meta.com/blog/meta-fair-research-new-releases/#meta-chameleon');
+      expect(chapter).toContain(prefix ? 'withheld the image generation model' : 'модель для генерации изображений не выпущена');
+      expect(chapter).toContain('/licenses/show-o-45a5a2d-Apache-2.0.txt');
+      expect(chapter).toContain('[A, MASK, MASK, D]');
+      expect(chapter).toContain('https://arxiv.org/html/2408.12528v7#S3.SS2');
+      expect(createHash('sha256').update(await readFile(join(distDir, '/licenses/show-o-45a5a2d-Apache-2.0.txt'))).digest('hex')).toBe('43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1');
+      for (const id of ["chameleon-mixed-response","chameleon-vq-codebook","chameleon-vq-gradient","chameleon-token-sequence","chameleon-output-mask","chameleon-image-cfg","chameleon-image-budget","chameleon-qknorm","chameleon-zloss","chameleon-mixed-evaluation","chameleon-to-showo"]) {
         expect(reference).toContain('href="/' + prefix + route + '#' + id + '"');
         expect(chapter).toContain('id="' + id + '"');
       }
@@ -8627,7 +8670,7 @@ describe('static handbook output', () => {
       expect(chapter).toContain('runs');
       expect(chapter).not.toContain('class="katex-error');
       for (const anchor of ['vlm-eval-winoground', 'vlm-eval-pope', 'vlm-eval-ttft',
-        'vlm-slo-goodput', 'vlm-eval-cache', 'vlm-eval-abstention', 'vlm-eval-joint-quality']) {
+        'vlm-slo-goodput', 'vlm-eval-cache', 'vlm-eval-answerability', 'vlm-eval-abstention', 'vlm-eval-joint-quality']) {
         expect(chapter).toContain('id="' + anchor + '"');
         expect(reference).toContain('href="/' + prefix + route + '#' + anchor + '"');
       }
@@ -8668,6 +8711,33 @@ describe('static handbook output', () => {
       expect(html).toContain(prefix ? 'an 800-ms deadline' : 'срок 800 мс');
       expect(html).toContain(`href="/${prefix}textbook/multimodal/unified-sequence-chameleon/"`);
       expect(html).toContain(`href="/${prefix}textbook/multimodal/speech-synthesis/" rel="prev"`);
+    }
+  });
+
+  it('distinguishes answerability from correct transitions across the same invoice variants', async () => {
+    const first = 11000 + 1480;
+    const changed = 11000 + 2480;
+    const expected = [first, first, changed, null];
+    const outputs = [first, first, first, null];
+    const decisions = expected.map((answer, i) => (answer === null) === (outputs[i] === null));
+    const correctness = expected.map((answer, i) => answer === outputs[i]);
+    expect(decisions.every(Boolean)).toBe(true);
+    expect(correctness.filter(Boolean)).toHaveLength(3);
+    expect(correctness.every(Boolean)).toBe(false);
+    for (const prefix of ['', 'en/']) {
+      const html = await readFile(join(distDir, prefix, 'textbook/multimodal/evaluation-serving/index.html'), 'utf8');
+      const start = html.indexOf('id="vlm-eval-answerability"');
+      const end = html.indexOf('id="vlm-eval-joint-quality"');
+      expect(start).toBeGreaterThan(-1);
+      expect(end).toBeGreaterThan(start);
+      const section = html.slice(start, end);
+      for (const value of [prefix ? '12,480' : '12 480', prefix ? '13,480' : '13 480',
+        prefix ? 'Insufficient information.' : 'Данных для ответа нет.', 'https://arxiv.org/html/2609.34480v2#S3.SS2',
+        'https://cs.stanford.edu/people/jcjohns/clevr/', 'https://arxiv.org/html/1612.06890v1/figures/example_images/047090.png']) expect(section).toContain(value);
+      const asset = section.match(/<img[^>]+src="([^"]*\/clevr-scene-047090\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(asset).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(asset!)))).digest('hex'))
+        .toBe('d5b161b889dd122262a59999b23a1fa065ef9362cc5d7b8c65114481376c0a35');
     }
   });
 

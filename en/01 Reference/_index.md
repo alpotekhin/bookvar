@@ -1635,6 +1635,8 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-forward|CTC: forward probabilities and decoding]]
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-transducer|RNN-T and Token-and-Duration Transducer]]
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-whisper|Speech recognition and translation with Whisper]]
+  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-whisper-timestamps|Whisper segment and word timestamps]]
+  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-local-agreement|Confirming words in a stream: LocalAgreement]]
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-evaluation|WER, CER, and streaming speech recognition latency]]
 - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon|Chameleon: text and images in one sequence]] · **EN**
   - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon#chameleon-mixed-response|Chameleon — text and image in one response]]
@@ -1647,6 +1649,7 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon#chameleon-qknorm|Chameleon — QK-Norm and attention-logit scale]]
   - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon#chameleon-zloss|Chameleon — z-loss on vocabulary logits]]
   - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon#chameleon-mixed-evaluation|Chameleon — evaluating mixed-modal answers]]
+  - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon#chameleon-to-showo|Show-o — generating images by filling masks]]
 - [[00 Учебник/16 Multimodal Models/64a Connectors и fusion|Connectors and fusion]] · **EN**
   - [[00 Учебник/16 Multimodal Models/64a Connectors и fusion#vlm-projector-prefix|LLaVA — inserting a visual prefix]]
   - [[00 Учебник/16 Multimodal Models/64a Connectors и fusion#vlm-qformer-masks|BLIP-2 — three Q-Former masks]]
@@ -1669,6 +1672,7 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-ttft|VLMs — where time to first token goes]]
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-slo-goodput|EPD — joint SLO attainment and goodput]]
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-cache|VLMs — processor, encoder, and LLM cache identity]]
+  - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-answerability|VLMs — when the image determines an answer]]
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-abstention|VLMs — abstention, risk, and coverage]]
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-joint-quality|VLMs — answers that are correct and timely]]
 - [[00 Учебник/16 Multimodal Models/64e Видео, аудио и omni-модели|How models understand video and answer in speech]] · **EN**
@@ -1704,6 +1708,7 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-duration|Monotonic alignment and phoneme duration]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-acoustic|Acoustic models and mel spectrograms]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-vocoder|Neural vocoders and waveform generation]]
+  - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-bigvgan|Upsampling and filtering in BigVGAN]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-codec|Speech synthesis with neural codec tokens]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-evaluation|TTS intelligibility, naturalness, and latency]]
 - [[00 Учебник/16 Multimodal Models/64c Обучение VLM — alignment, instruction tuning и данные|Training vision-language models]] · **EN**

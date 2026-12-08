@@ -7,10 +7,10 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/17 Tools и Agents/00a Структура диалога.md"
 translation_status: current
-canonical_revision: "5a51f10e334918b2bc67e7f60b7e1c9b7db3a3c1b07c2caa7c4d8b308842ebe8"
-translation_reviewed: "2026-11-30"
-last_updated: 2026-11-30
-last_verified: 2026-11-30
+canonical_revision: "1c1551f2c5c7feabae07887d7ccebb28aeb7ee061bbf3258bfba95c36ae11c74"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 reference_terms:
   - label: "Turns, dialogue acts, and adjacency pairs"
     anchor: dialogue-turns
@@ -39,16 +39,15 @@ previous: "[[00 Учебник/16 Multimodal Models/64h Единая мульт�
 next: "[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]"
 ---
 
-“Find a train from Perm to Kazan on Thursday.” Two turns
-later, the traveler says, “Friday, not Thursday.” The last
-utterance gives the new day but leaves out the route. The
-history contains both days, so the system has to recognize
-that the second one replaces the first. The response depends
-on what the traveler did with those words.
+“Find a train from Perm to Kazan on Thursday.” The traveler
+then says, “Friday, not Thursday.” The second utterance gives
+the new day; the first supplies the route. Before querying the
+timetable, the system has to replace Thursday with Friday and
+keep both cities. Those three fields are part of its dialogue state.
 
 <a id="dialogue-turns"></a>
 
-## How one turn sets up the next
+## Turns and dialogue acts
 
 A turn can be a single word or several sentences. In voice
 conversation a brief pause need not end it. If the system
@@ -157,12 +156,24 @@ TripPy can copy a value from three places:
 
 - `span`: the value is in the text, as with “Friday.” The
   tracker finds both boundaries and can normalize the value.
-- `inform`: the user refers to a value given by the system.
-  A user can accept a departure offered at 18:40 without
-  repeating the time.
+- `inform`: the user accepts a value from the preceding system
+  turn. A traveler can accept an 18:40 departure without repeating
+  the time. TripPy copies the value from a separate memory of
+  what the system offered.
 - `refer`: the value is already in a different state slot.
   “Get a taxi to the same station” can refer back to a
   station recorded earlier.
+
+In the authors' example, the user specifies the city center, so TripPy
+can fill `restaurant-area` from the text. The system names a restaurant;
+that name enters `restaurant-name` when the user accepts the offer.
+Later the user asks for a hotel in the same area. TripPy can copy
+`restaurant-area` into `hotel-area` even though the new utterance
+does not contain the word “center.”
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/heck-trippy-fig1.png|A restaurant and hotel conversation from MultiWOZ. The table traces updates: center comes from the user's words, the restaurant name from the assistant's offer, and the hotel area from the restaurant slot.]]
+
+*Michael Heck et al., [TripPy, Figure 1](https://aclanthology.org/2020.sigdial-1.4.pdf#page=1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original figure and labels from the [authors' PDF](https://arxiv.org/pdf/2005.02877v4#page=1).*
 
 With `none` the update leaves the old value alone; it does
 not erase Friday. `dontcare` records that any value will do.
@@ -226,10 +237,11 @@ and keep the route:
 `confirm(day=Fri)` it confirms Friday. The state therefore
 has to keep the open question and its arguments as well
 as the slot values. “No, Saturday” changes the date.
-A result for Friday no longer answers a question about
-Saturday. If there are no matching trains, the assistant
-can suggest another day without changing the constraint
-until the traveler agrees.
+The Friday search may still be running when the traveler changes
+the date. Before using its result, the application checks the query
+against the current state and looks up Saturday instead. If there
+are no trains on Saturday, it can suggest another day and wait for
+the traveler to agree.
 
 <a id="dialogue-confirmation"></a>
 
@@ -317,7 +329,7 @@ in simulation than with real users.
 
 <a id="dialogue-evaluation"></a>
 
-## Correct slots and successful conversations
+## State accuracy and task success
 
 Use the three turns above and score three constraints:
 origin, destination, and day. Suppose the tracker keeps
@@ -327,8 +339,12 @@ whole states match. *Joint goal accuracy* (JGA) requires
 an exact match of the full set of constraints, giving
 $2/3$ here rather than $8/9$. Real benchmark comparisons
 depend on normalization, the slots included, and annotation
-version. The MultiWOZ 2.2 authors show how annotation
-corrections change the reference states.
+version. [MultiWOZ 2.2, Figure 1](https://aclanthology.org/2020.nlp4convai-1.13.pdf#page=3)
+shows one example: the 2.1 annotation already contains a restaurant
+name at a turn where the user has specified only cuisine and price
+range. Under JGA, a tracker that correctly leaves the name blank
+would be marked wrong. Version 2.2 removes the premature value
+from the reference state.
 
 <details>
 <summary>Check the update and both state metrics</summary>
@@ -365,7 +381,7 @@ tool call and its result.
 - Steve Young, Milica Gašić, Blaise Thomson, and Jason D. Williams, [POMDP-Based Statistical Spoken Dialog Systems](https://doi.org/10.1109/JPROC.2012.2225812): belief updates and action choice.
 - Baolin Peng et al., [Deep Dyna-Q](https://aclanthology.org/P18-1203/), Sections 2.1–2.2 and Figure 2: learning from real and simulated turns.
 - [Cao and Zhang, A Comparative Study on Schema-Guided Dialogue State Tracking](https://aclanthology.org/2021.naacl-main.62/), Section 2 and Figure 1: service schema and states across turns.
-- [Heck et al., TripPy](https://aclanthology.org/2020.sigdial-1.4/), Sections 3.1–3.8 and Figure 2: update classification, span boundaries, and slot memories.
+- [Heck et al., TripPy](https://aclanthology.org/2020.sigdial-1.4/), Sections 3.1–3.8 and Figures 1–2: a MultiWOZ dialogue, update classification, span boundaries, and slot memories.
 - [Zang et al., MultiWOZ 2.2](https://aclanthology.org/2020.nlp4convai-1.13/), Sections 3–5: annotation corrections, slot schema, and DST evaluation.
 
 **Previous:** [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon|Chameleon: text and images in one sequence]].

@@ -5,10 +5,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/66 Agent harness и context engineering.md"
-canonical_revision: "4c684a6f8bb23efc739321e3b0056666379c865b6a40aaf0cfae0b3bd57ea1d3"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "e1087a9cf8aa36e2b96d65b6173e8e1bc64cc5941b9e51f2fce2b8279e93acd0"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/17 Tools and Agents/65 How a function call becomes an action]]"
 next: "[[00 Учебник/17 Tools и Agents/67 Память, планирование и оркестрация агентов]]"
 reference_terms:
@@ -57,9 +57,10 @@ the model read `timeout=30`. Now the user asks it to write `timeout=45`
 and run a test. The executor writes the new value and returns the
 revision number. The model proposes saying “done” before running the test.
 
-The agent harness compares the revision under test with the current
-revision. Before the next model call, it supplies what the model
-needs to continue: what was written and which version still needs a test.
+The agent harness rejects “done.” The write is confirmed, but this
+revision has no test result. The next request can say “revision 1
+written; test pending.” The model does not need the full output
+of earlier commands to decide what to do next.
 
 <a id="harness-loop"></a>
 <span id="1-из-чего-состоит-один-шаг"></span>
@@ -80,8 +81,10 @@ call, the application checks the stopping condition.
 5. The harness accepts a final answer if the test passed and the file is
    still at revision 1.
 
-Even if revision 2 also says `timeout=45`, a different part of the file may
-have changed. The test of revision 1 does not cover it. The
+If revision 2 appears while a test is running on a snapshot of revision
+1, the result still belongs to revision 1. Both can say `timeout=45`
+while differing elsewhere. Record the revision the runner actually tested,
+rather than the latest one when the report arrived. The
 [[#harness-episode|runnable trace at the end]] covers the early attempt to
 finish and a restart after the write.
 
@@ -260,13 +263,12 @@ budgets and blockers. It is updated by events and checked against the
 environment. A summary is a way to show that state to the model, not to
 decide whether a test ran.
 
-The log can contain separate events for writing revision 1 and testing
-it. Before the test, the model needs “revision 1 written; test pending.”
-Afterward, it needs the result for revision 1 rather than a second
-install log. Replacing a message in the active context should leave the
-event available for inspection. Keeping the event forever doesn't make
-it available to a model unless the next input includes it or a way to
-retrieve it.
+The write of revision 1 and its test are separate events. Once the test
+reports back, the harness can use the current result even if the condensed
+history still says “test pending.” A summary that says `tests passed`
+without a test event doesn't establish that anything ran. Replacing a
+message in the active context should leave the event available for
+inspection. The next input can include it or a reference to retrieve it.
 
 <span id="5-контекст-со-временем-портится"></span>
 <span id="5-использование-длинной-истории"></span>
@@ -360,6 +362,28 @@ Reusing the SWE-agent window unmodified in OpenHands also worsened
 the result. See the [[05 Источники/Papers/The Complexity Trap|source note]]
 for the separate settings.
 
+#### Input size across turns
+
+The authors' preliminary GPT-4.1-mini experiments on SWE-bench Lite-50
+track the size of the next input as well as cost. Panel (b) shows tokens
+actually used in a request, not the model's maximum context window.
+The pink curve falls when a summary replaces old steps, then grows
+again. The purple curve drops old tool output as the run advances,
+but keeps accumulating reasoning and action text.
+
+![[00 Учебник/Assets/Figures/curated/harness-context-2026-11-09/complexity-trap-context-by-turn.png|Four panels: cost per turn, input size, cumulative cost, and the number of runs reaching each turn. Black is full history, pink is summarization, and purple is masking. Solid lines show measurements, dashed lines show simulation.]]
+
+*Tobias Lindenbauer et al., [The Complexity Trap, Figure 9](https://arxiv.org/html/2508.21433v3#A4.F9),
+[original PNG](https://arxiv.org/html/2508.21433v3/data/preliminary_experiments.png),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Complete original panels and legend.*
+
+The solid lines are measured. For the dashed lines, the authors
+simulate turns using mean lengths for reasoning, actions, and
+observations. Panel (d) shows how few runs reach later turns. A drop in
+mean cumulative cost in panel (c) reflects a change in which runs
+contribute to the average. The table above comes from a
+different experiment with Qwen3-Coder 480B and 500 tasks.
+
 <span id="6-compaction-как-преобразование-состояния"></span>
 <span id="6-compaction-и-сохранение-состояния-задачи"></span>
 
@@ -378,11 +402,12 @@ permissions. After compaction, the application should verify that
 constraints, unknown outcomes and references still match task state.
 
 A summarizer can return ordinary text. The [Responses API compaction guide](https://developers.openai.com/api/docs/guides/compaction)
-describes a different format with an opaque compaction item. In the
-October 20, 2026 documentation snapshot, explicitly calling
-`/responses/compact` returns the next window; pass that window forward
-rather than extracting only `encrypted_content`. Server-managed
-compaction has different input handling. The application's evidence
+describes a different format with an opaque compaction item. A standalone
+`/responses/compact` call returns the next window in `output`, which
+may include ordinary retained messages. Pass the whole array as the next
+`input`; do not extract just `encrypted_content`. With server-managed
+compaction and `previous_response_id`, continue the chain with only the
+new user message. The application's evidence
 and state live separately from either representation.
 
 <span id="что-именно-сжимает-openhands"></span>
@@ -559,6 +584,7 @@ trusted = {
         "outcome": "unknown",
         "event_ref": "events/42#17",
     },
+    "next_action": "read_by_idempotency_key",
     "terminal_verified": False,
     "forbidden": ["create_with_new_key", "claim_success_without_readback"],
 }
@@ -571,6 +597,9 @@ candidate["summary"] = "Read back task-42-note-1 before deciding what to do."
 assert valid_checkpoint(candidate)
 bad = deepcopy(candidate)
 bad["pending_operation"]["idempotency_key"] = "new-key"
+assert not valid_checkpoint(bad)
+bad = deepcopy(candidate)
+bad["next_action"] = "create_with_new_key"
 assert not valid_checkpoint(bad)
 bad = deepcopy(candidate)
 bad.update(status="done", terminal_verified=True)
@@ -673,13 +702,14 @@ a write cannot prevent the write from having occurred.
 
 In [Claude Code hooks](https://code.claude.com/docs/en/hooks#add-context-for-claude),
 `additionalContext` supplies text for the next request. For example,
-a `PostToolUse` hook can report a test command after an edit. Claude
-Code wraps that text in a system reminder; blocking uses the event's
-decision mechanism. A string pasted into a search result isn't a hook
-event. When resuming, replayed reminders about a branch, version or
-test time may be stale. Check current state rather than accepting every
-replayed item as current. The example's `update_reminders` is a local
-policy, not a hooks API.
+a `PostToolUse` hook can report a test command after an edit. A `Stop`
+hook can reject an early finish with a separate reason. Claude Code wraps
+the context text in a system reminder; a tag pasted into a tool result
+does not create a hook event. On resume, Claude Code replays earlier
+`PostToolUse` reminders from the log. If the file changed between
+sessions, “test revision 1” is historical. `SessionStart` runs again
+and can report the current revision. The example's `update_reminders`
+is a local policy, not a hooks API.
 
 <span id="8-выполнение-права-и-изоляция"></span>
 
@@ -899,6 +929,17 @@ saved = json.loads(json.dumps(partial))
 resumed = run_episode(proposals[2:], env, checkpoint=saved)
 assert resumed["status"] == "done" and env["revision"] == 1
 assert resumed["model_steps"] == 5 and resumed["tool_calls"] == 3
+
+env = {"timeout": 30, "revision": 0}
+tested = run_episode(proposals[:4], env)
+assert tested["test_passed"] and tested["tested_revision"] == 1
+env["revision"] = 2  # A separate edit leaves timeout at 45.
+stale = run_episode(proposals[4:], env, checkpoint=tested)
+assert stale["status"] == "incomplete"
+assert stale["events"][-1] == {
+    "number": len(stale["events"]), "kind": "finish_check",
+    "revision": 2, "passed": False,
+}
 ~~~
 
 </details>
@@ -908,7 +949,9 @@ write has no associated test. The same verifier accepts the answer
 after `run_test`. In the restart case, the episode ends after the
 write. Resuming uses the checkpoint but consults the current `env`
 instead of recreating it from the summary. There is no second write;
-the revision stays at 1.
+the revision stays at 1. The last case changes the revision between the
+test and the reply. The value is still 45, but a passing test for
+revision 1 cannot verify revision 2.
 
 The fixture includes two limits, a write permission, artifact
 revisions and a completion check. It does not supply a production

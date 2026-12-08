@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 94 (Conversation structure), full RU/EN read",
+  "files": [
+    {
+      "source": "00 Учебник/17 Tools и Agents/00a Структура диалога.md",
+      "before_sha256": "5a51f10e334918b2bc67e7f60b7e1c9b7db3a3c1b07c2caa7c4d8b308842ebe8",
+      "after_sha256": "1c1551f2c5c7feabae07887d7ccebb28aeb7ee061bbf3258bfba95c36ae11c74",
+      "changes": [
+        {
+          "old": "description: \"Диалоговые акты, состояние, выбор следующего действия и оценивание разговора на примере поиска поезда.\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-11-30\nlast_verified: 2026-11-30\nreference_terms:\n  - label: \"Реплики, диалоговые акты и пары высказываний\"\n    label_en: \"Turns, dialogue acts, and adjacency pairs\"\n",
+          "new": "description: \"Диалоговые акты, состояние, выбор следующего действия и оценивание разговора на примере поиска поезда.\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-12-08\nlast_verified: 2026-12-08\nreference_terms:\n  - label: \"Реплики, диалоговые акты и пары высказываний\"\n    label_en: \"Turns, dialogue acts, and adjacency pairs\"\n"
+        },
+        {
+          "old": "next: \"[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]\"\n---\n\n«Найдите поезд из Перми в Казань на четверг». Через две реплики\nпассажир добавляет: «На пятницу, не на четверг». Из последней\nфразы можно извлечь пятницу, но нельзя извлечь маршрут. Из всей\nистории можно извлечь оба дня, но тогда нужно понимать, какой\nиз них отменили. Ответ зависит не только от слов, но и от того,\nчто собеседники сделали своими репликами.\n\n<a id=\"dialogue-turns\"></a>\n\n## Как один ход задаёт следующий\n\nДиалог можно представить как последовательность ходов. За один\nход собеседник может сказать одно слово или несколько предложений;\n",
+          "new": "next: \"[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]\"\n---\n\nПассажир просит найти поезд из Перми в Казань на четверг.\nПотом поправляется: «На пятницу, не на четверг». Из второй\nреплики система узнаёт новый день, из первой берёт маршрут.\nЧтобы отправить запрос в расписание, ей нужно заменить\nчетверг на пятницу и сохранить оба города. Эти три поля\nсоставляют часть состояния диалога.\n\n<a id=\"dialogue-turns\"></a>\n\n## Ходы и диалоговые акты\n\nДиалог можно представить как последовательность ходов. За один\nход собеседник может сказать одно слово или несколько предложений;\n"
+        },
+        {
+          "old": "- `span`: значение названо в тексте, как «пятницу». Для извлечения\n  нужны обе границы; извлечённое слово ещё можно нормализовать\n  до кода дня.\n- `inform`: пользователь ссылается на значение, которое ранее\n  сообщила система. Например, система предложила отправление в\n  18:40, а пользователь выбрал этот вариант, не повторив время.\n- `refer`: значение берётся из другого поля состояния. Например,\n  «вызовите такси до того же вокзала» ссылается на уже сохранённый\n  вокзал.\n\nМодель также умеет оставить поле без обновления (`none`) или\nзаписать, что пользователю подходит любое значение (`dontcare`).\n`none` на очередном ходу не стирает ранее выбранную пятницу.\n",
+          "new": "- `span`: значение названо в тексте, как «пятницу». Для извлечения\n  нужны обе границы; извлечённое слово ещё можно нормализовать\n  до кода дня.\n- `inform`: пользователь принимает значение из предыдущего\n  хода системы. Например, система предложила отправление в 18:40,\n  а пассажир выбрал этот вариант, не повторив время. TripPy берёт\n  время из отдельной памяти предложений системы.\n- `refer`: значение берётся из другого поля состояния. Например,\n  «вызовите такси до того же вокзала» ссылается на уже сохранённый\n  вокзал.\n\nВ примере авторов человек сразу называет центр города, поэтому\n`restaurant-area` заполняется из текста. Название ресторана произносит\nсистема; `restaurant-name` появляется в состоянии, когда человек принимает\nпредложение. Позже он просит найти гостиницу в том же районе. Теперь\n`hotel-area` можно заполнить из `restaurant-area`: слово «центр»\nв новой реплике не звучит.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/heck-trippy-fig1.png|Реплики о ресторане и гостинице из MultiWOZ. Под ними — таблица обновлений: центр извлечён из слов пользователя, название предложено системой, район гостиницы скопирован из поля ресторана.]]\n\n*Michael Heck и соавторы, [TripPy, рис. 1](https://aclanthology.org/2020.sigdial-1.4.pdf#page=1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Рисунок с исходными подписями из [авторского PDF](https://arxiv.org/pdf/2005.02877v4#page=1).*\n\nМодель также умеет оставить поле без обновления (`none`) или\nзаписать, что пользователю подходит любое значение (`dontcare`).\n`none` на очередном ходу не стирает ранее выбранную пятницу.\n"
+        },
+        {
+          "old": "«Да» после `request(day)` не заполняет день; после\n`confirm(day=Fri)` оно подтверждает пятницу. Вместе с полями\nпоэтому нужно хранить последний открытый вопрос и его аргументы.\n«Нет, на субботу» меняет дату. Результат поиска на пятницу уже\nне подходит для ответа о субботе. Если подходящих поездов нет,\nсистема может предложить другой день, но до согласия пользователя\nвыбранная дата не меняется.\n\n<a id=\"dialogue-confirmation\"></a>\n\n",
+          "new": "«Да» после `request(day)` не заполняет день; после\n`confirm(day=Fri)` оно подтверждает пятницу. Вместе с полями\nпоэтому нужно хранить последний открытый вопрос и его аргументы.\n«Нет, на субботу» меняет дату. Если поиск на пятницу ещё\nвыполняется, ответ может прийти уже после исправления. Перед\nответом приложение сверяет параметры поиска с текущим состоянием\nи запрашивает расписание на субботу. Если на субботу поездов нет,\nсистема может предложить другую дату и дождаться согласия.\n\n<a id=\"dialogue-confirmation\"></a>\n\n"
+        },
+        {
+          "old": "\n<a id=\"dialogue-evaluation\"></a>\n\n## Как отличить верное поле от успешного разговора\n\nВозьмём три хода таблицы и три ограничения: отправление,\nназначение и день. Пусть модель сохраняет четверг на втором\n",
+          "new": "\n<a id=\"dialogue-evaluation\"></a>\n\n## Точность состояния и успех диалога\n\nВозьмём три хода таблицы и три ограничения: отправление,\nназначение и день. Пусть модель сохраняет четверг на втором\n"
+        },
+        {
+          "old": "ходах из трёх. *Joint goal accuracy* (JGA) требует совпадения\nвсего набора ограничений на ходу, поэтому здесь $2/3$, а не\n$8/9$. Для сравнения между работами важны правила нормализации,\nнабор полей и версия аннотаций. В MultiWOZ 2.2 авторы отдельно\nпоказывают, как исправления разметки меняют эталонные состояния.\n\n<details>\n<summary>Проверить обновление и две метрики состояния</summary>\n",
+          "new": "ходах из трёх. *Joint goal accuracy* (JGA) требует совпадения\nвсего набора ограничений на ходу, поэтому здесь $2/3$, а не\n$8/9$. Для сравнения между работами важны правила нормализации,\nнабор полей и версия аннотаций.\nНа [рис. 1 в статье о MultiWOZ 2.2](https://aclanthology.org/2020.nlp4convai-1.13.pdf#page=3)\nпользователь назвал только кухню и ценовой диапазон, а в разметке 2.1\nна этом ходу уже стоит название ресторана. Если модель правильно\nоставит название пустым, JGA засчитает весь ход как ошибку.\nВ 2.2 это значение из эталона убрали.\n\n<details>\n<summary>Проверить обновление и две метрики состояния</summary>\n"
+        },
+        {
+          "old": "- Steve Young, Milica Gašić, Blaise Thomson и Jason D. Williams, [POMDP-Based Statistical Spoken Dialog Systems](https://doi.org/10.1109/JPROC.2012.2225812): обновление распределения по состояниям и выбор действия.\n- Baolin Peng и соавторы, [Deep Dyna-Q](https://aclanthology.org/P18-1203/), §§ 2.1–2.2 и рис. 2: обучение на реальных и смоделированных ходах диалога.\n- [Cao и Zhang, A Comparative Study on Schema-Guided Dialogue State Tracking](https://aclanthology.org/2021.naacl-main.62/), § 2 и рис. 1: схема службы и состояние после каждого хода.\n- [Heck и соавторы, TripPy](https://aclanthology.org/2020.sigdial-1.4/), §§ 3.1–3.8 и рис. 2: классификация способа обновления, извлечение границ и память полей.\n- [Zang и соавторы, MultiWOZ 2.2](https://aclanthology.org/2020.nlp4convai-1.13/), §§ 3–5: исправление аннотаций, схема полей и сравнение DST.\n\n**Назад:** [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon|Chameleon: текст и изображения в одной последовательности]].\n",
+          "new": "- Steve Young, Milica Gašić, Blaise Thomson и Jason D. Williams, [POMDP-Based Statistical Spoken Dialog Systems](https://doi.org/10.1109/JPROC.2012.2225812): обновление распределения по состояниям и выбор действия.\n- Baolin Peng и соавторы, [Deep Dyna-Q](https://aclanthology.org/P18-1203/), §§ 2.1–2.2 и рис. 2: обучение на реальных и смоделированных ходах диалога.\n- [Cao и Zhang, A Comparative Study on Schema-Guided Dialogue State Tracking](https://aclanthology.org/2021.naacl-main.62/), § 2 и рис. 1: схема службы и состояние после каждого хода.\n- [Heck и соавторы, TripPy](https://aclanthology.org/2020.sigdial-1.4/), §§ 3.1–3.8 и рис. 1–2: диалог из MultiWOZ, выбор способа обновления, извлечение границ и память полей.\n- [Zang и соавторы, MultiWOZ 2.2](https://aclanthology.org/2020.nlp4convai-1.13/), §§ 3–5: исправление аннотаций, схема полей и сравнение DST.\n\n**Назад:** [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon|Chameleon: текст и изображения в одной последовательности]].\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/17 Tools and Agents/00a Conversation structure.md",
+      "before_sha256": "99e7afd31e0e06b201f8aac74c6feeecb4914c3b54084206619881aa7f17fc6c",
+      "after_sha256": "662ce9d219791ffe732cf28100b967383d849deac73159e4dc214c206cae7404",
+      "changes": [
+        {
+          "old": "source_language: en\ntranslation_of: \"00 Учебник/17 Tools и Agents/00a Структура диалога.md\"\ntranslation_status: current\ncanonical_revision: \"5a51f10e334918b2bc67e7f60b7e1c9b7db3a3c1b07c2caa7c4d8b308842ebe8\"\ntranslation_reviewed: \"2026-11-30\"\nlast_updated: 2026-11-30\nlast_verified: 2026-11-30\nreference_terms:\n  - label: \"Turns, dialogue acts, and adjacency pairs\"\n    anchor: dialogue-turns\n",
+          "new": "source_language: en\ntranslation_of: \"00 Учебник/17 Tools и Agents/00a Структура диалога.md\"\ntranslation_status: current\ncanonical_revision: \"1c1551f2c5c7feabae07887d7ccebb28aeb7ee061bbf3258bfba95c36ae11c74\"\ntranslation_reviewed: \"2026-12-08\"\nlast_updated: 2026-12-08\nlast_verified: 2026-12-08\nreference_terms:\n  - label: \"Turns, dialogue acts, and adjacency pairs\"\n    anchor: dialogue-turns\n"
+        },
+        {
+          "old": "next: \"[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]\"\n---\n\n“Find a train from Perm to Kazan on Thursday.” Two turns\nlater, the traveler says, “Friday, not Thursday.” The last\nutterance gives the new day but leaves out the route. The\nhistory contains both days, so the system has to recognize\nthat the second one replaces the first. The response depends\non what the traveler did with those words.\n\n<a id=\"dialogue-turns\"></a>\n\n## How one turn sets up the next\n\nA turn can be a single word or several sentences. In voice\nconversation a brief pause need not end it. If the system\n",
+          "new": "next: \"[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]\"\n---\n\n“Find a train from Perm to Kazan on Thursday.” The traveler\nthen says, “Friday, not Thursday.” The second utterance gives\nthe new day; the first supplies the route. Before querying the\ntimetable, the system has to replace Thursday with Friday and\nkeep both cities. Those three fields are part of its dialogue state.\n\n<a id=\"dialogue-turns\"></a>\n\n## Turns and dialogue acts\n\nA turn can be a single word or several sentences. In voice\nconversation a brief pause need not end it. If the system\n"
+        },
+        {
+          "old": "\n- `span`: the value is in the text, as with “Friday.” The\n  tracker finds both boundaries and can normalize the value.\n- `inform`: the user refers to a value given by the system.\n  A user can accept a departure offered at 18:40 without\n  repeating the time.\n- `refer`: the value is already in a different state slot.\n  “Get a taxi to the same station” can refer back to a\n  station recorded earlier.\n\nWith `none` the update leaves the old value alone; it does\nnot erase Friday. `dontcare` records that any value will do.\nRemoving a constraint or switching to a different task needs\n",
+          "new": "\n- `span`: the value is in the text, as with “Friday.” The\n  tracker finds both boundaries and can normalize the value.\n- `inform`: the user accepts a value from the preceding system\n  turn. A traveler can accept an 18:40 departure without repeating\n  the time. TripPy copies the value from a separate memory of\n  what the system offered.\n- `refer`: the value is already in a different state slot.\n  “Get a taxi to the same station” can refer back to a\n  station recorded earlier.\n\nIn the authors' example, the user specifies the city center, so TripPy\ncan fill `restaurant-area` from the text. The system names a restaurant;\nthat name enters `restaurant-name` when the user accepts the offer.\nLater the user asks for a hotel in the same area. TripPy can copy\n`restaurant-area` into `hotel-area` even though the new utterance\ndoes not contain the word “center.”\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/heck-trippy-fig1.png|A restaurant and hotel conversation from MultiWOZ. The table traces updates: center comes from the user's words, the restaurant name from the assistant's offer, and the hotel area from the restaurant slot.]]\n\n*Michael Heck et al., [TripPy, Figure 1](https://aclanthology.org/2020.sigdial-1.4.pdf#page=1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original figure and labels from the [authors' PDF](https://arxiv.org/pdf/2005.02877v4#page=1).*\n\nWith `none` the update leaves the old value alone; it does\nnot erase Friday. `dontcare` records that any value will do.\nRemoving a constraint or switching to a different task needs\n"
+        },
+        {
+          "old": "`confirm(day=Fri)` it confirms Friday. The state therefore\nhas to keep the open question and its arguments as well\nas the slot values. “No, Saturday” changes the date.\nA result for Friday no longer answers a question about\nSaturday. If there are no matching trains, the assistant\ncan suggest another day without changing the constraint\nuntil the traveler agrees.\n\n<a id=\"dialogue-confirmation\"></a>\n\n",
+          "new": "`confirm(day=Fri)` it confirms Friday. The state therefore\nhas to keep the open question and its arguments as well\nas the slot values. “No, Saturday” changes the date.\nThe Friday search may still be running when the traveler changes\nthe date. Before using its result, the application checks the query\nagainst the current state and looks up Saturday instead. If there\nare no trains on Saturday, it can suggest another day and wait for\nthe traveler to agree.\n\n<a id=\"dialogue-confirmation\"></a>\n\n"
+        },
+        {
+          "old": "\n<a id=\"dialogue-evaluation\"></a>\n\n## Correct slots and successful conversations\n\nUse the three turns above and score three constraints:\norigin, destination, and day. Suppose the tracker keeps\n",
+          "new": "\n<a id=\"dialogue-evaluation\"></a>\n\n## State accuracy and task success\n\nUse the three turns above and score three constraints:\norigin, destination, and day. Suppose the tracker keeps\n"
+        },
+        {
+          "old": "an exact match of the full set of constraints, giving\n$2/3$ here rather than $8/9$. Real benchmark comparisons\ndepend on normalization, the slots included, and annotation\nversion. The MultiWOZ 2.2 authors show how annotation\ncorrections change the reference states.\n\n<details>\n<summary>Check the update and both state metrics</summary>\n",
+          "new": "an exact match of the full set of constraints, giving\n$2/3$ here rather than $8/9$. Real benchmark comparisons\ndepend on normalization, the slots included, and annotation\nversion. [MultiWOZ 2.2, Figure 1](https://aclanthology.org/2020.nlp4convai-1.13.pdf#page=3)\nshows one example: the 2.1 annotation already contains a restaurant\nname at a turn where the user has specified only cuisine and price\nrange. Under JGA, a tracker that correctly leaves the name blank\nwould be marked wrong. Version 2.2 removes the premature value\nfrom the reference state.\n\n<details>\n<summary>Check the update and both state metrics</summary>\n"
+        },
+        {
+          "old": "- Steve Young, Milica Gašić, Blaise Thomson, and Jason D. Williams, [POMDP-Based Statistical Spoken Dialog Systems](https://doi.org/10.1109/JPROC.2012.2225812): belief updates and action choice.\n- Baolin Peng et al., [Deep Dyna-Q](https://aclanthology.org/P18-1203/), Sections 2.1–2.2 and Figure 2: learning from real and simulated turns.\n- [Cao and Zhang, A Comparative Study on Schema-Guided Dialogue State Tracking](https://aclanthology.org/2021.naacl-main.62/), Section 2 and Figure 1: service schema and states across turns.\n- [Heck et al., TripPy](https://aclanthology.org/2020.sigdial-1.4/), Sections 3.1–3.8 and Figure 2: update classification, span boundaries, and slot memories.\n- [Zang et al., MultiWOZ 2.2](https://aclanthology.org/2020.nlp4convai-1.13/), Sections 3–5: annotation corrections, slot schema, and DST evaluation.\n\n**Previous:** [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon|Chameleon: text and images in one sequence]].\n",
+          "new": "- Steve Young, Milica Gašić, Blaise Thomson, and Jason D. Williams, [POMDP-Based Statistical Spoken Dialog Systems](https://doi.org/10.1109/JPROC.2012.2225812): belief updates and action choice.\n- Baolin Peng et al., [Deep Dyna-Q](https://aclanthology.org/P18-1203/), Sections 2.1–2.2 and Figure 2: learning from real and simulated turns.\n- [Cao and Zhang, A Comparative Study on Schema-Guided Dialogue State Tracking](https://aclanthology.org/2021.naacl-main.62/), Section 2 and Figure 1: service schema and states across turns.\n- [Heck et al., TripPy](https://aclanthology.org/2020.sigdial-1.4/), Sections 3.1–3.8 and Figures 1–2: a MultiWOZ dialogue, update classification, span boundaries, and slot memories.\n- [Zang et al., MultiWOZ 2.2](https://aclanthology.org/2020.nlp4convai-1.13/), Sections 3–5: annotation corrections, slot schema, and DST evaluation.\n\n**Previous:** [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon|Chameleon: text and images in one sequence]].\n"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "8d339c299fd748cafa68a9f9f66f7a38a0a85638cf06a57a5ed529fa40acda4a",
+      "after_sha256": "f33039c749cc3720e6f53f33c5269989d35bf99b9dccdee252094d9ba0132c3e",
+      "changes": [
+        {
+          "old": "    used_in:\n      - 00 Учебник/17 Tools и Agents/00a Структура диалога.md\n      - en/00 Textbook/17 Tools and Agents/00a Conversation structure.md\n  - id: curated-heck-trippy-fig2-88c4721798d5\n    asset: 00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/heck-trippy-fig2.png\n    title: \"TripPy architecture, Figure 2\"\n",
+          "new": "    used_in:\n      - 00 Учебник/17 Tools и Agents/00a Структура диалога.md\n      - en/00 Textbook/17 Tools and Agents/00a Conversation structure.md\n  - id: curated-heck-trippy-fig1-7696c0e36b3f\n    asset: 00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/heck-trippy-fig1.png\n    title: \"TripPy: example dialogue in MultiWOZ, Figure 1\"\n    author: \"Michael Heck, Carel van Niekerk, Nurul Lubis, Christian Geishauser, Hsien-Chin Lin, Marco Moresi, and Milica Gašić\"\n    source_url: https://aclanthology.org/2020.sigdial-1.4/\n    source_image_url: https://arxiv.org/pdf/2005.02877v4#page=1\n    rights_evidence: https://aclanthology.org/faq/copyright/\n    sha256: 7696c0e36b3f7e5236636aa5af8dc31c19cebe8385645f3a18a17d105440e810\n    source_pdf_sha256: d12f97938893cc21df0cc19d8a43bb418326cd118dece2817641f3b89e158f7c\n    source_page: 1\n    bytes: 187627\n    dimensions_px: [1045, 988]\n    crop_px: [1418, 1026, 1045, 988]\n    derivation: source-pdf-render\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    modifications: \"Complete published Figure 1, cropped at -scale-to 3920 from the authors' arXiv v4 PDF; includes all labels, table, color markings and caption. CC BY 4.0 applies to the ACL-published figure, not to the arXiv license.\"\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    last_verified: \"2026-12-08\"\n    used_in:\n      - 00 Учебник/17 Tools и Agents/00a Структура диалога.md\n      - en/00 Textbook/17 Tools and Agents/00a Conversation structure.md\n  - id: curated-heck-trippy-fig2-88c4721798d5\n    asset: 00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/heck-trippy-fig2.png\n    title: \"TripPy architecture, Figure 2\"\n"
+        }
+      ]
+    },
+    {
+      "source": "publishing/tests/site-output.test.ts",
+      "before_sha256": "fd11cfad194646dad640f7dd4fd77864cebfc3c25fd734e79ddd2a0674344c2a",
+      "after_sha256": "87e86c8a4ed6fa9cad3348c997086f97f254aa9630f9e3f69c000c669479e0f9",
+      "changes": [
+        {
+          "old": "        route: 'textbook/agents/conversation-structure', prev: 'textbook/multimodal/unified-sequence-chameleon', next: 'textbook/agents/module-map',\n        anchors: ['dialogue-turns', 'dialogue-grounding', 'dialogue-state', 'dialogue-trippy',\n          'dialogue-policy', 'dialogue-confirmation', 'dialogue-evaluation'],\n        figures: ['cao-schema-dst-fig1.png', 'heck-trippy-fig2.png', 'peng-dialogue-manager-fig2.png'],\n      },\n    ];\n    for (const locale of ['', 'en/']) {\n",
+          "new": "        route: 'textbook/agents/conversation-structure', prev: 'textbook/multimodal/unified-sequence-chameleon', next: 'textbook/agents/module-map',\n        anchors: ['dialogue-turns', 'dialogue-grounding', 'dialogue-state', 'dialogue-trippy',\n          'dialogue-policy', 'dialogue-confirmation', 'dialogue-evaluation'],\n        figures: ['cao-schema-dst-fig1.png', 'heck-trippy-fig1.png', 'heck-trippy-fig2.png', 'peng-dialogue-manager-fig2.png'],\n      },\n    ];\n    for (const locale of ['', 'en/']) {\n"
+        },
+        {
+          "old": "        }\n        if (chapter.route.endsWith('/conversation-structure')) {\n          expect(html).toContain('https://aclanthology.org/P18-1203.pdf#page=3');\n          expect(html).toContain('class=\"katex-display\"');\n          expect(html.indexOf('id=\"dialogue-policy\"')).toBeLessThan(html.indexOf('id=\"dialogue-evaluation\"'));\n        } else {\n",
+          "new": "        }\n        if (chapter.route.endsWith('/conversation-structure')) {\n          expect(html).toContain('https://aclanthology.org/P18-1203.pdf#page=3');\n          expect(html).toContain('https://aclanthology.org/2020.sigdial-1.4.pdf#page=1');\n          expect(html).toContain('https://arxiv.org/pdf/2005.02877v4#page=1');\n          expect(html).toContain('https://aclanthology.org/2020.nlp4convai-1.13.pdf#page=3');\n          expect(html).toMatch(/<code\\b[^>]*>restaurant-area<\\/code>/);\n          expect(html).toMatch(/<code\\b[^>]*>hotel-area<\\/code>/);\n          expect(html).toContain('class=\"katex-display\"');\n          expect(html.indexOf('id=\"dialogue-policy\"')).toBeLessThan(html.indexOf('id=\"dialogue-evaluation\"'));\n        } else {\n"
+        }
+      ]
+    },
+    {
+      "source": "publishing/tests/discourse-dialogue.test.ts",
+      "before_sha256": "9d352e6dd88a2aa93bafc2416587338e387284edfbcb414f6a464623c90c8c68",
+      "after_sha256": "8e66cda3dda57d279fa96d4b67e978c982bde2db2649e8b6c936907475bf12fd",
+      "changes": [
+        {
+          "old": "    const figures = (s: string) => [...s.matchAll(/^!\\[\\[02 Areas\\/ML & DL\\/([^|]+)\\|([^\\]]+)\\]\\]/gm)]\n      .map(m => m.slice(1));\n    const a = figures(ru), b = figures(en);\n    expect(a).toHaveLength(3);\n    expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));\n    for (const [i, [path, ruAlt]] of a.entries()) {\n      expect(b[i][1]).not.toBe(ruAlt);\n",
+          "new": "    const figures = (s: string) => [...s.matchAll(/^!\\[\\[02 Areas\\/ML & DL\\/([^|]+)\\|([^\\]]+)\\]\\]/gm)]\n      .map(m => m.slice(1));\n    const a = figures(ru), b = figures(en);\n    if (route.endsWith('/conversation-structure')) {\n      expect(a.map(([path]) => path.split('/').at(-1))).toEqual([\n        'cao-schema-dst-fig1.png',\n        'heck-trippy-fig1.png',\n        'heck-trippy-fig2.png',\n        'peng-dialogue-manager-fig2.png',\n      ]);\n    } else {\n      expect(a).toHaveLength(3);\n    }\n    expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));\n    for (const [i, [path, ruAlt]] of a.entries()) {\n      expect(b[i][1]).not.toBe(ruAlt);\n"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "prose": "Read both editions in full. Anchored the introduction in replacing a train search date. The new walkthrough follows the source dialogue through explicit value, accepted offer, and cross-domain reuse, and ties MultiWOZ's premature restaurant annotation to exact-match scoring.",
+    "sequence": "Chameleon → Conversation structure → How agents use tools. Kept dialogue acts, state and policy here; no detour into message serialization or tool API mechanics.",
+    "examples": "Preserved the three prior figures, two display equations, all existing glossary anchors, and the executable JGA example in each edition. The timetable example distinguishes later constraints from an earlier in-flight query.",
+    "style": "Applied the no-ai-slop checklist in both editions: concrete opening, descriptive headings, and direct explanations at each new example."
+  },
+  "sources": [
+    "https://web.stanford.edu/~jurafsky/slp3/26.pdf",
+    "https://web.stanford.edu/~jurafsky/slp3/K.pdf#page=6",
+    "https://aclanthology.org/2020.sigdial-1.4.pdf#page=1",
+    "https://arxiv.org/pdf/2005.02877v4#page=1",
+    "https://aclanthology.org/2020.nlp4convai-1.13.pdf#page=3"
+  ],
+  "figures": [
+    {
+      "asset": "00 Учебник/Assets/Figures/curated/conversation-structure-2026-11-22/heck-trippy-fig1.png",
+      "source": "https://arxiv.org/pdf/2005.02877v4#page=1",
+      "publishedFigure": "https://aclanthology.org/2020.sigdial-1.4.pdf#page=1",
+      "rightsEvidence": "https://aclanthology.org/faq/copyright/",
+      "license": "CC BY 4.0",
+      "sha256": "7696c0e36b3f7e5236636aa5af8dc31c19cebe8385645f3a18a17d105440e810",
+      "sourcePdfSha256": "d12f97938893cc21df0cc19d8a43bb418326cd118dece2817641f3b89e158f7c",
+      "description": "Full figure from the authors' v4 PDF, including dialogue, color cues, table, and original caption. Copyright and CC BY attribution refer to the identical published Figure 1 in ACL Anthology."
+    }
+  ]
+}

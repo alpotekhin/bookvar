@@ -1661,6 +1661,7 @@ last_updated: 2026-10-30
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-ttft|VLM — из чего складывается время до первого токена]]
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-slo-goodput|EPD — соблюдение SLO и goodput]]
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-cache|VLM — ключи кэша обработки, энкодера и LLM]]
+  - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-answerability|VLM — когда в изображении достаточно данных для ответа]]
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-abstention|VLM — отказ, риск и покрытие]]
   - [[00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM#vlm-eval-joint-quality|VLM — правильные ответы в пределах задержки]]
 - [[00 Учебник/16 Multimodal Models/64a Connectors и fusion|Как подключить визуальный энкодер к LLM]]
@@ -1684,12 +1685,15 @@ last_updated: 2026-10-30
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-forward|CTC: расчёт вероятности и декодирование]]
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-transducer|RNN-T и Token-and-Duration Transducer]]
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-whisper|Распознавание и перевод речи с Whisper]]
+  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-whisper-timestamps|Временные отметки сегментов и слов в Whisper]]
+  - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-local-agreement|Подтверждение слов в потоке: LocalAgreement]]
   - [[00 Учебник/16 Multimodal Models/64ea Распознавание речи#asr-evaluation|WER, CER и задержка потокового распознавания]]
 - [[00 Учебник/16 Multimodal Models/64eb Синтез речи|Синтез речи]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-text|Нормализация текста и произношение в TTS]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-duration|Монотонное выравнивание и длительность фонем]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-acoustic|Акустическая модель и mel-спектрограмма]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-vocoder|Нейронный вокодер и генерация звуковой волны]]
+  - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-bigvgan|Увеличение частоты отсчётов и фильтрация в BigVGAN]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-codec|Синтез речи через токены нейронного кодека]]
   - [[00 Учебник/16 Multimodal Models/64eb Синтез речи#tts-evaluation|Разборчивость, естественность и задержка TTS]]
 - [[00 Учебник/16 Multimodal Models/64d Документы, OCR и visual grounding|Чтение документов: OCR, поля и координаты]]
@@ -1711,6 +1715,7 @@ last_updated: 2026-10-30
   - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon#chameleon-qknorm|Chameleon — QK-Norm и масштаб логитов внимания]]
   - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon#chameleon-zloss|Chameleon — z-loss на выходных логитах]]
   - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon#chameleon-mixed-evaluation|Chameleon — оценка смешанных ответов]]
+  - [[00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon#chameleon-to-showo|Show-o — генерация изображения по маскам]]
 
 ### Инструменты и агенты
 

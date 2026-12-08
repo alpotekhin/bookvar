@@ -36,11 +36,34 @@ describe('Text-to-speech synthesis', () => {
     }
   });
 
-  it('has three licensed original diagrams and localized captions', () => {
+  it('matches the printed alignment cells and BigVGAN upsampling lengths', () => {
+    const scores = [[3, 0, -2, 4, -2], [-2, 2, 3, 2, -1], [-3, -2, -2, 0, 3]];
+    const best = scores.map(row => row.map(() => -Infinity));
+    best[0][0] = scores[0][0];
+    for (let j = 1; j < scores[0].length; j++) {
+      for (let i = 0; i < scores.length; i++) {
+        best[i][j] = scores[i][j] + Math.max(best[i][j - 1], best[i - 1]?.[j - 1] ?? -Infinity);
+      }
+    }
+    expect([best[1][2], best[0][2], best[1][3], best[2][3], best[2][4]]).toEqual([8, 1, 10, 8, 13]);
+    const length = [4, 4, 2, 2, 2, 2].reduce((n, stride) => n * stride, 20);
+    expect(length).toBe(5120);
+    expect(1000 * length / 24000).toBeCloseTo(213.3333, 4);
+    for (const chapter of [ru, en]) {
+      expect(chapter).toContain('A_{2,4}=10');
+      expect(chapter).toContain('5120');
+      expect(chapter).toMatch(/213[,.]3/);
+    }
+  });
+
+  it('has four licensed original diagrams and localized captions', () => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
-    expect(a).toHaveLength(3);
+    expect(a.map(([path]) => path.split('/').at(-1))).toEqual([
+      'popov-grad-tts-fig2.png', 'bigvgan-generator.png', 'kim-vits-fig1.png',
+      'yang-uniaudio-codecformer-fig3.png',
+    ]);
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, ruAlt]] of a.entries()) {
       expect(b[i][1]).not.toBe(ruAlt);

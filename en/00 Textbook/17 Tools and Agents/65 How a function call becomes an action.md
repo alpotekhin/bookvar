@@ -5,10 +5,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/65 Tool use — от вызова функции к действию.md"
-canonical_revision: "5ff393e9a0d41fad287e6502f3be4432fe5ed729d08044376ac311ae630799f5"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "94e321a5c3f3f46d0a7b738a6f2122d63102a35a001f67c27ae26c5faad06297"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/17 Tools and Agents/00 How agents use tools]]"
 next: "[[00 Учебник/17 Tools и Agents/66 Agent harness и context engineering]]"
 reference_terms:
@@ -41,6 +41,7 @@ primary_sources:
   - https://rdi.berkeley.edu/adv-llm-agents/sp25
   - https://modelcontextprotocol.io/specification/2025-11-25/basic
   - https://modelcontextprotocol.io/specification/2025-11-25/architecture
+  - https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle
   - https://modelcontextprotocol.io/specification/2025-11-25/server/tools
   - https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
 source_unit_id:
@@ -70,7 +71,7 @@ observations: each leaves it with a different set of possible next steps.
 <a id="tool-call-contract"></a>
 <span id="один-запрос-через-схему-ошибку-и-проверку"></span>
 
-### A read request, from the schema to the result
+### Reading two lines
 
 The fixture contains `timeout=30` and `retries=2`. The tool takes a path
 and an inclusive line range.
@@ -158,13 +159,12 @@ opened, and whether access to that file is allowed.
 
 </details>
 
-A `permission_denied` observation would stop execution rather than turn
-access control into another search problem. The test already knows the
-contents of `fixture-v1`. It checks the revision, line range and truncation
-flag, then compares the answer with the value after the exact key
-`timeout=`. Guessing “30” without reading both lines does not pass this
-test. The same trace appears in the [[#tool-use-verification|runnable example]]
-at the end of the chapter.
+A `permission_denied` observation ends the attempt. The test already knows
+what `fixture-v1` contains. It checks the revision, the line range and
+whether the result was truncated, then checks the exact key `timeout=`.
+The answer “30” only passes if the two lines were read. The
+[[#tool-use-verification|runnable example]] at the end of the chapter
+implements these checks against a fixture.
 
 On a real filesystem, checking a path's string prefix is insufficient.
 The executor must enforce the boundary when it resolves and opens the
@@ -214,6 +214,37 @@ argument needs correction; `c2` adds facts that weren't in its
 proposal. The [ReAct](https://react-lm.github.io/) traces below show how a
 search result can change the next action.
 
+<span id="4-наблюдение-должно-отвечать-на-следующий-вопрос"></span>
+
+## What the model needs back from a tool
+
+The response to `c2` includes the path, range and lines. Search needs a
+title, passage, source and continuation cursor. A create operation should
+return the new object's ID and the fields it can confirm. A command result
+needs an exit status, output and a truncation indicator. Which fields
+belong in the observation depends on the next decision.
+
+<span id="объём-и-полнота-ответа"></span>
+
+### How much of the result to return
+
+The search response `{"items":[{"id":"p7","title":"ReAct"}],"next_cursor":"page-2"}`
+doesn't establish that the collection contains only one paper. The cursor
+belongs to the same query and result set. When the query or data snapshot
+changes, a new cursor may be needed. If a later tool takes a document ID,
+a concise search response still has to include that ID. If it takes a
+passage address, the response needs to preserve one. Removing a field
+that determines the next argument forces the model to guess. Anthropic
+covers these trade-offs in [Returning meaningful context from your tools](https://www.anthropic.com/engineering/writing-tools-for-agents#returning-meaningful-context-from-your-tools).
+
+Two independent reads can run in parallel if the application
+[[#mcp-response-correlation|matches each response to its request]].
+A lookup that needs an ID from a search must wait for the search result.
+Even two read-only calls don't guarantee one consistent snapshot if the
+underlying data changes between them.
+
+## ReAct: choosing actions from observations
+
 <a id="react-hotpotqa-trajectories"></a>
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/tool-use-2026-10/react-hotpotqa-primary.png|Four traces for a question about Apple Remote: standard prompting, reasoning only, acting only, and ReAct.]]
@@ -229,16 +260,6 @@ written reasoning between them. ReAct records `Thought` and `Act`; the
 environment provides `Obs`. These are prompt formats from the paper.
 The absence of written reasoning does not reveal which computations a
 model performed internally.
-
-<span id="4-наблюдение-должно-отвечать-на-следующий-вопрос"></span>
-
-## What the model needs back from a tool
-
-The response to `c2` includes the path, range and lines. Search needs a
-title, passage, source and continuation cursor. A create operation should
-return the new object's ID and the fields it can confirm. A command result
-needs an exit status, output and a truncation indicator. Which fields
-belong in the observation depends on the next decision.
 
 In the [HotpotQA example above](#react-hotpotqa-trajectories), the question
 asks which device other than the Apple Remote could control the program
@@ -418,25 +439,6 @@ to a mean as if both used the same selection. WebShop evaluates 500
 instructions and distinguishes attribute-coverage score from complete
 success; its reported ReAct success rate is 40.0%. These are the original
 benchmark conditions, not current leaderboard claims.
-
-<span id="объём-и-полнота-ответа"></span>
-
-### How much of the result to return
-
-The search response `{"items":[{"id":"p7","title":"ReAct"}],"next_cursor":"page-2"}`
-doesn't establish that the collection contains only one paper. The cursor
-belongs to the same query and result set. When the query or data snapshot
-changes, a new cursor may be needed. If a later tool takes a document ID,
-a concise search response still has to include that ID. If it takes a
-passage address, the response needs to preserve one. Removing a field
-that determines the next argument forces the model to guess. Anthropic
-covers these trade-offs in [Returning meaningful context from your tools](https://www.anthropic.com/engineering/writing-tools-for-agents#returning-meaningful-context-from-your-tools).
-
-Two independent reads can run in parallel if the application
-[[#mcp-response-correlation|matches each response to its request]].
-A lookup that needs an ID from a search must wait for the search result.
-Even two read-only calls don't guarantee one consistent snapshot if the
-underlying data changes between them.
 
 <span id="3-вызов-функции-генерация-кода-и-текстовые-действия"></span>
 
@@ -709,12 +711,18 @@ minimum model size for tool use.
 
 ## How an application calls a tool through MCP
 
-If `read_file` runs on an MCP server, the host application uses its
-MCP client to reach it. With `tools/list`, the client learns the name,
-description and `inputSchema`. With `tools/call`, it sends the checked
-arguments to the server, which runs the tool and responds. The host
-decides whether to expose the tool to the model and whether to allow a
-particular call.
+If an MCP server provides `read_file`, the host reaches it through an MCP
+client. In [revision 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle),
+the client starts with `initialize`. The two sides agree on a protocol
+version and declare capabilities. The client then sends
+`notifications/initialized`.
+
+If the server declares the `tools` capability, the client can get names,
+descriptions, and schemas with `tools/list`. If a page includes
+`nextCursor`, the client uses it as the [`cursor` for the next page](https://modelcontextprotocol.io/specification/2025-11-25/server/utilities/pagination).
+The host chooses which tools to expose to the model. When the model
+proposes `read_file`, the host checks its arguments and permissions.
+The client sends `tools/call`; the server runs the tool and responds.
 
 ![[00 Учебник/Assets/Figures/curated/tool-use-2026-11-09/mcp-simple-diagram.png|Applications are on the left and tools and data sources on the right. MCP specifies how they exchange messages.]]
 
@@ -757,11 +765,12 @@ The JSON-RPC ID `17` matches a response to this request. The host may
 need to associate it with another ID in the model API. A successful
 result can contain textual `content` and an object named
 `structuredContent`. If the server advertises an `outputSchema`, its
-structured result must conform to it. That says nothing about whether
-the model selected the right arguments or the returned facts are true.
-Likewise, `readOnlyHint` is an annotation, not enforcement. The
-specification instructs clients to treat annotations as untrusted
-unless they came from a trusted server.
+structured result must conform to it, and the client should check it.
+Validating `lines` as an array of strings cannot establish that the call
+read the file the user intended. The host must interpret the result
+in light of the original request. The specification also tells clients
+to treat annotations such as `readOnlyHint` as untrusted unless they
+come from a trusted server. The hint does not enforce read-only access.
 
 <a id="mcp-response-correlation"></a>
 <span id="если-ответы-приходят-не-по-порядку"></span>
@@ -931,10 +940,12 @@ assert len(notes) == 1
 
 </details>
 
-A retry with a new key looks like a new request. Deduplicating by a text
-hash alone would also collapse two intentionally identical notes into
-one. The operation key represents the user's intent. A JSON-RPC request
-ID only correlates messages.
+On the first attempt, `n1` is saved even though the client sees a
+timeout. A retry with `task-7/create-1` finds `n1` in the operation log
+and returns its ID. A new key would create another note. Comparing the
+text is not enough either: the user might want two identical notes.
+The JSON-RPC request ID pairs messages; the operation key ties together
+attempts at the same write.
 
 The sample runs sequentially. A real service must record the object and
 deduplication entry atomically and retain that entry for the accepted

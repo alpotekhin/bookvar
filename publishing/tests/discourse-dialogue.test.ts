@@ -59,7 +59,16 @@ describe.each(cases)('$route', ({route, output}) => {
     const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
-    expect(a).toHaveLength(3);
+    if (route.endsWith('/conversation-structure')) {
+      expect(a.map(([path]) => path.split('/').at(-1))).toEqual([
+        'cao-schema-dst-fig1.png',
+        'heck-trippy-fig1.png',
+        'heck-trippy-fig2.png',
+        'peng-dialogue-manager-fig2.png',
+      ]);
+    } else {
+      expect(a).toHaveLength(3);
+    }
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, ruAlt]] of a.entries()) {
       expect(b[i][1]).not.toBe(ruAlt);

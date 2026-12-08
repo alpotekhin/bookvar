@@ -4,11 +4,11 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "559292fd4da181283532c7e797e97692f87b88c91dd0c3f5d515bfa56d1d2cd8"
-translation_reviewed: "2026-11-22"
+canonical_revision: "1fec474ca35d2b3e4df3499307161c2bb66c435f716b82955be67a6983e15ef6"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon.md"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/16 Multimodal Models/64f Evaluation, failure modes, and VLM serving]]"
 next:
   - "[[00 Учебник/17 Tools и Agents/00a Структура диалога]]"
@@ -18,6 +18,8 @@ primary_sources:
   - https://aclanthology.org/2023.findings-acl.890/
   - https://arxiv.org/abs/2203.13131v1
   - https://arxiv.org/abs/2409.18869v1
+  - https://arxiv.org/abs/2408.12528v7
+  - https://ai.meta.com/blog/meta-fair-research-new-releases/
   - https://github.com/facebookresearch/chameleon/tree/dbbe47fdbc7a3cc4982ae931fea75e227262e70a
   - https://cs336.stanford.edu/
 source_unit_id:
@@ -27,7 +29,7 @@ source_unit_id:
 
 # Chameleon: text and images in one sequence
 
-A user sends a photo of bananas and asks for a recipe with a picture of the finished loaf. Chameleon writes the recipe. When the Transformer predicts the start-of-image marker, the decoder switches to the image vocabulary and collects 1,024 codes. The image tokenizer's decoder turns those codes into pixels, and the Transformer can continue writing after the image block.
+In the paper, Chameleon gets a photo of bananas and a request for a recipe with a picture of the finished loaf. It writes the recipe and emits a start-of-image marker. The decoder switches to image tokens and collects 1,024 codes. Those codes become a picture, and the Transformer can continue writing after the image block. This is the research model from the paper; [Meta's public release](https://ai.meta.com/blog/meta-fair-research-new-releases/#meta-chameleon) accepts images and text but answers with text.
 
 A system with a separate image generator could send it a written description and insert the resulting picture into the recipe. Chameleon generates the entire response with one Transformer. It still needs a separate tokenizer to turn input pixels into codes and output codes back into pixels.
 
@@ -725,7 +727,7 @@ The human evaluation includes no OCR tasks, so these results cannot settle perfo
 
 ### The paper and the released interface
 
-The paper describes image generation and the pinned inference code contains TextDecoder and ImageDecoder. [Transformers 5.20.2](https://huggingface.co/docs/transformers/v5.20.2/en/model_doc/chameleon) documents text output and states that its image generation module is not released. Check the particular checkpoint, tokenizer, and library rather than treating the paper as an API specification. The paper's CC BY license is separate from the research license that applies to the implementation and weights.
+In its [7B and 34B release announcement](https://ai.meta.com/blog/meta-fair-research-new-releases/#meta-chameleon), Meta says it released models with text output and withheld the image generation model. The presence of an ImageDecoder in the repository or a library class called ChameleonForConditionalGeneration does not change the supported output. [Transformers 5.20.2](https://huggingface.co/docs/transformers/v5.20.2/en/model_doc/chameleon) also documents text output. The paper's CC BY license is separate from the research license that applies to the implementation and weights.
 
 <span id="9-chameleon-llava-и-diffusion-три-разных-контракта"></span>
 
@@ -749,6 +751,31 @@ At $512\times512$, Chameleon's image grid is $32\times32=1024$ codes. The ratios
 
 More codes imply more positions for a fixed image size, not necessarily better decoding. The codebooks, decoders, and training data differ too.
 
+<a id="chameleon-to-showo"></a>
+
+### Show-o: predicting several image codes per pass
+
+[Show-o](https://arxiv.org/html/2408.12528v7#S3.SS2) also uses a shared vocabulary, but it does not
+decode both modalities in the same order. It writes text one token
+at a time. For an image it reserves a grid of positions and starts
+with `[MASK]` tokens. Positions inside the picture can attend to
+one another in both directions and read the earlier text. A pass
+proposes codes at all masked positions. The decoder masks less
+confident proposals again and revisits them using the codes it kept.
+
+![[00 Учебник/Assets/Figures/curated/showo-2026-12-08/showo-comparison.png|Architecture comparison from the Show-o repository. The bottom row separates a language model with an external diffusion generator, autoregressive Chameleon, and Show-o with autoregression and discrete diffusion inside one Transformer.]]
+
+*Jinheng Xie et al., [architecture comparison from the Show-o repository](https://github.com/showlab/Show-o/blob/45a5a2de01d1ebd10cd5864d29310a76476cdf23/docs/characteristic_comparison.png), [original PNG](https://raw.githubusercontent.com/showlab/Show-o/45a5a2de01d1ebd10cd5864d29310a76476cdf23/docs/characteristic_comparison.png), [Apache 2.0](/licenses/show-o-45a5a2d-Apache-2.0.txt). Unchanged.*
+
+On a $2\times2$ grid, the first pass might propose four codes and
+keep two opposite corners: `[A, MASK, MASK, D]`. Both open positions
+can now read the corners and be filled in the next pass. For the
+same four positions, Chameleon emits `A` and then makes three
+more choices in order; it cannot see `D` when choosing the second
+code. The number of final codes alone does not tell us how fast
+either approach is. Count the positions and branches processed
+at each step as well.
+
 <span id="источники-и-продолжение"></span>
 
 ## Sources and next chapter
@@ -757,6 +784,7 @@ More codes imply more positions for a fixed image size, not necessarily better d
 - van den Oord, Vinyals, and Kavukcuoglu, [Neural Discrete Representation Learning](https://arxiv.org/html/1711.00937v2), §§3.1–3.3: the discrete bottleneck, straight-through training, and the prior.
 - Samuel and Øvrelid, [Tokenization with Factorized Subword Encoding](https://aclanthology.org/2023.findings-acl.890/), §2: the codebook and gradient shortcut shown here.
 - Gafni et al., [Make-A-Scene](https://arxiv.org/abs/2203.13131v1), §§3.2–3.5: reconstruction losses and training with face and object features.
+- Jinheng Xie et al., [Show-o, §3.2](https://arxiv.org/html/2408.12528v7#S3.SS2): causal attention for text, full attention within image blocks, and prediction of masked image codes.
 - [Stanford CS336, Lecture 17](https://github.com/stanford-cs336/lectures/blob/8b59b50730766695c2ffedd1a79c50cd09b9eb91/lecture_17.py#L267) compares Chameleon with VLMs that inject visual features. The Chameleon figures are from the paper cited in the lecture.
 - [Pinned Meta implementation](https://github.com/facebookresearch/chameleon/tree/dbbe47fdbc7a3cc4982ae931fea75e227262e70a/chameleon/inference) and [Transformers 5.20.2 documentation](https://huggingface.co/docs/transformers/v5.20.2/en/model_doc/chameleon).
 - Previous: [[en/00 Textbook/16 Multimodal Models/64f Evaluation, failure modes, and VLM serving|Evaluating VLMs]]. Next: [[00 Учебник/17 Tools и Agents/00a Структура диалога|Conversation structure]].

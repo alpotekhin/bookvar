@@ -2,8 +2,8 @@
 title: Как вызов функции становится действием
 type: textbook-chapter
 status: canonical
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля]]"
 next: "[[00 Учебник/17 Tools и Agents/66 Agent harness и context engineering]]"
 reference_terms:
@@ -36,6 +36,7 @@ primary_sources:
   - https://rdi.berkeley.edu/adv-llm-agents/sp25
   - https://modelcontextprotocol.io/specification/2025-11-25/basic
   - https://modelcontextprotocol.io/specification/2025-11-25/architecture
+  - https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle
   - https://modelcontextprotocol.io/specification/2025-11-25/server/tools
   - https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
 source_unit_id:
@@ -62,7 +63,9 @@ source_unit_id:
 
 <a id="tool-call-contract"></a>
 
-### Один запрос через схему, ошибку и проверку
+<span id="один-запрос-через-схему-ошибку-и-проверку"></span>
+
+### Чтение двух строк файла
 
 В учебном файле две строки: `timeout=30` и `retries=2`. Схема принимает
 путь и включительный диапазон строк:
@@ -104,7 +107,8 @@ source_unit_id:
 
 </details>
 
-Валидатор возвращает наблюдение:
+Приложение возвращает имя поля и допустимую границу. Формат
+этого сообщения задан в учебном примере, отдельно от JSON Schema и MCP.
 
 <details id="tool-use-code-rejected">
 <summary>Наблюдение после отклонения c1</summary>
@@ -217,6 +221,40 @@ $(c,a_1,o_1,\ldots,a_t,o_t)$ позволяет собрать очередно�
 строки, прочитанные исполнителем. В [ReAct](https://react-lm.github.io/)
 разница между допущением и наблюдением видна на вопросе об Apple Remote.
 
+<span id="4-наблюдение-должно-отвечать-на-следующий-вопрос"></span>
+
+## Что нужно вернуть модели после вызова
+
+В ответе на `c2` есть путь, диапазон и строки. Для поиска нужны другие
+данные: заголовок, отрывок, источник и курсор. После создания записи
+вместо строк возвращают идентификатор объекта и подтверждённые поля,
+после запуска команды — код завершения, вывод и признак усечения.
+Состав ответа зависит от того, что системе предстоит сделать с ним.
+
+### Объём и полнота ответа
+
+Для файла инструмент возвращает диапазон строк и признак усечения, для поиска
+по коллекции — ограниченную страницу и способ продолжения. Например, ответ
+`{"items":[{"id":"p7","title":"ReAct"}],"next_cursor":"page-2"}` сообщает,
+что выдача ещё не закончилась. Из него нельзя заключить, что в коллекции
+существует только одна работа. Курсор принадлежит той же выборке: при смене
+запроса или снимка данных его обычно приходится получать заново.
+
+Если следующий инструмент ожидает идентификатор документа, краткий режим
+поиска должен сохранять этот идентификатор. Если нужно прочитать определённый
+фрагмент, ответ должен содержать доступную ссылку или адрес фрагмента.
+Сокращение вывода, после которого приходится угадывать следующий аргумент,
+повышает число ошибок. Эти требования к контексту, краткому и подробному режимам
+разбираются в [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents#returning-meaningful-context-from-your-tools).
+
+[[#mcp-response-correlation|Сопоставление по идентификатору]] позволяет
+обрабатывать ответы в любом порядке. Два независимых чтения можно выполнять
+параллельно. Поиск идентификатора и чтение найденного документа зависимы:
+второй вызов нельзя исполнить до результата первого. Даже два read-only вызова
+не образуют согласованный снимок автоматически, если данные меняются между ними.
+
+## ReAct: поиск и действия по наблюдениям
+
 <a id="react-hotpotqa-trajectories"></a>
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/tool-use-2026-10/react-hotpotqa-primary.png|Четыре траектории для вопроса об Apple Remote: обычный запрос, цепочка рассуждений, действия без записанных рассуждений и ReAct.]]
@@ -233,16 +271,6 @@ $(c,a_1,o_1,\ldots,a_t,o_t)$ позволяет собрать очередно�
 Отсутствие видимого текста между вызовами не доказывает, что у современной
 модели нет внутреннего рассуждения; схема сравнивает форматы prompting
 исходной работы, а не позволяет наблюдать все вычисления сети.
-
-<span id="4-наблюдение-должно-отвечать-на-следующий-вопрос"></span>
-
-## Что нужно вернуть модели после вызова
-
-В ответе на `c2` есть путь, диапазон и строки. Для поиска нужны другие
-данные: заголовок, отрывок, источник и курсор. После создания записи
-вместо строк возвращают идентификатор объекта и подтверждённые поля,
-после запуска команды — код завершения, вывод и признак усечения.
-Состав ответа зависит от того, что системе предстоит сделать с ним.
 
 Вопрос в [траекториях HotpotQA выше](#react-hotpotqa-trajectories):
 каким устройством, кроме Apple Remote,
@@ -290,47 +318,45 @@ Act-only на том же рисунке получает похожие рез�
 
 <a id="react-prompting-learning"></a>
 
-### ReAct: prompting, fallback and learned trajectories
+### ReAct: примеры в промпте и обучение на траекториях
 
-A thought in the original ReAct formulation changes the text context
-available for the next decision. It does not move an object, run a search
-or supply an observation. This distinction is visible in the two examples
-above: naming Front Row prepares a search, and planning to open a drawer
-does not open it. The environment supplies the evidence after the action.
+Шаг `Thought` добавляет к контексту текст, на который модель может
+опереться при выборе действия. В примере с пультом она упоминает
+Front Row в рассуждении, а сведения о программе получает только
+после поиска. В ALFWorld план может содержать «открыть ящик»,
+но подтвердит открытие ответ среды на команду.
 
-The original prompts do not impose the same cadence on every task.
-For HotpotQA and FEVER, demonstrations contain a thought before each
-action. For ALFWorld and WebShop, thoughts occur at selected points:
-choosing a likely location, recognizing a completed subgoal, or revising
-the plan. Several actions can follow without another written thought.
-A rigid parser that requires one thought for every action would exclude
-some of these original decision-making trajectories.
+В примерах для HotpotQA и FEVER авторы записывали рассуждение перед
+каждым действием. Для ALFWorld и WebShop — лишь в отдельных местах:
+когда надо выбрать, где искать, отметить выполненный шаг или
+поменять план. Между такими записями может быть несколько действий.
+Если потребовать одну строку `Thought` на каждую строку `Act`,
+часть исходных траекторий не пройдёт проверку формата.
 
-The HotpotQA prompt contains six annotated demonstrations; FEVER uses
-three. In ALFWorld, the authors annotate three demonstrations per task
-type and form six ordered two-example prompts. The model in the main
-prompting experiments is frozen PaLM-540B. These demonstrations provide
-examples of a policy; they are not gradient updates.
+В промпт для HotpotQA входят шесть размеченных примеров, для FEVER —
+три. Для каждого типа задачи ALFWorld авторы размечали три примера
+и составляли из них шесть упорядоченных пар для промптов.
+В основных опытах с промптами эти примеры попадают во вход PaLM-540B,
+а веса модели остаются прежними.
 
-#### Switching between retrieval and self-consistency
+#### Переключение между поиском и голосованием
 
-ReAct can fail because search returns nothing useful or because its
-trajectory repeats a previous action. CoT can construct a useful reasoning
-sequence while relying on an incorrect remembered fact. Section 3.2 of
-[ReAct](https://arxiv.org/abs/2210.03629v3) tests two ways to switch between
-the methods.
+Поиск ReAct может не вернуть нужных сведений, и агент повторит
+предыдущий шаг. CoT может выстроить связное рассуждение из неверного
+факта. В [§ 3.2 статьи ReAct](https://arxiv.org/abs/2210.03629v3)
+авторы пробуют менять метод по ходу решения.
 
-In ReAct → CoT-SC, the controller first runs the environment-interaction
-trajectory. If it has not returned an answer within the chosen budget,
-it falls back to sampled CoT answers and voting. The original budgets are
-seven steps for HotpotQA and five for FEVER. Exhausting the budget is a
-controller event, not a model-generated proof that retrieval is impossible.
+В ReAct → CoT-SC приложение сначала запускает ReAct. Если за отведённые
+шаги ответ не получен, оно генерирует несколько CoT-ответов и выбирает
+самый частый. В статье лимит равен семи шагам для HotpotQA и пяти для
+FEVER. По его исчерпании приложение переключает метод; поиск мог бы
+сработать на более позднем шаге.
 
-In CoT-SC → ReAct, the controller samples several CoT answers first.
-If the most frequent answer appears fewer than half as many times as
-the number of samples, it invokes ReAct. With five samples and counts
-2, 2 and 1, the test triggers retrieval; counts 3 and 2 do not. The rule
-uses answer agreement, not the probability that the answer is true.
+CoT-SC → ReAct начинает с нескольких CoT-ответов. Если самый частый
+встречается менее чем в половине ответов, приложение запускает ReAct.
+При пяти ответах группы размером 2, 2 и 1 запускают поиск; группы 3
+и 2 оставляют победителя голосования. Совпадение ответов само по себе
+не показывает, насколько вероятно, что победитель прав.
 
 <details id="tool-use-code-react-vote">
 <summary>Python: Когда голосование запускает ReAct</summary>
@@ -354,24 +380,24 @@ assert not fallback_to_react(["wrong"] * 5)
 
 </details>
 
-This example assumes answers have already been extracted and normalized.
-It does not infer equivalence between differently worded answers.
-The strict comparison is the heuristic stated in the paper; it is not a
-calibrated confidence test.
+В коде ответы уже извлечены и приведены к единому виду. Если два
+равнозначных ответа записаны по-разному, функция посчитает их разными.
+На границе ровно в половину ReAct не запускается: в статье стоит
+строгое неравенство.
 
 ![[00 Учебник/Assets/Figures/curated/agent-reconciliation-2026-10-30/react-cot-sampling.png|Два графика показывают результаты HotpotQA и FEVER при разном числе CoT-SC образцов и переключении на ReAct.]]
 
-*Shunyu Yao et al., [ReAct v3, Figure 2, PDF p. 5](https://arxiv.org/pdf/2210.03629v3#page=5).
-CC BY 4.0. Complete original two-panel figure and English caption; surrounding
-paper text excluded.*
+*Shunyu Yao и соавторы, [ReAct v3, рис. 2, с. 5 PDF](https://arxiv.org/pdf/2210.03629v3#page=5),
+CC BY 4.0. Обе панели с исходной подписью.*
 
-The horizontal axis counts CoT-SC samples. It does not count all tokens,
-search requests or model invocations in a combined method. The two panels
-also use different metrics: exact match for HotpotQA and classification
-accuracy for FEVER. Their vertical values should not be averaged into one
-score. With the 21-sample CoT-SC baseline, Table 1 reports:
+По горизонтали отложено число ответов, сгенерированных для
+голосования CoT-SC. При сравнении затрат здесь не хватает числа
+поисковых запросов, вызовов модели и токенов. По вертикали у HotpotQA
+доля точных совпадений ответа (EM), у FEVER — доля правильно
+классифицированных утверждений. Это разные метрики. В табл. 1 у
+базового CoT-SC 21 ответ:
 
-| PaLM-540B prompting condition | HotpotQA EM | FEVER accuracy |
+| Метод на PaLM-540B | HotpotQA EM | Точность на FEVER |
 |---|---:|---:|
 | CoT | 29.4 | 56.3 |
 | Act-only | 25.7 | 58.9 |
@@ -380,72 +406,44 @@ score. With the 21-sample CoT-SC baseline, Table 1 reports:
 | ReAct → CoT-SC | 35.1 | 62.0 |
 | CoT-SC → ReAct | 34.2 | 64.6 |
 
-ReAct beats Act-only on both tasks, but it does not beat CoT on HotpotQA
-in this comparison. The better combined condition differs between tasks.
-The curves support the authors' result that combinations can reach the
-21-sample CoT-SC score with fewer CoT samples; they do not measure a
-corresponding fixed multiple of end-to-end cost savings.
+ReAct набирает больше Act-only на обеих задачах, но уступает CoT на
+HotpotQA. Лучший порядок переключения различается: на HotpotQA
+сначала ReAct, на FEVER сначала CoT-SC. По рис. 2 комбинации достигают
+результата базового CoT-SC с меньшим числом ответов для голосования.
+Из этого не следует, что полная стоимость снизилась во столько же раз.
 
-#### Reading the error analysis and the fine-tuning result
+#### Ошибки и результаты дообучения
 
-Table 2 is a manually labeled analysis of 200 selected trajectories:
-successful and unsuccessful cases from both ReAct and CoT. The reported
-0% hallucination category belongs to the selected ReAct failures.
-It is not a measured zero hallucination rate across every ReAct answer.
-The same table assigns 6% of selected ReAct successes to a false-positive
-category with hallucinated reasoning or facts: a correct final answer
-can coexist with a defective trajectory. Non-informative search, reasoning
-errors and answer-label ambiguity remain separate sources of failure.
+Для табл. 2 авторы вручную разобрали 200 выбранных траекторий: успешные
+и неуспешные примеры ReAct и CoT. Ноль в категории галлюцинаций относится
+только к отобранным неудачам ReAct. Среди отобранных успешных ответов
+ReAct у 6% ход рассуждения или сведения всё равно были неверны.
+В той же таблице отдельно учитывают бесполезный поиск, ошибки рассуждения
+и неоднозначность эталонного ответа.
 
 ![[00 Учебник/Assets/Figures/curated/agent-reconciliation-2026-10-30/react-prompt-vs-finetune.png|Слева результаты prompting, справа дообучение PaLM на траекториях. Справа нет результата для 540B.]]
 
-*Shunyu Yao et al., [ReAct v3, Figure 3, PDF p. 7](https://arxiv.org/pdf/2210.03629v3#page=7).
-CC BY 4.0. Both original panels, legend, axes and English caption retained.*
+*Shunyu Yao и соавторы, [ReAct v3, рис. 3, с. 7 PDF](https://arxiv.org/pdf/2210.03629v3#page=7),
+CC BY 4.0. Обе панели, оси, легенда и подпись из статьи.*
 
-The left panel compares prompting formats at three PaLM sizes. ReAct
-performs poorly for the smaller prompted models, despite using the same
-reasoning-and-action format. The right panel uses 3,000 generated
-trajectories selected for correct final answers to fine-tune smaller
-models. The ranking changes: fine-tuned ReAct at 8B beats the tested
-62B prompting conditions; fine-tuned ReAct at 62B beats the tested
-540B prompting conditions. There is no 540B fine-tuning result in the
-right panel; its empty position must not be read as a zero score.
+Слева сравнивают форматы промпта на трёх размерах PaLM: у меньших моделей
+тот же формат ReAct даёт слабый результат. Справа меньшие модели
+дообучены на 3000 сгенерированных траекторий с верным финальным ответом.
+На HotpotQA дообученный ReAct 8B обошёл испытанные варианты промптов для
+62B, а дообученный 62B — варианты для 540B. Результата дообучения 540B
+нет: пустое место на графике не означает ноль.
 
-This is task-specific evidence on HotpotQA, not a guarantee that a small
-fine-tuned agent beats every larger model. Selecting a correct final
-answer also does not certify every intermediate thought. At execution
-time, observations still come from the environment, even if training
-trajectories included observation text.
+Такое сравнение относится к HotpotQA. Отбор по правильному финальному
+ответу не проверяет каждый шаг рассуждения. При запуске наблюдения
+по-прежнему поступают из среды, даже если на обучении модель видела
+их текст в траекториях.
 
-The ALFWorld numbers use another experimental protocol. The often-quoted
-71% is the best of six ReAct prompt choices on 134 unseen games; the mean
-over those choices is 57%. It should not replace the mean or be compared
-to a mean as if both used the same selection. WebShop evaluates 500
-instructions and distinguishes attribute-coverage score from complete
-success; its reported ReAct success rate is 40.0%. These are the original
-benchmark conditions, not current leaderboard claims.
-
-### Объём и полнота ответа
-
-Для файла инструмент возвращает диапазон строк и признак усечения, для поиска
-по коллекции — ограниченную страницу и способ продолжения. Например, ответ
-`{"items":[{"id":"p7","title":"ReAct"}],"next_cursor":"page-2"}` сообщает,
-что выдача ещё не закончилась. Из него нельзя заключить, что в коллекции
-существует только одна работа. Курсор принадлежит той же выборке: при смене
-запроса или снимка данных его обычно приходится получать заново.
-
-Если следующий инструмент ожидает идентификатор документа, краткий режим
-поиска должен сохранять этот идентификатор. Если нужно прочитать определённый
-фрагмент, ответ должен содержать доступную ссылку или адрес фрагмента.
-Сокращение вывода, после которого приходится угадывать следующий аргумент,
-повышает число ошибок. Эти требования к контексту, краткому и подробному режимам
-разбираются в [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents#returning-meaningful-context-from-your-tools).
-
-[[#mcp-response-correlation|Сопоставление по идентификатору]] позволяет
-обрабатывать ответы в любом порядке. Два независимых чтения можно выполнять
-параллельно. Поиск идентификатора и чтение найденного документа зависимы:
-второй вызов нельзя исполнить до результата первого. Даже два read-only вызова
-не образуют согласованный снимок автоматически, если данные меняются между ними.
+В ALFWorld 71% — максимум по шести промптам на 134 новых играх;
+среднее по этим промптам — 57%. С результатом, усреднённым по промптам,
+нельзя сравнивать этот максимум как равнозначную оценку. В WebShop
+дали 500 инструкций. Там отдельно оценивают совпадение атрибутов
+и выполнение запроса целиком; для ReAct доля целиком выполненных
+запросов составила 40,0%.
 
 <span id="3-вызов-функции-генерация-кода-и-текстовые-действия"></span>
 
@@ -571,28 +569,25 @@ ReAct с демонстрациями используют замороженн�
 
 <a id="toolformer-curation-evaluation"></a>
 
-### Toolformer: selecting data and deciding when to call
+### Toolformer: отбор позиций и частота вызовов
 
-The loss filter above operates after candidate calls have been proposed.
-It cannot retain a useful call that the generator never produced. In
-the published experiment, the default sampler first kept positions whose
-API-start probability exceeded 0.05, selected at most five such positions
-per document, and sampled up to five calls at each position. These are
-separate limits: five possible insertion sites can produce up to 25
-candidates, not five final training examples.
+Фильтр по потере проверяет только те вызовы, которые были
+предложены и выполнены. В основном опыте авторы берут позиции, где
+вероятность начала вызова выше 0,05. Из них выбирают до пяти на
+документ и генерируют до пяти запросов в каждой. Это до 25 кандидатов
+до фильтрации, а не пять готовых примеров.
 
-Calculator and translation examples were harder to obtain. Their recipe
-used a zero sampling threshold, up to 20 positions and ten candidates per
-position, with a lower loss-improvement threshold of 0.5 instead of 1.0.
-This increases the work spent proposing and executing candidates; it does
-not make every proposed call useful. The sampling and filtering settings
-are specified in [Toolformer, Supplement A](https://proceedings.neurips.cc/paper_files/paper/2023/file/d842425e4bf79ba039352da0f658a906-Supplemental-Conference.pdf#page=1).
+Для калькулятора и перевода кандидатов сложнее найти, поэтому порог
+для позиции снижают до нуля, оставляют до 20 позиций и генерируют
+до десяти запросов в каждой. Для них достаточно уменьшить потерю на
+0,5 вместо 1,0. Программа тратит больше вычислений на генерацию
+и выполнение запросов; полезность каждого она проверяет отдельно.
+Настройки приведены в [приложении A](https://proceedings.neurips.cc/paper_files/paper/2023/file/d842425e4bf79ba039352da0f658a906-Supplemental-Conference.pdf#page=1).
 
-For a small example, suppose API-start probabilities at six positions are
-0.01, 0.08, 0.07, 0.04, 0.06 and 0.03. A threshold of 0.05 admits positions
-1, 2 and 4 using zero-based indexing. A two-position budget retains 1 and 2.
-A high score at the third admitted position does not overcome that budget.
-The same idea applies to the published five-position limit.
+Возьмём шесть позиций с вероятностями 0,01, 0,08, 0,07, 0,04, 0,06
+и 0,03. Порог 0,05 проходят позиции 1, 2 и 4 при нумерации с нуля.
+При лимите в две позиции остаются 1 и 2. Позиция 4 прошла порог,
+но запрос для неё не сэмплируют. В статье лимит равен пяти.
 
 <details id="tool-use-code-sampling">
 <summary>Python: Отбор позиций и начало вызова</summary>
@@ -617,109 +612,101 @@ assert not api_start_allowed(ranking, 3, calls_already_made=1)
 
 </details>
 
-The stable index tie-break in this illustrative sampler makes its output
-reproducible; the paper does not specify it as an implementation requirement.
-The API marker in the second function is a toy vocabulary item. The original
-experiment uses existing token sequences rather than adding this literal
-token to GPT-J.
+При равных вероятностях код выбирает меньший индекс, чтобы результат
+можно было воспроизвести. В статье такого требования нет. Маркер
+`[API]` во второй функции условный: GPT-J использует уже знакомые
+последовательности токенов.
 
-The minimum in the filtering baseline has a separate purpose. Suppose
-loss is 3.0 with no call, 1.0 with the question alone, and 2.4 with the
-question and the result. Comparing only against 3.0 would report a gain of
-0.6. Comparing against the required minimum, 1.0, gives −1.4, so the call
-is rejected. The generated question already helped the model more than
-the supplied answer did. This is why filtering against a single no-call
-baseline changes the method.
+Пусть без вызова потеря равна 3,0, с одним вопросом — 1,0, с вопросом
+и результатом — 2,4. Сравнение только с исходным текстом показало бы
+выигрыш 0,6. Но вопрос без результата уже снизил потерю до 1,0.
+Сравнение с этой базой даёт −1,4, и вызов отбрасывают. Так фильтр
+отделяет пользу ответа API от пользы текста самого вопроса.
 
-#### The annotator sees more text than the deployed model
+#### Что видит модель при разметке
 
-The annotation prompt contains the document being annotated. It can use
-later text to propose an earlier call; ordinary inference cannot see that
-future continuation. Supplement A therefore removes translation examples
-whose translation input appears after the call but not before it. Otherwise
-the training sequence can teach the model to request a phrase that has
-not yet become available.
+В промпт для разметки входит весь документ. Модель может увидеть
+фразу ближе к концу и вставить запрос к переводчику раньше этой фразы.
+При обычной генерации фразы в контексте ещё не было бы. Поэтому авторы
+отбрасывают примеры, где текст для перевода встречается только
+после места вызова.
 
-Other tools also require source-specific preparation. The training calendar
-approximates a document's date from its URL and discards documents without
-an extractable date. It does not insert today's date into every historical
-paragraph. The calculator heuristics favor text containing arithmetic
-relations or several numbers. Atlas-large generates QA annotations,
-whereas Atlas-xxl answers QA calls at evaluation time. The language model's
-6.7B parameters therefore do not describe the full system's inference cost.
+Календарь для разметки берёт предполагаемую дату документа из URL
+и пропускает документы без неё: сегодняшняя дата не подходит
+для исторического текста. Для калькулятора авторы ищут числовые
+отношения или фрагменты с несколькими числами. На этапе разметки
+на вопросы отвечает Atlas-large, а при оценке — Atlas-xxl, поэтому
+6,7 млрд параметров GPT-J не описывают стоимость всей системы.
 
-After execution and filtering, retained calls are inserted into the text.
-Multiple independently sampled calls can appear in an annotated document;
-the method does not build examples where a later tool consumes an earlier
-tool's result. The experiment also discards documents in which no call
-survived. Table 2 reports retained-call example counts under several
-thresholds, while Supplement B caps the training examples at 25,000 per API.
-Those counts are not all the same quantity.
+Прошедшие фильтр вызовы вставляют в исходный текст. В одном документе
+может быть несколько вызовов, но их сэмплируют независимо:
+при разметке второй инструмент не получает результат первого.
+Документы, в которых не осталось ни одного вызова, исключают.
+Табл. 2 считает примеры после фильтрации, а приложение B задаёт
+отдельное ограничение на объём обучения: до 25 000 примеров на API.
 
-For instance, the QA, Wikipedia and calendar rows at threshold 1.0 contain
-18,526, 60,974 and 20,587 examples before that cap; calculator and translation
-use threshold 0.5, with 3,680 and 3,156 examples. A large search row does
-not imply that all 60,974 search examples were used in the final capped
-recipe. Supplement B describes sequences of at most 1,024 tokens, effective
-batch size 128, up to 2,000 updates, and checkpoint selection on a separate
-CCNet development set. These are historical training settings, not budgets
-reproduced by the small examples here.
+При пороге 1,0 для QA, Википедии и календаря после фильтрации
+остаются соответственно 18 526, 60 974 и 20 587 примеров. Для
+калькулятора и перевода при пороге 0,5 их 3680 и 3156. Лимит в
+25 000 означает, что все 60 974 поисковых примера не могли войти
+в этот режим дообучения. Авторы ограничили длину 1024 токенами,
+взяли эффективный батч 128 и до 2000 обновлений. Чекпойнт выбирали
+на отдельной валидационной выборке CCNet. Код выше иллюстрирует
+отбор примеров, а не воспроизводит обучение GPT-J.
 
-#### Decoding changes the frequency of tool use
+#### Правило декодирования
 
-The published zero-shot evaluation uses greedy decoding with a special
-exception: it starts an API call whenever the API-start marker is among
-the top ten candidates, even if another token ranks first. The toy ranking
-above illustrates the difference between a rank-one and rank-three trigger.
-This is an inference rule applied to the same weights.
+При оценке без демонстраций авторы используют жадное декодирование
+с исключением: если маркер начала вызова входит в десять самых
+вероятных продолжений, модель выдаёт его, даже когда другой токен
+стоит первым. Код с условным рейтингом выше сравнивает такое правило
+для первого места и для первых трёх. Веса модели при этом не меняются.
 
-Supplement E reports that changing this rank limit from 1 to 10 raises
-the call rate on T-REx from 40.3% to 98.1%, and on WebQS from 8.5% to 100%.
-A high call rate is therefore not solely a learned preference of the model.
-The evaluation permits at most one call per input to prevent repeated calls.
-That cap is an experimental decoding constraint; it does not mean the
-augmented training documents contain at most one inserted call.
+В приложении E при переходе от первого места к первым десяти доля
+вызовов на T-REx растёт с 40,3% до 98,1%, а на WebQS — с 8,5%
+до 100%. Частоту вызовов меняет правило декодирования. На один вход
+разрешён максимум один вызов, чтобы не было повторов. Это ограничение
+оценивания; в обучаемый текст могло входить несколько вставок.
 
-When the model reaches the response delimiter, generation pauses. The
-executor supplies the real tool response and the closing delimiter, then
-the model resumes. A generated claim about what an API returned is not a
-substitute for that execution. Original Toolformer cannot use this loop to
-refine a search query repeatedly or compose several tools.
+На разделителе перед ответом API декодирование останавливается.
+Программа подставляет полученный результат и закрывающий разделитель,
+после чего модель продолжает текст. С лимитом в один вызов модель
+не сможет переформулировать запрос после неудачного поиска или
+передать результат второму инструменту.
 
-#### What the reported measurements establish
+#### Что показали измерения
 
-The paper evaluates language modeling with API calls disabled. GPT-J +
-CCNet and Toolformer-disabled both obtain perplexities 10.3 on WikiText
-and 10.5 on the held-out CCNet sample; the original GPT-J has 9.9 and 10.6.
-Thus the augmented run matches the unaugmented fine-tuning control in
-those two tests, while fine-tuning itself worsens WikiText relative to the
-original checkpoint. This does not prove preservation of every language
-capability. With calls enabled, evaluating a text's marginal probability
-would require accounting for possible calls; the reported comparison
-does not perform that calculation.
+При выключенных вызовах GPT-J + CCNet и Toolformer получили одинаковые
+перплексии: 10,3 на WikiText и 10,5 на отложенной выборке CCNet.
+У исходного GPT-J были 9,9 и 10,6. Разметка вызовами не ухудшила
+эти две оценки относительно обычного дообучения на CCNet, но у обеих
+дообученных моделей перплексия на WikiText хуже, чем у GPT-J до
+дообучения. При включённых вызовах для оценки вероятности текста
+пришлось бы учитывать возможные варианты самих вызовов. Такого
+сравнения авторы не проводили.
 
-The gain from a tool also depends on the model and the tool. In
-[Supplement G](https://proceedings.neurips.cc/paper_files/paper/2023/file/d842425e4bf79ba039352da0f658a906-Supplemental-Conference.pdf#page=7),
-the stronger LLaMA v1 7B model benefits from the targeted Atlas QA tool
-on LAMA, but noisy BM25 search can hurt open-domain QA. The following
-rows use the appendix's QA evaluation prompt and answer-matching protocol:
+В [приложении G](https://proceedings.neurips.cc/paper_files/paper/2023/file/d842425e4bf79ba039352da0f658a906-Supplemental-Conference.pdf#page=7)
+на LAMA модель LLaMA v1 7B выигрывает от Atlas QA. В задачах ответа
+на открытые вопросы зашумлённая выдача BM25 может, наоборот,
+ухудшить результат. Ниже исходная LLaMA сопоставлена с дообученной
+на данных Toolformer: сначала с выключенными, затем с включёнными
+вызовами. Все числа рассчитаны с промптом и правилом сопоставления
+ответов из приложения.
 
-Each row compares the base model with the model fine-tuned on
-self-generated Toolformer data, first without calls and then with calls.
-
-| Benchmark | Base → calls off → calls on |
+| Набор | Исходная → вызовы выключены → вызовы включены |
 |---|---:|
 | WebQS | 36.2 → 37.0 → 36.6 |
 | Natural Questions | 25.4 → 27.6 → 26.9 |
 | TriviaQA | 59.2 → 60.2 → 57.8 |
 
-The last two numbers in each row isolate the effect of enabling calls for
-that fine-tuned checkpoint under the reported evaluation. The comparison does not establish
-that search is generally harmful: the returned passages, call trigger,
-prompt and base knowledge all matter. The paper's scaling observation
-around 775M parameters is likewise specific to the tested GPT-2/GPT-J
-models and tools, with an exception for search; it is not a universal
-minimum model size for tool use.
+Последние два числа в строке относятся к одному чекпойнту. На WebQS
+после включения вызовов оценка падает с 37,0 до 36,6; на TriviaQA —
+с 60,2 до 57,8. Это результат для конкретных запросов, выдачи и правила
+запуска поиска. Наблюдение об улучшении около 775 млн параметров
+тоже относится к проверенным GPT-2 и GPT-J с данными инструментами.
+Поиск по Википедии в статье выделен как исключение, а порога размера,
+после которого любая модель начнёт пользоваться любым API, эти опыты
+не дают.
 
 <a id="mcp-host-client-server"></a>
 
@@ -727,12 +714,18 @@ minimum model size for tool use.
 
 ## Как приложение вызывает инструмент по MCP
 
-Модель предлагает `read_file`, а приложение должно найти и вызвать программу,
-которая умеет читать файл. Если это внешний MCP-сервер, приложение (host)
-использует свой MCP-клиент: через `tools/list` клиент получает имя, описание и
-`inputSchema`, а через `tools/call` передаёт проверенные аргументы.
-Сервер выполняет чтение и возвращает результат клиенту. Решение о том, какие
-инструменты показать модели и при каких условиях вызвать, остаётся у приложения.
+Если `read_file` предоставляет MCP-сервер, приложение (host) обращается
+к нему через MCP-клиент. В [ревизии 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle)
+клиент начинает с `initialize`. Стороны согласуют версию и объявляют
+возможности; после успешного ответа клиент отправляет уведомление
+`notifications/initialized`.
+
+Если сервер объявил возможность `tools`, клиент может получить имена,
+описания и схемы через `tools/list`. Если в ответе есть `nextCursor`,
+клиент использует его как [`cursor` для следующей страницы](https://modelcontextprotocol.io/specification/2025-11-25/server/utilities/pagination).
+Приложение выбирает из списка то, что разрешено показать модели. Если модель
+предлагает `read_file`, приложение проверяет аргументы и права,
+клиент посылает `tools/call`, а сервер возвращает результат чтения.
 
 ![[00 Учебник/Assets/Figures/curated/tool-use-2026-11-09/mcp-simple-diagram.png|Слева приложения, справа источники данных и инструменты; MCP обозначает протокол обмена между ними]]
 
@@ -778,9 +771,11 @@ IDE слева на рисунке может обратиться к файло
 операции и не обязательно идентификатор tool call в API модели. Приложение
 хранит соответствие между ними. Для успешного чтения ответ сервера может
 содержать `content` с текстом и объект `structuredContent`.
-Если сервер объявил `outputSchema`, структурированный результат должен
-соответствовать этой схеме. Сама структура ответа не доказывает, что
-модель выбрала правильные аргументы или что найденные данные истинны.
+Если сервер объявил `outputSchema`, он обязан вернуть структурированный
+результат по этой схеме; клиенту следует это проверить. Такая проверка
+может подтвердить, что `lines` — массив строк, но не что прочитан тот
+файл, который имел в виду пользователь. В ответе надо сопоставлять
+результат с исходным вызовом и задачей.
 
 Подсказка `readOnlyHint` в описании инструмента не заменяет проверку прав.
 Спецификация требует считать такие аннотации недоверенными, если они
@@ -960,11 +955,13 @@ assert len(notes) == 1
 
 </details>
 
-Если второй запрос отправить с новым ключом, сервер увидит другое намерение
-и создаст вторую заметку. Хеш одинакового текста тоже не заменяет намерение:
-пользователь вправе попросить две одинаковые заметки. Идентификатор одного
-JSON-RPC запроса из предыдущего раздела связывает сообщения, но сам по себе
-не обеспечивает дедупликацию действия.
+В первой попытке заметка `n1` уже сохранена, хотя клиент видит
+тайм-аут. Повтор с ключом `task-7/create-1` находит `n1` в журнале
+операций и возвращает её идентификатор. Если у повтора новый ключ,
+сервер примет его за новую операцию и создаст вторую заметку.
+Сравнения текста тоже недостаточно: пользователь вправе попросить
+две одинаковые заметки. Идентификатор запроса JSON-RPC связывает
+сообщения, а ключ операции связывает попытки одной записи.
 
 В этом последовательном примере запись заметки и журнала не прерывается.
 В настоящем сервисе их нужно фиксировать атомарно и хранить журнал достаточно
@@ -1120,7 +1117,9 @@ agent-first как «что именно доступно для чтения, �
 
 <a id="tool-use-verification"></a>
 
-### Полный учебный эпизод с проверяемым завершением
+<span id="полный-учебный-эпизод-с-проверяемым-завершением"></span>
+
+### Проверка чтения и ответа
 
 В следующем примере предложения модели заданы заранее: сначала неверный
 диапазон, затем исправленный вызов, затем ответ. Это позволяет проверить

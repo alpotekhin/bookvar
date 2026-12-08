@@ -5,10 +5,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля.md"
-canonical_revision: "89debe1d2bfe369fd24163204bb7a291c33363c2f18f5111cdbe3270bbbcd1de"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "6ef5a581355e584643a2eb466edd486604a9bba1a9d633e11633ca0486d6c50f"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/17 Tools and Agents/00a Conversation structure]]"
 next: "[[00 Учебник/17 Tools и Agents/65 Tool use — от вызова функции к действию]]"
 primary_sources:
@@ -21,34 +21,38 @@ primary_sources:
 # How agents use tools
 
 “Find a branch with two copies of this book available. Check North Library
-first. Don't reserve anything.” The answer needs information from the
-catalogue. The model can choose an action and supply its arguments. The
-application queries the catalogue and returns the result to the model. What
-the model asks for next depends on that result.
+first. Don't reserve anything.” The model knows where to start, but the
+request doesn't tell it how many copies are there. It asks for a stock
+check. The application queries the catalogue and returns the count: one
+copy. The model can then check another branch or ask which locations work
+for the reader.
 
 ## From a request to an observation
 
-Suppose the application has already identified the edition. It gives the
-model the edition ID and a tool for checking one branch. One run could go
-like this:
+Suppose the application has identified edition `E17` and gives the model
+two branch codes, `north` and `central`. The `check_stock` tool checks
+one edition at one branch. The application validates the arguments,
+queries the catalogue, and adds the result to the history the model
+receives on its next turn.
 
-| What the model asks for | What the application does |
+| Model output | Application result |
 |---|---|
-| Check North Library. | The application validates the arguments and queries the catalogue. It finds one copy available. |
-| Check Central Library. | Given the first result, the model moves on to the second branch. The catalogue shows two copies available as of 14:05. |
-| Respond and stop. | The application returns: “Central Library had two copies available at 14:05. I didn't reserve them.” |
+| `check_stock("E17", "north")` | `available=1`. North does not meet the request. |
+| `check_stock("E17", "central")` | `available=2` as of 14:05. |
+| “Central Library had two copies available at 14:05. I didn't reserve them.” | Shows the reply and ends the search. |
 
-The count comes from the catalogue and applies to one edition, one branch,
-and the time of the check. One copy at each branch would not meet the
-request. If the second check times out, Central Library's count is unknown.
-The application can allow a retry within its limit, then report which check
-it couldn't complete.
+This run takes two catalogue calls and three model calls: the last model
+call writes a reply using both results. The count of two applies to edition
+`E17` at Central Library at the time of the check. One copy at each branch
+would not meet the request. If the second check times out and the budget
+was two calls, the reply becomes “North Library has one copy. I couldn't
+check Central.” The application can retry only if it has budget left.
 
-SWE-agent follows a similar exchange with a software repository. The top
-arrow carries commands to search, view, or edit files through an interface
-to the computer. The bottom arrow carries the resulting observation back.
-Opening a file, for example, can return an excerpt with line numbers that
-the model uses to choose its next action.
+In SWE-agent, a software repository takes the place of the catalogue.
+Along the top arrow, commands pass through an interface to the computer.
+Results come back along the bottom arrow. Opening a file can return an
+excerpt with line numbers; the next request can open a different part
+of the same file.
 
 ![[00 Учебник/Assets/Figures/curated/computer-agents-2026-11-09/swe-agent-overview.png|SWE-agent actions go through the agent-computer interface to the computer. Feedback goes back through the interface to the model.]]
 
@@ -60,9 +64,10 @@ enforces which actions the agent may execute.*
 
 ## When the model chooses the next step
 
-For two known branches, a program could query both counts, check for at
-least two copies at either branch, and format the answer. If a language
-model is useful for phrasing, it can get the verified counts in one call.
+For two known branches, code can check North first, stop if it finds two
+copies, and check Central otherwise. The program can fill in a response
+template itself. For a free-form reply it can give the model the verified
+counts in one call.
 
 [Anthropic's Building effective agents](https://www.anthropic.com/research/building-effective-agents#what-are-agents)
 distinguishes *workflows*, whose control flow is defined in code, from
@@ -74,26 +79,32 @@ search result justifies another call. The path and number of steps can
 then vary between runs.
 
 The application sets permissions in either design. This request needs
-read access to the catalogue, so there is no reason to expose a reservation
-tool. A well-formed request meets a schema; its arguments don't establish
-user authorization. The application also needs stopping rules for a
-sufficient answer or an exhausted call budget.
+read access to the catalogue. The application leaves out the reservation
+tool and rejects `reserve("E17", "central")` even if those arguments would
+be valid for that tool. Read access does not permit reservations. The
+application enforces the call budget as well.
 
 ## What to verify after the run
 
-A trace records calls and their observations; the state of the environment
-is separate. To pass the library task, name a branch with two copies of the
-same edition and leave the reservations unchanged. A test catalogue with
-counts of one and two lets you check both the answer “Central Library”
-and the reservation records. A second case can make the Central lookup
-time out and check that the answer reports an unknown count, not zero.
+The library search has three conditions for success. The trace must show
+that North was checked first. The reply must name a branch with two available
+copies of the same edition. Reservations must stay intact. A test can set
+the catalogue counts to one and two, then inspect the call order, the reply,
+and snapshots of the reservations table before and after the run. If Central
+times out, the answer should report an unknown count, not zero.
 
-[ToolSandbox, §2 and Figure 1](https://arxiv.org/html/2408.04682v2#S2)
-shows the distinction on a messaging task. The history contains the
-requests and observations, separate snapshots track world state, and
-milestones test selected events. A record in the message database
-answers a different question from the model's claim that it sent the
-message.
+In the ToolSandbox messaging scenario, the first send fails. The history
+at left shows what happens in the conversation afterward. The middle
+column tracks the change in connectivity and the eventual entry in the
+message database. The checks are on the right. The final one looks for
+a record with the right recipient and text, not a reply saying it was sent.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/agent-evaluation-2026-11-10/toolsandbox-trace.png|ToolSandbox trace. The first send fails in the message history. In the environment state, connectivity changes before a record appears in the message database. The milestones are on the right.]]
+
+*Jiarui Lu et al., [ToolSandbox, Figure 1](https://arxiv.org/html/2408.04682v2#S1.F1),
+[original PNG](https://arxiv.org/html/2408.04682v2/introduction_300_dot.png),
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Unmodified figure.
+For the evaluation design, see [§2 of the paper](https://arxiv.org/html/2408.04682v2#S2).*
 
 The same distinction applies to other environments. A browser control
 belongs to a [[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents#web-agent-observation-bound-marks|specific observation]];

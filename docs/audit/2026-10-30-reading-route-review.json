@@ -94,7 +94,7 @@
       "stopBefore": "2026-11-21-tensor-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/00a Структура диалога.md": {
-      "currentSha256": "5a51f10e334918b2bc67e7f60b7e1c9b7db3a3c1b07c2caa7c4d8b308842ebe8",
+      "currentSha256": "1c1551f2c5c7feabae07887d7ccebb28aeb7ee061bbf3258bfba95c36ae11c74",
       "stopBefore": "2026-11-22-discourse-dialogue-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/03f Семантический разбор и AMR.md": {
@@ -157,8 +157,12 @@
       "currentSha256": "425389ae49ef414ec145b13192f6e99e9f03e44a9af66a5e4638e5b05debb3eb",
       "stopBefore": "2026-11-22-word-senses-editorial-pass.json"
     },
+    "00 Учебник/16 Multimodal Models/64eb Синтез речи.md": {
+      "currentSha256": "d766166276c9cc53ff03bd4f237434186391012a03de42a690a6eae2956a7b0d",
+      "stopBefore": "2026-11-22-speech-synthesis-editorial-pass.json"
+    },
     "00 Учебник/16 Multimodal Models/64ea Распознавание речи.md": {
-      "currentSha256": "2704781e44e498a6907fa39f14c626a16707852236f97bbb1eb96700f190c97d",
+      "currentSha256": "f4163bf838c066288fa71063edc0a724e635ae2266d9c759a5064002d4c09ba2",
       "stopBefore": "2026-11-22-speech-recognition-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09 Суммаризация текста.md": {
@@ -202,23 +206,23 @@
       "stopBefore": "2026-11-22-harness-context-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/66 Agent harness и context engineering.md": {
-      "currentSha256": "4c684a6f8bb23efc739321e3b0056666379c865b6a40aaf0cfae0b3bd57ea1d3",
+      "currentSha256": "e1087a9cf8aa36e2b96d65b6173e8e1bc64cc5941b9e51f2fce2b8279e93acd0",
       "stopBefore": "2026-11-22-tool-use-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/65 Tool use — от вызова функции к действию.md": {
-      "currentSha256": "5ff393e9a0d41fad287e6502f3be4432fe5ed729d08044376ac311ae630799f5",
+      "currentSha256": "94e321a5c3f3f46d0a7b738a6f2122d63102a35a001f67c27ae26c5faad06297",
       "stopBefore": "2026-11-22-agent-intro-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/00 Agent Harness и Context Engineering — карта модуля.md": {
-      "currentSha256": "89debe1d2bfe369fd24163204bb7a291c33363c2f18f5111cdbe3270bbbcd1de",
+      "currentSha256": "6ef5a581355e584643a2eb466edd486604a9bba1a9d633e11633ca0486d6c50f",
       "stopBefore": "2026-11-22-chameleon-editorial-pass.json"
     },
     "00 Учебник/16 Multimodal Models/64h Единая мультимодальная последовательность и Chameleon.md": {
-      "currentSha256": "559292fd4da181283532c7e797e97692f87b88c91dd0c3f5d515bfa56d1d2cd8",
+      "currentSha256": "1fec474ca35d2b3e4df3499307161c2bb66c435f716b82955be67a6983e15ef6",
       "stopBefore": "2026-11-22-vlm-evaluation-serving-editorial-pass.json"
     },
     "00 Учебник/16 Multimodal Models/64f Оценивание, отказы и serving VLM.md": {
-      "currentSha256": "b052035b0af0931e63748743d91664c096a5a39e1dd6df810f14721b9c5bbd09",
+      "currentSha256": "34a664caaa2221cd65728620b34d625e51c73f9520c9f5f3b6a5c3c8221a67b0",
       "stopBefore": "2026-11-22-video-omni-editorial-pass.json"
     },
     "00 Учебник/16 Multimodal Models/64e Видео, аудио и omni-модели.md": {
@@ -8446,7 +8450,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first eighty-nine chapters have hash-pinned sequence journals, ending with 2026-12-08-video-audio-omni-reading-sequence.json. Fourteen main-route chapters remain. Next: Automatic speech recognition."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first ninety-three chapters have hash-pinned sequence journals, ending with 2026-12-08-chameleon-reading-sequence.json. Ten main-route chapters remain. Next: Conversation structure."
     },
     {
       "id": "linked-figures",

@@ -5,6 +5,14 @@ import { resolve } from 'node:path';
 const defaultRoot = resolve(import.meta.dirname, '../..');
 const hash = text => createHash('sha256').update(text).digest('hex');
 const journals = [
+  '2026-12-08-harness-context-reading-sequence.json',
+  '2026-12-08-tool-use-reading-sequence.json',
+  '2026-12-08-agent-intro-reading-sequence.json',
+  '2026-12-08-conversation-structure-reading-sequence.json',
+  '2026-12-08-chameleon-reading-sequence.json',
+  '2026-12-08-vlm-evaluation-serving-reading-sequence.json',
+  '2026-12-08-speech-synthesis-reading-sequence.json',
+  '2026-12-08-speech-recognition-reading-sequence.json',
   '2026-12-08-video-audio-omni-reading-sequence.json',
   '2026-12-08-document-ocr-reading-sequence.json',
   '2026-12-08-vlm-training-reading-sequence.json',

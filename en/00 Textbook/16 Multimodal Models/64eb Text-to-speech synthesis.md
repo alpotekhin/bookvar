@@ -7,10 +7,10 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/16 Multimodal Models/64eb Синтез речи.md"
 translation_status: current
-canonical_revision: "26320709949219c813067505986fe48a25fb53ebdc4973cf25fc5498700c2e93"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "d766166276c9cc53ff03bd4f237434186391012a03de42a690a6eae2956a7b0d"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 reference_terms:
   - label: "Text normalization and pronunciation in TTS"
     anchor: tts-text
@@ -20,6 +20,8 @@ reference_terms:
     anchor: tts-acoustic
   - label: "Neural vocoders and waveform generation"
     anchor: tts-vocoder
+  - label: "Upsampling and filtering in BigVGAN"
+    anchor: tts-bigvgan
   - label: "Speech synthesis with neural codec tokens"
     anchor: tts-codec
   - label: "TTS intelligibility, naturalness, and latency"
@@ -30,6 +32,7 @@ primary_sources:
   - https://openreview.net/forum?id=piLPYqxtWuA
   - https://proceedings.mlr.press/v139/popov21a.html
   - https://arxiv.org/abs/2010.05646v2
+  - https://arxiv.org/abs/2206.04658v2
   - https://github.com/jik876/hifi-gan/blob/master/config_v1.json
   - https://proceedings.mlr.press/v139/kim21f.html
   - https://arxiv.org/abs/2210.13438v1
@@ -40,9 +43,8 @@ primary_sources:
 Reading each mark in order misses the meaning. After deciding
 how to say the text, a synthesizer still has to choose how
 long to hold each sound, where to pause, and how pitch should
-change. One sentence can have several good readings. Unlike
-[[02 Areas/ML & DL/00 Учебник/16 Multimodal Models/64ea Распознавание речи|speech recognition]],
-there is no recorded waveform to start from.
+change. A synthesizer creates a waveform from text;
+[[02 Areas/ML & DL/00 Учебник/16 Multimodal Models/64ea Распознавание речи|a recognizer]] reads text from a recording.
 
 <a id="tts-text"></a>
 
@@ -115,10 +117,24 @@ Taking the best entry in each column gives $(1,2,2,1,3)$ with
 score 15. At the fourth group it goes back to the first
 phoneme. A monotonic path can stay on its current phoneme or
 move to the next one. The best valid path $(1,2,2,2,3)$ scores
-$3+2+3+2+3=13$. One, three, and one group give the durations
-4, 12, and 4 frames. On a long recording dynamic programming
-replaces enumeration: add each group's fit score to the
-better of the two permitted predecessor scores.
+$3+2+3+2+3=13$. The three phonemes get one, three, and one
+group, or 4, 12, and 4 frames. To find the path without
+enumerating all alignments, let $A_{i,j}$ be the best sum
+through group $j$ when that group belongs to phoneme $i$.
+Let $s_{i,j}$ be the score in the original table. Start
+with $A_{1,1}=3$ and give impossible states a score of
+negative infinity.
+
+$$
+A_{i,j}=s_{i,j}+\max(A_{i,j-1},A_{i-1,j-1}).
+$$
+
+For phoneme two at group four, staying on phoneme two gives
+a predecessor score of 8. Moving from phoneme one gives 1.
+Add the cell's score of 2 to get $A_{2,4}=10$. At the last
+cell, $A_{3,5}$, choose 10 over 8 and add 3 to get 13.
+Store the winning predecessor at each cell to recover
+the path backwards.
 
 In the previous chapter, CTC added the probabilities of
 valid paths. Here we selected one best path to get duration
@@ -194,14 +210,48 @@ Tacotron 2 uses a modified WaveNet that produces samples
 one at a time, conditioned on the mel features and previous
 samples. HiFi-GAN's convolutional generator produces a
 waveform sequence in one pass. During training, discriminators
-compare recorded and generated audio; one family of
-discriminators looks for periodic structure. Only the
+compare recorded and generated audio. In the
+[Multi-Period Discriminator](https://github.com/jik876/hifi-gan/blob/master/models.py),
+the branch with period 3 lays out every three consecutive
+samples as a row. A convolution along a column sees samples
+0, 3, 6, and so on, or the same spacing with an offset of
+one or two. Other branches use other periods. Only the
 generator is needed for synthesis.
 
 The Single Speaker section of the
 [HiFi-GAN demo](https://jik876.github.io/hifi-gan-demo/) pairs
 recordings with outputs from several vocoders. Compare them
 on the same sentence by listening within one column.
+
+<a id="tts-bigvgan"></a>
+
+### Upsampling and filtering in BigVGAN
+
+Read the left panel of [BigVGAN](https://arxiv.org/html/2206.04658v2#S2.F1) from the mel
+spectrogram at the bottom. Each block increases the number
+of time positions with a transposed convolution, then refines
+the features in AMP. The paper's six factors $4,4,2,2,2,2$
+give the same overall ratio of 256 as the four stages of
+BigVGAN-base. Twenty frames in this model's input format
+give 5120 samples, about 213.3 ms at 24 kHz. This differs
+from the 200 ms example above: the paper uses a 256-sample
+hop and 100 mel bands instead of 80.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/bigvgan-2026-12-08/bigvgan-generator.png|BigVGAN: the left panel alternates transposed convolutions and AMP blocks to produce a waveform. In the middle, AMP upsamples before Snake and filters before downsampling. The right panel shows the Snake activation.]]
+
+*Sang-gil Lee et al., [BigVGAN: A Universal Neural Vocoder with Large-Scale Training](https://arxiv.org/html/2206.04658v2#S2.F1), [original Figure 1](https://arxiv.org/html/2206.04658v2/model_diagram_new.png), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Unchanged.*
+
+Inside AMP (center panel), the change in rate is temporary:
+double the number of positions, apply the Snake nonlinearity,
+then return to the original length. Snake has a periodic
+term that helps model harmonics, but a nonlinear operation
+can also introduce frequencies above the original Nyquist
+limit. Dropping every other sample without filtering can
+fold those frequencies back to lower values. The low-pass
+filter before downsampling reduces that aliasing. The
+upsampling on the left sets the waveform length; the
+temporary increase in the center changes how the features
+are processed without changing their final length.
 
 ### Synthesis without an explicit mel output
 
@@ -358,6 +408,7 @@ print("alignment 13; mel 20 frames; PCM 4800 samples; RVQ 40 indices")
 - Yi Ren et al., [FastSpeech 2](https://arxiv.org/abs/2006.04558v3), Sections 2.2–2.3: duration, pitch, and energy.
 - Vadim Popov et al., [Grad-TTS](https://proceedings.mlr.press/v139/popov21a.html), Sections 3.1–3.2: alignment and the diffusion acoustic model.
 - Jungil Kong, Jaehyeon Kim, and Jaekyoung Bae, [HiFi-GAN](https://arxiv.org/abs/2010.05646v2), Section 2 and the [V1 configuration](https://github.com/jik876/hifi-gan/blob/master/config_v1.json): vocoding and the temporal upsampling ratio.
+- Sang-gil Lee et al., [BigVGAN](https://arxiv.org/abs/2206.04658v2), Sections 3.2–3.4 and 4.1: periodic activation, filtering, temporal upsampling stages, and the mel input format.
 - Jaehyeon Kim, Jungil Kong, and Juhee Son, [VITS](https://proceedings.mlr.press/v139/kim21f.html), Section 2 and Figure 1: latents, duration, and waveform generation.
 - Alexandre Défossez et al., [EnCodec](https://arxiv.org/abs/2210.13438v1), Section 3; Dongchao Yang et al., [UniAudio](https://proceedings.mlr.press/v235/yang24x.html), Sections 2.1–2.3: coding audio and predicting codes.
 

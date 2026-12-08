@@ -7,10 +7,10 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/16 Multimodal Models/64ea Распознавание речи.md"
 translation_status: current
-canonical_revision: "2704781e44e498a6907fa39f14c626a16707852236f97bbb1eb96700f190c97d"
-translation_reviewed: "2026-11-30"
-last_updated: 2026-11-30
-last_verified: 2026-11-30
+canonical_revision: "f4163bf838c066288fa71063edc0a724e635ae2266d9c759a5064002d4c09ba2"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 reference_terms:
   - label: "Speech recognition inputs and outputs"
     anchor: asr-input
@@ -26,6 +26,10 @@ reference_terms:
     anchor: asr-transducer
   - label: "Speech recognition and translation with Whisper"
     anchor: asr-whisper
+  - label: "Whisper segment and word timestamps"
+    anchor: asr-whisper-timestamps
+  - label: "Confirming words in a stream: LocalAgreement"
+    anchor: asr-local-agreement
   - label: "WER, CER, and streaming speech recognition latency"
     anchor: asr-evaluation
 primary_sources:
@@ -39,6 +43,9 @@ primary_sources:
   - https://arxiv.org/abs/1211.3711v1
   - https://proceedings.mlr.press/v202/xu23g.html
   - https://proceedings.mlr.press/v202/radford23a.html
+  - https://github.com/openai/whisper/blob/v20250625/whisper/transcribe.py
+  - https://github.com/openai/whisper/blob/v20250625/whisper/timing.py
+  - https://aclanthology.org/2023.ijcnlp-demo.3/
 ---
 
 The recording says, “Hello, I hear faint noise.” We can train a
@@ -55,10 +62,9 @@ At 16 kHz, half a second contains 8,000 samples. With a 25 ms
 window and a 10 ms hop, each window contains 400 samples and
 advances by 160. Without padding, we get 48 full windows.
 For each window we can compute energies in mel bands and take
-their logarithms. The result is a sequence of 48 vectors in
-place of the 8,000 samples. These counts assume no padding.
-Padding the ends of the recording, as some STFT implementations
-do, changes the number of frames.
+their logarithms. That gives 48 vectors in place of the 8,000
+samples. Padding the ends, as some STFT implementations do,
+changes the number of frames.
 
 <a id="asr-formants"></a>
 
@@ -377,14 +383,61 @@ That is a segment-level target, not CTC blank at a frame.
 
 *Alec Radford et al., [Robust Speech Recognition via Large-Scale Weak Supervision](https://proceedings.mlr.press/v202/radford23a.html), [lower panel of Figure 1](https://proceedings.mlr.press/v202/radford23a/radford23a.pdf#page=3), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
 
-Whisper learned from audio with transcripts or translations
-collected from the web. Weak supervision refers to the source
-and quality of those targets; it is different from pretraining
-on audio alone. Timestamp output does not make it a streaming
-model. A timestamp gives a position inside an already
-processed window. A wrapper that transcribes overlapping
-windows still needs to decide when to display a partial
-result and which words can be revised later.
+The authors collected recordings with existing transcripts
+or translations from the web. They call that weak supervision:
+the text had not been annotated for the model and did not
+always match the recording.
+
+<a id="asr-whisper-timestamps"></a>
+
+### Segment times and word times
+
+Suppose a window starts 64 seconds into the recording, and
+the decoder surrounds the text with `<|1.24|>` and `<|2.40|>`.
+These are positions 62 and 120 relative to `<|0.00|>` on a
+0.02-second grid. The
+[transcription code](https://github.com/openai/whisper/blob/v20250625/whisper/transcribe.py)
+adds the window offset, giving a segment from 65.24 to 66.40
+seconds. Those two values do not tell us when individual
+words were spoken. The grid spacing does not guarantee
+that the estimates are accurate to 20 ms, either.
+
+With `word_timestamps=True`, the
+[alignment code](https://github.com/openai/whisper/blob/v20250625/whisper/timing.py)
+runs an extra pass with the recognized tokens already fixed.
+It uses selected cross-attention heads to build a matrix of
+text positions by encoder steps. Dynamic time warping (DTW)
+finds a path through this matrix that respects the order of
+the speech: a later token cannot go back to an earlier frame.
+The aligned token boundaries give estimates of word starts
+and ends, useful for highlighting words in captions. Alignment
+does not correct a misrecognized word.
+
+<a id="asr-local-agreement"></a>
+
+### Confirming words as audio arrives
+
+[Whisper-Streaming](https://aclanthology.org/2023.ijcnlp-demo.3/)
+appends audio to a buffer, runs Whisper again, and compares
+the unconfirmed words with the previous pass. LocalAgreement-2
+confirms their longest common prefix. Suppose two passes give
+“I hear quiet” and “I hear faint noise”. The system confirms
+“I hear”. If the next pass still has “faint noise” after those
+words, it confirms that pair too. An interface could have shown
+“quiet” provisionally without committing to it.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/whisper-streaming-2026-12-08/machacek-whisper-streaming-fig1.png|Three Whisper-Streaming updates. A blue line follows the confirmed text. The middle pass confirms report. And and disregards the change to Brake left of the line.]]
+
+*Dominik Macháček, Raj Dabre, and Ondřej Bojar, [Turning Whisper into Real-Time Transcription System](https://aclanthology.org/2023.ijcnlp-demo.3/), [Figure 1 in the authors’ version](https://arxiv.org/pdf/2307.14743v2#page=2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cropped from the PDF with the labels intact.*
+
+In the middle row the audio grows by a chunk recognized as
+*we*. This pass confirms *report. And*, which also appeared
+in the preceding hypothesis. It ignores the change from
+*Brejc* to *Brake*: the name is left of the blue line.
+Once a sentence end is confirmed, the system can trim the
+audio there and feed the earlier text back as a prompt,
+as it does in the third row. Agreement waits for the next
+pass, and two passes can still agree on the same error.
 
 <a id="asr-evaluation"></a>
 
@@ -418,9 +471,10 @@ If these happen in order, the first partial arrives 315 ms
 after the start of the audio, before network or queueing delays.
 If each 200 ms block takes 35 ms to process, its compute real-time
 factor is 0.175. That ratio does not tell us when text first
-appears. Separately, measure when a partial stops changing
-and when the system commits the final transcript after the
-speaker stops.
+appears. Other measurements use different clocks: the time
+from when a word was spoken to when it was confirmed, or
+from the end of speech to the final transcript. The first
+partial can arrive before any word has been confirmed.
 
 <details>
 <summary>Check the numerical examples in Python</summary>
