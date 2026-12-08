@@ -47,10 +47,15 @@ describe('GRPO subject navigation without replacing the explanation',()=>{
     for(const[path,en]of [['01 Справочник/_index.md',false],['en/01 Reference/_index.md',true]]as const)
       for(const t of terms)expect(read(path)).toContain('[['+owner.source.slice(0,-3)+'#'+t.anchor+'|'+(en?t.label_en:t.label)+']]');
   });
-  it('retains eight original figures and adds one source figure, with alternatives and pinned bytes',()=>{
+  it('retains eight original figures and adds two source figures, with alternatives and pinned bytes',()=>{
     const figs=figures(body);
-    expect(figs).toHaveLength(9);
-    expect(figs.map(m=>m[1]).filter(path=>!path.endsWith('/wen-figure4.svg'))).toEqual(figures(original()).map(m=>m[1]));
+    const additions=[
+      '02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/grpo-dapo-2026-11-14/wen-figure4.svg',
+      '02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/grpo-areal-2026-12-08/areal-async-rl.png',
+    ];
+    expect(figs).toHaveLength(10);
+    for (const added of additions) expect(figs.filter(m=>m[1]===added)).toHaveLength(1);
+    expect(figs.map(m=>m[1]).filter(path=>!additions.includes(path))).toEqual(figures(original()).map(m=>m[1]));
     const assets=YAML.parse(read('05 Источники/asset-registry.yml')).assets;
     for(const image of figs){
       expect(image[2]?.trim()).toBeTruthy();

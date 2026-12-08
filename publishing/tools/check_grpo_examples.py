@@ -98,6 +98,28 @@ def main():
     torch.testing.assert_close(ns["new_token_lp"].grad,
         torch.tensor([[0., -.175], [0., .3375]], dtype=f64))
 
+    # The four-action example: ratios equal one at the first step, but are
+    # differentiated through the current policy, not the fixed rollout policy.
+    initial_logits = torch.zeros(4, dtype=f64, requires_grad=True)
+    rollout_lp = initial_logits.detach().log_softmax(dim=0).reshape(4, 1)
+    action_mask = torch.ones_like(rollout_lp, dtype=torch.bool)
+    same_group = group(r)
+    first_lp = initial_logits.log_softmax(dim=0).reshape(4, 1)
+    assert torch.equal((first_lp - rollout_lp).exp(), torch.ones_like(first_lp))
+    first_loss = loss(first_lp, rollout_lp, same_group, action_mask)
+    first_gradient, = torch.autograd.grad(first_loss, initial_logits)
+    torch.testing.assert_close(first_gradient, -same_group/4)
+    updated_logits = (initial_logits - first_gradient).detach().requires_grad_()
+    updated_lp = updated_logits.log_softmax(dim=0).reshape(4, 1)
+    updated_probs = updated_lp.exp().flatten().tolist()
+    updated_ratios = (updated_lp - rollout_lp).exp().flatten().tolist()
+    assert [round(v, 4) for v in updated_logits.tolist()] == [.2494, -.2731, .2494, -.2256]
+    assert [round(v, 4) for v in updated_probs] == [.3111, .1845, .3111, .1934]
+    assert [round(v, 4) for v in updated_ratios] == [1.2442, .7378, 1.2442, .7737]
+    second_loss = loss(updated_lp, rollout_lp, same_group, action_mask)
+    second_gradient, = torch.autograd.grad(second_loss, updated_logits)
+    assert torch.equal(second_gradient, torch.zeros_like(second_gradient))
+
     mask = torch.tensor([[True, False, True], [True, True, False]])
     old = torch.full((2, 3), -2., dtype=f64)
     new = (old+torch.tensor([[1.1, .9, .9], [1.05, .95, 1.1]], dtype=f64).log()).requires_grad_()
@@ -216,7 +238,10 @@ def main():
 
     print(json.dumps({"python_fences": len(blocks), "device": "cpu", "torch": torch.__version__,
         "trl": importlib.metadata.version("trl"), "clipping_cases": clipping_cases,
-        "finite_group_cases": enumeration_cases, "example_stdout": stdout.getvalue().splitlines(),
+        "finite_group_cases": enumeration_cases,
+        "first_update_ratios": updated_ratios,
+        "same_group_second_step_gradient": second_gradient.tolist(),
+        "example_stdout": stdout.getvalue().splitlines(),
         "chapter_sha256": hashlib.sha256(text.encode()).hexdigest()}, indent=2))
     print("PASS actual GRPO fences; scalar/tensor math and config only, not model training")
 

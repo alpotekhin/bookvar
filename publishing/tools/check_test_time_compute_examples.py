@@ -244,11 +244,44 @@ def main():
     assert math.isclose(1-.99**100,.6339676587267709)
     assert 16*(3+1)==64 and 8*8==64
 
+    # Beta tail, not correctness: verify the stopping example two ways.
+    q = sympy.Symbol('q')
+    stop_examples = {}
+    for (n1, n2), expected in (
+            ((5, 1), Fraction(15, 16)), ((6, 1), Fraction(247, 256)),
+            ((5, 2), Fraction(219, 256))):
+        density = q**n1*(1-q)**n2
+        tail = sympy.integrate(density, (q, sympy.Rational(1, 2), 1))
+        total = sympy.integrate(density, (q, 0, 1))
+        assert tail/total == sympy.Rational(expected)
+        n = n1+n2+1
+        closed_form = Fraction(sum(math.comb(n, k) for k in range(n1+1)), 2**n)
+        assert closed_form == expected
+        stop_examples[f'{n1}:{n2}'] = float(closed_form)
+    assert [v > .95 for v in stop_examples.values()] == [False, True, False]
+
+    # The same aggregate table permits very different paired transitions.
+    available_four, available_eight = set(range(70)), set(range(82))
+    selected_four = set(range(56))
+    paired_transitions = []
+    for selected_eight, expected in (
+            (set(range(57)), (1, 0, 56)),
+            (set(range(44)) | {56} | set(range(70, 82)), (13, 12, 44))):
+        assert selected_four <= available_four <= available_eight
+        assert selected_eight <= available_eight and len(selected_eight) == 57
+        assert len(available_eight - selected_eight) == 25
+        transitions = (len(selected_eight-selected_four), len(selected_four-selected_eight),
+                       len(selected_four & selected_eight))
+        assert transitions == expected
+        paired_transitions.append(transitions)
+
     print(json.dumps({'python_fences':len(blocks),'subset_cases':subset_cases,
                       'coconut_feedback_gradient_cases':41, 'coconut_curriculum_cases':16,
                       'coconut_rejected_inputs':4,
                       'unbiased_cases':unbiased_cases,'majority_cases':majority_cases,
                       'mode_cases':mode_cases,'upstream_replay':{'propose_calls':3,'value_calls':6,'value_outputs':18},
+                      'adaptive_stop_confidence':stop_examples,
+                      'paired_transitions_gain_loss_shared':paired_transitions,
                       'stdout':output.getvalue().splitlines(),
                       'chapter_sha256':hashlib.sha256(text.encode()).hexdigest()},indent=2))
     print('PASS chapter fences, probabilities, actual ToT replay and cost identity; not an LLM benchmark')

@@ -61,8 +61,10 @@ describe('TTC explanations reachable through the common subject index',()=>{
   });
   it('retains every original figure and adds descriptive alternatives without rewriting captions',()=>{
     const current=figures(body),old=figures(original());
-    expect(current).toHaveLength(16);
-    expect(current.map(m=>m[1])).toEqual(old.map(m=>m[1]));
+    const newFigure='02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/ttc-adaptive-consistency-2026-12-08/adaptive-consistency-stopping.png';
+    expect(current).toHaveLength(17);
+    expect(current.filter(m=>m[1]===newFigure)).toHaveLength(1);
+    expect(current.map(m=>m[1]).filter(x=>x!==newFigure)).toEqual(old.map(m=>m[1]));
     const assets=YAML.parse(read('05 Источники/asset-registry.yml')).assets;
     for(const image of current){
       expect(image[2]?.trim()).toBeTruthy();

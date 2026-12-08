@@ -51,8 +51,10 @@ describe('source-faithful TinyBERT explanation and distillation subjects',()=>{
   });
   it('retains the earlier figures and verifies the added original panels',()=>{
     const figs=figures(body),old=figures(original());
-    expect(figs).toHaveLength(10);
-    expect(figs.filter(m=>!m[1].includes('distillation-tinybert-2026-11-05')&&!m[1].includes('distill-rlvr-2026-11-14')).map(m=>m[1]))
+    expect(figs).toHaveLength(11);
+    const alignment='02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/distillation-alm-2026-12-08/alm-token-chunks.png';
+    expect(figs.filter(m=>m[1]===alignment)).toHaveLength(1);
+    expect(figs.filter(m=>m[1]!==alignment&&!m[1].includes('distillation-tinybert-2026-11-05')&&!m[1].includes('distill-rlvr-2026-11-14')).map(m=>m[1]))
       .toEqual(old.map(m=>m[1]));
     const assets=YAML.parse(read('05 Источники/asset-registry.yml')).assets;
     for(const image of figs){

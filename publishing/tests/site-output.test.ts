@@ -1617,10 +1617,10 @@ describe('static handbook output', () => {
       expect(html).toContain('coconut_stage');
       expect(html.match(/<pre\b/g)).toHaveLength(7);
       expect(html.match(/<details\b[^>]*id="ttc-code-/g)).toHaveLength(7);
-      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(16);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(17);
       const order = ['ttc-generator-selector-cost', 'ttc-budget', 'ttc-pass-at-k',
         'ttc-self-consistency', 'ttc-best-of-n', 'ttc-revisions', 'ttc-budget-forcing',
-        'tree-of-thoughts', 'coconut-continuous-thought', 'ttc-allocation', 'ttc-evaluation'];
+        'tree-of-thoughts', 'coconut-continuous-thought', 'ttc-allocation', 'ttc-adaptive-consistency', 'ttc-evaluation'];
       const offsets = order.map(id => html.indexOf(`id="${id}"`));
       expect(offsets.every((i, n) => i > (offsets[n - 1] ?? -1))).toBe(true);
       expect(html).toContain('id="11-пример-отделить-генерацию-отбор-и-стоимость"');
@@ -8652,16 +8652,24 @@ describe('static handbook output', () => {
         expect(index).toContain('href="/'+route+'/#'+anchor+'"');
       }
       expect(html.match(/<pre data-language="python"/g)).toHaveLength(9);
-      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(10);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(11);
       expect(html.match(/<details\b[^>]*id="distillation-code-/g)).toHaveLength(9);
       const order = [
         'distillation-sequence-example', 'distillation-targets', 'sequence-distillation',
         'distillation-generation-records', 'distillation-sequence-loss', 'selection-bias',
-        'distillation-logits', 'distillation-kd-code', 'distillation-vs-rft',
+        'distillation-logits', 'distillation-kd-code', 'distillation-cross-tokenizer', 'distillation-vs-rft',
         'gkd-prefix-mixture', 'gkd-tiny-llama-step', 'gkd-rft-rlvr', 'evaluation',
       ];
       const positions = order.map(id => html.indexOf(`id="${id}"`));
       expect(positions.every((i, n) => i > (positions[n - 1] ?? -1))).toBe(true);
+      const alignment = html.slice(positions[8], positions[9]);
+      const asset = alignment.match(/<img[^>]+src="([^"]*\/alm-token-chunks\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(asset).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(asset!)))).digest('hex'))
+        .toBe('0301988071b97b6fadd5ffcf31c2ea4120840354cf43b7b0712ea670ef809b66');
+      expect(alignment).toContain('https://arxiv.org/html/2503.20083v4#S1.F1');
+      expect(alignment).toContain('https://creativecommons.org/licenses/by-sa/4.0/');
+      expect(alignment).toContain('0,00327');
       expect(html).toContain('id="сквозной-пример"');
       expect(html).toContain('id="практика-и-первоисточники"');
       expect(html).toContain('/'+locale+'textbook/post-training/rlvr-verifiers/#rlvr-equation-example');
@@ -8714,7 +8722,7 @@ describe('static handbook output', () => {
     expect(html).not.toContain('<p>![');
   });
 
-  it('renders 34 GRPO subjects, 11 examples and 9 figures in both locale routes', async()=>{
+  it('renders 34 GRPO subjects, 11 examples and 10 figures in both locale routes', async()=>{
     const journal=JSON.parse(await readFile(join(rootDir,'docs/audit/2026-11-05-grpo-subject-additions.json'),'utf8'));
     const source=await readFile(join(rootDir,journal.files[0].source),'utf8');
     const anchors=[...source.matchAll(/^    anchor: ([a-z0-9-]+)$/gm)].map(m=>m[1]);
@@ -8728,17 +8736,24 @@ describe('static handbook output', () => {
         expect(index).toContain('href="/'+route+'/#'+anchor+'"');
       }
       expect(html.match(/<pre data-language="python"/g)).toHaveLength(11);
-      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(9);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(10);
       expect(html.match(/<details\b[^>]*id="grpo-code-/g)).toHaveLength(11);
       const order = [
         'grpo-group-example', 'преимущество-ответа-в-группе', 'grpo-estimator',
-        'grpo-signed-clipping', 'grpo-objective', 'grpo-policy-versions',
+        'grpo-signed-clipping', 'grpo-first-update', 'grpo-objective', 'grpo-policy-versions',
         'grpo-normalizations', 'drgrpo-rft-maxrl', 'проверка-расчёта',
-        'dapo-dynamic-sampling', 'offpolicy-ratios', 'gspo', 'grpo-r1-pipeline',
+        'dapo-dynamic-sampling', 'offpolicy-ratios', 'grpo-async-rollouts', 'gspo', 'grpo-r1-pipeline',
       ];
       const offsets = order.map(id => html.indexOf(`id="${id}"`));
       expect(offsets.every((offset, i) => offset > (offsets[i - 1] ?? -1))).toBe(true);
       expect(html).toContain('/'+locale+'textbook/post-training/rlvr-verifiers/#rlvr-equation-example');
+      const step = html.slice(offsets[4], offsets[5]);
+      for (const ratio of ['1,2442', '0,7378', '0,7737']) expect(step).toContain(ratio);
+      const drawing = html.match(/<img[^>]+src="([^"]*\/areal-async-rl\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(drawing).toBeDefined();
+      expect(html).toContain('https://arxiv.org/html/2505.24298v2#S4.F2');
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(drawing!)))).digest('hex'))
+        .toBe('afd5036961d4d850e829bcb584a870beaefe54bd8595fbb40167451f82f4f9ca');
       expect(html).toContain('id="практика-и-первоисточники"');
       expect(html).not.toContain('katex-error');
       if(locale)expectCanonicalEditionNotice(html);
@@ -9573,6 +9588,23 @@ describe('static handbook output', () => {
     expect(html).toContain('/textbook/agents/scientific-discovery/');
     expect(html).not.toContain('class="katex-error');
     expect(html).not.toContain('<p>![');
+  });
+
+  it('renders adaptive stopping with the original figure in both TTC reader routes', async () => {
+    const base = (process.env.PUBLICATION_BASE_PATH ?? '').replace(/\/+$/, '');
+    for (const locale of ['', 'en/']) {
+      const html = await readFile(join(distDir, locale,'textbook/reasoning/test-time-compute/index.html'),'utf8');
+      const section = html.match(/<a id="ttc-adaptive-consistency"><\/a>[\s\S]*?(?=<a id="ttc-training-inference-budget")/)?.[0];
+      expect(section).toBeDefined();
+      const asset = section!.match(/<img[^>]+src="([^"]*\/adaptive-consistency-stopping\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(asset).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(asset!.slice(base.length))))).digest('hex'))
+        .toBe('57bb98923974458e6432b78e391084fc0eeb2b90ef040cd747f5fddeaedae3e8');
+      for (const value of ['https://arxiv.org/html/2305.11860v2#S0.F1', 'https://creativecommons.org/licenses/by/4.0/',
+        '0.9375', '0,965', '0,855', '5:1', '6:1', '5:2'])
+        expect(section).toContain(value);
+      expect(html.indexOf('id="точность-голосования-при-двух-ответах"')).toBeGreaterThan(-1);
+    }
   });
 
   it('renders TTC selection, upstream search details, cost derivation and source figures', async () => {

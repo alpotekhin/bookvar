@@ -258,15 +258,15 @@
       "stopBefore": "2026-11-22-evaluation-editorial-pass.json"
     },
     "00 Учебник/13 Reasoning и Test-time Compute/01 Test-time compute.md": {
-      "currentSha256": "4293412fecdbb6c7fba03ad1756195f770b9a107742bc039e0c6258b069e62a2",
+      "currentSha256": "bf887368dbbcf38daaedf164079667d5bc60a3fbf8aa666cdf2ac73f8ea7b73b",
       "stopBefore": "2026-11-22-distillation-editorial-pass.json"
     },
     "00 Учебник/12 Post-training и Alignment/08 Reasoning distillation.md": {
-      "currentSha256": "0f74051536a05551b9564cdffe8a387f66208d22fe889af59ee0880e50798542",
+      "currentSha256": "d0381f598eb54acebfcb82bab556d0aeb22c5aa4215757e223740052ebf26cdf",
       "stopBefore": "2026-11-22-grpo-editorial-pass.json"
     },
     "00 Учебник/12 Post-training и Alignment/07 GRPO и DeepSeek-R1.md": {
-      "currentSha256": "721060bc6f72863d589809b3ee9105a4049b5593f0e778fdfad73852e8dff02f",
+      "currentSha256": "4d38850467881fe6c26000cd744777470b38e5c99cfda921cbe1fb93a76d39b5",
       "stopBefore": "2026-11-22-rlvr-editorial-pass.json"
     },
     "00 Учебник/12 Post-training и Alignment/06 RLVR и verifiers.md": {
@@ -8442,7 +8442,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first seventy-four chapters have hash-pinned sequence journals, ending with 2026-12-08-rlvr-reading-sequence.json. Twenty-nine main-route chapters remain. Next: GRPO and DeepSeek-R1."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first seventy-seven chapters have hash-pinned sequence journals, ending with 2026-12-08-test-time-compute-reading-sequence.json. Twenty-six main-route chapters remain. Next: Model evaluation and contamination."
     },
     {
       "id": "linked-figures",

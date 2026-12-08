@@ -57,6 +57,32 @@ def main():
     torch.testing.assert_close(ns["seq_mode_gradient"], torch.tensor([-.7, .7], dtype=f64))
     torch.testing.assert_close(ns["mixed_gradient"], torch.tensor([[[-.35, .3, .05]]], dtype=f64))
 
+    # A saved teacher response must resolve to the exact generation, not just
+    # another completion from the same question. Read the actual displayed JSON.
+    records = [json.loads(chunk) for chunk in
+               re.findall(r"^\x60{3}json\n(.*?)^\x60{3}\s*$", text, re.M | re.S)]
+    raw = next(x for x in records if "completion_raw" in x)
+    demo = next(x for x in records if "messages" in x)
+    assert demo["provenance"] == {key: raw[key] for key in ("prompt_id", "teacher_sample")}
+    answer = next(x["content"] for x in demo["messages"] if x["role"] == "assistant")
+    assert answer == raw["completion_raw"] and answer.endswith("\nFINAL: 4")
+    assert raw["parsed_answer"] == "4" and raw["verdict"] == "pass"
+
+    # Same text chunk, one teacher token versus two conditional student tokens.
+    p_chunk = torch.tensor([.60, .40], dtype=f64)
+    chosen_chunk = torch.tensor([.80, .70], dtype=f64).log().sum().exp()
+    q_chunk = torch.stack((chosen_chunk, 1-chosen_chunk))
+    torch.testing.assert_close(q_chunk, torch.tensor([.56, .44], dtype=f64))
+    chunk_kl = F.kl_div(q_chunk.log(), p_chunk, reduction="sum")
+    assert math.isclose(chunk_kl.item(), .0032716509704409, abs_tol=1e-14)
+    assert round(chunk_kl.item(), 5) == .00327
+    # Equal mass for the observed chunk does not imply equal alternatives.
+    p_alternatives = torch.tensor([.60, .35, .05], dtype=f64)
+    q_alternatives = torch.tensor([.60, .05, .35], dtype=f64)
+    assert p_alternatives[0] == q_alternatives[0]
+    assert math.isclose(F.kl_div(q_alternatives.log(), p_alternatives, reduction="sum").item(),
+                        .30*math.log(7), abs_tol=1e-14)
+
     # Causal shift, unequal target counts, EOS included and PAD excluded.
     generator = torch.Generator().manual_seed(107)
     logits = torch.randn(2, 5, 7, generator=generator, dtype=f64, requires_grad=True)
@@ -270,6 +296,9 @@ def main():
     assert sum((395285, 211129, 10124, 10395, 177812)) == 804745
     assert math.isclose(1-(1-.9)**4, .9999)
     assert math.isclose(1-(1-.1)**4, .3439)
+    assert round(1000*(1-(1-.9)**4)) == 1000
+    assert round(1000*(1-(1-.1)**4)) == 344
+    assert (1000*4*.9, 1000*4*.1) == (3600, 400)
     ranks = torch.arange(3, dtype=f64)
     weights = 2.**(-ranks)
     torch.testing.assert_close(weights/weights.sum(), torch.tensor([4/7, 2/7, 1/7], dtype=f64))
@@ -278,6 +307,7 @@ def main():
         "transformers": importlib.metadata.version("transformers"), "temperature_reductions": checks,
         "upstream_jsd_beta_cases": 5, "tinybert_layer_pairs": 4,
         "tinybert_source_loss_cases": 2, "tinybert_class_mean_cases": 3,
+        "generation_record": demo["provenance"], "chunk_binary_kl": chunk_kl.item(),
         "example_stdout": stdout.getvalue().splitlines(),
         "chapter_sha256": hashlib.sha256(text.encode()).hexdigest()}, indent=2))
     print("PASS actual distillation fences, math, isolated upstream loss and tiny Llama step; not a full training run")
