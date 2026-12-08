@@ -60,4 +60,15 @@ describe('GQA explanation and original visual evidence',()=>{
     for(const row of ['| MHA | 4 | 32 |','| GQA | 2 | 16 |','| MQA | 1 | 8 |'])
       expect(body).toContain(row);
   });
+  it('distinguishes one-read layer traffic from one-read cache traffic',()=>{
+    const d=4096,dh=128,s=8192,ffn=11008;
+    for (const [label,hkv,mib] of [['MHA',32,514],['GQA-8',8,370],['MQA',1,328]] as const) {
+      const weights=2*(2*d*d+2*d*hkv*dh+3*d*ffn);
+      const cache=2*s*hkv*dh*2;
+      expect((weights+cache)/2**20).toBe(mib);
+      expect(body).toContain(`| ${label} | ${mib} MiB |`);
+    }
+    expect(body).toContain('514/370');
+    expect(body).toContain('отношение объёмов, а не времени');
+  });
 });

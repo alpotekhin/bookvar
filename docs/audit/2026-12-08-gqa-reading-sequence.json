@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 54: complete read of MHA, MQA, GQA, cached decoding, grouping, traffic, model conversion, and reported T5 experiments.",
+  "evidence": {
+    "sources": [
+      "Shazeer §§2.4 and 3: separate weight traffic from cached-history traffic during incremental inference; shared K/V do not remove per-query-head dot products.",
+      "Ainslie et al. §§2–3, Figures 1–2 and 4–6, Table 1: grouping and mean-pooling, replicated KV heads under conventional TP, 5% uptraining and timing reported per sample per TPUv4 chip.",
+      "Pinned Meta Llama repeat_kv and Stanford CS336 Lecture 10: views and materialized repetitions are distinct; reuse/cache capacity and hardware timing must not be conflated."
+    ],
+    "editorial": "Tighten the prefill-to-first-decode setup. Explain the zero stride after expand and the need for a materialized tensor after collapsing the group and repetition axes in the checked 8→32 case; clarify the MQA view. Compare conditional layer-wide reads against cache-only reads for the same dimensions, and distinguish logically different KV heads from physical replicas under TP. Use display delimiters for the group reshape.",
+    "preserved": "All nine original figures, three Python examples, derivations, captions, source links, stable anchors and the same chapter route. EN is the marked canonical-language fallback.",
+    "verification": "All three chapter examples ran on CPU; independent checks covered 16 partitions, masks, outputs and Q/K/V gradients, four pinned Llama storage cases, and analytic layer-read totals. Passed 49 scoped tests and 399 rendered-output tests; no broken internal links. In Chrome at 390 and 1440 px, both routes loaded all nine source figures and 19 display equations, with a readable comparison table, correct neighboring chapters, and no document overflow."
+  },
+  "files": [
+    {
+      "source": "00 Учебник/08 Эффективный Attention и длинный контекст/01 MHA, MQA и GQA.md",
+      "before_sha256": "6c3cfceda74e34386ab5aad0e4eb4819e727fa20436810f7e45edba697a9a5da",
+      "after_sha256": "43f2c36ce385108b136bc535c0c61a9edccd9660953a63b68c6b8422efe62c26",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21\nlast_verified: 2026-11-21",
+          "new": "last_updated: 2026-12-08\nlast_verified: 2026-12-08"
+        },
+        {
+          "old": "После префилла из трёх токенов в кэше есть ключи и значения трёх\nпозиций. Модель уже выбрала четвёртый токен, но ещё не пропустила его\nчерез блоки. Ключ и значение четвёртой позиции появятся на следующем\nпроходе, когда модель будет предсказывать пятый токен.\n\nДля повторного использования K/V веса модели и позиционная схема\nдолжны оставаться прежними, а dropout при генерации выключен.\nПри причинной маске прошлые позиции не зависят от добавленного\nтокена. Что происходит при смене частот, разобрано в\n[[02 Areas/ML & DL/00 Учебник/07 Анатомия современной LLM/04 RoPE|главе о RoPE]].\n\n",
+          "new": "После префилла трёх токенов в кэше уже лежат их ключи и значения.\nЧетвёртый токен модель выбрала по последним логитам, но ещё не\nпропустила через блоки. Его K/V появятся на следующем шаге,\nпрежде чем модель предскажет пятый токен.\n\nПричинная маска не даёт прошлым позициям читать добавленный токен.\nПри тех же весах и позициях, без dropout, старые K/V можно взять\nиз кэша. Что меняется при смене частот, разобрано в\n[[02 Areas/ML & DL/00 Учебник/07 Анатомия современной LLM/04 RoPE|главе о RoPE]].\n\n"
+        },
+        {
+          "old": "`expand` сам по себе не копирует данные, но последующий `reshape` может создать\nновый тензор. Постоянный кэш от этого не становится больше: дополнительная\nпамять нужна для промежуточного вычисления. Однако часть выигрыша в трафике\nтеряется. Оптимизированное GQA-ядро принимает компактные K/V непосредственно и\nпереиспользует их для нескольких запросов без предварительного разворачивания\nпо всем головам.\n\n",
+          "new": "В `expand` шаг по оси повторов равен нулю: четыре элемента указывают\nна один и тот же вектор. Чтобы выдать 32 головы одним обычным тензором,\n`reshape` должен объединить оси группы и повтора. Для порядка\n`[0,0,0,0,1,1,1,1,…]` нельзя задать один шаг между головами:\nвнутри группы адрес тот же, на границе группы он меняется.\nНа PyTorch это разбиение 8 → 32 создаёт отдельный тензор.\nУ MQA с одним комплектом нулевой шаг можно сохранить и после\n`reshape`. В обоих случаях постоянный кэш остаётся компактным.\nКопии относятся к вычислению текущего шага, а объём чтений\nиз HBM зависит от того, как ядро использует этот тензор.\nЯдро GQA может сразу принимать компактные K/V и обрабатывать по\nнесколько запросов на комплект без предварительного разворачивания.\n\n"
+        },
+        {
+          "old": "$$[B,n_q,T,d_h]\\longrightarrow[B,n_{kv},r,T,d_h].$$",
+          "new": "$$\n[B,n_q,T,d_h]\\longrightarrow[B,n_{kv},r,T,d_h].\n$$"
+        },
+        {
+          "old": "<span id=\"почему-при-tp8-логического-объёма-недостаточно\"></span>",
+          "new": "<a id=\"gqa-layer-reads\"></a>\n\n### Чтение весов и кэша одного слоя\n\nВ расчёте для одного запроса и одного нового токена ($B=T=1$)\nоставим $S=8192$, $d=4096$ и BF16. Теперь помимо K/V учтём\nматрицы внимания и SwiGLU ширины $F=11008$. Предположим, что\nиз HBM один раз читаются все перечисленные тензоры. В этой оценке\nнет активаций, записи нового K/V, словарной головы и распределения\nмежду устройствами.\n\nПо [[02 Areas/ML & DL/00 Учебник/09 Dense FFN и Mixture of Experts/01 Dense FFN — token-wise вычисление, expansion и gating|расчёту для Dense FFN]]\nчтение трёх матриц SwiGLU даёт $2\\cdot3dF=258$ MiB во всех\nвариантах. Для GQA-8 веса внимания занимают $2\\cdot41\\,943\\,040$\nбайт, то есть 80 MiB. Вместе с 32 MiB ключей и значений это\n258 + 80 + 32 = 370 MiB за один шаг в слое.\n\n| Вариант | Чтение указанных тензоров |\n|---|---:|\n| MHA | 514 MiB |\n| GQA-8 | 370 MiB |\n| MQA | 328 MiB |\n\nПри переходе с MHA на GQA-8 чтение K/V уменьшилось со 128 до 32 MiB,\nа общий объём указанных чтений — только в $514/370\\approx1.39$ раза.\nЭто отношение объёмов, а не времени. При большем пакете ядро может\nиспользовать прочитанные веса для нескольких токенов. Если запросы\nне разделяют префиксы, их ключи и значения по-прежнему нужно читать\nотдельно, и доля K/V в обмене растёт.\n\n<span id=\"почему-при-tp8-логического-объёма-недостаточно\"></span>"
+        },
+        {
+          "old": "локальный кэш, хотя уменьшает число различных проекций K/V. Этот эффект",
+          "new": "локальный кэш, хотя число разных KV-голов в модели падает с 8 до 1. Этот эффект"
+        }
+      ]
+    }
+  ]
+}

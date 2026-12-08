@@ -4833,7 +4833,7 @@ describe('static handbook output', () => {
       'geva-ffn-vocabulary.svg'])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/'+name.replaceAll('.','\\.')+'"'));
     for(const fact of ['swiglu_backward','fused_projection','split_y','1.633','4000 префиксах',
-      '135 266 304','172 MiB'])expect(text).toContain(fact);
+      '135 266 304','134 217 728','16 639','22 783','172 MiB'])expect(text).toContain(fact);
     expect(html.match(/<pre/g)).toHaveLength(3);
     expect(html).not.toContain('katex-error');
     expect(html).toContain('id="ffn-vocabulary-projection"');
@@ -4946,8 +4946,9 @@ describe('static handbook output', () => {
       'uptraining-proportion.png','groups-speed.png'])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/'+name.replaceAll('.','\\.')+'"'));
     for(const fact of ['grouped_attention','query_pos','2.5379','3.4621','37.5%',
-      '31.88','time per sample per TPUv4 chip','трём запускам'])expect(text).toContain(fact);
+      '31.88','514 MiB','370 MiB','328 MiB','time per sample per TPUv4 chip','трём запускам'])expect(text).toContain(fact);
     expect(html.match(/<pre/g)).toHaveLength(4);
+    expect(html.match(/class="katex-display"/g)).toHaveLength(19);
     expect(html).not.toContain('katex-error');
     expect(html).not.toContain('/source-first-35-36/gqa-');
     expect(html).toContain('id="gqa-shared-kv-worked-case"');
@@ -4962,8 +4963,9 @@ describe('static handbook output', () => {
       'jax-scaling-roofline.webp','jax-roofline-batch.png',...Array.from({length:10},(_,i)=>'a1-page-'+(i+18)+'.png')])
       expect(html).toMatch(new RegExp('<img[^>]+src="[^"]*/'+name.replaceAll('.','\\.')+'"'));
     for(const fact of ['parameter_layout','17576448','27795652608','accumulated_gradient',
-      '136.1','226.3','20480','27.80%','3.47%','1.3266','3.3490','61.7%'])expect(text).toContain(fact);
+      '136.1','226.3','20480','27.80%','3.47%','1.3266','3.3490','1.7622','0.135266','61.7%'])expect(text).toContain(fact);
     expect(html.match(/<pre/g)).toHaveLength(7);
+    expect(html.match(/class="katex-display"/g)).toHaveLength(17);
     expect(html).toContain('id="logits-to-next-token-loss"');
     expect(html).toContain('id="gpt2-sized-not-gpt2"');
     expect(html).toContain('id="token-ids-through-one-block"');
@@ -5043,6 +5045,7 @@ describe('static handbook output', () => {
       expect(section).toContain('https://arxiv.org/html/2408.05147v2#S3.F1');
       expect(section).not.toContain('katex-error');
       expect(reference).toContain('href="/'+locale+route+'#'+anchor+'"');
+      expect(chapter.match(/class="katex-display"/g)).toHaveLength(25);
       // The untranslated atlas page links to the canonical chapter.
       expect(atlas).toContain('href="/'+route+'#'+anchor+'"');
       if(locale) expectCanonicalEditionNotice(chapter);

@@ -539,6 +539,8 @@ last_updated: 2026-10-30
 ### Современная LLM, внимание и MoE
 
 - [[00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|Длинный контекст — расширение, разреженность и оценивание]]
+- [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual|Нормализация, остаточные связи и SwiGLU]]
+  - [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual#gemma2-sandwich-norm|Gemma 2 — RMSNorm до и после каждого подслоя]]
 - [[00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры|После полного внимания: SSM, Mamba, linear attention, TTT и гибриды]]
   - [[00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры#seq-memory|Адресуемая и сжатая память]]
   - [[00 Учебник/09 Dense FFN и Mixture of Experts/03 Mamba, RWKV, RetNet и гибридные архитектуры#seq-complexity|Prefill, decode и асимптотика]]
@@ -601,8 +603,6 @@ last_updated: 2026-10-30
   - [[00 Учебник/09 Dense FFN и Mixture of Experts/02 Mixture of Experts — routing, capacity и serving#moe-serving|Экспертные группы при инференсе]]
   - [[00 Учебник/09 Dense FFN и Mixture of Experts/02 Mixture of Experts — routing, capacity и serving#moe-recap|Сравнение Switch, Mixtral и DeepSeek]]
 - [[00 Учебник/08 Эффективный Attention и длинный контекст/02 MLA и сжатие KV-cache|MLA и сжатие KV-cache]]
-- [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual|Pre-norm, RMSNorm, SwiGLU и residual stream]]
-  - [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual#gemma2-sandwich-norm|Gemma 2 — RMSNorm до и после каждого подслоя]]
 - [[00 Учебник/07 Анатомия современной LLM/04 RoPE|Rotary Position Embedding (RoPE)]]
 - [[00 Учебник/07 Анатомия современной LLM/05 Transformer с нуля — формы, параметры и стоимость|Transformer с нуля — формы, параметры и стоимость]]
 

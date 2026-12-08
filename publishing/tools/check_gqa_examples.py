@@ -134,7 +134,7 @@ tree=ast.parse(source.read_text())
 node=next(x for x in tree.body if isinstance(x,ast.FunctionDef) and x.name=='repeat_kv')
 scope={'torch':torch}
 exec(compile(ast.fix_missing_locations(ast.Module(body=[node],type_ignores=[])),str(source),'exec'),scope)
-for heads,r in [(1,4),(2,2),(4,1)]:
+for heads,r in [(1,4),(2,2),(4,1),(8,4)]:
     x=torch.arange(2*3*heads*2).reshape(2,3,heads,2)
     y=scope['repeat_kv'](x,r)
     assert torch.equal(y,x.repeat_interleave(r,dim=2))
@@ -160,6 +160,11 @@ for hkv,kv_bytes,per_device,total in [(32,2**32,512*2**20,2**32),
     moved=2*(2*4096+2*8192*hkv*128)
     intensity=pair_work/moved
     assert f'{intensity:.2f}' in body
+    expected_mib={32:514,8:370,1:328}[hkv]
+    weights=2*(p+3*d*11008)
+    cache_per_layer=2*8192*hkv*128*2
+    assert weights+cache_per_layer==expected_mib*2**20
+    assert f'| {expected_mib} MiB |' in body
 assert 1-41943040/67108864==.375
 print('PASS logical/physical TP cache, parameter inventories and declared one-read intensity')
 print('No GPU timing, HBM traffic, distributed execution or model quality measured')

@@ -19,6 +19,7 @@ describe('Transformer shapes and resource explanations',()=>{
   it('connects a shifted target to its vocabulary row and distinguishes GPT-2 XL from the A1 block',()=>{
     for(const fact of ['targets = sequence[:, :-1], sequence[:, 1:]','token_logits.gather',
       'input_grad + output_grad','input_grad[2]','0.2654','0.0351','2.3378',
+      'two_token_block(inputs)','1.6783','1.8461','1.7622','0.135266','1,44%',
       '1 640 452 800','1 557 611 200','9.2%','61.7%','h[:, -1, :]'])
       expect(body).toContain(fact);
     expect(body).toContain('https://aclanthology.org/E17-2025.pdf#page=2');

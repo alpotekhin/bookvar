@@ -53,6 +53,15 @@ describe('dense FFN explanation and source preservation',()=>{
       expect(body).toContain(s);
     expect(body).toContain('нет реального обмена');
   });
+  it('distinguishes the square, causal MHA and causal GQA arithmetic in the same model',()=>{
+    const d=4096,m=11008;
+    for (const [t, projection, causal] of [[8320,4,false],[16639,4,true],[22783,2.5,true]] as const) {
+      const mixing=(causal?t*(t+1):2*t*t)*d;
+      expect(projection*t*d*d+mixing).toBe(3*t*d*m);
+    }
+    for(const fact of ['134 217 728','1 048 576','16 639','22 783','MHA, причинная маска','GQA, причинная маска'])
+      expect(body).toContain(fact);
+  });
   it('preserves stable anchors and adjacent navigation',()=>{
     for(const id of ['gating-значение-и-пропуск-в-разных-проекциях','точный-parameter-accounting',
       'ffn-vocabulary-projection'])

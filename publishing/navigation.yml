@@ -548,7 +548,8 @@ sections:
                 route: textbook/modern-llm/llama-architecture
               - label: Современный decoder block
                 route: textbook/modern-llm/decoder-block
-              - label: Pre-norm, RMSNorm, SwiGLU и residual
+              - label: Нормализация, остаточные связи и SwiGLU
+                label_en: Normalization, residual connections, and SwiGLU
                 route: textbook/modern-llm/norm-gating-residual
               - label: RoPE
                 route: textbook/modern-llm/rope

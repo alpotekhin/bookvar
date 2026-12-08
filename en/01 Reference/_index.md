@@ -601,7 +601,7 @@ EN marks a reviewed English edition; EN original marks a chapter written in Engl
   - [[00 Учебник/09 Dense FFN и Mixture of Experts/02 Mixture of Experts — routing, capacity и serving#moe-serving|Expert batches at inference]]
   - [[00 Учебник/09 Dense FFN и Mixture of Experts/02 Mixture of Experts — routing, capacity и serving#moe-recap|Switch, Mixtral, and DeepSeek routing]]
 - [[00 Учебник/08 Эффективный Attention и длинный контекст/02 MLA и сжатие KV-cache|MLA and KV-cache compression]]
-- [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual|Pre-norm, RMSNorm, SwiGLU, and residual connections]]
+- [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual|Normalization, residual connections, and SwiGLU]]
   - [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual#gemma2-sandwich-norm|Gemma 2 — RMSNorm before and after each sublayer]]
 - [[00 Учебник/07 Анатомия современной LLM/04 RoPE|RoPE]]
 - [[00 Учебник/07 Анатомия современной LLM/02 Современный decoder block|The modern decoder block]]

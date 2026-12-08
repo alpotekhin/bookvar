@@ -44,6 +44,10 @@ for t,total,attention in [(1024,3516769894400,322122547200),
 print('PASS A1/GPT-2 XL inventories and full-square resource table')
 assert ns['forward_flops']==9265217536
 assert ns['training_flops']==27795652608
+triangular_cost=cost(2,128,10000,512,1344,4,True)
+assert triangular_cost['attention']==135266304
+assert sum(triangular_cost.values())==9132048384
+assert abs(1-sum(triangular_cost.values())/ns['forward_flops']-.014373019465821639)<1e-14
 for key in ('projections','ffn','attention'):
     value=ns['costs'][key]
     assert f'{value / 4 / 1e9:.6f}' in body
@@ -167,6 +171,11 @@ for actual, expected in rows.values():
     torch.testing.assert_close(actual,torch.tensor(expected,dtype=actual.dtype),rtol=0,atol=2e-14)
 torch.testing.assert_close(trace['weights'][0,0,0],torch.tensor([1.,0.],dtype=torch.float64))
 torch.testing.assert_close(forward(tiny,ns['inputs'][:,:1],1,eps=0.),toy_logits[:,:1])
+torch.testing.assert_close(ns['toy_logits'],toy_logits,rtol=0,atol=2e-14)
+torch.testing.assert_close(ns['toy_nll'],torch.tensor(
+    [[1.6782859679029183,1.8461210778295323]],dtype=torch.float64),rtol=0,atol=2e-14)
+torch.testing.assert_close(ns['two_token_block'](ns['inputs'][:,:1]),
+                           ns['two_token_block'](ns['inputs'])[:,:1],rtol=0,atol=2e-14)
 assert math.isclose(F.cross_entropy(toy_logits.flatten(0,1),ns['targets'].flatten()).item(),
                     1.7622035228662254,abs_tol=2e-14)
 print('PASS complete two-position example and independent prefix-only computation')

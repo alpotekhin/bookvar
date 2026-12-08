@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 51: full read of RoPE, implementation, cached attention and context extension.",
+  "evidence": {
+    "sources": [
+      "RoFormer v5 §§3.2 and 3.4.3: rotate Q/K pairs; the bound on phase sums is not a monotone rule for logits or attention weights.",
+      "Meta Llama 3 pinned attention implementation: form Q/K/V, rotate Q/K, write rotated K and unchanged V, then read the logical cache prefix. Barbero et al. Figure 1 and §5 connect the earlier rotation example to a previous-token head.",
+      "Position Interpolation v2 §2.2, YaRN v3 §§3–4, exact Transformers v4.57.1 and Meta Llama 3.1 code: interpolation range, model training and cache consistency are separate questions."
+    ],
+    "editorial": "Distinguish the causal mask from RoPE in the opening. Compute the prefill and continuation rotations independently, append K/V explicitly, and show both 4+1 and 3+2. Contrast a wrong query phase with a wrongly aligned rectangular mask. State the interpolation endpoint against the last original integer index; link dynamic scaling to the two-layer stale-cache example and tighten the explanation of scale, position precision and unseen phase combinations.",
+    "preserved": "All eight source figures and captions, eighteen displayed equations, numerical tables, the other five Python snippets, all section and glossary routes; EN retains the labeled canonical-language fallback.",
+    "verification": "The six chapter blocks and independent CPU verifier passed: all 16 cached partitions and gradients, both invalid-cache controls, pinned Meta Q/K results, HF scaling and Llama 3.1 frequencies. All 50 scoped and 399 rendered tests passed; the 2139-page build had no broken internal links. Chrome showed 18 display equations, eight original figures, and the correct previous and next links at 390 and 1440 pixels in each locale. Inspected the original diagrams on the page and confirmed mobile enlargement of Barbero Figure 1 to 3× with attribution. The reverse journal restores exact published bytes."
+  },
+  "files": [
+    {
+      "source": "00 Учебник/07 Анатомия современной LLM/04 RoPE.md",
+      "before_sha256": "6c16f6acf35897a999a21b17400d6d4932d8e85e8f24e64298e61c5b8c071b79",
+      "after_sha256": "87a01c0bac49ef149843b77fa6f26871fdea03e24c37dd24245bd4543094b2a7",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21\nlast_verified: 2026-11-21",
+          "new": "last_updated: 2026-12-08\nlast_verified: 2026-12-08"
+        },
+        {
+          "old": "Утверждение «внимание без позиций не различает порядок» требует оговорки.\nПолное внимание без маски перестановочно-эквивариантно: перестановка входов\nпереставляет выходы. Причинная маска уже задаёт порядок доступных префиксов.\nПоэтому decoder без RoPE нельзя целиком объявить нечувствительным к порядку.\nОднако маска сама по себе не добавляет к каждому разрешённому сравнению\nQ/K явную функцию расстояния. Различие разобрано на числах в\n[[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/04 Позиционная информация|главе о позиционной информации]].\n\n",
+          "new": "Причинная маска уже задаёт порядок доступных префиксов: для запроса\nна позиции 4 ключи 3 и 1 разрешены, для запроса на позиции 2 ключ 3\nнедоступен. RoPE меняет оценку разрешённой пары в зависимости от\nсмещения между позициями при фиксированных Q и K. Если убрать и маску,\nи информацию о позициях, перестановка входных токенов лишь переставит\nвыходы полного внимания. Этот вывод не переносится на причинный декодер.\nСравнение операторов есть в\n[[02 Areas/ML & DL/00 Учебник/05 Attention и Transformer/04 Позиционная информация|главе о позиционной информации]].\n\n"
+        },
+        {
+          "old": "$\\sqrt2$ и применить softmax. Затем выход равен сумме\n$\\sum_j A_{4j}(j+1)$. Следующий блок выполняет эти шаги и сравнивает\nполный расчёт с prefill на четырёх токенах и одним decode-шагом.",
+          "new": "$\\sqrt2$ и применить softmax. Затем выход равен сумме\n$\\sum_j A_{4j}(j+1)$."
+        },
+        {
+          "old": "<details id=\"rope-cache-code\">",
+          "new": "Посчитаем выходы всех пяти позиций тремя способами: в полном проходе,\nпосле prefill на четырёх токенах с отдельным шагом для позиции 4 и\nпосле prefill на трёх токенах с совместным проходом позиций 3 и 4.\nВ обоих проходах с кэшем сохраняем повёрнутые K и обычные V префикса,\nа при продолжении поворачиваем только новые Q и K.\n\n<details id=\"rope-cache-code\">"
+        },
+        {
+          "old": "prefix, _ = attention(qr[:, :4], kr[:, :4], v[:, :4], positions[:4], positions[:4])\nlast, _ = attention(qr[:, 4:], kr, v, positions[4:], positions)\ncached = torch.cat((prefix, last), dim=1)\ntorch.testing.assert_close(cached, full)\n\n",
+          "new": "\ndef prefill_and_continue(cut):\n    prefix_pos, new_pos = positions[:cut], positions[cut:]\n\n    q_prefix = rope(q[:, :cut], prefix_pos, omega)\n    k_cache = rope(k[:, :cut], prefix_pos, omega)\n    v_cache = v[:, :cut]\n    prefix, _ = attention(q_prefix, k_cache, v_cache, prefix_pos, prefix_pos)\n\n    q_new = rope(q[:, cut:], new_pos, omega)\n    k_new = rope(k[:, cut:], new_pos, omega)\n    keys = torch.cat((k_cache, k_new), dim=1)\n    values = torch.cat((v_cache, v[:, cut:]), dim=1)\n    # Обе части keys находятся в позициях 0..4.\n    tail, _ = attention(q_new, keys, values, new_pos, positions)\n    return torch.cat((prefix, tail), dim=1)\n\n\ncached = prefill_and_continue(4)\ncached_two = prefill_and_continue(3)\ntorch.testing.assert_close(cached, full)\ntorch.testing.assert_close(cached_two, full)\n\n"
+        },
+        {
+          "old": "assert not torch.allclose(bad, last)",
+          "new": "assert not torch.allclose(bad, full[:, -1:])\n\n# Ошибка: для двух новых запросов маска началась с позиций 0 и 1.\nbad_chunk, _ = attention(qr[:, -2:], kr, v, positions[:2], positions)\nassert not torch.allclose(bad_chunk, full[:, -2:])"
+        },
+        {
+          "old": "В примере кэш обозначен уже вычисленным префиксом `kr[:, :4]`,\n`v[:, :4]`. Повторных проекций и поворотов старых токенов нет.\nДля нескольких новых токенов строки маски должны использовать их\nлогические позиции, например 4 и 5; треугольник, начинающийся с нуля\nв прямоугольной матрице, скроет часть доступного префикса.\n\n",
+          "new": "При разбиении 3+2 первая новая строка маски соответствует позиции 3:\nона разрешает ключи 0–3. Вторая строка соответствует позиции 4 и\nразрешает ключи 0–4. Если начать две строки маски с нуля, запросы\nпрочитают лишь первые один и два ключа. В коде обе ошибки проверяются\nотдельно: неверный угол нового запроса и неверные позиции в маске.\n\nВ примере Q, K и V уже заданы. Совпадение пяти выходов проверяет повороты,\nзапись в кэш и видимость ключей, но не измеряет скорость и не проверяет\nполный Transformer. Запись повёрнутых K и неповёрнутых V в\n[реализации Meta Llama 3](https://github.com/meta-llama/llama3/blob/a0940f9cf7065d45bb6675660f80d305c041a754/llama/model.py#L143-L178)\nпроисходит в том же порядке.\n\n"
+        },
+        {
+          "old": "и расстоянием. На графике ниже показано этот второй множитель,\nделённый на число пар.",
+          "new": "и расстоянием. На графике показан второй множитель, делённый\nна число пар."
+        },
+        {
+          "old": "Синус и косинус можно вычислить для индекса за пределами обучающего\nконтекста. Однако модель не обучалась на всех соответствующих\nрасстояниях и сочетаниях фаз. Отсутствие конечной таблицы позиций\nустраняет ограничение размера таблицы, но не проблему обобщения.\n\n",
+          "new": "У RoPE нет таблицы с последней допустимой позицией: формула даёт\nугол и за пределами обучающего контекста. Но на больших расстояниях\nмежду токенами обученные Q и K встречаются с сочетаниями фаз,\nкоторых не было при обучении. Можно вычислить оценку внимания,\nно по одной формуле поворота нельзя предсказать её пригодность\nдля поиска далёких токенов.\n\n"
+        },
+        {
+          "old": "Она находится внутри старого непрерывного диапазона $[0,2048)$,\nхотя такой дробной позиции в обучающих данных не было.\nДва соседних токена теперь различаются на угол $\\omega_j/4$ вместо\n$\\omega_j$.",
+          "new": "Она попадает в непрерывный интервал $[0,2048)$, но на 0.75 больше\nпоследнего старого целого индекса 2047. Даже внутри интервала\nбольшинство новых дробных позиций не совпадут ни с одним старым\nиндексом. Два соседних токена теперь различаются на угол $\\omega_j/4$\nвместо $\\omega_j$."
+        },
+        {
+          "old": "при $T\\ge L$ вместо $s$ в формулу новой базы подставляется",
+          "new": "при $T>L$ вместо $s$ в формулу новой базы подставляется"
+        },
+        {
+          "old": "Значение `factor` нужно читать вместе с конкретной реализацией,\nа не переносить между библиотеками по имени метода.",
+          "new": "Значение `factor` нужно читать вместе с конкретной реализацией,\nа не переносить между библиотеками по имени метода. Если длина\nпересекает порог во время генерации, [[#Смена частот во время генерации|меняется совместимость с уже записанными K]]."
+        },
+        {
+          "old": "Цепочка зависимости такова: новая сетка меняет внимание первого слоя;\nоно меняет состояния префикса; из изменённых состояний второй слой\nстроит другие K/V. Повторный поворот старых ключей не пересчитывает\nэти состояния. Если требуется равенство полному forward с одной\nфиксированной новой сеткой, нужно пересчитать затронутый префикс.\nАльтернатива — фиксировать сетку на запрос или явно определить\nдругую, динамическую семантику вычисления. Это ограничение\nэквивалентности, а не утверждение об ошибке конкретного движка.\n\n",
+          "new": "Даже если заново повернуть каждый сохранённый ключ, первый слой уже\nвычислил состояния префикса со старыми оценками внимания. Второй слой\nпостроил из них свои K и V. Поворот может исправить угол K, но не его\nисходные координаты и не V. Если нужно получить ровно те выходы,\nкоторые дал бы полный проход с новой фиксированной сеткой, придётся\nпересчитать затронутый префикс. Другая возможность — не менять\nчастоты внутри запроса или отдельно определить, как трактовать\nдинамическую сетку.\n\n"
+        },
+        {
+          "old": "потерянное различие. В bfloat16 соседние целые начинают совпадать\nещё раньше. Поэтому в reference-коде Llama таблица фаз строится\nв float32 независимо от типа скрытых состояний.",
+          "new": "потерянное различие. В bfloat16 уже 256 и 257 округляются\nк одному числу, 256. В коде Meta Llama таблица фаз строится в float32\nнезависимо от типа скрытых состояний."
+        },
+        {
+          "old": "последнего старого целого индекса 2047. Даже внутри интервала\nбольшинство новых дробных позиций не совпадут ни с одним старым\nиндексом. Два соседних токена теперь различаются на угол $\\omega_j/4$\nвместо $\\omega_j$.",
+          "new": "последнего старого целого индекса 2047. Только каждый четвёртый новый\nиндекс отображается в целую позицию. Два соседних токена теперь\nразличаются на угол $\\omega_j/4$ вместо $\\omega_j$."
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,11 @@ import { resolve } from 'node:path';
 const defaultRoot = resolve(import.meta.dirname, '../..');
 const hash = text => createHash('sha256').update(text).digest('hex');
 const journals = [
+  '2026-12-08-gqa-reading-sequence.json',
+  '2026-12-08-transformer-shapes-reading-sequence.json',
+  '2026-12-08-dense-ffn-reading-sequence.json',
+  '2026-12-08-rope-reading-sequence.json',
+  '2026-12-08-norm-gating-reading-sequence.json',
   '2026-12-08-decoder-block-reading-sequence.json',
   '2026-12-08-llama-reading-sequence.json',
   '2026-12-08-gpt3-reading-sequence.json',

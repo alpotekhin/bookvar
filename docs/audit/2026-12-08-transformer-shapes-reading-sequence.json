@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 53: full read from token IDs through a causal block, shifted-label loss, parameter and compute budgets, memory, roofline, and utilization.",
+  "evidence": {
+    "sources": [
+      "Stanford CS336 Assignment 1 p. 13 Figures 1–2 and the complete original pages in the appendix; §§3.4.5–3.4.6, 4.1 and 7.2.1: architecture, resource accounting, cross-entropy, and TinyStories dimensions.",
+      "Pinned Lecture 2 and PyTorch parameter enumeration; Press & Wolf §3 and the original GPT-2 and LLaMA implementations: matrix usage versus storage and gradients of shared parameters.",
+      "JAX Scaling Book, All About Rooflines, Question 3; PaLM §4.1 and Appendix B distinguish model arithmetic from actual hardware FLOPs and recomputation."
+    ],
+    "editorial": "Continue from the actual two-position block to its two NLLs and mean; leave the second hand-set example explicitly distinct for weight-tying derivatives. Distinguish the V axis from the tensor of attention values. Show the magnitude of the causal-pair savings in the same TinyStories packet. Explain HFU versus MFU with the elapsed-time denominator. Format the eight single-line display expressions as actual display math.",
+    "preserved": "Fifteen original licensed images including one animation and ten complete CS336 pages, seven code blocks, tables and route anchors. The EN page is the marked canonical-language fallback.",
+    "verification": "The seven examples and independent CPU checks passed: both two-position loss rows and prefix causality, weight alias and gradient, matmul counts and causal pairs, published GPT-2/CS336 inventory, accumulation, JAX graph formula and MFU. All 49 scoped and 399 rendered tests passed; the 2139-page build had no broken internal links. Chrome showed 17 display equations and all 15 images at 390 and 1440 pixels in both locales; each of the ten full pages decoded after expanding the section, which remains closed by default. Checked the primary diagrams against the original CS336 PDF and inspected the rendered source-page and loss sections. The reverse journal restores exact published bytes."
+  },
+  "files": [
+    {
+      "source": "00 Учебник/07 Анатомия современной LLM/05 Transformer с нуля — формы, параметры и стоимость.md",
+      "before_sha256": "90f695e1141d6768deadd1aa6e98dae44d3d2239e24738b20a0715dad7620761",
+      "after_sha256": "3a158602bb84954be8eabdaa9da9787c3e3490da93966e47e39ac5ac0c6018a6",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21\nlast_verified: 2026-11-21",
+          "new": "last_updated: 2026-12-08\nlast_verified: 2026-12-08"
+        },
+        {
+          "old": "Если подать на вход `[0, 1]`, выход декодера содержит две строки.\nПервая оценивает продолжение после токена 0, вторая — после префикса\nиз обоих токенов. При словаре из 10 000 токенов в каждой строке будет\n10 000 логитов. При обучении нужны обе строки; чтобы сгенерировать\nодин токен после всего префикса, достаточно последней. Остальные\nпозиции всё равно нужны, чтобы вычислить состояние последнего токена.\n\nВ схеме Stanford CS336 входные идентификаторы превращаются в векторы,\nблоки меняют эти векторы, а выходная матрица даёт оценки по словарю.\nПроследим этот путь на двух токенах, затем подставим размеры модели\nTinyStories из задания и посчитаем её веса, операции и память.\n\n",
+          "new": "На входе `[0, 1]` две позиции, и декодер вычисляет по строке логитов\nдля каждой. При обучении на фрагменте `[0, 1, 2]` в первой строке\nищем оценку токена 1, во второй — токена 2. Для генерации продолжения\nдостаточно проецировать в словарь последнее состояние; первую\nпозицию внимание всё равно использует при его вычислении.\n\nНа схеме CS336 слева показан путь от идентификаторов до словаря,\nсправа — один из блоков. Пройдём этот путь для двух токенов со\nсловарём из трёх строк. Для подсчёта ресурсов возьмём размеры\nTinyStories из задания: там словарь содержит 10 000 токенов.\n\n"
+        },
+        {
+          "old": "Q,K,V:&\\ [B,T,D]",
+          "new": "Q,K,\\mathbf V:&\\ [B,T,D]"
+        },
+        {
+          "old": "Причинная маска также должна допускать расширение к форме $[B,H,T,T]$. Умножение весов на\n$V$ возвращает $[B,H,T,d_h]$, после чего головы переставляются и объединяются в\n$[B,T,D]$. SwiGLU меняет только последнюю ось:",
+          "new": "Маска должна допускать расширение к форме $[B,H,T,T]$. Умножение весов\nна значения $\\mathbf V$ возвращает $[B,H,T,d_h]$. Здесь $\\mathbf V$ —\nтензор значений внимания, а $V$ без полужирного начертания — размер\nсловаря. После обратной перестановки и объединения голов получаем\n$[B,T,D]$. SwiGLU меняет только последнюю ось:"
+        },
+        {
+          "old": "Пусть словарь состоит из трёх токенов, а их выходные векторы равны\n$(1,0)$, $(0,1)$ и $(-1,0)$. Чтобы отдельно посчитать потерю на простых\nлогитах, возьмём состояния $(2,1)$ и $(1,2)$ вместо полученных выше.\nМеханизм выбора целевого логита от этого не меняется.",
+          "new": "Посчитаем потерю на выходах того же блока. Из $\\operatorname{logsumexp}$\nкаждой строки вычитаем логит нужной цели. Для первой строки цель\nравна 1, её логит равен нулю, и потеря составляет примерно 1.6783.\nДля второй строки цель равна 2, её логит около $-0.03576$, и потеря\nравна примерно 1.8461. Среднее по двум позициям — 1.7622.\n\nДля проверки градиентов общей таблицы ниже понадобится и более простой\nпример. Оставим выходные векторы $(1,0)$, $(0,1)$, $(-1,0)$ и те же\nцели, но подадим на вход словарной головы векторы $(2,1)$ и $(1,2)$.\nЭто заданные вручную входы головы, не результаты вычислений блока.\nВ таблице показаны потери именно для них."
+        },
+        {
+          "old": "<summary>Сдвиг целей и проверка кросс-энтропии в PyTorch</summary>",
+          "new": "<summary>Выходы блока, сдвинутые цели и кросс-энтропия в PyTorch</summary>"
+        },
+        {
+          "old": "# Эти состояния уже прошли финальную нормализацию.\nfinal_states =",
+          "new": "\ndef toy_rms(x):\n    return x * x.square().mean(dim=-1, keepdim=True).rsqrt()\n\n\ndef two_token_block(ids):\n    # Все матрицы внутри блока — единичные, коэффициенты RMSNorm равны 1.\n    h = output_rows[ids]\n    values = toy_rms(h)\n    pos = torch.arange(ids.shape[-1], dtype=h.dtype)\n    a, b = values.unbind(-1)\n    qk = torch.stack((a * pos.cos() - b * pos.sin(),\n                      a * pos.sin() + b * pos.cos()), dim=-1)\n    scores = (qk @ qk.transpose(-1, -2)) / 2**0.5\n    causal = pos[:, None] >= pos[None, :]\n    w = scores.masked_fill(~causal, -torch.inf).softmax(-1)\n    residual = h + w @ values\n    norm = toy_rms(residual)\n    return toy_rms(residual + norm * ops.silu(norm))\n\n\ntoy_logits = ops.linear(two_token_block(inputs), output_rows)\ntoy_chosen = toy_logits.gather(-1, targets.unsqueeze(-1)).squeeze(-1)\ntoy_nll = toy_logits.logsumexp(-1) - toy_chosen\ntoy_loss = ops.cross_entropy(toy_logits.flatten(0, 1), targets.flatten())\ntorch.testing.assert_close(toy_nll.mean(), toy_loss)\nprint(toy_nll.tolist(), round(toy_loss.item(), 6))  # 1.678286, 1.846121; 1.762204\n\n# Отдельные заданные входы словарной головы для примера с градиентами.\nfinal_states ="
+        },
+        {
+          "old": "В примере выше токена 2 не было на входе, поэтому выбор эмбеддингов\nне даёт градиента строке 2.",
+          "new": "В примере с заданными состояниями токена 2 не было на входе,\nпоэтому выбор эмбеддингов не даёт градиента строке 2."
+        },
+        {
+          "old": "Это стоимость вычисления полной квадратной матрицы оценок внимания.\nЯдро причинного внимания, пропускающее верхний треугольник, выполняет для двух\nпроизведений примерно $2BT(T+1)D$ FLOPs. Нужно сохранять одно соглашение при\nсопоставлении с профилировщиком или MFU.",
+          "new": "Здесь считаем оба произведения для всех пар позиций: вычисление оценок\n$QK^\\top$ и умножение весов внимания на значения. Если ядро пропускает\nвсе запрещённые пары, остаётся $T(T+1)/2$ пар и примерно $2BT(T+1)D$\nFLOPs. При сравнении с профилировщиком или расчёте MFU нужно явно\nсказать, какие пары входят в оценку."
+        },
+        {
+          "old": "выходная матрица требует больше четверти матричной работы. Размер словаря\nпоэтому влияет не только на объём хранимых весов.",
+          "new": "выходная матрица требует больше четверти матричной работы. Размер словаря\nпоэтому влияет не только на объём хранимых весов. Если посчитать\nтолько разрешённые пары, стоимость смешивания по четырём блокам\nснизится с 0.268435 до 0.135266 GFLOPs. Весь проход при этом станет\nдешевле лишь примерно на 1,44%: проекции, FFN и выходная матрица\nостаются прежними."
+        },
+        {
+          "old": "Это отличает\nMFU от **hardware FLOPs utilization (HFU)**. В определении\n[PaLM, §4.1 и Appendix B](https://arxiv.org/html/2204.02311v5#S4.SS1)\nHFU включает дополнительную работу пересчёта активаций; число исполненных\nопераций оценивают аналитически или получают из аппаратных счётчиков.\nMFU исключает пересчёт из числителя. Поэтому дополнительные вычисления\nмогут увеличить HFU, не меняя число операций, необходимое самой модели.",
+          "new": "Это отличает MFU\nот **hardware FLOPs utilization (HFU)**. В определении\n[PaLM, §4.1 и Appendix B](https://arxiv.org/html/2204.02311v5#S4.SS1)\nHFU включает дополнительную работу пересчёта активаций; число выполненных\nопераций оценивают аналитически или получают из аппаратных счётчиков.\nПересчёт увеличивает учтённое число FLOPs для HFU, но не для MFU.\nВ обе метрики входит длительность шага: если из-за пересчёта она меняется,\nотношения нужно пересчитать с новым временем."
+        },
+        {
+          "old": "$$[B,T]\\longrightarrow[B,T,D].$$",
+          "new": "$$\n[B,T]\\longrightarrow[B,T,D].\n$$"
+        },
+        {
+          "old": "$$[B,T,D]\\to[B,T,F]\\to[B,T,D].$$",
+          "new": "$$\n[B,T,D]\\to[B,T,F]\\to[B,T,D].\n$$"
+        },
+        {
+          "old": "$$P_{\\text{attn}}=4D^2.$$",
+          "new": "$$\nP_{\\text{attn}}=4D^2.\n$$"
+        },
+        {
+          "old": "$$P_{\\text{SwiGLU}}=DF+DF+FD=3DF.$$",
+          "new": "$$\nP_{\\text{SwiGLU}}=DF+DF+FD=3DF.\n$$"
+        },
+        {
+          "old": "$$P_{\\text{block}}=4D^2+3DF+2D.$$",
+          "new": "$$\nP_{\\text{block}}=4D^2+3DF+2D.\n$$"
+        },
+        {
+          "old": "$$I=\\frac{F_{\\mathrm{ops}}}{M},$$",
+          "new": "$$\nI=\\frac{F_{\\mathrm{ops}}}{M},\n$$"
+        },
+        {
+          "old": "$$t\\geq\\max\\left(\\frac{F_{\\mathrm{ops}}}{P},\\frac{M}{BW}\\right).$$",
+          "new": "$$\nt\\geq\\max\\left(\\frac{F_{\\mathrm{ops}}}{P},\\frac{M}{BW}\\right).\n$$"
+        },
+        {
+          "old": "$$P_{\\mathrm{achieved}}\\leq\\min(P,I\\cdot BW).$$",
+          "new": "$$\nP_{\\mathrm{achieved}}\\leq\\min(P,I\\cdot BW).\n$$"
+        }
+      ]
+    }
+  ]
+}

@@ -350,23 +350,23 @@
       "stopBefore": "2026-11-21-gqa-editorial-pass.json"
     },
     "00 Учебник/08 Эффективный Attention и длинный контекст/01 MHA, MQA и GQA.md": {
-      "currentSha256": "6c3cfceda74e34386ab5aad0e4eb4819e727fa20436810f7e45edba697a9a5da",
+      "currentSha256": "43f2c36ce385108b136bc535c0c61a9edccd9660953a63b68c6b8422efe62c26",
       "stopBefore": "2026-11-21-transformer-shapes-editorial-pass.json"
     },
     "00 Учебник/07 Анатомия современной LLM/05 Transformer с нуля — формы, параметры и стоимость.md": {
-      "currentSha256": "90f695e1141d6768deadd1aa6e98dae44d3d2239e24738b20a0715dad7620761",
+      "currentSha256": "3a158602bb84954be8eabdaa9da9787c3e3490da93966e47e39ac5ac0c6018a6",
       "stopBefore": "2026-11-21-dense-ffn-editorial-pass.json"
     },
     "00 Учебник/09 Dense FFN и Mixture of Experts/01 Dense FFN — token-wise вычисление, expansion и gating.md": {
-      "currentSha256": "e70950e1ceb81c800f917bebd3903b450ac924618b148fa3d136aa152f38783c",
+      "currentSha256": "df464d4da975d7ee264f4d4f1147e836b5701b2f8ad2b4782e7c432dace762b0",
       "stopBefore": "2026-11-21-rope-editorial-pass.json"
     },
     "00 Учебник/07 Анатомия современной LLM/04 RoPE.md": {
-      "currentSha256": "6c16f6acf35897a999a21b17400d6d4932d8e85e8f24e64298e61c5b8c071b79",
+      "currentSha256": "87a01c0bac49ef149843b77fa6f26871fdea03e24c37dd24245bd4543094b2a7",
       "stopBefore": "2026-11-21-norm-gating-editorial-pass.json"
     },
     "00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual.md": {
-      "currentSha256": "6049cd951f576540bd43386fa679df32af1993dffba94aa24c8b0af3983ef4f3",
+      "currentSha256": "c6adbeda14ebff4914a63b27b5755c9f7400e507b25187fa2a877a5bfe535ade",
       "stopBefore": "2026-11-21-decoder-block-editorial-pass.json"
     },
     "00 Учебник/07 Анатомия современной LLM/02 Современный decoder block.md": {
@@ -8442,7 +8442,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first forty-nine chapters have hash-pinned sequence journals, ending with 2026-12-08-decoder-block-reading-sequence.json. Next: Pre-norm, RMSNorm, SwiGLU, and residual connections."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first fifty-four chapters have hash-pinned sequence journals, ending with 2026-12-08-gqa-reading-sequence.json. Forty-nine main-route chapters remain. Next: MLA and KV-cache compression."
     },
     {
       "id": "linked-figures",

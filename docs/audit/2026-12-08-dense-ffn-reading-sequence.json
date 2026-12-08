@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 52: full read of position-wise dense FFNs, SwiGLU, parameter and compute accounting, interpretability, and tensor sharding.",
+  "evidence": {
+    "sources": [
+      "Vaswani et al. §3.3 and Jay Alammar, The Illustrated GPT-2, Layers #1 and #2: one learned FFN per block applied independently to row inputs that already contain context.",
+      "Shazeer §§3.1–3.2 and Table 1, pinned original LLaMA initialization, and Stanford CS336: why matching two and three matrix budgets changes intermediate width; exact matched T5 budget and the rounded LLaMA example are distinct.",
+      "LLaMA §2.4 and Ainslie et al. §2.2: distinguish removing forbidden attention pairs from sharing K/V heads. Separate the resulting terms before comparing with the FFN.",
+      "Geva et al. v1 §5.1 Figure 8 and Geva et al. 2022 Table 1 and Figure 1: a layer-level vocabulary projection is not a measured model prediction; Megatron-LM §3 and the original Harvard ML Systems split diagram separate local intermediate calculations from the all-reduce."
+    ],
+    "editorial": "Start by changing one input row and work out both outputs. Distinguish the sign and amplitude of the SiLU multiplier and describe ReLU as piecewise affine with biases. Give exact baseline weights, rounded weights, and the difference. Apply the same dimensions to three leading MAC calculations for square MHA, causal MHA, and causal GQA; keep the two-column result table fully readable at phone width. Replace the Harvard redirect with the current source link.",
+    "preserved": "Ten original figures (including two animations), all displayed derivations, all three original NumPy examples, numerical tables, source attributions and stable route. EN is a visibly labeled canonical-language fallback.",
+    "verification": "The three published examples and independent reference checks passed, including finite differences, row intervention, matched budgets, three attention crossovers and tensor shard forward/gradient reconstruction. All 51 scoped and 399 rendered tests passed; the 2139-page build had no broken internal links. Chrome showed 26 display equations and all ten original figures at 390 and 1440 pixels in each locale. All three table results were visible without horizontal scrolling at 390 pixels; inspected the mobile table and source artwork on the rendered page. The EN route keeps its fallback notice. The reverse journal restores the exact published bytes."
+  },
+  "files": [
+    {
+      "source": "00 Учебник/09 Dense FFN и Mixture of Experts/01 Dense FFN — token-wise вычисление, expansion и gating.md",
+      "before_sha256": "e70950e1ceb81c800f917bebd3903b450ac924618b148fa3d136aa152f38783c",
+      "after_sha256": "df464d4da975d7ee264f4d4f1147e836b5701b2f8ad2b4782e7c432dace762b0",
+      "changes": [
+        {
+          "old": "last_updated: 2026-11-21\nlast_verified: 2026-11-21",
+          "new": "last_updated: 2026-12-08\nlast_verified: 2026-12-08"
+        },
+        {
+          "old": "Два вектора, $(1,-1)$ и $(0,2)$, поступают в одну и ту же сеть с весами\n$W_1,W_2$. На выходе первого получим $(1,0)$, на выходе второго — $(0,6)$.\nОба результата можно вычислить независимо: если поменять второй вход,\nпервый выход останется тем же. В Transformer такую полносвязную сеть\nназывают *position-wise feed-forward network* (FFN); в коде часто пишут\nпросто MLP. Она работает с представлением, в которое внимание уже добавило\nсведения о других токенах.\n\n",
+          "new": "Заменим только вторую строку на входе FFN. Вторая строка выхода\nможет измениться, а первая останется прежней: сеть применяет одни\nи те же веса к каждой позиции отдельно. Это *position-wise feed-forward\nnetwork* (FFN), в коде часто просто MLP. До неё слой внимания уже\nдобавил к представлению токена информацию о других позициях.\n\n"
+        },
+        {
+          "old": "промежуточным координатам одной строки. Две позиции используют одни\nвеса и дают разные наборы коэффициентов.",
+          "new": "промежуточным координатам одной строки. Если заменить второй вход\n$(0,2)$ на $(0,3)$, три коэффициента станут равны 3, а новый выход\nбудет $(0,9)$. Первый выход по-прежнему $(1,0)$."
+        },
+        {
+          "old": "выход составлен из одной строки $W_2$, а для $(0,2)$ — из трёх. Слой\nиспользует разные линейные преобразования на разных участках пространства\nвходов; промежуточная ширина определяет число доступных ему признаков.",
+          "new": "выход составлен из одной строки $W_2$, а для $(0,2)$ — из трёх.\nПока набор активных координат не меняется, FFN с ReLU и смещениями\nдействует как одно аффинное преобразование. При смене набора\nменяются строки $W_2$, которые входят в сумму."
+        },
+        {
+          "old": "Сигмоида находится между 0 и 1, **но результат SiLU — нет**. Например,\n$\\operatorname{SiLU}(-1)\\approx-0.269$, а\n$\\operatorname{SiLU}(2)\\approx1.762$. Поэтому множитель в SwiGLU способен\nне только ослабить значение, но и поменять его знак или увеличить модуль.\nЭто не вероятность выбора координаты и не бинарный выключатель.",
+          "new": "Сигмоида лежит между 0 и 1, но в SiLU она умножается на вход $z$.\nНапример, $\\operatorname{SiLU}(-1)\\approx-0.269$, а\n$\\operatorname{SiLU}(2)\\approx1.762$. Первый множитель меняет знак\nкоординаты другой ветви, второй увеличивает её модуль.\nВ обоих случаях сеть вычисляет обе проекции."
+        },
+        {
+          "old": "C4 равен 1.677 для ReLU, 1.633 для GEGLU и 1.636 для SwiGLU.\nБазовая FFN имела ширину 3072, варианты с гейтингом — 2048.\nТак автор сохранил одинаковый бюджет матричных операций.",
+          "new": "C4 равен 1.677 для ReLU, 1.679 для GELU, 1.633 для GEGLU\nи 1.636 для SwiGLU. При $d=768$ базовая FFN ширины 3072\nи вентильная FFN ширины 2048 имеют по 4 718 592 веса без смещений:\n$2\\cdot768\\cdot3072=3\\cdot768\\cdot2048$. Так сравнивают функции\nи число ветвей, удерживая ведущий бюджет матричных операций."
+        },
+        {
+          "old": "При анализе конкретной модели ширину следует брать из её конфигурации.\n\n<span id=\"точный-parameter-accounting\"></span>",
+          "new": "При анализе конкретной модели ширину следует брать из её конфигурации.\n\nДля $d=4096$ двухматричная FFN ширины $4d=16384$ содержит\n134 217 728 весов без смещений. Округление ширины SwiGLU до 11 008\nдаёт 135 266 304 веса: на 1 048 576, или примерно на 0,78%, больше.\nНа каждый токен приходится примерно столько же MAC, сколько весов\nв матрицах, поэтому ведущая матричная стоимость возрастает на ту же долю.\nПри этом число весов не учитывает активацию и не даёт времени выполнения.\n\n<span id=\"точный-parameter-accounting\"></span>"
+        },
+        {
+          "old": "Это не универсальная граница для реальных моделей и не предсказание\nвремени работы. У причинного attention ядро может не выполнять запрещённые\nпары, и тогда ведущая стоимость смешивания ближе к $T(T+1)d$, а не\n$2T^2d$. У GQA меньше параметров проекций $K,V$: при отношении числа KV-голов\nк числу query-голов $r$ стоимость всех четырёх проекций равна\n$(2+2r)Td^2$. Время также зависит от обращения к памяти и конкретных ядер.\nСокращение вычислений для причинной маски описано в\n[LLaMA, §2.4](https://arxiv.org/html/2302.13971v1#S2.SS4),\nа различие MHA/GQA разобрано в\n[[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/01 MHA, MQA и GQA|отдельной главе]].\n\n",
+          "new": "Если ядро пропускает все запрещённые пары, остаётся $T(T+1)/2$\nразрешённых пар. На каждую приходится скалярное произведение Q и K\nи взвешивание V. В сумме по всем Q-головам смешивание требует\n$T(T+1)d$ MAC вместо $2T^2d$. Пример такого пропуска пар есть в\n[LLaMA, §2.4](https://arxiv.org/html/2302.13971v1#S2.SS4).\n\nВ [GQA, §2.2](https://arxiv.org/html/2305.13245v3#S2.SS2) группы\nQ-голов делят K и V между собой. Если отношение числа KV-голов\nк числу Q-голов равно $r$, при той же ширине головы каждая из проекций\nK и V выдаёт $rd$ координат. Проекции Q и O не меняются, поэтому\nвместе четыре проекции стоят $(2+2r)Td^2$ MAC. Смешивание по-прежнему\nвыполняется для каждой Q-головы.\n\nПри одних и тех же $d=4096$ и $m=11008$ все три случая можно сравнить\nпо равенству $C_{\\mathrm{proj}}+C_{\\mathrm{mix}}=3Tdm$.\nНапример, для причинного MHA после деления на $Td$ получаем\n$4d+(T+1)=3m$, откуда $T=16639$.\n\n| Как считаем внимание | Проекции (MAC) | Смешивание (MAC) | Длина равенства |\n|---|---:|---:|---:|\n| MHA, все пары | $4Td^2$ | $2T^2d$ | 8320 |\n| MHA, только разрешённые пары | $4Td^2$ | $T(T+1)d$ | 16 639 |\n| GQA, 8 KV-голов на 32 Q-головы, только разрешённые пары | $2.5Td^2$ | $T(T+1)d$ | 22 783 |\n\nПосле исключения запрещённых пар и уменьшения проекций K/V\nсуммарная стоимость внимания догоняет FFN позже. Это равенство\nчисла MAC, не времени: ядро может выполнять часть работы на краях\nтайлов, а проекции и смешивание по-разному обращаются к памяти.\nРаспределение голов подробнее разобрано в\n[[02 Areas/ML & DL/00 Учебник/08 Эффективный Attention и длинный контекст/01 MHA, MQA и GQA|главе о MHA, MQA и GQA]].\n\n"
+        },
+        {
+          "old": "https://mlsysbook.ai/vol2/distributed_training/distributed_training.html#fig-tensor-parallel-split",
+          "new": "https://mlsysbook.ai/vol2/06_distributed_training/06_distributed_training.html#fig-tensor-parallel-split"
+        },
+        {
+          "old": "[Harvard ML Systems Book — Distributed Training](https://mlsysbook.ai/vol2/distributed_training/distributed_training.html)",
+          "new": "[Harvard ML Systems Book — Distributed Training](https://mlsysbook.ai/vol2/06_distributed_training/06_distributed_training.html)"
+        },
+        {
+          "old": "вместе четыре проекции стоят $(2+2r)Td^2$ MAC. Смешивание по-прежнему\nвыполняется для каждой Q-головы.",
+          "new": "вместе четыре проекции стоят $(2+2r)Td^2$ MAC. Например, для 8 KV-голов\nна 32 Q-головы $r=1/4$. Смешивание по-прежнему выполняется для каждой\nQ-головы."
+        },
+        {
+          "old": "| Как считаем внимание | Проекции (MAC) | Смешивание (MAC) | Длина равенства |\n|---|---:|---:|---:|\n| MHA, все пары | $4Td^2$ | $2T^2d$ | 8320 |\n| MHA, только разрешённые пары | $4Td^2$ | $T(T+1)d$ | 16 639 |\n| GQA, 8 KV-голов на 32 Q-головы, только разрешённые пары | $2.5Td^2$ | $T(T+1)d$ | 22 783 |",
+          "new": "| Как считаем внимание | Длина $T$, при которой MAC сравняются |\n|---|---:|\n| MHA, полный квадрат | 8320 |\n| MHA, причинная маска | 16 639 |\n| GQA, причинная маска, $r=1/4$ | 22 783 |"
+        }
+      ]
+    }
+  ]
+}

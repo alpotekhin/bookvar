@@ -119,6 +119,9 @@ r2 = np.array([[1.,0.],[0.,1.],[1.,1.],[-1.,1.]])
 rh = np.maximum(rx@r1,0)
 np.testing.assert_array_equal(rh,[[1,0,0,0],[0,2,2,2]])
 np.testing.assert_array_equal(rh@r2,[[1,0],[0,6]])
+rx_changed = rx.copy()
+rx_changed[1,1] = 3
+np.testing.assert_array_equal(np.maximum(rx_changed@r1,0)@r2,[[1,0],[0,9]])
 residual = np.array([3.,-3.])
 np.testing.assert_array_equal(residual/np.sqrt(np.mean(residual**2)),rx[0])
 np.testing.assert_array_equal(residual+(rh@r2)[0],[4.,-3.])
@@ -138,10 +141,14 @@ assert 2*p/2**20 == 258 and 2*32*p/2**30 == 8.0625
 assert 2*4*2048*m/2**20 == 172
 assert 6*d*m == 270532608
 assert (3*m-4*d)/2 == 8320
+assert p - 2*d*(4*d) == 1048576
+assert (p / (2*d*(4*d)) - 1) == 0.0078125
+for t, projections in ((16639,4), (22783,2.5)):
+    assert projections*t*d*d+t*(t+1)*d == 3*t*d*m
 assert 3*32768*d*m == 4432406249472
 hidden = int(2*(4*d)/3)
 assert 256*((hidden+255)//256) == m
 assert 2*768*3072 == 3*768*2048
-print('PASS parameters, MAC/FLOP, activations, width rounding and matched GLU budget')
+print('PASS parameters, MAC/FLOP, activations, width rounding, matched GLU budget and attention crossovers')
 print('PASS explanation checks; not a GPU, collectives, training or quality benchmark')
 print('chapter SHA256',hashlib.sha256(CHAPTER.read_bytes()).hexdigest())

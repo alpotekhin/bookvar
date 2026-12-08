@@ -66,7 +66,7 @@ describe('normalization and stability chapter',()=>{
    const section=body.split('id="gemma2-sandwich-norm"')[1]?.split('id="ffn-variants"')[0];
    expect(section).toBeDefined();
    for(const value of ['post_attention_layernorm', 'residual + hidden_states', 'GeGLU', 'W_O',
-     '0.575,1.916','1.194,1.592,0.119,0.159','48.20','29.92','SAE','2408.05147v2#S3.F1'])
+     '0.575,1.916','1.194,1.592,0.119,0.159','SAE','2408.05147v2#S3.F1','место нормы, а не на формулу'])
      expect(section).toContain(value);
    const row=assets.find((a:any)=>a.asset===expected.at(-1));
    expect(row).toMatchObject({
@@ -76,6 +76,14 @@ describe('normalization and stability chapter',()=>{
      sha256:'a89a4f331b2aefab50191633add37e4e80691acf63cd325f3ca309653c12b424',
    });
    expect(fm.reference_terms).toContainEqual(expect.objectContaining({anchor:'gemma2-sandwich-norm'}));
+ });
+ it('orders score transforms before the training-only penalty and puts the Gemma thresholds with their operator',()=>{
+   const order=['### QK normalization','### Устойчивый softmax и общий сдвиг','### Logit soft-capping','### Z-loss']
+     .map(section=>body.indexOf(section));
+   expect(order.every((pos,i)=>pos>=0 && (!i||pos>order[i-1]))).toBe(true);
+   const softCap=body.split('### Logit soft-capping')[1]?.split('### Z-loss')[0];
+   for(const value of ['48.20','29.92','314-L330','669-L676','Полностью замаскированная'])
+     expect(softCap).toContain(value);
  });
  it('preserves five source anchors and the sequential book route',()=>{
    for(const id of ['normalization-stability','rmsnorm-validation','ffn-variants',

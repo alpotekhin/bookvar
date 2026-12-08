@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 50: complete reading of normalization, residual paths, and SwiGLU, plus its contents and sidebar labels.",
+  "evidence": {
+    "sources": [
+      "CS336 Assignment 1 §§3.4–3.5 and Lecture 3: per-token statistics, FP32 before squaring, SwiGLU dimensions, matched parameter budget, and norms around the residual branch.",
+      "Xiong §§3–4 and Figures 1–3; Zhang & Sennrich §§4–6.1 and Table 4; Shazeer §§2–3 and Table 1: initial-gradient assumptions, WMT14 denominator/time caveats, and the matched-budget FFN comparison.",
+      "Chameleon §2.3; Gemma 2 §2 and the pinned Google config/implementation; Gemma Scope Figure 1; Transformers v4.51.3 Qwen3 attention; PaLM §5. The residual branch, projected Q/K, capped scores, and the training loss are distinct sites."
+    ],
+    "editorial": "Open with a zero correction, then distinguish a norm inside a branch from one on the sum. Hold the RMSNorm formula fixed in the placement comparison and state the equal-LayerNorm case including zero bias. Order QK normalization, stable softmax, and soft-capping before explaining the auxiliary z-loss. Move the Gemma thresholds and mask implementation to the corresponding numerical example. Correct the PaLM section link and align the contents, reference, and sidebar labels. Ensure that six single-line double-dollar equations render as display math.",
+    "preserved": "Eight licensed figures and captions, four executable examples, all equation expressions, tables, legacy and glossary anchors, and the existing canonical-language fallback in EN.",
+    "verification": "Four Python examples ran; separate assertions reproduced the four placement rows, RMS backward, the QK and soft-cap probabilities, the published Gemma caps, and both FFN parameter counts. All 51 scoped and 399 rendered tests passed; the 2139-page build had no broken internal links. Chrome showed 25 display equations, eight loaded original figures without page overflow, and correct sequential links and sidebar labels in both locales at 390 and 1440 pixels. Inspected rendered figures and source diagrams, including CS336 Assignment 1 Figure 3 and the Gemma Scope architecture. The EN route remains a visibly marked canonical-language fallback. Reverse journal restores exact published bytes."
+  },
+  "files": [
+    {
+      "source": "00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual.md",
+      "before_sha256": "6049cd951f576540bd43386fa679df32af1993dffba94aa24c8b0af3983ef4f3",
+      "after_sha256": "c6adbeda14ebff4914a63b27b5755c9f7400e507b25187fa2a877a5bfe535ade",
+      "changes": [
+        {
+          "old": "title: Pre-norm, RMSNorm, SwiGLU и residual stream",
+          "new": "title: Нормализация, остаточные связи и SwiGLU"
+        },
+        {
+          "old": "# Pre-norm, RMSNorm, SwiGLU и residual stream",
+          "new": "# Нормализация, остаточные связи и SwiGLU"
+        },
+        {
+          "old": "last_updated: 2026-11-21",
+          "new": "last_updated: 2026-12-08"
+        },
+        {
+          "old": "Пусть подслой получил вектор и вернул нулевую поправку. В pre-norm\nпосле сложения останется исходный вектор. В post-norm даже при нулевой\nпоправке весь вектор пройдёт через нормализацию. Поэтому от места нормы\nзависит не только выход, но и путь градиента.\n\nВ [[02 Areas/ML & DL/00 Учебник/07 Анатомия современной LLM/02 Современный decoder block|блоке из предыдущей главы]]\nобе нормы стояли перед подслоями. У Chameleon норма может стоять на\nвыходе ветви, у Gemma 2 нормы есть на обоих её концах. Сравним эти\nположения отдельно от того, как вычисляется сама норма.\n\n",
+          "new": "Подслой вернул нулевую поправку. В схеме pre-norm после сложения\nостаётся исходное состояние $x$. В post-norm исходного Transformer\nчерез нормировку проходит вся сумма, поэтому выход равен $N(x)$.\n\nЕсли норма стоит на выходе ветви, как у Chameleon-34B, порядок другой:\nсначала вычисляют $N(F(x))$, затем прибавляют результат к $x$.\nНа прямом пути от входа к сложению нормы нет. В [[02 Areas/ML & DL/00 Учебник/07 Анатомия современной LLM/02 Современный decoder block|предыдущей главе]]\nмы разобрали блок LLaMA с нормой перед каждым подслоем. Gemma 2\nнормирует вход и выход каждой ветви до остаточного сложения.\n\n"
+        },
+        {
+          "old": "При нулевом среднем и одинаковых остальных параметрах нормировки\nсовпадают. В общем случае RMSNorm делит на величину, которая\nучитывает и разброс координат, и их общее смещение.\n\n",
+          "new": "При нулевом среднем, одинаковых $g_i$ и $\\varepsilon$ и при $b_i=0$\nLayerNorm и RMSNorm дают один результат. Если среднее отлично от\nнуля, у RMSNorm под корнем стоит $\\sigma^2+\\mu^2+\\varepsilon$,\nа у LayerNorm — $\\sigma^2+\\varepsilon$; меняется и числитель.\n\n"
+        },
+        {
+          "old": "У каждой нормы свой обучаемый масштаб. Для сравнения возьмём\n$x=(3,4,0,0)$ из примера с RMSNorm, положим масштабы равными единице\nи возьмём $\\varepsilon=0$. Пусть\n$F(z)=(0,0,z_1/10,0.4)$, где $z_1$ — первая координата.\nТогда $R(x)=(1.2,1.6,0,0)$, $F(x)=(0,0,0.3,0.4)$, а\n$F(R(x))=(0,0,0.12,0.4)$.\n\n",
+          "new": "У каждой нормы в Gemma 2 свой обучаемый масштаб. В таблице ниже\nсравниваем только схемы ветвей: используем одну формулу RMSNorm,\nединичные масштабы и $\\varepsilon=0$ во всех строках. Названия моделей\nуказывают на место нормы, а не на формулу нормировки или веса\nконкретной модели.\n\nВозьмём уже знакомый $x=(3,4,0,0)$ и подслой $F(z)=(0,0,z_1/10,0.4)$,\nгде $z_1$ — первая координата $z$. Для подстановки в таблицу получаем\n$R(x)=(1.2,1.6,0,0)$, $F(x)=(0,0,0.3,0.4)$ и\n$F(R(x))=(0,0,0.12,0.4)$.\n\n"
+        },
+        {
+          "old": "Gemma 2 также [[#Logit soft-capping|ограничивает логиты перед softmax]]. В конфигурациях\n[2B, 9B и 27B](https://github.com/google/gemma_pytorch/blob/014acb7ac4563a5f77c76d7ff98f31b568c16508/gemma/config.py#L118-L173)\nпорог внимания равен 50, порог на выходе в словарь — 30.\nПри входном значении 100 это примерно $48.20$ и $29.92$ соответственно.\nВ [ветви внимания](https://github.com/google/gemma_pytorch/blob/014acb7ac4563a5f77c76d7ff98f31b568c16508/gemma/model.py#L314-L330)\nмаску добавляют после ограничения. В числовом примере ниже маска\nставит $-\\infty$; [код Google](https://github.com/google/gemma_pytorch/blob/014acb7ac4563a5f77c76d7ff98f31b568c16508/gemma/model.py#L669-L676)\nиспользует большое отрицательное число. Если в строке есть разрешённые\nключи с конечными оценками обычного масштаба, softmax даёт запрещённым\nключам нулевой вес в используемой точности. Полностью замаскированная\nстрока требует отдельной обработки. RMSNorm применяется к векторам\nвнутри ветвей, а ограничение — к скалярным оценкам.\n\n",
+          "new": "Кроме норм в ветвях, Gemma 2 применяет [[#Logit soft-capping|ограничение логитов перед softmax]].\nОно меняет скалярные оценки, а не векторы на входе и выходе подслоя.\n\n"
+        },
+        {
+          "old": "В [[00 Учебник/07 Анатомия современной LLM/02 Современный decoder block#qwen3-checkpoint-shapes|Qwen3-0.6B]]\nпервая RMSNorm работает с 1024 координатами состояния токена.\nПосле проекций QK-нормализация обрабатывает отдельно по 128 координат\nкаждого запроса и ключа. В этой модели она стоит перед RoPE и скалярным\nпроизведением. Остаточная ветвь при этом не меняется. Другие модели\nмогут применять на Q и K другую норму или другие масштабы.\n\n",
+          "new": "В [[00 Учебник/07 Анатомия современной LLM/02 Современный decoder block#qwen3-checkpoint-shapes|Qwen3-0.6B]]\nвходная RMSNorm обрабатывает 1024 координаты состояния токена.\nПосле проекций [QK-нормировка](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py#L215-L225)\nотдельно обрабатывает 128 координат каждого запроса или ключа, до RoPE\nи скалярного произведения. От неё зависят оценки внимания; на прямой\nостаточный путь она не добавляет нормы. Другие модели могут применять\nк Q и K другую норму или другие масштабы.\n\n"
+        },
+        {
+          "old": "### Устойчивый softmax и общий сдвиг\n\nДля logits $(1000,999)$ прямые экспоненты не помещаются в FP32.\nПри вычислении `exp(z)/exp(z).sum()` возникнет неопределённость\n$\\infty/\\infty$. Вычитание максимума переводит числа в $(0,-1)$,\nне меняя вероятности:\n\n$$\n\\operatorname{softmax}(z+c\\mathbf1)=\\operatorname{softmax}(z).\n$$\n\nУстойчивый результат равен примерно $(0.7311,0.2689)$.\nНо вычитание максимума внутри softmax не уменьшает сами logits,\nкоторые модель вычисляет на следующем шаге.\nТакже оно не восстанавливает logits, если их матричное умножение\nуже переполнилось до вызова softmax.\n\n### QK normalization\n\nВ [[00 Учебник/07 Анатомия современной LLM/02 Современный decoder block#qwen3-checkpoint-shapes|Qwen3-0.6B]]\nвходная RMSNorm обрабатывает 1024 координаты состояния токена.\nПосле проекций [QK-нормировка](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py#L215-L225)\nотдельно обрабатывает 128 координат каждого запроса или ключа, до RoPE\nи скалярного произведения. От неё зависят оценки внимания; на прямой\nостаточный путь она не добавляет нормы. Другие модели могут применять\nк Q и K другую норму или другие масштабы.\n\nРассмотрим одну голову ширины 2 без RoPE:\n$q=(100,0)$, $k_1=(100,0)$ и $k_2=(0,100)$.\nОценки до softmax равны $(7071.07,0)$, и почти весь вес\nприходится на первый ключ. После RMS-нормировки Q/K с единичными\nмасштабами и $\\varepsilon=0$ получим\n\n$$\n\\begin{aligned}\n\\hat q&=(\\sqrt2,0),\\\\\n\\hat k_1&=(\\sqrt2,0),\\\\\n\\hat k_2&=(0,\\sqrt2).\n\\end{aligned}\n$$\n\nОценки теперь равны $(\\sqrt2,0)$, а вероятности — примерно\n$(0.8044,0.1956)$. Изменились оценки и результат внимания.\nВычитание общего максимума, в отличие от QK-нормализации, оставило бы\nпрежние вероятности.\n\nДля такой нормировки $\\|\\hat q\\|=\\|\\hat k\\|=\\sqrt{d_h}$,\nпоэтому неравенство Коши–Буняковского даёт\n$|\\hat q^\\top\\hat k/\\sqrt{d_h}|\\le\\sqrt{d_h}$.\nОбучаемые масштабы меняют эту границу; их рост не исключён\nсамим названием QK-norm. У Chameleon используется LayerNorm\nдля Q/K, а не RMS-вариант нашего примера\n([§2.3](https://arxiv.org/abs/2405.09818v2)).\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/chameleon-2026-10/chameleon-norm-qk-dropout.png|Нормы выхода Chameleon и две абляции на 7B. В центре потеря без QK-нормализации колеблется сильнее; справа сравниваются запуски с dropout и без него.]]\n\n*Chameleon Team, [Figure 5, с. 6](https://arxiv.org/pdf/2405.09818v2#page=6),\nCC BY 4.0. Слева норма выхода последнего слоя, в центре и справа\nабляции QK-norm и dropout для Chameleon-7B. Полный оригинальный\nрисунок с английской подписью.*\n\nНа среднем графике у запуска без QK-norm видны более сильные колебания.\nО последующей расходимости авторы сообщают в §2.3; сам показанный\nотрезок не содержит полного разгона потерь. Левая панель показывает\nрост норм до будущей расходимости, правая — отдельную абляцию dropout.\nЭти кривые относятся к обучению Chameleon-7B; их нельзя читать\nкак сравнение только двух формул RMSNorm и LayerNorm.\n\n### Z-loss\n\nУ двух наборов $(1000,999)$ и $(1,0)$ одинаковые вероятности\nи одинаковая cross-entropy для одного target. Целевая функция\nне различает общий сдвиг. Z-loss добавляет к ней\n\n$$\n\\begin{aligned}\n\\mathcal L_z&=\\lambda(\\log Z)^2,\\\\\n\\log Z&=\\log\\sum_j e^{z_j}.\n\\end{aligned}\n$$\n\nШтрафуется отклонение $\\log Z$ от нуля, включая отрицательные значения.\nЧисленно $\\log Z$ вычисляется через `logsumexp`, без построения\nогромной суммы экспонент. В нашем примере нормировочные логарифмы\nравны примерно 1000.3133 и 1.3133. При $\\lambda=10^{-5}$\nштрафы равны примерно 10.0063 и 0.0000172.\n\nДля каждой координаты\n\n$$\n\\frac{\\partial\\mathcal L_z}{\\partial z_i}\n=2\\lambda\\log Z\\;\\operatorname{softmax}(z)_i.\n$$\n\nДобавочная производная меняет обновления параметров.\nВычитание максимума внутри softmax не добавляет такого штрафа.\nМожно сдвинуть logits на $-\\log Z$, сохранив все вероятности;\nтогда новый $\\log Z$ равен нулю.\nZ-loss обучает модель удерживать $\\log Z$ около нуля,\nа не меняет вероятности уже вычисленного forward.\n\nВ Chameleon коэффициент равен $10^{-5}$ (§2.3);\nу [PaLM, описание функции потерь](https://arxiv.org/html/2204.02311v5#S4)\nкоэффициент равен $10^{-4}$. QK-norm внутри attention не заменяет этот штраф\nна выходной словарной голове.\n\n### Logit soft-capping\n\nSoft-capping заменяет каждый конечный логит на\n\n$$z_{\\rm cap}=c\\tanh(z/c),\\qquad c>0.$$\n\nЗначение ограничено интервалом $(-c,c)$.\nВблизи нуля преобразование близко к тождественному,\nа при больших модулях насыщается.\nДля $z=(20,10)$ и $c=10$ получим примерно $(9.6403,7.6159)$.\nВероятности изменятся с $(0.99995,0.00005)$ на\n$(0.8833,0.1167)$. Это изменение оператора модели,\nне алгебраический способ получить прежнее распределение.\n\nВ attention конечные scores ограничивают до наложения\nзапрещающей маски. Если сначала записать $-\\infty$ на месте\nбудущего ключа, а затем применить tanh, получится конечное $-c$.\nВероятность запрещённой позиции станет ненулевой.\n\n",
+          "new": "### QK normalization\n\nВ [[00 Учебник/07 Анатомия современной LLM/02 Современный decoder block#qwen3-checkpoint-shapes|Qwen3-0.6B]]\nвходная RMSNorm обрабатывает 1024 координаты состояния токена.\nПосле проекций [QK-нормировка](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py#L215-L225)\nотдельно обрабатывает 128 координат каждого запроса или ключа, до RoPE\nи скалярного произведения. От неё зависят оценки внимания; на прямой\nостаточный путь она не добавляет нормы. Другие модели могут применять\nк Q и K другую норму или другие масштабы.\n\nРассмотрим одну голову ширины 2 без RoPE:\n$q=(100,0)$, $k_1=(100,0)$ и $k_2=(0,100)$.\nОценки до softmax равны $(7071.07,0)$, и почти весь вес\nприходится на первый ключ. После RMS-нормировки Q/K с единичными\nмасштабами и $\\varepsilon=0$ получим\n\n$$\n\\begin{aligned}\n\\hat q&=(\\sqrt2,0),\\\\\n\\hat k_1&=(\\sqrt2,0),\\\\\n\\hat k_2&=(0,\\sqrt2).\n\\end{aligned}\n$$\n\nОценки теперь равны $(\\sqrt2,0)$, а вероятности — примерно\n$(0.8044,0.1956)$. Изменились оценки и результат внимания.\nЕсли вместо нормировки Q и K вычесть из исходных оценок общий\nмаксимум, разность останется прежней: $(7071.07,0)$ и $(0,-7071.07)$\nдают одинаковые вероятности.\n\nДля такой нормировки $\\|\\hat q\\|=\\|\\hat k\\|=\\sqrt{d_h}$,\nпоэтому неравенство Коши–Буняковского даёт\n$|\\hat q^\\top\\hat k/\\sqrt{d_h}|\\le\\sqrt{d_h}$.\nОбучаемые масштабы меняют эту границу; их рост не исключён\nсамим названием QK-norm. У Chameleon используется LayerNorm\nдля Q/K, а не RMS-вариант нашего примера\n([§2.3](https://arxiv.org/abs/2405.09818v2)).\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/chameleon-2026-10/chameleon-norm-qk-dropout.png|Нормы выхода Chameleon и две абляции на 7B. В центре потеря без QK-нормализации колеблется сильнее; справа сравниваются запуски с dropout и без него.]]\n\n*Chameleon Team, [Figure 5, с. 6](https://arxiv.org/pdf/2405.09818v2#page=6),\nCC BY 4.0. Слева норма выхода последнего слоя, в центре и справа\nабляции QK-norm и dropout для Chameleon-7B. Полный оригинальный\nрисунок с английской подписью.*\n\nНа среднем графике у запуска без QK-norm видны более сильные колебания.\nО последующей расходимости авторы сообщают в §2.3; сам показанный\nотрезок не содержит полного разгона потерь. Левая панель показывает\nрост норм до будущей расходимости, правая — отдельную абляцию dropout.\nЭти кривые относятся к обучению Chameleon-7B; их нельзя читать\nкак сравнение только двух формул RMSNorm и LayerNorm.\n\n### Устойчивый softmax и общий сдвиг\n\nДля logits $(1000,999)$ прямые экспоненты не помещаются в FP32.\nПри вычислении `exp(z)/exp(z).sum()` возникнет неопределённость\n$\\infty/\\infty$. Вычитание максимума переводит числа в $(0,-1)$,\nне меняя вероятности:\n\n$$\n\\operatorname{softmax}(z+c\\mathbf1)=\\operatorname{softmax}(z).\n$$\n\nУстойчивый результат равен примерно $(0.7311,0.2689)$.\nНо вычитание максимума внутри softmax не уменьшает сами logits,\nкоторые модель вычисляет на следующем шаге.\nТакже оно не восстанавливает logits, если их матричное умножение\nуже переполнилось до вызова softmax.\n\n### Logit soft-capping\n\nSoft-capping заменяет каждый конечный логит на\n\n$$z_{\\rm cap}=c\\tanh(z/c),\\qquad c>0.$$\n\nЗначение ограничено интервалом $(-c,c)$.\nВблизи нуля преобразование близко к тождественному,\nа при больших модулях насыщается.\nДля $z=(20,10)$ и $c=10$ получим примерно $(9.6403,7.6159)$.\nВероятности изменятся с $(0.99995,0.00005)$ на\n$(0.8833,0.1167)$. Это изменение оператора модели,\nне алгебраический способ получить прежнее распределение.\n\nВ attention конечные scores ограничивают до наложения\nзапрещающей маски. Если сначала записать $-\\infty$ на месте\nбудущего ключа, а затем применить tanh, получится конечное $-c$.\nВероятность запрещённой позиции станет ненулевой.\n\nВ Gemma 2 пороги различаются между вниманием и словарной головой. В конфигурациях\n[2B, 9B и 27B](https://github.com/google/gemma_pytorch/blob/014acb7ac4563a5f77c76d7ff98f31b568c16508/gemma/config.py#L118-L173)\nпорог внимания равен 50, порог на выходе в словарь — 30.\nПри входном значении 100 это примерно $48.20$ и $29.92$ соответственно.\nВ [ветви внимания](https://github.com/google/gemma_pytorch/blob/014acb7ac4563a5f77c76d7ff98f31b568c16508/gemma/model.py#L314-L330)\nмаску добавляют после ограничения. В числовом примере ниже маска\nставит $-\\infty$; [код Google](https://github.com/google/gemma_pytorch/blob/014acb7ac4563a5f77c76d7ff98f31b568c16508/gemma/model.py#L669-L676)\nиспользует большое отрицательное число. В FP32 при наличии разрешённого ключа с оценкой в пределах\nsoft-cap экспоненты для запрещённых ключей округляются до нуля.\nПолностью замаскированная строка требует отдельной обработки.\n\n### Z-loss\n\nУ двух наборов $(1000,999)$ и $(1,0)$ одинаковые вероятности\nи одинаковая cross-entropy для одного target. Целевая функция\nне различает общий сдвиг. Z-loss добавляет к ней\n\n$$\n\\begin{aligned}\n\\mathcal L_z&=\\lambda(\\log Z)^2,\\\\\n\\log Z&=\\log\\sum_j e^{z_j}.\n\\end{aligned}\n$$\n\nШтрафуется отклонение $\\log Z$ от нуля, включая отрицательные значения.\nЧисленно $\\log Z$ вычисляется через `logsumexp`, без построения\nогромной суммы экспонент. В нашем примере нормировочные логарифмы\nравны примерно 1000.3133 и 1.3133. При $\\lambda=10^{-5}$\nштрафы равны примерно 10.0063 и 0.0000172.\n\nДля каждой координаты\n\n$$\n\\frac{\\partial\\mathcal L_z}{\\partial z_i}\n=2\\lambda\\log Z\\;\\operatorname{softmax}(z)_i.\n$$\n\nДобавочная производная меняет обновления параметров.\nВычитание максимума внутри softmax не добавляет такого штрафа.\nМожно сдвинуть logits на $-\\log Z$, сохранив все вероятности;\nтогда новый $\\log Z$ равен нулю.\nZ-loss обучает модель удерживать $\\log Z$ около нуля,\nа не меняет вероятности уже вычисленного forward.\n\nВ Chameleon коэффициент равен $10^{-5}$ (§2.3);\nу [PaLM, описание функции потерь](https://arxiv.org/html/2204.02311v5#S4)\nкоэффициент равен $10^{-4}$. QK-norm внутри attention не заменяет этот штраф\nна выходной словарной голове.\n\n"
+        },
+        {
+          "old": "у [PaLM, описание функции потерь](https://arxiv.org/html/2204.02311v5#S4)",
+          "new": "у [PaLM, §5, функция потерь](https://arxiv.org/html/2204.02311v5#S5)"
+        },
+        {
+          "old": "$$y=N(x+F(x)).$$",
+          "new": "$$\ny=N(x+F(x)).\n$$"
+        },
+        {
+          "old": "$$y=x+F(N(x)).$$",
+          "new": "$$\ny=x+F(N(x)).\n$$"
+        },
+        {
+          "old": "$$y_{\\rm pre}\\approx(0.8775,2,3.1225).$$",
+          "new": "$$\ny_{\\rm pre}\\approx(0.8775,2,3.1225).\n$$"
+        },
+        {
+          "old": "$$y_{\\rm post}\\approx(-1.2247,0,1.2247).$$",
+          "new": "$$\ny_{\\rm post}\\approx(-1.2247,0,1.2247).\n$$"
+        },
+        {
+          "old": "$$\\operatorname{FFN}_{\\rm ReLU}(x)=W_2\\operatorname{ReLU}(W_1x+b_1)+b_2.$$",
+          "new": "$$\n\\operatorname{FFN}_{\\rm ReLU}(x)=W_2\\operatorname{ReLU}(W_1x+b_1)+b_2.\n$$"
+        },
+        {
+          "old": "$$z_{\\rm cap}=c\\tanh(z/c),\\qquad c>0.$$",
+          "new": "$$\nz_{\\rm cap}=c\\tanh(z/c),\\qquad c>0.\n$$"
+        },
+        {
+          "old": "$(0.8833,0.1167)$. Это изменение оператора модели,\nне алгебраический способ получить прежнее распределение.",
+          "new": "$(0.8833,0.1167)$. Разность логитов уменьшилась с 10 примерно до 2.02,\nпоэтому распределение стало менее резким."
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/_index.md",
+      "before_sha256": "1a7dec76c31da38dc90c21688edec73300f4aacc821a93ef3d8332756f48632a",
+      "after_sha256": "5fe780c7b98046ee58948801562074b29f4cd6bd7e4231e0eab4013a5db02494",
+      "changes": [
+        {
+          "old": "|Pre-norm, RMSNorm, SwiGLU и residual]]",
+          "new": "|Нормализация, остаточные связи и SwiGLU]]"
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "258eef69616b720a0f9f89219b969020d696f4ab5bde2ebf5f559e4b57275e98",
+      "after_sha256": "d528ff0e468d5249b87b6220fa36a3f2c8924da9b01d53cfbc97a1796eda96a3",
+      "changes": [
+        {
+          "old": "              - label: Pre-norm, RMSNorm, SwiGLU и residual\n                route: textbook/modern-llm/norm-gating-residual",
+          "new": "              - label: Нормализация, остаточные связи и SwiGLU\n                label_en: Normalization, residual connections, and SwiGLU\n                route: textbook/modern-llm/norm-gating-residual"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/_index.md",
+      "before_sha256": "ea78d077294f473ab7d9f5a122a5baf1c12e3f9fa7135553b78686ed62bcc623",
+      "after_sha256": "be132c40029ec9c54c1e7e592bba574ae98aab3be056a1a18750938d968fbcf0",
+      "changes": [
+        {
+          "old": "|Pre-norm, RMSNorm, SwiGLU, and residual connections]]",
+          "new": "|Normalization, residual connections, and SwiGLU]]"
+        }
+      ]
+    }
+  ]
+}

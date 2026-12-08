@@ -23,7 +23,9 @@ describe('RoPE explanation and examples',()=>{
   it('explains cached attention through actual values and the changed-grid counterexample',()=>{
     for(const text of ['3.701805','0.117410','1.890151',
       'k_positions[None, :] <= q_positions[:, None]',
-      'torch.testing.assert_close(cached, full)','stale_kv',
+      'torch.testing.assert_close(cached, full)','torch.testing.assert_close(cached_two, full)',
+      'keys = torch.cat((k_cache, k_new), dim=1)','assert not torch.allclose(bad_chunk, full[:, -2:])',
+      'она разрешает ключи 0–3','stale_kv',
       '0.00232628','Кэш всё ещё экономит','Переиспользовать готовый кэш без преобразований'])
       expect(body).toContain(text);
     expect(body).toMatch(/конфигураци[яи]\s+RoPE/);

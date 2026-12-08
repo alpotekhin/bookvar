@@ -28,6 +28,8 @@ for i, block in enumerate(blocks, 1):
         weights = [e/sum(exps) for e in exps]
         torch.testing.assert_close(ns['weights'][0,0,-1], torch.tensor(weights,dtype=torch.float64))
         assert abs(ns['full'][0,-1,0,0].item()-sum((j+1)*w for j,w in enumerate(weights))) < 1e-14
+        torch.testing.assert_close(ns['cached_two'], ns['full'])
+        assert not torch.allclose(ns['bad_chunk'], ns['full'][:, -2:])
     elif i == 5:
         assert abs(ns['old_angle'].cos().item() - .1559436947653746) < 1e-14
         assert abs(ns['new_angle'].cos().item() - .8654010374940259) < 1e-14
