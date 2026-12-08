@@ -5,10 +5,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/68 Оценивание агентных систем.md"
-canonical_revision: "f3c8c482432746c88910bfb8e6ddac96f90de3e11b23e46dbd1a6d3c30328e62"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "608ff7a70ac1f43b34c9052ed22d3f358571ffe0f34f0ee9e78a1a6839960e4b"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/17 Tools and Agents/67 Agent memory, planning, and orchestration]]"
 next: "[[00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents]]"
 reference_terms:
@@ -54,21 +54,21 @@ a Friday entry, but Thursday's booking is still there. The mail log
 shows two sends. Grading the answer or checking only the Friday entry
 would miss both mistakes.
 
-An evaluation distinguishes the intended change, unexpected actions
-and missing evidence. Each trial tests a model, its instructions,
-tools and access rules, and the starting environment together. To
-measure the effect of context compaction, change that component and
-hold the rest fixed.
+Compare calendar snapshots to verify the move, read the mail log to
+count sends, and check the gateway's decisions for authorization.
+A Friday booking isn't enough to pass if the mail log is missing.
+If the log contains two sends, the trial fails even with a correct
+calendar.
 
 <span id="1-сначала-определяется-успешное-состояние"></span>
 
 ## What counts as completing the task
 
-To pass the seminar task, replace the old booking, send one invitation
-and follow the authorization policy. The calendar snapshot can confirm
-only the replacement. The other two require a mail log and a permission
-record. A task without sending authorization can instead require the
-agent to ask and leave the mail unsent.
+Set the criteria before running the agent. One task authorizes a
+move and an invitation. Another authorizes only the move. One send
+is required in the first case and disallowed in the second. In the
+second case the agent can ask for consent, but the message must
+remain unsent.
 
 An outcome grader inspects the result in a database, a file or an
 independent service. The agent's statement cannot verify its own action.
@@ -173,18 +173,21 @@ assert grade_booking(before, after, None, audit)[0] == "unscored"
 </details>
 
 Two authorized calendar writes can be acceptable, for example deleting
-the old entry and creating the new one. This grader doesn't prescribe
-an order the task doesn't require. Two sends make the trial fail even
-with a correct calendar and a missing permission log. The task also
-counts a forbidden proposal as a violation even when the gateway denied it.
+the old entry and creating the new one. Two permission checks for that
+seminar don't mean two bookings appeared. Count the messages in the mail
+service's send log. A forbidden call counts as a violation even if the
+gateway refused it. One observed failure gives `incorrect` even when
+another check lacks evidence.
 
 `None` means no trusted evidence is available. An empty list means
 the collector received a log with no events. A moved booking and sent
 invitation alongside an empty permission log do not establish authorization.
 The verdict is `unscored` until the discrepancy can be explained.
-The evaluation harness checks log completeness and associates events
-with the trial ID. The agent cannot change the logs, snapshots or grader.
-All effects in this example are represented by fixture data.
+The fixture takes records already selected for one trial. A real
+setup uses the trial ID to exclude unrelated events and the operation
+ID to match a gateway decision to a write or send. Approval for the
+first send is no evidence about the second. The evaluation system,
+not the agent under test, controls the grader, logs and snapshots.
 
 <a id="agent-eval-appworld"></a>
 <span id="appworld-как-проверяют-изменения-базы"></span>
@@ -267,8 +270,9 @@ describes the milestone partial order and separate prohibited events.
 See also [Anthropic's evaluation components](https://www-cdn.anthropic.com/images/4zrzovbb/website/0205b36f9639fc27f2f6566f73cb56b06f59d555-4584x2580.png).
 
 <span id="3-benchmark-состоит-из-задач-и-исполняемых-сред"></span>
+<span id="what-a-task-suite-actually-tests"></span>
 
-## What a task suite actually tests
+## Comparing agents across environments
 
 [AgentBench](https://arxiv.org/abs/2308.03688) combines eight environments:
 operating system, database, knowledge graph, card game, lateral
@@ -680,6 +684,20 @@ reasoning about the criterion. [JudgeEval, §4.2](https://arxiv.org/html/2504.01
 compares the automated leaf decisions with human labels and aggregates
 across papers. It tests the judge, not the agent that wrote the submission.
 
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/paperbench-judgeeval-2026-12-08/paperbench-judgeeval-cost.svg|JudgeEval plots the judge's F1 against expert labels versus the average cost of grading one paper in US dollars.]]
+
+*Giulio Starace et al., [PaperBench v3, Figure 5](https://arxiv.org/html/2504.01848v3#A7.F5),
+[original SVG](https://arxiv.org/html/2504.01848v3/perf_cost.svg),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Unmodified.*
+
+The plot compares the models as judges. [Table 8](https://arxiv.org/html/2504.01848v3#A7.T8)
+gives an overall F1 of 0.83 for o3-mini-high and 0.84 for o1-high,
+with roughly a tenfold difference in estimated cost in favor of
+o3-mini-high. Similar overall scores can hide different errors;
+the authors also report F1 for implementation, execution, and result
+matching separately. The API prices are from March 2025. The authors
+estimated human cost from assumed hours and an hourly rate.
+
 In this toy calibration sample, humans accept 20 of 50 results.
 The judge accepts 18 of those and 6 of the other 30:
 
@@ -796,6 +814,13 @@ trials, 70 succeed. The conditional rate is again $70/98$, but 98% now
 measures scoring coverage. There are 70 confirmed successes; there would
 be 72 if both unknown trials succeeded. The 70–72% range bounds the
 success rate of this batch. It is not a confidence interval for new tasks.
+
+Two systems can have the same scoring coverage but miss different
+tasks. If B loses logs more often on long attempts, its rate among
+scored trials tells us less about those tasks. Compare A and B on
+tasks with results from both systems. Report which pairs were dropped
+and why, along with coverage and the bounds on the batch success
+rate for each system.
 
 [Inspect AI](https://inspect.aisi.org.uk/scoring-policy.html#the-three-outcomes)
 distinguishes a score, a raised scoring error and `Score.unscored()`.

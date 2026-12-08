@@ -2814,6 +2814,32 @@ assets:
     metadata_status: "verified"
     last_verified: "2026-11-09"
     used_in: ["00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md"]
+  - id: "curated-osworld-resolution-2513ac44015b"
+    asset: "00 Учебник/Assets/Figures/curated/osworld-2026-12-08/osworld-screenshot-resolution.png"
+    title: "OSWorld, Figure 5: task success at different screenshot resolutions"
+    author: "Tianbao Xie et al."
+    source_url: "https://arxiv.org/abs/2404.07972v1"
+    figure_url: "https://arxiv.org/html/2404.07972v1#S5.F5"
+    source_image_url: "https://arxiv.org/pdf/2404.07972v1#page=13"
+    source_page: 13
+    source_pdf_sha256: "8499a6ec06757448687f9e1a4e10bd11a5a561cbe2e52ecc2643e17b17b524a7"
+    sha256: "2513ac44015b89862ab7144eba3a0b78e2367bb903ebd8d90be28e3ec743c96e"
+    dimensions_px: [1035,872]
+    crop_px: [520,728,1035,872]
+    render_page_size_px: [3060,3960]
+    render_dpi: 360
+    bytes: 84161
+    license: "CC BY 4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    license_evidence: "publishing/fixtures/osworld-v1/arxiv-license.html"
+    license_evidence_sha256: "0682fd6505fce742efd8e7c402541a75c2f1664a5d2e0cb38188e46d8886cee7"
+    modifications: "Original plot, axis labels, legend, and complete English caption rendered at 360 DPI from the pinned PDF. Only surrounding page text omitted."
+    derivation: "source-pdf-render"
+    provenance_confirmation: "source-license-verified"
+    rights_status: "source-license-verified"
+    metadata_status: "verified"
+    last_verified: "2026-12-08"
+    used_in: ["00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md", "en/00 Textbook/17 Tools and Agents/69 Coding, web, and computer-use agents.md"]
   - id: "curated-agent-eval-appworld-adf402174f3a"
     asset: "00 Учебник/Assets/Figures/curated/agent-evaluation-2026-11-09/appworld-task-generator.png"
     title: "AppWorld, Figure 3: task generator for a task scenario"
@@ -2904,6 +2930,27 @@ assets:
     metadata_status: "verified"
     last_verified: "2026-11-10"
     used_in: ["00 Учебник/17 Tools и Agents/68 Оценивание агентных систем.md"]
+  - id: "curated-paperbench-judgeeval-cost-151fa08daf7e"
+    asset: "00 Учебник/Assets/Figures/curated/paperbench-judgeeval-2026-12-08/paperbench-judgeeval-cost.svg"
+    title: "PaperBench, Figure 5: JudgeEval performance and cost per paper"
+    author: "Giulio Starace et al."
+    source_url: "https://arxiv.org/abs/2504.01848v3"
+    figure_url: "https://arxiv.org/html/2504.01848v3#A7.F5"
+    source_image_url: "https://arxiv.org/html/2504.01848v3/perf_cost.svg"
+    source_asset_sha256: "151fa08daf7e9ac8894b2592417bb2a5f62b10f2f1934915f5f0aa710631036d"
+    sha256: "151fa08daf7e9ac8894b2592417bb2a5f62b10f2f1934915f5f0aa710631036d"
+    source_viewbox: [0,0,310.22563,185.26163]
+    bytes: 52138
+    license: "CC BY 4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    license_evidence: "https://arxiv.org/html/2504.01848v3"
+    modifications: "Complete original SVG copied byte-for-byte, with all labels, legend and scales."
+    derivation: "source-svg-copy"
+    provenance_confirmation: "source-license-verified"
+    rights_status: "source-license-verified"
+    metadata_status: "verified"
+    last_verified: "2026-12-08"
+    used_in: ["00 Учебник/17 Tools и Agents/68 Оценивание агентных систем.md", "en/00 Textbook/17 Tools and Agents/68 Evaluating agent systems.md"]
   - id: "curated-harness-context-strategies-59b404609294"
     asset: "00 Учебник/Assets/Figures/curated/harness-context-2026-11-09/management-strategies.png"
     title: "The Complexity Trap, Figure 3: context management strategies"
@@ -2950,6 +2997,27 @@ assets:
     metadata_status: "verified"
     last_verified: "2026-12-08"
     used_in: ["00 Учебник/17 Tools и Agents/66 Agent harness и context engineering.md", "en/00 Textbook/17 Tools and Agents/66 How agents manage context.md"]
+  - id: "curated-llm-p-fig1-b38e8144de44"
+    asset: "00 Учебник/Assets/Figures/curated/llm-p-2026-12-08/llm-p-fig1.png"
+    title: "LLM+P, Figure 1: direct planning and translation to PDDL"
+    author: "Bo Liu, Yuqian Jiang, Xiaohan Zhang, Qiang Liu, Shiqi Zhang, Joydeep Biswas and Peter Stone"
+    source_url: "https://arxiv.org/abs/2304.11477v1"
+    figure_url: "https://arxiv.org/html/2304.11477v1#S2.F1"
+    source_image_url: "https://arxiv.org/html/2304.11477v1/fig1.png"
+    source_asset_sha256: "b38e8144de44623651aef2f1489a3e0526748cb4ab6bb5b0e81370108ae9fa5f"
+    sha256: "b38e8144de44623651aef2f1489a3e0526748cb4ab6bb5b0e81370108ae9fa5f"
+    dimensions_px: [957,622]
+    bytes: 101237
+    license: "CC BY 4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    rights_evidence: "https://arxiv.org/abs/2304.11477v1"
+    modifications: "None; author PNG copied byte-for-byte, with all three panels and the original legend."
+    derivation: "source-raster-copy"
+    provenance_confirmation: "source-license-verified"
+    rights_status: "source-license-verified"
+    metadata_status: "verified"
+    last_verified: "2026-12-08"
+    used_in: ["00 Учебник/17 Tools и Agents/67 Память, планирование и оркестрация агентов.md", "en/00 Textbook/17 Tools and Agents/67 Agent memory, planning, and orchestration.md"]
   - id: "curated-mcp-faq-fefd5ea7eeb7"
     asset: "00 Учебник/Assets/Figures/curated/tool-use-2026-11-09/mcp-simple-diagram.png"
     author: "Anthropic, PBC and Model Context Protocol contributors"
@@ -5301,6 +5369,30 @@ assets:
     derivation: source-raster-copy
     modifications: "Full publisher PNG copied byte-for-byte; no crop, relabeling, or redraw."
     used_in: ["00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md"]
+  - id: curated-alphaproof-proof-network-5aa407d93b06
+    asset: "00 Учебник/Assets/Figures/curated/alphaproof-nature/figure-1-proof-network-and-search.png"
+    title: "AlphaProof, Figure 1: the Lean environment, proof network and tree search"
+    author: "Thomas Hubert, Rishi Mehta, Laurent Sartran et al."
+    source_url: "https://www.nature.com/articles/s41586-025-09833-y"
+    figure_url: "https://www.nature.com/articles/s41586-025-09833-y/figures/1"
+    source_image_url: "https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-025-09833-y/MediaObjects/41586_2025_9833_Fig1_HTML.png"
+    sha256: "5aa407d93b061ad3c33475654f3292f4ef1661f6c5314fea6598bec2dbdde299"
+    source_asset_sha256: "5aa407d93b061ad3c33475654f3292f4ef1661f6c5314fea6598bec2dbdde299"
+    source_page_snapshot: "05 Источники/Originals/alphaproof-nature/pmc12999475.xml"
+    source_page_sha256: "70799ee4b8c683b592583357d1d349d4e6827474c08c04dead02d6af482c5870"
+    license: "CC BY 4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    license_evidence: "05 Источники/Originals/alphaproof-nature/pmc12999475.xml"
+    license_evidence_sha256: "70799ee4b8c683b592583357d1d349d4e6827474c08c04dead02d6af482c5870"
+    dimensions_px: [1773,1102]
+    bytes: 140163
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    derivation: source-raster-copy
+    modifications: "Full publisher PNG copied byte-for-byte, with all three panels and original labels."
+    last_verified: "2026-12-08"
+    used_in: ["00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md", "en/00 Textbook/17 Tools and Agents/70 Formal proofs and mathematical agents.md"]
   - id: curated-funsearch-program-search-72cf2e2bcf47
     asset: "00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-1.png"
     title: "FunSearch, Fig. 1: Overview of FunSearch"
@@ -5323,6 +5415,30 @@ assets:
     derivation: source-raster-copy
     modifications: "Complete original PNG copied byte-for-byte; no crop, relabeling or redraw."
     used_in: ["00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md"]
+  - id: curated-funsearch-cap-set-7357e2b10668
+    asset: "00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-3.png"
+    title: "FunSearch, Fig. 3: a cap set of size four in dimension two"
+    author: "Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov et al."
+    source_url: "https://www.nature.com/articles/s41586-023-06924-6/figures/3"
+    source_image_url: "https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-023-06924-6/MediaObjects/41586_2023_6924_Fig3_HTML.png"
+    sha256: 7357e2b10668719a83f51646a14cb7735f4134356a552026af22559d1f25a26e
+    source_asset: "00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-3.png"
+    source_asset_sha256: 7357e2b10668719a83f51646a14cb7735f4134356a552026af22559d1f25a26e
+    source_page_snapshot: "05 Источники/Originals/program-search-2026-11-09/funsearch.xml"
+    source_page_sha256: 6c512b475e85a5f9be1208478934b38facef6d0f20e285a72b02eedfad2e4f81
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: "05 Источники/Originals/program-search-2026-11-09/funsearch.xml"
+    license_evidence_sha256: 6c512b475e85a5f9be1208478934b38facef6d0f20e285a72b02eedfad2e4f81
+    dimensions_px: [750, 750]
+    bytes: 25019
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    derivation: source-raster-copy
+    modifications: "Publisher's full PNG copied byte-for-byte; no crop or changes."
+    last_verified: "2026-12-08"
+    used_in: ["00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md", "en/00 Textbook/17 Tools and Agents/71 Scientific discovery agents.md"]
   - id: curated-alphaevolve-program-search-174fa955fcaf
     asset: "00 Учебник/Assets/Figures/curated/program-search-2026-11-09/alphaevolve-figure-2.png"
     title: "AlphaEvolve, Fig. 2: Expanded view of the discovery process"
@@ -5345,6 +5461,30 @@ assets:
     derivation: source-raster-copy
     modifications: "Complete original PNG copied byte-for-byte; no crop, relabeling or redraw."
     used_in: ["00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md"]
+  - id: curated-microsoft-outbox-before-7f9af0489987
+    asset: "00 Учебник/Assets/Figures/curated/agent-approval-2026-11-09/microsoft-outbox-before.svg"
+    title: "Transactional Outbox: a committed order with a failed event publication"
+    author: "Microsoft Azure Architecture Center"
+    source_url: "https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos#overview"
+    source_image_url: "https://learn.microsoft.com/en-us/azure/architecture/databases/guide/_images/event-handling-before-pattern.svg"
+    sha256: 7f9af04899878ee9f25be9b2e2e222910b6d6c770387ef1c190178290545b2f3
+    source_asset: "00 Учебник/Assets/Figures/curated/agent-approval-2026-11-09/microsoft-outbox-before.svg"
+    source_asset_sha256: 7f9af04899878ee9f25be9b2e2e222910b6d6c770387ef1c190178290545b2f3
+    source_page_snapshot: "05 Источники/Originals/agent-approval-2026-11-09/outbox.md"
+    source_page_sha256: a2864017a09d8559659f5b4407aafc303c1248477fc55f6ebcf8d6843d969bf9
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: "05 Источники/Originals/agent-approval-2026-11-09/MicrosoftDocs-CC-BY-4.0.txt"
+    license_evidence_sha256: 7183ef9749eb9b75e710a81a4c812a9405cc184f087500581a973e5929ac3f5e
+    source_viewbox: [0, 0, 478.705, 388.185]
+    bytes: 24277
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    derivation: source-svg-copy
+    modifications: "Full publisher SVG copied byte-for-byte; no crop or changes."
+    last_verified: "2026-12-08"
+    used_in: ["00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md", "en/00 Textbook/17 Tools and Agents/72 Agent system security.md"]
   - id: curated-microsoft-transactional-outbox-36bdda0a5038
     asset: "00 Учебник/Assets/Figures/curated/agent-approval-2026-11-09/microsoft-transactional-outbox.svg"
     title: "Transactional Outbox pattern: order, event and background relay"

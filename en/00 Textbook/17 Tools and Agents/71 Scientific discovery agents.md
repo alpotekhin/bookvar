@@ -6,10 +6,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md"
-canonical_revision: "e2b076b6e583c8ff0578fceb78eace665878bd16f5a085812b909252a14d61ab"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "a811066a393f7d695e678a73f659edc6aa3dd792d0500ea3495c03966bcd2b8d"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 reference_terms:
   - label: FunSearch — program search and cap-set verification
     label_en: FunSearch — program search and cap-set verification
@@ -41,15 +41,16 @@ primary_sources:
 
 <span id="71-агенты-научного-поиска-и-discovery"></span>
 
-Two measurements give $y=4$ at distance $r=1$ and $y=1$ at $r=2$.
-We could fit $a/r$, $b/r^2$, or a polynomial. If the form is unknown,
-we need to choose the operations and how to combine them, as well as
-fit the constants. This is *symbolic regression*: finding expressions
-from data.
+A sensor reads $y=4$ at distance $r=1$ and $y=1$ at $r=2$.
+Doubling the distance cuts the reading to a quarter. The first
+measurement fixes $a=4$ in $a/r$, but that gives 2 rather than 1
+at the second point. The formula $4/r^2$ matches both readings.
+We can now measure at $r=3$ and check its prediction of $4/9$.
 
-Both families have a coefficient we can fit to the two points. They
-then make different predictions at $r=3$. We use the prediction error
-and the complexity of the expression to decide which candidate to keep.
+When the form of the relationship is unknown, fitting a coefficient
+is only part of the job. We also have to choose an exponent or decide
+whether to add another term. Finding expressions from data is called
+*symbolic regression*.
 
 <span id="нейронный-proposal-символическая-проверка-and-search"></span>
 <span id="нейронная-генерация-кандидатов-символическая-проверка-и-поиск"></span>
@@ -57,11 +58,11 @@ and the complexity of the expression to decide which candidate to keep.
 
 ## Selecting candidates
 
-Start with $a/r$. The generator supplies the inverse-proportional form.
-The evaluator fits $a$ on the training points and measures the error.
-The search procedure decides whether to keep that expression in the
-population. An LLM could propose replacing $r$ by $r^2$; the evaluator
-would fit and score the new expression in the same way.
+The search can start with the same $a/r$, but fit $a$ on both
+readings. The program fits the coefficient, computes the error,
+and decides whether to keep the expression for further search.
+The model can propose $b/r^2$ instead. The program then fits its
+coefficient and measures the error by the same rule.
 
 The evaluator depends on the task. LaSR computes expressions on
 observed data. ESCHER scores how well descriptions match images.
@@ -69,9 +70,8 @@ FunSearch runs a program and checks the mathematical object it constructs.
 
 In the [[en/00 Textbook/17 Tools and Agents/70 Formal proofs and mathematical agents|previous chapter]],
 a tactic contributed to a proof that could be checked under stated
-axioms. In regression, many expressions may agree on a finite set of
-measurements. Even exact agreement proves neither a causal relationship
-nor that the prediction remains correct beyond the measured range.
+axioms. In regression, even an exact match to the measurements does
+not prove that the formula holds at other values of $r$.
 
 <span id="научный-поиск-как-пространство-проверяемых-гипотез"></span>
 <span id="как-сравнить-две-формулы"></span>
@@ -163,10 +163,12 @@ choose operators or concepts is part of model selection; it cannot
 also give an independent final estimate.
 
 Fix $4/r^2$, then examine a held-out point at $r=8$ with $y=1/16$.
-It predicts $4/64=1/16$. One check outside the training and validation
-range cannot establish a physical law. On noisier, dimensional data
-we would also need independent observations, units and uncertainty
-estimates.
+It predicts $4/64=1/16$. Yet $4/r^2+c(r-1)(r-2)(r-3)(r-4)(r-8)$
+would pass all five checks too: the extra term vanishes at every
+measured point. Set $c=1/1000$ and the formulas predict 0.16 and
+0.088 at the unmeasured point $r=5$. The held-out reading checks a
+prediction outside the training range; it cannot tell us the formula
+is the only possible one.
 
 Both A and B lie on the Pareto frontier: A is simpler and B has lower
 error. The expression $f_C(r)=3.6/r+0$ simplifies to A. Before
@@ -803,6 +805,17 @@ For any two distinct points the third point on their line is $-a-b$.
 Once the constructor chooses $(0,0,0)$ and $(0,0,1)$, it must skip
 $(0,0,2)$.
 
+The figure below shows the two-dimensional case. Lines can wrap
+around the grid: after 2 comes 0. Number columns from left to right
+and rows from top to bottom, starting at zero. The red line contains
+$(0,1)$, $(1,2)$, and $(2,0)$; their sum $(3,3)$ is zero modulo 3.
+The first two are blue. Adding the third would violate the constraint.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-3.png|Four blue points in a 3 by 3 grid. The colored lines continue on the opposite edge of the grid.]]
+
+*Romera-Paredes et al., [Mathematical discoveries from program search with large language models, Figure 3](https://www.nature.com/articles/s41586-023-06924-6/figures/3).
+Unmodified publisher figure, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+
 A constant priority gives lexicographic order. The greedy constructor
 returns eight points. Another ordering puts the nine points satisfying
 $z=x^2+y^2\pmod 3$ first, one for each $(x,y)$. The constructor and
@@ -857,7 +870,11 @@ does not rule out a larger set.
 
 The quadratic priority in the example was chosen by hand. FunSearch's
 published run found a function that constructs a set of 512 points
-in dimension 8 ([Cap sets and Figure 4](https://doi.org/10.1038/s41586-023-06924-6)).
+in dimension 8 ([Figure 4](https://www.nature.com/articles/s41586-023-06924-6/figures/4)).
+The discovered `priority` function in panel b checks for equal entries
+at positions counted from opposite ends of the vector. This gave
+the authors a rule they used to construct a set of the same size by
+hand (panel c).
 The [published list](https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/cap_set/n8_size512.txt)
 passes all 130,816 pair checks: no pair has its third point in the
 list. Checking pairs suffices because each pair fixes that third point.

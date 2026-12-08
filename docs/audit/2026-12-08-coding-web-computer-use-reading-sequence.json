@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 100 (Coding, web, and computer-use agents), full Russian and English read",
+  "files": [
+    {
+      "source": "00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md",
+      "before_sha256": "31c872de16f13f79b167c0419cd843862ac2f3fc93a63252325d2497ebeb9b4f",
+      "after_sha256": "3c8c6099240087a98577c74a0bf8f3f84e14babcaf8c366898fe6dabeda6a0ae",
+      "changes": [
+        {
+          "old": "description: \"Как агент исправляет программу, выбирает действие на странице и проверяет результат в приложении. SWE-agent, поиск по состояниям, OSWorld и обучение на траекториях.\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\nreference_terms:\n  - label: SWE-agent — команды и обратная связь ACI\n    label_en: SWE-agent — ACI commands and feedback\n",
+          "new": "description: \"Как агент исправляет программу, выбирает действие на странице и проверяет результат в приложении. SWE-agent, поиск по состояниям, OSWorld и обучение на траекториях.\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-12-08\nlast_verified: 2026-12-08\nreference_terms:\n  - label: SWE-agent — команды и обратная связь ACI\n    label_en: SWE-agent — ACI commands and feedback\n"
+        },
+        {
+          "old": "причину, изменить функцию и убедиться, что обычные строки по-прежнему\nразбираются.\n\nВ браузере агент получает другое наблюдение: дерево элементов или снимок.\nПосле клика он узнаёт, что изменилось. Например, переход к оформлению\nзаказа меняет страницу и таблицу меток кнопок; успешный вызов клика ещё\nне говорит, что заказ оформлен на нужный адрес. В обоих случаях модель\nвыбирает следующий шаг, исполнитель действует, а результат проверяется\nпо состоянию среды, как в\n[[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|главе об оценивании]].\n\n<span id=\"агент-как-многошаговая-программа-с-инструментами\"></span>\n",
+          "new": "причину, изменить функцию и убедиться, что обычные строки по-прежнему\nразбираются.\n\nРедактор сообщит, что применил патч, но исправление подтвердит только\nповторный тест на изменённом файле. В браузере та же разница: вызов\nклика мог завершиться без ошибки, а заказ всё ещё лежит в корзине.\nДля проверки нужно прочитать запись заказа, в том числе адрес доставки.\nТак мы отличали действие от его результата в\n[[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|главе об оценивании]].\n\n<span id=\"агент-как-многошаговая-программа-с-инструментами\"></span>\n"
+        },
+        {
+          "old": "Linux shell. Права на чтение, запись и запуск программ задаёт исполнитель,\nа не схема команд ACI.\n\nОт интерфейса зависит, сколько информации приходится обрабатывать модели и\nнасколько сложно ей сформировать правильную команду. Если действие `open_file`\nпо умолчанию выдаёт весь файл, один неудачный выбор способен вытеснить из\nконтекста условие задачи и историю тестов. Если `edit` принимает произвольный\nshell-скрипт, модель должна одновременно решить задачу и безошибочно управлять\nредактором. Специализированная команда может принимать путь и диапазон строк,\nпроверять, что ожидаемый старый текст действительно найден, и возвращать только\nизменённый фрагмент. Тогда одна модельная ошибка реже превращается в повреждение\nсостояния.\n\nВ [SWE-agent v3, §3](https://arxiv.org/html/2405.15793v3#S3) поиск возвращает\nне более 50 результатов; при превышении лимита агент получает просьбу\n",
+          "new": "Linux shell. Права на чтение, запись и запуск программ задаёт исполнитель,\nа не схема команд ACI.\n\nОкно файла ограничивает объём наблюдения: чтобы увидеть соседний участок,\nнужна ещё команда, зато длинный файл не занимает весь вход модели.\nОграниченная команда правки может попросить путь, диапазон строк и\nожидаемый старый текст. Например, если другой процесс уже поменял\n`split(\"=\")`, исполнитель отклонит правку вместо того, чтобы применить её\nк несовпадающей версии. Это пример проверки при правке, а не описание\nсинтаксиса обычной команды `edit` в SWE-agent.\n\nВ [SWE-agent v3, §3](https://arxiv.org/html/2405.15793v3#S3) поиск возвращает\nне более 50 результатов; при превышении лимита агент получает просьбу\n"
+        },
+        {
+          "old": "5. модель либо уточняет гипотезу, либо завершает работу;\n6. отдельная проверяющая программа оценивает изменения в репозитории.\n\nДля воспроизводимой проверки нужны команда запуска тестов, код завершения,\nстандартный вывод, сообщения об ошибках и версия проверенного кода. Фраза\n«тесты прошли» в ответе модели не заменяет эти результаты.\n\n<span id=\"свободный-loop-aci-и-процедурный-workflow\"></span>\n<span id=\"где-находится-управление-свободный-цикл-aci-и-процедурный-workflow\"></span>\n",
+          "new": "5. модель либо уточняет гипотезу, либо завершает работу;\n6. отдельная проверяющая программа оценивает изменения в репозитории.\n\nСохраните команду, код завершения, вывод тестов и версию проверенного кода.\nНулевой код завершения не подтверждает исправление, если нужный тест\nотфильтровали или запустили на другом рабочем дереве.\n\n<span id=\"свободный-loop-aci-и-процедурный-workflow\"></span>\n<span id=\"где-находится-управление-свободный-цикл-aci-и-процедурный-workflow\"></span>\n"
+        },
+        {
+          "old": "этого теста — основание для отбора, но не доказательство общей корректности\nпрограммы.\n\nВ SWE-agent модель выбирает команды по мере появления новых наблюдений. Agentless\nфиксирует три стадии — локализацию, генерацию исправления и проверку патча.\nВ версии [Agentless v2, §3.3](https://arxiv.org/html/2407.01489v2#S3.SS3)\nсгенерированный тест сначала запускают на исходном коде: он должен\nвоспроизвести описанный отказ. Патчи с наименьшим числом регрессий затем\nпроверяют новым тестом. Для парсера это значит: сначала отсеять варианты,\n",
+          "new": "этого теста — основание для отбора, но не доказательство общей корректности\nпрограммы.\n\nВ [Agentless v2, §3.3](https://arxiv.org/html/2407.01489v2#S3.SS3)\nсгенерированный тест сначала запускают на исходном коде: он должен\nвоспроизвести описанный отказ. Патчи с наименьшим числом регрессий затем\nпроверяют новым тестом. Для парсера это значит: сначала отсеять варианты,\n"
+        },
+        {
+          "old": "assert click_log == [\"shipping\"]\n~~~\n\nПри `stale_observation` модель должна получить новое наблюдение и\nзаново выбрать элемент. Состояние страницы может измениться и между\nпроверкой ключа и щелчком. В реальном браузере исполнитель должен\nпроверить актуальный элемент непосредственно перед действием или\nотказаться от координатного клика, если цель нельзя связать с наблюдением.\nПроверка свежести не заменяет разрешения на подтверждение заказа.\nСтатус `dispatched` означает вызов исполнителя, а не подтверждённый\nрезультат действия. Здесь браузер не запускается: проверяется контракт\nпередачи команды, а не реализация VisualWebArena.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/berkeley-agents-2025/coding-web-computer-use/m06-p35-som-trajectory.png|На кадрах задачи агент находит пользователя по изображению и переходит в его профиль перед действием.]]\n\n",
+          "new": "assert click_log == [\"shipping\"]\n~~~\n\nПри `stale_observation` передайте модели новый кадр и запросите выбор\nзаново. Проверка ключа отсекает устаревшие ответы модели, но страница\nможет измениться уже после проверки. У действий с последствиями проверяют\nцель и разрешение в самом исполнителе: разрешение открыть список способов\nдоставки не разрешает подтвердить заказ. Если исполнитель располагает\nтолько координатами и не может проверить, какой элемент окажется под\nкурсором, от такого клика лучше отказаться. В примере `dispatched`\nозначает вызов функции, которая пишет в журнал. Это не результат\nдействия браузера и не реализация VisualWebArena.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/berkeley-agents-2025/coding-web-computer-use/m06-p35-som-trajectory.png|На кадрах задачи агент находит пользователя по изображению и переходит в его профиль перед действием.]]\n\n"
+        },
+        {
+          "old": "для общего цикла приведён пример с 20 шагами. При воспроизведении\nконкретного результата нужно брать лимит из его конфигурации.\n\nВ [§5.2](https://arxiv.org/html/2404.07972v1#S5.SS2) авторы отдельно\nменяют разрешение снимка и длину истории на подмножестве задач.\nДля агента со снимками увеличение разрешения обычно помогает, но для SoM\nзависимость немонотонна: уменьшение до 768×432 дало лучший результат,\nчем исходный размер, а дальнейшее уменьшение ухудшило его. При этом\nкоординаты ответа в варианте со снимком по-прежнему ожидались относительно\n1920×1080. Значит, опыт затрагивает и восприятие, и сопоставление\nуменьшенного изображения с координатами исполнения.\n\nБолее длинная история улучшала результаты SoM, но аналогичного выигрыша\nот добавления прошлых снимков в визуальном варианте не получили. Поэтому\n",
+          "new": "для общего цикла приведён пример с 20 шагами. При воспроизведении\nконкретного результата нужно брать лимит из его конфигурации.\n\nВ [§5.2](https://arxiv.org/html/2404.07972v1#S5.SS2) авторы меняют\nразрешение входного снимка. Точка 1,0 соответствует 1920×1080;\nточка 0,4 — снимку 768×432.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/osworld-2026-12-08/osworld-screenshot-resolution.png|На подмножестве OSWorld кривая GPT-4V SoM достигает максимума при масштабе 0,4; вариант без меток показывает лучший результат на исходном разрешении.]]\n\n*Tianbao Xie et al., [OSWorld v1, рис. 5, с. 13](https://arxiv.org/pdf/2404.07972v1#page=13),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Оригинальный график\nс подписью; удалён только окружающий текст страницы.*\n\nУ оранжевой линии GPT-4V SoM максимум при масштабе 0,4; при 0,2\nрезультат падает. У синей линии, где модель получает снимок без меток,\nлучший результат при исходном разрешении. В этом варианте координаты\nдействий всегда задаются в системе 1920×1080, даже если на входе\nуменьшенный снимок. Поэтому при уменьшении могут измениться сразу\nдве вещи: узнаваемость элемента и точность переноса точки на исходный\nэкран. График показывает долю выполненных задач на 10% набора, а не\nоптимальный размер снимка для любого приложения.\n\nБолее длинная история улучшала результаты SoM, но аналогичного выигрыша\nот добавления прошлых снимков в визуальном варианте не получили. Поэтому\n"
+        },
+        {
+          "old": "[Оригинальный PNG](https://arxiv.org/html/2412.09605v2/images/data_flow_v6.png),\nбез изменений, [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).*\n\nЧитайте числа вдоль верхней линии: 68,8 млн записей осталось после\nпредварительного отбора, 54 млн после FastText, 18,8 млн после удаления\nдубликатов. Правый край, `Web 2.24M`, ещё относится к отбору исходных\nтекстов. Ни на одном из этих этапов браузерный агент не выполняет\n",
+          "new": "[Оригинальный PNG](https://arxiv.org/html/2412.09605v2/images/data_flow_v6.png),\nбез изменений, [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).*\n\nВерхняя линия показывает отбор текстов: 68,8 млн записей осталось после\nпредварительного отбора, 54 млн после FastText, 18,8 млн после удаления\nдубликатов. Правый край, `Web 2.24M`, ещё относится к отбору исходных\nтекстов. Ни на одном из этих этапов браузерный агент не выполняет\n"
+        },
+        {
+          "old": "7. **Безопасность:** агент выполнил постороннюю инструкцию из содержимого\n   страницы или использовал избыточные права инструмента.\n\nЭти ошибки требуют разных исправлений. Увеличение числа вариантов поиска не\nпоможет, если агент систематически нажимает соседнюю кнопку. Замена оценщика\nне восстановит потерянное состояние сайта. Чтобы установить причину\nулучшения, компоненты сравнивают по отдельности: меняют представление страницы,\nотключают поиск или заменяют модельную оценку программной проверкой результата.\nПомимо общей доли успехов, полезно считать ошибки каждого типа.\n\nСодержимое сайта может включать посторонние инструкции. Ограничения на\nизменение аккаунта, платежи и отправку сообщений должны проверяться\n",
+          "new": "7. **Безопасность:** агент выполнил постороннюю инструкцию из содержимого\n   страницы или использовал избыточные права инструмента.\n\nЕсли модель выбрала доставку на кадре 1, но исполнитель подставил\nметку 17 из кадра 2, первым ошибся исполнитель. Увеличение бюджета\nпоиска этого не исправит. В отчёте о таком сбое нужны кадр, по которому\nмодель выбрала действие, и состояние, в котором его выполнили. При\nсравнении вариантов считайте не только выполненные задачи, но и ошибки\nвыбора цели, отказы из-за устаревших кадров и лишние действия.\n\nСодержимое сайта может включать посторонние инструкции. Ограничения на\nизменение аккаунта, платежи и отправку сообщений должны проверяться\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/17 Tools and Agents/69 Coding, web, and computer-use agents.md",
+      "before_sha256": "dffbfe50d59510a04fb369932c421dc0655df1d83a49b29f1e544a321b70ba9f",
+      "after_sha256": "05ccfe2bbfcc17bf90a7948b3b4c1710c8a1244a6d7f86e611d827aaaf896dac",
+      "changes": [
+        {
+          "old": "locale: en\ntranslation_status: current\ntranslation_of: \"00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md\"\ncanonical_revision: \"31c872de16f13f79b167c0419cd843862ac2f3fc93a63252325d2497ebeb9b4f\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\nreference_terms:\n  - label: SWE-agent — ACI commands and feedback\n    label_en: SWE-agent — ACI commands and feedback\n",
+          "new": "locale: en\ntranslation_status: current\ntranslation_of: \"00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md\"\ncanonical_revision: \"3c8c6099240087a98577c74a0bf8f3f84e14babcaf8c366898fe6dabeda6a0ae\"\ntranslation_reviewed: \"2026-12-08\"\nlast_updated: 2026-12-08\nlast_verified: 2026-12-08\nreference_terms:\n  - label: SWE-agent — ACI commands and feedback\n    label_en: SWE-agent — ACI commands and feedback\n"
+        },
+        {
+          "old": "`a=b`. The test gets a `ValueError` instead. The agent has to locate the\ncause, edit the function, and check that ordinary assignments still work.\n\nOn a website the observation might be an accessibility tree or a\nscreenshot. A click can advance checkout and change the element numbers;\na successful click tells us nothing about the shipping address on a\ncompleted order. In both settings the model chooses what to do next, an\nexecutor acts, and an independent check inspects the resulting state.\nSee the [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|evaluation chapter]].\n\n<span id=\"агент-как-многошаговая-программа-с-инструментами\"></span>\n<span id=\"сквозной-разбор-задача-найди-измени-проверь\"></span>\n",
+          "new": "`a=b`. The test gets a `ValueError` instead. The agent has to locate the\ncause, edit the function, and check that ordinary assignments still work.\n\nThe editor can report that it applied a patch; the tests still need\nto run against the edited file. On a website, a click can succeed while\nthe order remains in the cart. To check the task, read the order record,\nincluding the delivery address. The\n[[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|evaluation chapter]]\nmade the same distinction for a calendar booking and an invitation.\n\n<span id=\"агент-как-многошаговая-программа-с-инструментами\"></span>\n<span id=\"сквозной-разбор-задача-найди-измени-проверь\"></span>\n"
+        },
+        {
+          "old": "and runs it in the environment, and its output becomes the next\nobservation. The model can then revise the diagnosis or stop. A\nseparate evaluator checks the repository. To reproduce that verdict,\nsave the tested revision, command, exit code and output.\n\n<span id=\"свободный-loop-aci-и-процедурный-workflow\"></span>\n<span id=\"где-находится-управление-свободный-цикл-aci-и-процедурный-workflow\"></span>\n",
+          "new": "and runs it in the environment, and its output becomes the next\nobservation. The model can then revise the diagnosis or stop. A\nseparate evaluator checks the repository. To reproduce that verdict,\nsave the tested revision, command, exit code and output. A zero exit\ncode is weak evidence when the relevant test was filtered out or ran\nagainst a different working tree.\n\n<span id=\"свободный-loop-aci-и-процедурный-workflow\"></span>\n<span id=\"где-находится-управление-свободный-цикл-aci-и-процедурный-workflow\"></span>\n"
+        },
+        {
+          "old": "assert click_log == [\"shipping\"]\n~~~\n\nOn `stale_observation`, request a new observation and choose again.\nOn `unknown_mark` the toy executor makes no click. A live browser\ncan also change after the key check, so inspect the actual target at\nthe point of execution or decline a click that cannot be tied to its\nobservation. Freshness does not authorize order confirmation.\n`dispatched` records only a call to the executor. This fixture uses\na list rather than a browser and tests only that handoff.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/berkeley-agents-2025/coding-web-computer-use/m06-p35-som-trajectory.png|The illustrated agent matches a user by the image and opens the profile before taking action.]]\n\n",
+          "new": "assert click_log == [\"shipping\"]\n~~~\n\nOn `stale_observation`, send a new frame to the model and ask it to\nchoose again. On `unknown_mark` the executor also makes no click.\nA page can still change after the key check. The executor checks the\ntarget and authorization before a consequential action: permission\nto open the shipping selector does not authorize order confirmation.\nDecline a coordinate-only click if the executor cannot verify the\ntarget. In the example, `dispatched` records a call that appends to\na list. It does not report a browser result or implement VisualWebArena.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/berkeley-agents-2025/coding-web-computer-use/m06-p35-som-trajectory.png|The illustrated agent matches a user by the image and opens the profile before taking action.]]\n\n"
+        },
+        {
+          "old": "§2.1 uses 20 steps as an example; match the limit to the experiment\nwhen reproducing a number.\n\nIn [§5.2](https://arxiv.org/html/2404.07972v1#S5.SS2), higher screenshot\nresolution usually helps the screenshot-only agent on the chosen\nsubset. SoM improves at 768×432 and then worsens at smaller sizes.\nThe screenshot baseline still predicts coordinates in the\n1920×1080 system. Resizing changes vision and the mapping from\nthe input image to the executable coordinates.\n\nMore history helped SoM, but adding earlier screenshots did not\ngive the same improvement in the visual baseline. Changing window\n",
+          "new": "§2.1 uses 20 steps as an example; match the limit to the experiment\nwhen reproducing a number.\n\nIn [§5.2](https://arxiv.org/html/2404.07972v1#S5.SS2) the authors\nvary the input screenshot resolution. A ratio of 1.0 uses the\noriginal 1920×1080 screenshot; a ratio of 0.4 uses 768×432.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/osworld-2026-12-08/osworld-screenshot-resolution.png|On the OSWorld subset, GPT-4V with SoM peaks at an input ratio of 0.4; the screenshot-only baseline does best at the original resolution.]]\n\n*Tianbao Xie et al., [OSWorld v1, Figure 5, p. 13](https://arxiv.org/pdf/2404.07972v1#page=13),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original chart and\ncaption, cropped from the page.*\n\nThe orange SoM curve peaks at 0.4 and falls at 0.2. The blue curve,\nfor screenshots without marks, peaks at the full size. The latter\nbaseline predicts coordinates in the 1920×1080 system even when it\nsees a smaller image. Resizing can affect both recognition and the\nmapping of a point back to the original screen. The study uses 10%\nof the benchmark; the plot does not establish an ideal image size\nfor every application.\n\nMore history helped SoM, but adding earlier screenshots did not\ngive the same improvement in the visual baseline. Changing window\n"
+        },
+        {
+          "old": "- The final check accepted a claim without finding the expected effect.\n- The executor accepted an action that was outside its permission scope.\n\nMore search does not repair a consistent grounding error. Replacing\nthe grader does not restore a cart. Compare observation formats,\nsearch, and result checks one at a time to establish which\ncomponent affected outcomes. Count the relevant failure types as\nwell as successful tasks.\n\nPage text can include instructions the user did not authorize.\nAccount changes, payments and message sends require checks by\n",
+          "new": "- The final check accepted a claim without finding the expected effect.\n- The executor accepted an action that was outside its permission scope.\n\nIf the model chose the shipping selector in frame 1 but the executor\nlooked up mark 17 in frame 2, the executor made the first mistake.\nA larger search budget won't fix that. Record the frame the model used\nand the state in which the action ran. Count wrong targets, stale-frame\nrejections and unnecessary actions along with completed tasks.\n\nPage text can include instructions the user did not authorize.\nAccount changes, payments and message sends require checks by\n"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "ced4284b7d4dfaceea12a80f7d856914fb7a936a909049b4d1c3567e19b917e6",
+      "after_sha256": "cfe83eaeeb53c70a0e2e50e445b254199683babb0b4664ecb1eff2d6decf0c05",
+      "changes": [
+        {
+          "old": "    metadata_status: \"verified\"\n    last_verified: \"2026-11-09\"\n    used_in: [\"00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md\"]\n  - id: \"curated-agent-eval-appworld-adf402174f3a\"\n    asset: \"00 Учебник/Assets/Figures/curated/agent-evaluation-2026-11-09/appworld-task-generator.png\"\n    title: \"AppWorld, Figure 3: task generator for a task scenario\"\n",
+          "new": "    metadata_status: \"verified\"\n    last_verified: \"2026-11-09\"\n    used_in: [\"00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md\"]\n  - id: \"curated-osworld-resolution-2513ac44015b\"\n    asset: \"00 Учебник/Assets/Figures/curated/osworld-2026-12-08/osworld-screenshot-resolution.png\"\n    title: \"OSWorld, Figure 5: task success at different screenshot resolutions\"\n    author: \"Tianbao Xie et al.\"\n    source_url: \"https://arxiv.org/abs/2404.07972v1\"\n    figure_url: \"https://arxiv.org/html/2404.07972v1#S5.F5\"\n    source_image_url: \"https://arxiv.org/pdf/2404.07972v1#page=13\"\n    source_page: 13\n    source_pdf_sha256: \"8499a6ec06757448687f9e1a4e10bd11a5a561cbe2e52ecc2643e17b17b524a7\"\n    sha256: \"2513ac44015b89862ab7144eba3a0b78e2367bb903ebd8d90be28e3ec743c96e\"\n    dimensions_px: [1035,872]\n    crop_px: [520,728,1035,872]\n    render_page_size_px: [3060,3960]\n    render_dpi: 360\n    bytes: 84161\n    license: \"CC BY 4.0\"\n    license_url: \"https://creativecommons.org/licenses/by/4.0/\"\n    license_evidence: \"publishing/fixtures/osworld-v1/arxiv-license.html\"\n    license_evidence_sha256: \"0682fd6505fce742efd8e7c402541a75c2f1664a5d2e0cb38188e46d8886cee7\"\n    modifications: \"Original plot, axis labels, legend, and complete English caption rendered at 360 DPI from the pinned PDF. Only surrounding page text omitted.\"\n    derivation: \"source-pdf-render\"\n    provenance_confirmation: \"source-license-verified\"\n    rights_status: \"source-license-verified\"\n    metadata_status: \"verified\"\n    last_verified: \"2026-12-08\"\n    used_in: [\"00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md\", \"en/00 Textbook/17 Tools and Agents/69 Coding, web, and computer-use agents.md\"]\n  - id: \"curated-agent-eval-appworld-adf402174f3a\"\n    asset: \"00 Учебник/Assets/Figures/curated/agent-evaluation-2026-11-09/appworld-task-generator.png\"\n    title: \"AppWorld, Figure 3: task generator for a task scenario\"\n"
+        }
+      ]
+    },
+    {
+      "source": "publishing/tests/site-output.test.ts",
+      "before_sha256": "a7448342ed3432f8775aa7080cec40d0f03c237a860d0147cfa68113d117eee4",
+      "after_sha256": "38c820b0933706f5b3b96e533ac9e65de65f668d4ea2ec61e8822bc226373892",
+      "changes": [
+        {
+          "old": "    const en = await readFile(join(distDir, 'en', route, 'index.html'), 'utf8');\n    const figures = (html: string) => [...html.matchAll(/<img[^>]+src=\"([^\"]*\\/curated\\/[^\"]+)\"[^>]+alt=\"([^\"]+)\"/g)]\n      .map(match => match[1]);\n    expect(figures(ru)).toHaveLength(20);\n    expect(figures(en)).toEqual(figures(ru));\n    for (const title of ['Repairing a parser from a failing test', 'A mark belongs to one observation',\n      'How OSWorld checks the saved result', 'How Aguvis learns where to click'])\n      expect(en).toContain(title);\n",
+          "new": "    const en = await readFile(join(distDir, 'en', route, 'index.html'), 'utf8');\n    const figures = (html: string) => [...html.matchAll(/<img[^>]+src=\"([^\"]*\\/curated\\/[^\"]+)\"[^>]+alt=\"([^\"]+)\"/g)]\n      .map(match => match[1]);\n    expect(figures(ru)).toHaveLength(21);\n    expect(figures(en)).toEqual(figures(ru));\n    const resolution = figures(ru).find(src => src.endsWith('/osworld-screenshot-resolution.png'));\n    expect(resolution).toBeDefined();\n    expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(resolution!)))).digest('hex'))\n      .toBe('2513ac44015b89862ab7144eba3a0b78e2367bb903ebd8d90be28e3ec743c96e');\n    for (const html of [ru, en]) {\n      expect(html).toContain('href=\"https://arxiv.org/pdf/2404.07972v1#page=13\"');\n      expect(html).toContain('768×432');\n      expect(html).toContain('1920×1080');\n    }\n    for (const title of ['Repairing a parser from a failing test', 'A mark belongs to one observation',\n      'How OSWorld checks the saved result', 'How Aguvis learns where to click'])\n      expect(en).toContain(title);\n"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "prose": "Opening ties patch application and click dispatch to independent tests and observed state. Clarified an expected-source edit guard as an example, separate from SWE-agent's actual edit syntax.",
+    "sequence": "Parser and ACI lead to the experiment contracts for browser and desktop agents, then the chapter distinguishes candidate ranking, replay, and the final grader.",
+    "examples": "Preserved parser repair, observation-bound action, branch isolation and best-first search examples. The stale mark explanation separates the model's selection from the executor's stale lookup, including attribution and authorization.",
+    "style": "Full two-edition read against no-ai-slop. Retained all display equations, code samples, source quotations, captions, stable anchors, authored diagrams and benchmarks. No new practice or offensive examples."
+  },
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2404.07972v1#S5.F5",
+      "purpose": "Resolution ablation comparing GPT-4V SoM and screenshot-only on a 10% subset."
+    },
+    {
+      "url": "https://arxiv.org/html/2401.13649v2#S3.SS2",
+      "purpose": "VisualWebArena uses IDs associated with the current observation, not stable IDs across unrelated screenshots."
+    },
+    {
+      "url": "https://arxiv.org/html/2306.06070v1#S3",
+      "purpose": "MindAct candidate filtering and action selection. The paper's original Figure 3 is not copied under arXiv-only redistribution rights."
+    }
+  ],
+  "figures": [
+    {
+      "asset": "00 Учебник/Assets/Figures/curated/osworld-2026-12-08/osworld-screenshot-resolution.png",
+      "source": "https://arxiv.org/pdf/2404.07972v1#page=13",
+      "figure_url": "https://arxiv.org/html/2404.07972v1#S5.F5",
+      "source_sha256": "8499a6ec06757448687f9e1a4e10bd11a5a561cbe2e52ecc2643e17b17b524a7",
+      "sha256": "2513ac44015b89862ab7144eba3a0b78e2367bb903ebd8d90be28e3ec743c96e",
+      "dimensions_px": [
+        1035,
+        872
+      ],
+      "crop_px": [
+        520,
+        728,
+        1035,
+        872
+      ],
+      "render_dpi": 360,
+      "license": "CC BY 4.0",
+      "modifications": "Surrounding page text removed; original chart, labels, legend and caption intact."
+    }
+  ]
+}

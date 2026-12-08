@@ -33,20 +33,6 @@ describe('whole-owner reading receipts',()=>{
       const revision=revisions[path];
       const current=read(path), edit=editorial[path];
       const newerRead = supersedingReads[path];
-      if (newerRead) {
-        // A whole-body replacement keeps both hashes but does not republish
-        // removed material as a reverse patch.
-        expect(revision).toBeUndefined();
-        expect(edit).toBeUndefined();
-        const receipt = JSON.parse(read('docs/audit/' + newerRead));
-        const row = receipt.files.find((file: {source: string}) => file.source === path);
-        expect(receipt.read_scope).toBe('full-body');
-        expect(row?.before_sha256, path).toBe(expected);
-        expect(row?.after_sha256, path).toBe(sha(current));
-        expect(sha(current), path).not.toBe(expected);
-        seenSupersedingReads.add(path);
-        continue;
-      }
       let text=current;
       if (edit) {
         seenEditorial.add(path);
@@ -55,6 +41,19 @@ describe('whole-owner reading receipts',()=>{
         expect(sha(text),path).not.toBe(edit.currentSha256);
         expect(() => beforeTopicConsolidation(current+'\nUnreviewed text.\n',
           path,root,edit.stopBefore),path).toThrow();
+      }
+      if (newerRead) {
+        // A whole-body replacement keeps both hashes but does not republish
+        // removed material as a reverse patch.
+        expect(revision).toBeUndefined();
+        const receipt = JSON.parse(read('docs/audit/' + newerRead));
+        const row = receipt.files.find((file: {source: string}) => file.source === path);
+        expect(receipt.read_scope).toBe('full-body');
+        expect(row?.before_sha256, path).toBe(expected);
+        expect(row?.after_sha256, path).toBe(sha(text));
+        expect(sha(text), path).not.toBe(expected);
+        seenSupersedingReads.add(path);
+        continue;
       }
       if (!revision) {
         expect(sha(text),path).toBe(expected);

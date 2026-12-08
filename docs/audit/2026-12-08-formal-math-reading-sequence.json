@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 101 (Formal proofs and mathematical agents), full Russian and English read",
+  "files": [
+    {
+      "source": "00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md",
+      "before_sha256": "a4fbd9e8006b0a44a207afbf551957c28d8302025141abfdb7ea481b5b715fd7",
+      "after_sha256": "749785ea60428a5838762c3177813cd9762d3875e7e09fa79c4246ec94468e15",
+      "changes": [
+        {
+          "old": "description: \"Состояния и тактики Lean, поиск доказательств, автоформализация, обучение математических агентов и проверка границ доверия.\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-11-09\nlast_verified: 2026-10-26\nreference_terms:\n  - label: AlphaProof — бюджет поиска и дообучения\n    label_en: AlphaProof — search and adaptation budgets\n",
+          "new": "description: \"Состояния и тактики Lean, поиск доказательств, автоформализация, обучение математических агентов и проверка границ доверия.\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-12-08\nlast_verified: 2026-12-08\nreference_terms:\n  - label: AlphaProof — бюджет поиска и дообучения\n    label_en: AlphaProof — search and adaptation budgets\n"
+        },
+        {
+          "old": "Lean отклонит шаг: `h.left` имеет тип `P`, а текущая цель требует `Q`.\nКогда обе ветви закрыты, ядро Lean проверяет итоговый терм.\n\nВ задаче посложнее модель может не знать, с какой леммы начать. Она\nпредлагает тактики, Lean возвращает новые цели или сообщение об ошибке,\nа программа поиска решает, какую ветвь продолжить. Успешный поиск доказывает\nименно то утверждение, которое было записано в Lean. Если при переводе\nзадачи потерялось условие, его нужно обнаружить отдельной проверкой.\n\n<span id=\"часть-i-формальная-среда-и-базовый-контракт\"></span>\n<span id=\"часть-i-формальная-среда-состояния-действия-и-доказательства\"></span>\n",
+          "new": "Lean отклонит шаг: `h.left` имеет тип `P`, а текущая цель требует `Q`.\nКогда обе ветви закрыты, ядро Lean проверяет итоговый терм.\n\nМодель могла предложить и неверный порядок двух `exact`. Lean покажет\nнесовпадение типов, а программа поиска сможет вернуться к цели `Q`\nи попробовать другую тактику. Ни отказ одного шага, ни успешная\nкомпиляция всего файла не отвечают на вопрос, совпало ли утверждение\nв файле с исходной задачей. Ниже это различие понадобится при\nперестановке кванторов и при проверке аксиом.\n\n<span id=\"часть-i-формальная-среда-и-базовый-контракт\"></span>\n<span id=\"часть-i-формальная-среда-состояния-действия-и-доказательства\"></span>\n"
+        },
+        {
+          "old": "⊢ ∃ p, n ≤ p ∧ Nat.Prime p\n```\n\nСлева от `⊢` записана гипотеза `n : ℕ`. Справа нужно доказать существование\nпростого `p`, не меньшего `n`. Это вывод окна целей Lean. Чтобы получить\nего из файла, нужно импортировать Mathlib с определением `Nat.Prime`\nи начать доказательство соответствующей теоремы.\n\nТактика (*tactic*) — программа, строящая часть доказательства.\nОна может закрыть цель, создать несколько подцелей или завершиться ошибкой.\n",
+          "new": "⊢ ∃ p, n ≤ p ∧ Nat.Prime p\n```\n\nНад строкой с `⊢` виден локальный контекст: произвольное натуральное\nчисло `n`. После знака `⊢` записана цель: доказать существование\nпростого `p`, не меньшего `n`. Это вывод окна целей Lean; чтобы\nполучить его из файла, сначала нужно объявить теорему и импортировать\nмодуль Mathlib с определением `Nat.Prime`.\n\nТактика (*tactic*) — программа, строящая часть доказательства.\nОна может закрыть цель, создать несколько подцелей или завершиться ошибкой.\n"
+        },
+        {
+          "old": "\nОбе формулы имеют корректный синтаксис и почти одинаковые слова.\nОшибка возникла при записи постановки, до поиска доказательства.\nДругой тип ошибки появляется при переводе готового решения: автор\nпропустил промежуточный факт, который агент теперь должен восстановить.\nНаконец, даже две доказанные формальные теоремы могут выражать разные\nвещи. Для проверки их равносильности требуется ещё одно доказательство,\nсвязывающее формулировки и определения.\n\n<span id=\"почему-bleu-и-компиляция-не-доказывают-эквивалентность-теорем\"></span>\n\n",
+          "new": "\nОбе формулы имеют корректный синтаксис и почти одинаковые слова.\nОшибка возникла при записи постановки, до поиска доказательства.\nПри формализации готового доказательства возможна другая ошибка:\nутверждение записано верно, но в рассуждении пропущен шаг, который\nLean требует обосновать. Если есть два формальных варианта постановки,\nможно доказать, что они влекут друг друга. Само по себе наличие\nдоказательства у каждого из них не подтверждает, что хотя бы один\nпередаёт смысл исходной фразы.\n\n<span id=\"почему-bleu-и-компиляция-не-доказывают-эквивалентность-теорем\"></span>\n\n"
+        },
+        {
+          "old": "<span id=\"alphaproof-как-формализатор-prover-и-поиск\"></span>\n<span id=\"alphaproof-формализатор-модель-доказательства-и-поиск\"></span>\n\n### Две модели в AlphaProof\n\nВ AlphaProof одна модель переводит неформальные задачи в утверждения Lean,\nдругая предлагает шаги доказательства. Поиск хранит дерево состояний\nи выбирает, какие продолжения исследовать. Формализатор позволяет получить\nбольше упражнений, чем содержится в библиотеке человеческих доказательств;\nLean даёт обратную связь для обучения решателя.\n\n<span id=\"от-mathlib-sft-к-rl-с-lean-verifier\"></span>\n<span id=\"обучение-на-доказательствах-mathlib-и-на-результатах-поиска\"></span>\n",
+          "new": "<span id=\"alphaproof-как-формализатор-prover-и-поиск\"></span>\n<span id=\"alphaproof-формализатор-модель-доказательства-и-поиск\"></span>\n\n<span id=\"две-модели-в-alphaproof\"></span>\n\n### От предложения тактики к дереву доказательства\n\nВ AlphaProof формализатор переводит задачу в утверждение Lean.\nКогда оно задано, сеть доказательства получает уже не исходный\nтекст задачи, а состояние Lean. Декодер предлагает тактики, а\nотдельная головка оценивает, сколько шагов ещё потребуется.\nLean исполняет тактику. Поиск решает, какую ветвь раскрыть дальше.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/alphaproof-nature/figure-1-proof-network-and-search.png|AlphaProof: Lean исполняет тактику, сеть предлагает следующие тактики и оценку состояния, поиск исследует альтернативные переходы.]]\n\n*Thomas Hubert, Rishi Mehta, Laurent Sartran et al.,\n[AlphaProof, рис. 1](https://www.nature.com/articles/s41586-025-09833-y/figures/1),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Оригинал издателя без изменений.*\n\nНа панели **a** команда `let` определяет `p` как наименьший делитель\n`n! + 1`. В контексте появилось `p`, но цель ниже `⊢` по-прежнему\nначинается с «существует». Надо ещё подставить этот кандидат и доказать\nего простоту и оценку снизу. Панель **b** показывает два выхода сети:\nварианты тактик и оценку состояния. Панель **c** показывает, как поиск\nможет продолжить с `let` или попробовать доказательство от противного.\n\nУ альтернатив достаточно одной успешной ветви. Но если выбранная\nтактика разбивает цель `Q ∧ P` на независимые `Q` и `P`, понадобятся\nобе ветви. В Methods статьи это дерево AND–OR. Для AND-узла AlphaProof\nиспользует оценку самой длинной ветви: при двух и пяти оставшихся\nшагах это −5, а не −7. Это оценка для распределения бюджета поиска;\nрезультат принимают после проверки полного доказательства.\n\n<span id=\"от-mathlib-sft-к-rl-с-lean-verifier\"></span>\n<span id=\"обучение-на-доказательствах-mathlib-и-на-результатах-поиска\"></span>\n"
+        },
+        {
+          "old": "\nЭти вычисления проверяют конкретные случаи; лемма доказывает свойство\nдля всех конечных выражений, стеков и продолжений.\n`Print Assumptions` дополнительно показывает, не использованы ли\nнедоказанные предположения.\n\n<span id=\"сравнение-архитектур-formal-prover\"></span>\n<span id=\"сравнение-архитектур-формального-prover\"></span>\n",
+          "new": "\nЭти вычисления проверяют конкретные случаи; лемма доказывает свойство\nдля всех конечных выражений, стеков и продолжений.\n`Print Assumptions` выводит транзитивные аксиомы, если они есть.\nЛемма не обещает, что любое продолжение успешно: если `p` потребует\nбольше аргументов, чем есть на стеке, обе части равенства вернут `None`.\n\n<span id=\"сравнение-архитектур-formal-prover\"></span>\n<span id=\"сравнение-архитектур-формального-prover\"></span>\n"
+        },
+        {
+          "old": "| `forged` | подходит | `invented` |\n| `Candidate.easy` | не подходит | нет |\n\n`#print axioms` проходит по зависимостям рекурсивно. В теле `forged`\nнет ни `sorry`, ни имени `invented`, но Lean находит аксиому через\n`helper`. По той же причине можно обнаружить зависимость от `SMT_VERIF`\n",
+          "new": "| `forged` | подходит | `invented` |\n| `Candidate.easy` | не подходит | нет |\n\nИз таблицы следуют две независимые проверки. Сначала сопоставляем тип\nс заданным `Given.Goal`: уже здесь отпадает `Candidate.easy`.\nЗатем проверяем аксиомы: `unfinished` и `forged` имеют нужный тип,\nно зависят от недопустимых предположений. Из четырёх вариантов проходит\nтолько `valid`.\n\n`#print axioms` проходит по зависимостям рекурсивно. В теле `forged`\nнет ни `sorry`, ни имени `invented`, но Lean находит аксиому через\n`helper`. По той же причине можно обнаружить зависимость от `SMT_VERIF`\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/17 Tools and Agents/70 Formal proofs and mathematical agents.md",
+      "before_sha256": "db86c4a6b14510ea9ffb69202398700a656713124703521b7c7d6938c1df9b60",
+      "after_sha256": "0588c8f0f74271dfa65675dd6dc52de54359176ac6f30175205e139b755618df",
+      "changes": [
+        {
+          "old": "locale: en\ntranslation_status: current\ntranslation_of: \"00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md\"\ncanonical_revision: \"a4fbd9e8006b0a44a207afbf551957c28d8302025141abfdb7ea481b5b715fd7\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\nreference_terms:\n  - label: AlphaProof — search and adaptation budgets\n    label_en: AlphaProof — search and adaptation budgets\n",
+          "new": "locale: en\ntranslation_status: current\ntranslation_of: \"00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md\"\ncanonical_revision: \"749785ea60428a5838762c3177813cd9762d3875e7e09fa79c4246ec94468e15\"\ntranslation_reviewed: \"2026-12-08\"\nlast_updated: 2026-12-08\nlast_verified: 2026-12-08\nreference_terms:\n  - label: AlphaProof — search and adaptation budgets\n    label_en: AlphaProof — search and adaptation budgets\n"
+        },
+        {
+          "old": "`exact h.left` would fail there: it proves `P`. Once both\ngoals are closed, the Lean kernel checks the resulting term.\n\nFor a harder theorem, the model may not know which lemma to try.\nIt proposes tactics, Lean returns new goals or an error, and a\nsearch procedure chooses which branch to continue. A successful\nproof establishes the statement written in Lean. The translation\nfrom the original problem still has to be checked.\n\n<span id=\"часть-i-формальная-среда-и-базовый-контракт\"></span>\n<span id=\"часть-i-формальная-среда-состояния-действия-и-доказательства\"></span>\n",
+          "new": "`exact h.left` would fail there: it proves `P`. Once both\ngoals are closed, the Lean kernel checks the resulting term.\n\nThe model could propose the two `exact` steps in the wrong order.\nLean reports a type mismatch, so search can return to goal `Q`\nand try a different tactic. Neither that error nor a successful\ncompilation tells us whether the statement in the file matches the\noriginal problem. Quantifier order and axiom checks below show why.\n\n<span id=\"часть-i-формальная-среда-и-базовый-контракт\"></span>\n<span id=\"часть-i-формальная-среда-состояния-действия-и-доказательства\"></span>\n"
+        },
+        {
+          "old": "<span id=\"alphaproof-формализатор-модель-доказательства-и-поиск\"></span>\n<span id=\"две-модели-в-alphaproof\"></span>\n\n### The two models in AlphaProof\n\nOne model translates informal problems into Lean statements;\na second proposes proof steps. Search keeps a tree of states\nand decides what to explore. An autoformalizer can create more\nexercises than the library has human proofs for.\n\n<span id=\"от-mathlib-sft-к-rl-с-lean-verifier\"></span>\n<span id=\"обучение-на-доказательствах-mathlib-и-на-результатах-поиска\"></span>\n",
+          "new": "<span id=\"alphaproof-формализатор-модель-доказательства-и-поиск\"></span>\n<span id=\"две-модели-в-alphaproof\"></span>\n\n<span id=\"the-two-models-in-alphaproof\"></span>\n\n### From proposing tactics to searching the proof tree\n\nAlphaProof's formalizer translates the problem into a Lean statement.\nOnce the statement is fixed, the proof network gets a Lean state, not\nthe original prose. Its decoder proposes tactics and a separate head\nestimates the remaining steps. Lean executes a tactic, and search\nchooses which state to expand next.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/alphaproof-nature/figure-1-proof-network-and-search.png|AlphaProof: Lean executes tactics, the proof network proposes tactics and a value, and search explores alternative transitions.]]\n\n*Thomas Hubert, Rishi Mehta, Laurent Sartran et al.,\n[AlphaProof, Figure 1](https://www.nature.com/articles/s41586-025-09833-y/figures/1),\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Unmodified publisher's figure.*\n\nIn panel **a**, `let` defines `p` as the smallest prime factor of\n`n! + 1`. The context now contains `p`, but the goal after `⊢`\nstill begins with “there exists.” The proof still has to supply that\nwitness and establish primality and the lower bound. Panel **b** shows\nthe proposed tactics and the estimated value. In panel **c**, search\ncan explore the `let` branch or try proof by contradiction.\n\nOne successful tactic path is enough among alternatives. If a tactic\nsplits `Q ∧ P` into independent goals `Q` and `P`, both must succeed.\nThe paper's Methods calls this an AND–OR tree. At an AND node AlphaProof\nuses the longest branch for its value target. If two branches take two\nand five more steps, the target is −5, not −7. The estimate directs\nsearch; acceptance still requires checking the complete proof.\n\n<span id=\"от-mathlib-sft-к-rl-с-lean-verifier\"></span>\n<span id=\"обучение-на-доказательствах-mathlib-и-на-результатах-поиска\"></span>\n"
+        },
+        {
+          "old": "\nThe sample computations check particular inputs, including underflow.\nThe lemma covers every expression and every finite stack and continuation.\n`Print Assumptions` reports whether the resulting theorem depends on\nunproved assumptions.\n\n<span id=\"сравнение-архитектур-formal-prover\"></span>\n<span id=\"сравнение-архитектур-формального-prover\"></span>\n",
+          "new": "\nThe sample computations check particular inputs, including underflow.\nThe lemma covers every expression and every finite stack and continuation.\n`Print Assumptions` reports any transitive axiom dependencies. The lemma\ndoesn't promise that an arbitrary continuation succeeds. If `p` tries\nto pop more operands than it has, both sides of the equality return `None`.\n\n<span id=\"сравнение-архитектур-formal-prover\"></span>\n<span id=\"сравнение-архитектур-формального-prover\"></span>\n"
+        },
+        {
+          "old": "| `forged` | Yes | `invented` |\n| `Candidate.easy` | No | None |\n\n`#print axioms` follows dependencies transitively. The body of `forged`\nmentions neither `sorry` nor `invented`, but the command reaches\n`invented` through `helper`. The same check exposes a dependency on\n",
+          "new": "| `forged` | Yes | `invented` |\n| `Candidate.easy` | No | None |\n\nTwo independent checks follow from the table. The type check rejects\n`Candidate.easy`. The axiom check rejects `unfinished` and `forged`\neven though they have the right type. Of the four candidates, only\n`valid` passes both.\n\n`#print axioms` follows dependencies transitively. The body of `forged`\nmentions neither `sorry` nor `invented`, but the command reaches\n`invented` through `helper`. The same check exposes a dependency on\n"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "cfe83eaeeb53c70a0e2e50e445b254199683babb0b4664ecb1eff2d6decf0c05",
+      "after_sha256": "f3d6658e70638a4ab9af77bb273fde28a9ded27f0d1ef71d66dea1eead9cb188",
+      "changes": [
+        {
+          "old": "    derivation: source-raster-copy\n    modifications: \"Full publisher PNG copied byte-for-byte; no crop, relabeling, or redraw.\"\n    used_in: [\"00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md\"]\n  - id: curated-funsearch-program-search-72cf2e2bcf47\n    asset: \"00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-1.png\"\n    title: \"FunSearch, Fig. 1: Overview of FunSearch\"\n",
+          "new": "    derivation: source-raster-copy\n    modifications: \"Full publisher PNG copied byte-for-byte; no crop, relabeling, or redraw.\"\n    used_in: [\"00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md\"]\n  - id: curated-alphaproof-proof-network-5aa407d93b06\n    asset: \"00 Учебник/Assets/Figures/curated/alphaproof-nature/figure-1-proof-network-and-search.png\"\n    title: \"AlphaProof, Figure 1: the Lean environment, proof network and tree search\"\n    author: \"Thomas Hubert, Rishi Mehta, Laurent Sartran et al.\"\n    source_url: \"https://www.nature.com/articles/s41586-025-09833-y\"\n    figure_url: \"https://www.nature.com/articles/s41586-025-09833-y/figures/1\"\n    source_image_url: \"https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-025-09833-y/MediaObjects/41586_2025_9833_Fig1_HTML.png\"\n    sha256: \"5aa407d93b061ad3c33475654f3292f4ef1661f6c5314fea6598bec2dbdde299\"\n    source_asset_sha256: \"5aa407d93b061ad3c33475654f3292f4ef1661f6c5314fea6598bec2dbdde299\"\n    source_page_snapshot: \"05 Источники/Originals/alphaproof-nature/pmc12999475.xml\"\n    source_page_sha256: \"70799ee4b8c683b592583357d1d349d4e6827474c08c04dead02d6af482c5870\"\n    license: \"CC BY 4.0\"\n    license_url: \"https://creativecommons.org/licenses/by/4.0/\"\n    license_evidence: \"05 Источники/Originals/alphaproof-nature/pmc12999475.xml\"\n    license_evidence_sha256: \"70799ee4b8c683b592583357d1d349d4e6827474c08c04dead02d6af482c5870\"\n    dimensions_px: [1773,1102]\n    bytes: 140163\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    derivation: source-raster-copy\n    modifications: \"Full publisher PNG copied byte-for-byte, with all three panels and original labels.\"\n    last_verified: \"2026-12-08\"\n    used_in: [\"00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md\", \"en/00 Textbook/17 Tools and Agents/70 Formal proofs and mathematical agents.md\"]\n  - id: curated-funsearch-program-search-72cf2e2bcf47\n    asset: \"00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-1.png\"\n    title: \"FunSearch, Fig. 1: Overview of FunSearch\"\n"
+        }
+      ]
+    },
+    {
+      "source": "publishing/tests/site-output.test.ts",
+      "before_sha256": "38c820b0933706f5b3b96e533ac9e65de65f668d4ea2ec61e8822bc226373892",
+      "after_sha256": "2c91f1f8619318e3dfb18e91a467f12ceb0b184bcaa516e049dd8f642b2b3e3d",
+      "changes": [
+        {
+          "old": "        expect(page).toContain(datum);\n      expect(page).toContain('https://www.nature.com/articles/s41586-025-09833-y/figures/4');\n      expect(page).toMatch(/<img[^>]+src=\"[^\"]*\\/figure-4-search-vs-ttrl\\.png\"/);\n      const map = await readFile(join(distDir, prefix, 'textbook/agents/module-map/index.html'), 'utf8');\n      expect(map).toContain(`href=\"${prefix}${route}#lean-proof-acceptance\"`);\n      expect(map).toContain(`href=\"${prefix}/textbook/agents/coding-web-computer-use/#web-agent-observation-bound-marks\"`);\n",
+          "new": "        expect(page).toContain(datum);\n      expect(page).toContain('https://www.nature.com/articles/s41586-025-09833-y/figures/4');\n      expect(page).toMatch(/<img[^>]+src=\"[^\"]*\\/figure-4-search-vs-ttrl\\.png\"/);\n      const proofSearch = page.match(/<img[^>]+src=\"([^\"]*\\/figure-1-proof-network-and-search\\.png)\"[^>]+alt=\"[^\"]+\"/)?.[1];\n      expect(proofSearch).toBeDefined();\n      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(proofSearch!)))).digest('hex'))\n        .toBe('5aa407d93b061ad3c33475654f3292f4ef1661f6c5314fea6598bec2dbdde299');\n      expect(page).toContain('https://www.nature.com/articles/s41586-025-09833-y/figures/1');\n      expect(page).toContain('AND–OR');\n      expect(page).toContain(prefix ? 'longest branch' : 'самой длинной ветви');\n      const map = await readFile(join(distDir, prefix, 'textbook/agents/module-map/index.html'), 'utf8');\n      expect(map).toContain(`href=\"${prefix}${route}#lean-proof-acceptance\"`);\n      expect(map).toContain(`href=\"${prefix}/textbook/agents/coding-web-computer-use/#web-agent-observation-bound-marks\"`);\n"
+        },
+        {
+          "old": "      expect(page).not.toContain('katex-error');\n      expect(page).toContain(`href=\"${prefix}/textbook/agents/coding-web-computer-use/\"`);\n      expect(page).toContain(`href=\"${prefix}/textbook/agents/scientific-discovery/\"`);\n      expect([...page.matchAll(/<img[^>]+src=\"[^\"]*\\/curated\\/[^\"]+\"[^>]+alt=\"[^\"]+\"/g)]).toHaveLength(34);\n      if (prefix) expect(page).toContain('A lemma for any stack and continuation');\n    }\n    const card = await readFile(join(distDir, 'sources/papers/alphaproof/index.html'), 'utf8');\n",
+          "new": "      expect(page).not.toContain('katex-error');\n      expect(page).toContain(`href=\"${prefix}/textbook/agents/coding-web-computer-use/\"`);\n      expect(page).toContain(`href=\"${prefix}/textbook/agents/scientific-discovery/\"`);\n      expect([...page.matchAll(/<img[^>]+src=\"[^\"]*\\/curated\\/[^\"]+\"[^>]+alt=\"[^\"]+\"/g)]).toHaveLength(35);\n      if (prefix) expect(page).toContain('A lemma for any stack and continuation');\n    }\n    const card = await readFile(join(distDir, 'sources/papers/alphaproof/index.html'), 'utf8');\n"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "prose": "Opening separates tactic failure from verifying the translated theorem. Explained that extending the context with let does not supply an existential witness, and that type checking and axiom checks reject different candidates.",
+    "sequence": "Progresses from Lean proof state to autoformalization, proof search, Coq's stronger induction hypothesis, and final acceptance. The AlphaProof source figure now links the running prime example to policy/value and AND–OR search.",
+    "examples": "Two Python arithmetic examples are rerun in both editions. Six Lean and seven Coq listings remain byte-identical to both baseline editions and have prior execution records in the November 9 proof-acceptance and October 21 formal-math audit. Lean and Coq were not rerun in this environment.",
+    "style": "Full Russian and English read with no-ai-slop. Retained all formulas, source quotations, captions, code fences, stable anchors and 34 previous source figures. Tied remaining claims to examples rather than broad summaries."
+  },
+  "sources": [
+    {
+      "url": "https://www.nature.com/articles/s41586-025-09833-y/figures/1",
+      "purpose": "Example of one tactic, policy and value output, and a tree with alternative tactics."
+    },
+    {
+      "url": "https://www.nature.com/articles/s41586-025-09833-y#Sec13",
+      "purpose": "AlphaProof Methods: negative tactic steps and longest-branch return at an AND node."
+    },
+    {
+      "url": "https://lean-lang.org/doc/reference/latest/ValidatingProofs/",
+      "purpose": "Exact statement and axiom dependencies are distinct requirements; validation tool claims are conditional."
+    },
+    {
+      "url": "https://arxiv.org/html/2205.12615v1#S4",
+      "purpose": "Codex study and formalization error categories; the historical sample was not rerun."
+    }
+  ],
+  "figures": [
+    {
+      "asset": "00 Учебник/Assets/Figures/curated/alphaproof-nature/figure-1-proof-network-and-search.png",
+      "source": "https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-025-09833-y/MediaObjects/41586_2025_9833_Fig1_HTML.png",
+      "figure_url": "https://www.nature.com/articles/s41586-025-09833-y/figures/1",
+      "sha256": "5aa407d93b061ad3c33475654f3292f4ef1661f6c5314fea6598bec2dbdde299",
+      "dimensions_px": [
+        1773,
+        1102
+      ],
+      "license": "CC BY 4.0",
+      "modifications": "None."
+    }
+  ]
+}

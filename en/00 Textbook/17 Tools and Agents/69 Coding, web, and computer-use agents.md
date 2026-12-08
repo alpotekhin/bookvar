@@ -6,10 +6,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md"
-canonical_revision: "31c872de16f13f79b167c0419cd843862ac2f3fc93a63252325d2497ebeb9b4f"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "3c8c6099240087a98577c74a0bf8f3f84e14babcaf8c366898fe6dabeda6a0ae"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 reference_terms:
   - label: SWE-agent — ACI commands and feedback
     label_en: SWE-agent — ACI commands and feedback
@@ -75,12 +75,12 @@ The parser should turn `token=a=b` into the key `token` and the value
 `a=b`. The test gets a `ValueError` instead. The agent has to locate the
 cause, edit the function, and check that ordinary assignments still work.
 
-On a website the observation might be an accessibility tree or a
-screenshot. A click can advance checkout and change the element numbers;
-a successful click tells us nothing about the shipping address on a
-completed order. In both settings the model chooses what to do next, an
-executor acts, and an independent check inspects the resulting state.
-See the [[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|evaluation chapter]].
+The editor can report that it applied a patch; the tests still need
+to run against the edited file. On a website, a click can succeed while
+the order remains in the cart. To check the task, read the order record,
+including the delivery address. The
+[[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|evaluation chapter]]
+made the same distinction for a calendar booking and an invitation.
 
 <span id="агент-как-многошаговая-программа-с-инструментами"></span>
 <span id="сквозной-разбор-задача-найди-измени-проверь"></span>
@@ -194,7 +194,9 @@ history. The model chooses a read, edit or test. The executor checks
 and runs it in the environment, and its output becomes the next
 observation. The model can then revise the diagnosis or stop. A
 separate evaluator checks the repository. To reproduce that verdict,
-save the tested revision, command, exit code and output.
+save the tested revision, command, exit code and output. A zero exit
+code is weak evidence when the relevant test was filtered out or ran
+against a different working tree.
 
 <span id="свободный-loop-aci-и-процедурный-workflow"></span>
 <span id="где-находится-управление-свободный-цикл-aci-и-процедурный-workflow"></span>
@@ -498,13 +500,14 @@ assert dispatch_click(fresh_click, frame2, click_log.append) == "dispatched"
 assert click_log == ["shipping"]
 ~~~
 
-On `stale_observation`, request a new observation and choose again.
-On `unknown_mark` the toy executor makes no click. A live browser
-can also change after the key check, so inspect the actual target at
-the point of execution or decline a click that cannot be tied to its
-observation. Freshness does not authorize order confirmation.
-`dispatched` records only a call to the executor. This fixture uses
-a list rather than a browser and tests only that handoff.
+On `stale_observation`, send a new frame to the model and ask it to
+choose again. On `unknown_mark` the executor also makes no click.
+A page can still change after the key check. The executor checks the
+target and authorization before a consequential action: permission
+to open the shipping selector does not authorize order confirmation.
+Decline a coordinate-only click if the executor cannot verify the
+target. In the example, `dispatched` records a call that appends to
+a list. It does not report a browser result or implement VisualWebArena.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/berkeley-agents-2025/coding-web-computer-use/m06-p35-som-trajectory.png|The illustrated agent matches a user by the image and opens the profile before taking action.]]
 
@@ -890,12 +893,23 @@ gives the baselines 15 steps and 30 minutes. The general loop in
 §2.1 uses 20 steps as an example; match the limit to the experiment
 when reproducing a number.
 
-In [§5.2](https://arxiv.org/html/2404.07972v1#S5.SS2), higher screenshot
-resolution usually helps the screenshot-only agent on the chosen
-subset. SoM improves at 768×432 and then worsens at smaller sizes.
-The screenshot baseline still predicts coordinates in the
-1920×1080 system. Resizing changes vision and the mapping from
-the input image to the executable coordinates.
+In [§5.2](https://arxiv.org/html/2404.07972v1#S5.SS2) the authors
+vary the input screenshot resolution. A ratio of 1.0 uses the
+original 1920×1080 screenshot; a ratio of 0.4 uses 768×432.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/osworld-2026-12-08/osworld-screenshot-resolution.png|On the OSWorld subset, GPT-4V with SoM peaks at an input ratio of 0.4; the screenshot-only baseline does best at the original resolution.]]
+
+*Tianbao Xie et al., [OSWorld v1, Figure 5, p. 13](https://arxiv.org/pdf/2404.07972v1#page=13),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original chart and
+caption, cropped from the page.*
+
+The orange SoM curve peaks at 0.4 and falls at 0.2. The blue curve,
+for screenshots without marks, peaks at the full size. The latter
+baseline predicts coordinates in the 1920×1080 system even when it
+sees a smaller image. Resizing can affect both recognition and the
+mapping of a point back to the original screen. The study uses 10%
+of the benchmark; the plot does not establish an ideal image size
+for every application.
 
 More history helped SoM, but adding earlier screenshots did not
 give the same improvement in the visual baseline. Changing window
@@ -1107,11 +1121,11 @@ Read the first incorrect observation or action in the trace:
 - The final check accepted a claim without finding the expected effect.
 - The executor accepted an action that was outside its permission scope.
 
-More search does not repair a consistent grounding error. Replacing
-the grader does not restore a cart. Compare observation formats,
-search, and result checks one at a time to establish which
-component affected outcomes. Count the relevant failure types as
-well as successful tasks.
+If the model chose the shipping selector in frame 1 but the executor
+looked up mark 17 in frame 2, the executor made the first mistake.
+A larger search budget won't fix that. Record the frame the model used
+and the state in which the action ran. Count wrong targets, stale-frame
+rejections and unnecessary actions along with completed tasks.
 
 Page text can include instructions the user did not authorize.
 Account changes, payments and message sends require checks by

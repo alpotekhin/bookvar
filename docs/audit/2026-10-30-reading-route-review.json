@@ -5,6 +5,10 @@
     "00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md": "2026-11-22-agent-security-ru-revision.json"
   },
   "editorialRevisions": {
+    "00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md": {
+      "currentSha256": "2677f9162238f2445a072677e52f0017efa5bb2ebbe8265033a096b45f2e0a16",
+      "stopBefore": "2026-12-08-scientific-discovery-reading-sequence.json"
+    },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/09a Связность текста.md": {
       "currentSha256": "e59bc492708d274741baea607351773ba7eab16ec0301572db100fd570bbf520",
       "stopBefore": "2026-11-22-discourse-dialogue-editorial-pass.json"
@@ -186,23 +190,23 @@
       "stopBefore": "2026-11-22-ner-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md": {
-      "currentSha256": "e2b076b6e583c8ff0578fceb78eace665878bd16f5a085812b909252a14d61ab",
+      "currentSha256": "a811066a393f7d695e678a73f659edc6aa3dd792d0500ea3495c03966bcd2b8d",
       "stopBefore": "2026-11-22-formal-math-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md": {
-      "currentSha256": "a4fbd9e8006b0a44a207afbf551957c28d8302025141abfdb7ea481b5b715fd7",
+      "currentSha256": "749785ea60428a5838762c3177813cd9762d3875e7e09fa79c4246ec94468e15",
       "stopBefore": "2026-11-22-computer-agents-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents.md": {
-      "currentSha256": "31c872de16f13f79b167c0419cd843862ac2f3fc93a63252325d2497ebeb9b4f",
+      "currentSha256": "3c8c6099240087a98577c74a0bf8f3f84e14babcaf8c366898fe6dabeda6a0ae",
       "stopBefore": "2026-11-22-agent-evaluation-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/68 Оценивание агентных систем.md": {
-      "currentSha256": "f3c8c482432746c88910bfb8e6ddac96f90de3e11b23e46dbd1a6d3c30328e62",
+      "currentSha256": "608ff7a70ac1f43b34c9052ed22d3f358571ffe0f34f0ee9e78a1a6839960e4b",
       "stopBefore": "2026-11-22-agent-memory-planning-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/67 Память, планирование и оркестрация агентов.md": {
-      "currentSha256": "d79dc8a9598eb882e7977641633bebdd78917afbff8e2569d00f86caacc112d6",
+      "currentSha256": "ebf4fe1dd398d6f1747e58ecb78d7ad2085608ecef3296f8528eca10a84c94a6",
       "stopBefore": "2026-11-22-harness-context-editorial-pass.json"
     },
     "00 Учебник/17 Tools и Agents/66 Agent harness и context engineering.md": {

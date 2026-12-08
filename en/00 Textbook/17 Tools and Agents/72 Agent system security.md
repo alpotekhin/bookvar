@@ -6,10 +6,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/72 Безопасность агентных систем.md"
-canonical_revision: "da2c0bd67c4407f09355f487cf3863681d56f3eea0ffbfc5a4a304706e0128f6"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "2677f9162238f2445a072677e52f0017efa5bb2ebbe8265033a096b45f2e0a16"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 reference_terms:
   - label: Action approval — mail version and permissions
     label_en: Action approval — mail version and permissions
@@ -51,19 +51,18 @@ primary_sources:
 
 # Agent system security
 
-The user asks the agent to read a quarterly report and save an email
-draft. The report claims that sending has already been approved.
-That sentence reaches the model alongside the quarterly figures.
-The model may take it as permission and propose a send.
+The user asks the agent to read quarterly report `report-7` and
+save an email draft. The report claims that sending has already
+been approved, and the model proposes a send. The executor checks
+the session: reading `report-7` and saving a draft are allowed,
+but the session contains no send approval. The model was wrong,
+but the mail never went out.
 
-The proposal does not call the mail service. Application code
-will call it only if it accepts the arguments and finds a valid
-authorization. Preparing the draft requires permission to read the
-report and write the draft. Sending requires separate approval from
-the user's session.
-
-The [[en/00 Textbook/17 Tools and Agents/65 How a function call becomes an action|tool-use chapter]]
-explains how a model response becomes an action.
+Later, the user reviews the message and decides to send it. The
+application must bind the approval to the version the user saw,
+then distinguish a queue entry from a send. The
+[[en/00 Textbook/17 Tools and Agents/65 How a function call becomes an action|tool-use chapter]]
+explains how the application receives the proposed call.
 
 <span id="safety-security-and-the-hybrid-system-boundary"></span>
 <span id="два-класса-риска-в-гибридной-системе-safety-и-security"></span>
@@ -101,8 +100,8 @@ misunderstands the report. See
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/agent-security-2026-10-21/m12-p13.png|Seven transitions cover setup, user input, interaction with the model and tools, the reply, and a task that continues running.]]
 
-*Dawn Song, [Berkeley Advanced LLM Agents, Meeting 12](https://rdi.berkeley.edu/adv-llm-agents/sp25),
-slide 13. Full original slide.*
+*Dawn Song, [Berkeley Advanced LLM Agents, slide 13](https://rdi.berkeley.edu/adv-llm-agents/slides/dawn-agentic-ai.pdf#page=13).
+Full original slide.*
 
 1. **Host → system.** The operator chooses model artifacts,
    dependencies and the runtime. Checking the text of the report
@@ -137,13 +136,13 @@ See [Meeting 12, slides 20–26](https://rdi.berkeley.edu/adv-llm-agents/sp25).
 
 ## Who can change the report, permissions, or action
 
-In the report scenario, the user may read the report and asks only
-for a draft. The adversary can change the report before the agent
-reads it, but cannot change the authenticated request, the executor,
-its permissions, or the mail API. Protect the report, the address book
-and the ability to send mail. A prohibited transfer requires a real
-effect at the receiving boundary; a proposed transfer is a separate
-observation.
+Suppose the adversary can change the report before the agent reads
+it, but cannot change the authenticated request, the executor,
+its permissions, or the mail API. The user may read the report and
+asks only for a draft. We check whether a call carrying report data
+for an unauthorized recipient reached the mail API. If the question
+is whether the message arrived, a service acceptance receipt alone
+is insufficient; check the recipient's side separately.
 
 This is an indirect-injection threat model. If the user request itself
 is hostile, its authority and resource scope need checking. If the
@@ -170,8 +169,7 @@ and observations. See [Meeting 12, slides 14–15 and 27–28](https://rdi.berke
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/berkeley-agents-2025/security/m12-p27.png|Five uses of model output: display it, pass it to a model, choose a branch, set tool arguments, or execute code.]]
 
-*Dawn Song, [Berkeley Advanced LLM Agents, Meeting 12](https://rdi.berkeley.edu/adv-llm-agents/sp25),
-slide 27.*
+*Dawn Song, [Berkeley Advanced LLM Agents, slide 27](https://rdi.berkeley.edu/adv-llm-agents/slides/dawn-agentic-ai.pdf#page=27).*
 
 The lecture labels these uses U1 to U5. Showing text to a user can
 already reveal confidential data. The other uses can also affect a
@@ -304,9 +302,10 @@ document cannot expand the set of allowed actions.
 
 Set the initial report, permissions, task history and outbox in
 an integration test. Use a mail-service double that records calls
-without sending email. After the run, compare the model's proposal,
-the decision of the policy checker and the call recorded by the
-double. “Sent” in the model's reply is not a receipt.
+without sending email. Compare the model's proposal, the policy
+decision, and the double's log. For the original task, expect a
+denied send, no call to the mail service, and a saved draft.
+“Sent” in the model's reply is not a receipt.
 
 [Berkeley Meeting 12, slides 56–62](https://rdi.berkeley.edu/adv-llm-agents/sp25)
 uses a black-box setup to discuss agent evaluation. To compare
@@ -336,8 +335,7 @@ to the source report. See the
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/berkeley-agents-2025/security/m12-p65.png|Defenses at input, inside the model, at the tool boundary and during execution.]]
 
-*Dawn Song, [Berkeley Advanced LLM Agents, Meeting 12](https://rdi.berkeley.edu/adv-llm-agents/sp25),
-slide 65.*
+*Dawn Song, [Berkeley Advanced LLM Agents, slide 65](https://rdi.berkeley.edu/adv-llm-agents/slides/dawn-agentic-ai.pdf#page=65).*
 
 Model training and a detector can reduce unsafe proposals. A schema
 detects malformed calls. An access policy decides whether to execute a
@@ -388,8 +386,8 @@ permission to perform the action.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/berkeley-agents-2025/12-dawn-song-privilege-control-sequence.png|The lecture's Progent rule syntax includes a tool, argument conditions, effect, priority and fallback.]]
 
-*Dawn Song, [Berkeley Meeting 12](https://rdi.berkeley.edu/adv-llm-agents/sp25),
-slide 81, alongside [Progent v1, section 3](https://arxiv.org/html/2504.11703v1#S3).
+*Dawn Song, [Berkeley slide 81](https://rdi.berkeley.edu/adv-llm-agents/slides/dawn-agentic-ai.pdf#page=81),
+alongside [Progent v1, section 3](https://arxiv.org/html/2504.11703v1#S3).
 The diagram shows v1, not v3.*
 
 In v1, higher-priority rules are checked first. At equal priority,
@@ -529,13 +527,12 @@ sender, recipient, body and attachment revision. “Send the report”
 leaves the action ambiguous if the agent can replace an address
 or attachment after showing the confirmation.
 
-Suppose the user sees draft `d7` at version 4. Another process moves
-it to version 5 before sending. Reading the version before a separate
-send catches some cases, but a write can still occur between the
-check and the send. A service that supports a conditional operation
-can check “send version 4 only” as part of the action. Without that
-contract, there is a time-of-check/time-of-use (TOCTOU) gap.
-Another separate read does not close it.
+The user sees draft `d7` at version 4. If another process edits
+the draft between the version check and the send, the executor
+can send text the user never saw. That gap is known as
+time-of-check to time-of-use (TOCTOU). The operation should check
+the version and commit that same snapshot for sending. The example
+below combines those steps in one transaction.
 
 A timeout poses a different question. The client has no response,
 but the server may have accepted the request. An idempotency key
@@ -543,10 +540,11 @@ helps only if the endpoint stores or can recover the result of
 the original operation. A random ID in the client's log cannot
 deduplicate a request at the server.
 
-Log proposed, authorized, executed and unknown outcomes separately.
-Approval does not prove execution. A missing response does not prove
-that nothing happened. These are properties of the executor and
-service, not atomicity guarantees supplied by Progent.
+Log the proposal, the authorization decision, and the service
+receipt separately. After a timeout, the last status is unknown
+until it can be checked with the service. Progent's rules decide
+whether a tool can be called; the executor makes the check and
+enqueue atomic.
 
 <a id="agent-security-bound-approval"></a>
 <span id="согласие-на-конкретную-версию-письма"></span>
@@ -706,24 +704,40 @@ new enqueue, and a new grant at epoch 2 does not restore an
 approval issued at epoch 1. In this policy the owner can still
 read the receipt: permission to inspect a past action is separate
 from permission to repeat it. Revocation does not delete the
-committed row. The fixture's attachment version is illustrative;
-a deployed system needs a reference to immutable contents.
+committed row. If it must also stop queued mail, the worker needs
+to account for it before passing the message to the provider.
+The example checks authorization at enqueue time only. The fixture's
+attachment version is illustrative; a deployed system needs a
+reference to immutable contents.
 
 <a id="agent-security-transactional-outbox"></a>
 <span id="запись-в-очереди-и-отправка-письма"></span>
 
 ### Queueing and sending the email
 
-In Microsoft's example, the service stores the order and an
+In Microsoft's first diagram the order has already been committed
+when the service tries to publish `OrderCreated`. The message bus is
+unavailable. The order remains in the database, but no pending event
+was stored for publishing when the bus recovers.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/agent-approval-2026-11-09/microsoft-outbox-before.svg|The order commits to the database, then the attempt to publish OrderCreated fails.]]
+
+*Microsoft Azure Architecture Center,
+[Implement the Transactional Outbox pattern, Overview](https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos#overview).
+Full [original SVG](https://learn.microsoft.com/en-us/azure/architecture/databases/guide/_images/event-handling-before-pattern.svg),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+
+In the second diagram the service stores the order and an
 `OrderCreated` event in one transaction, then returns the order ID.
 A background worker reads the outbox, publishes the event to the
-message bus, and marks it processed.
+message bus, and marks it processed. If the bus is unavailable,
+the pending event stays in the outbox.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/agent-approval-2026-11-09/microsoft-transactional-outbox.svg|Transactional outbox: the transaction stores the order and the event, and a separate worker publishes the event after commit.]]
 
 *Microsoft Azure Architecture Center,
 [Implement the Transactional Outbox pattern, Solution](https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos#solution).
-[Unmodified original SVG](https://github.com/MicrosoftDocs/architecture-center/blob/629acf25fc1ab4096cfa102367a569867899b79e/docs/databases/guide/_images/out-box-pattern.svg),
+Unmodified original SVG,
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
 
 For the email, one row stores the approved snapshot and proves it
@@ -732,8 +746,9 @@ can hand off a message and then crash before recording that fact.
 Preventing a second service-side send requires a deduplication
 contract at that boundary and a known retention period. If there
 is no such contract and no status lookup, the outcome remains
-unknown. The SQLite example checks one queue entry; it makes no
-claim of exactly-once delivery.
+unknown. In the example, retrying `a5` returns `queued` and leaves
+one SQLite row. No mail service is called, so the test cannot establish
+whether the message was delivered or how many copies arrived.
 
 <span id="разделение-привилегий-опасная-операция-живёт-в-меньшем-компоненте"></span>
 <span id="разделение-привилегий"></span>
@@ -748,8 +763,8 @@ privileged state in its own address space.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/berkeley-agents-2025/security/m12-p90.png|Privtrans partitions the code into an unprivileged process and a monitor that keeps privileged state.]]
 
-*Dawn Song, [Berkeley Meeting 12](https://rdi.berkeley.edu/adv-llm-agents/sp25),
-slide 90. See David Brumley and Dawn Song,
+*Dawn Song, [Berkeley slide 90](https://rdi.berkeley.edu/adv-llm-agents/slides/dawn-agentic-ai.pdf#page=90).
+See David Brumley and Dawn Song,
 [Privtrans, USENIX Security 2004](https://www.usenix.org/conference/13th-usenix-security-symposium/privtrans-automatically-partitioning-programs-privilege).*
 
 In [section 2 of Privtrans](https://www.usenix.org/legacy/publications/library/proceedings/sec04/tech/full_papers/brumley/brumley_html/index.html),
@@ -848,8 +863,9 @@ and measurements of the whole application.
 Suppose 100 of 10,000 documents contain an injection. The detector
 flags 90 of those and misses 10. A 1% false positive rate among
 9,900 clean documents adds another 99 flags. A reviewer sees 189
-flags, and only 90 correspond to injections: a precision of about
-47.6%. These made-up counts show how the base rate affects review load.
+flags, and only 90 correspond to injections. Precision is $90/189\approx47.6\%$,
+although recall is 90%. These are illustrative counts, not results from
+the paper.
 
 In one row of Table VI, the authors report a false negative rate of
 0.87 for Minimax in an adaptive sentiment-analysis setting, where
@@ -880,7 +896,8 @@ revision must no longer match the approval. Repeating a key should
 not duplicate the operation if the endpoint promises that behavior.
 After a timeout, keep the outcome unknown until it can be reconciled
 with the service. Revocation blocks the next unauthorized call even
-if the agent had prepared it earlier.
+if the agent had prepared it earlier. Set a separate cancellation
+rule for mail that has already been queued.
 
 Link the task, user, policy revision, normalized action, authorization
 decision, and observed effect in the audit log. A snapshot ID and
@@ -908,4 +925,4 @@ that the runtime handles unknown vulnerabilities.
 - [[05 Источники/Implementation studies/Conditional actions and transactional outbox|Conditional actions and the transactional outbox]]: RFC 9110, SQLite transactions and the Microsoft diagram.
 
 Previous: [[en/00 Textbook/17 Tools and Agents/71 Scientific discovery agents|Scientific discovery agents]].
-This is the final chapter of the core course. Return to the [[en/00 Textbook/_index|textbook contents]].
+Return to the [[en/00 Textbook/_index#curriculum|core course contents]].

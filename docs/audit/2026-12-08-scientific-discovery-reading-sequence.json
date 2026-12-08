@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-08",
+  "scope": "Main-route chapter 102 (Scientific discovery agents), full Russian and English read",
+  "files": [
+    {
+      "source": "00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md",
+      "before_sha256": "e2b076b6e583c8ff0578fceb78eace665878bd16f5a085812b909252a14d61ab",
+      "after_sha256": "a811066a393f7d695e678a73f659edc6aa3dd792d0500ea3495c03966bcd2b8d",
+      "changes": [
+        {
+          "old": "---\ntitle: \"71. Агенты научного поиска\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-11-09\nlast_verified: 2026-10-21\nreference_terms:\n  - label: FunSearch — поиск программ и проверка cap set\n    label_en: FunSearch — program search and cap-set verification\n",
+          "new": "---\ntitle: \"Агенты научного поиска\"\ndescription: \"Поиск формул по данным, уточнение визуальных понятий и точная проверка конструкций, найденных перебором программ.\"\ntype: textbook-chapter\nstatus: canonical\nlast_updated: 2026-12-08\nlast_verified: 2026-12-08\nreference_terms:\n  - label: FunSearch — поиск программ и проверка cap set\n    label_en: FunSearch — program search and cap-set verification\n"
+        },
+        {
+          "old": "  - https://arxiv.org/abs/2506.13131v1\n---\n\n# 71. Агенты научного поиска\n\n<span id=\"71-агенты-научного-поиска-и-discovery\"></span>\n\nПри расстояниях $r=1$ и $r=2$ измерены значения $y=4$ и $y=1$. Можно\nпредположить зависимость $y=a/r$, подобрать коэффициент и проверить ошибку.\nМожно предложить $y=b/r^2$ или многочлен. Если заранее неизвестен даже вид\nзависимости, приходится выбирать и математические операции, и способ их\nсоединения, и численные константы. Такой поиск формулы по данным называется\nсимволической регрессией (*symbolic regression*).\n\nКоэффициенты обеих формул можно подобрать по двум точкам, но уже при\n$r=3$ прогнозы различаются. Программа может предложить $b/r^2$, заменить\nстепень или добавить слагаемое. Какой вариант оставить, решают после\nрасчёта ошибки и с учётом сложности выражения.\n\n<span id=\"нейронный-proposal-символическая-проверка-and-search\"></span>\n<span id=\"нейронная-генерация-кандидатов-символическая-проверка-и-поиск\"></span>\n\n## Как отбирают кандидатов\n\nНачнём с $a/r$. Генератор предложил один вид зависимости: обратную\nпропорциональность. Оценщик подбирает $a$ по обучающим точкам и считает\nошибку. Алгоритм поиска решает, оставить ли формулу среди кандидатов\nдля дальнейших изменений. LLM может предложить заменить $r$ на $r^2$,\nно оценщик будет проверять новую формулу тем же способом.\n\nУстройство оценщика зависит от задачи. LaSR вычисляет выражения на данных.\nВ ESCHER оценщик опирается на оценки совместимости изображения с текстовыми\n",
+          "new": "  - https://arxiv.org/abs/2506.13131v1\n---\n\n# Агенты научного поиска\n\n<span id=\"71-агенты-научного-поиска-и-discovery\"></span>\n\nДатчик показал $y=4$ на расстоянии $r=1$ и $y=1$ на расстоянии $r=2$.\nРасстояние удвоилось, показание упало вчетверо. Первая точка задаёт\nкоэффициент $a=4$ в формуле $a/r$, но тогда во второй точке получается\n2 вместо 1. Формула $4/r^2$ совпадает с обоими измерениями. Теперь\nможно измерить $y$ при $r=3$ и проверить её прогноз $4/9$.\n\nЕсли вид зависимости неизвестен, подбор коэффициента — только часть\nработы. Нужно ещё решить, какую степень взять или добавить ли\nслагаемое. Поиск формулы по данным называется символической регрессией\n(*symbolic regression*).\n\n<span id=\"нейронный-proposal-символическая-проверка-and-search\"></span>\n<span id=\"нейронная-генерация-кандидатов-символическая-проверка-и-поиск\"></span>\n\n## Как отбирают кандидатов\n\nВ поиске можно начать с того же $a/r$, но подобрать $a$ сразу по\nобеим точкам. Программа подгоняет коэффициент, вычисляет ошибку и\nрешает, оставить ли выражение для дальнейшего поиска. Модель может\nпредложить вместо него $b/r^2$. Для нового выражения программа заново\nподбирает коэффициент и считает ошибку по тому же правилу.\n\nУстройство оценщика зависит от задачи. LaSR вычисляет выражения на данных.\nВ ESCHER оценщик опирается на оценки совместимости изображения с текстовыми\n"
+        },
+        {
+          "old": "\nВ [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты|предыдущей главе]]\nтактики приводили к формальному доказательству, которое проверялось\nотносительно заданных аксиом и доверенных компонентов. В регрессии проверка\nслабее: совпадение с конечным набором измерений совместимо с множеством\nразных формул. Даже точное совпадение не устанавливает причинность и\nне гарантирует правильного предсказания вне измеренного диапазона.\n\n<span id=\"научный-поиск-как-пространство-проверяемых-гипотез\"></span>\n\n",
+          "new": "\nВ [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты|предыдущей главе]]\nтактики приводили к формальному доказательству, которое проверялось\nотносительно заданных аксиом. В регрессии даже точное совпадение с\nизмерениями не доказывает, что формула верна при других значениях $r$.\n\n<span id=\"научный-поиск-как-пространство-проверяемых-гипотез\"></span>\n\n"
+        },
+        {
+          "old": "\nТеперь фиксируем единственный кандидат $4/r^2$ и один раз открываем\nотложенную точку $r=8$, $y=1/16$. Предсказание $4/64=1/16$ даёт\nнулевую тестовую ошибку. Это одна проверка за пределами диапазона\nобучения и валидации. Её недостаточно для установления физического закона;\nв шумном эксперименте понадобятся независимые данные, ограничения\nна размерность величин и оценка неопределённости.\n\nВ этом примере A и B оба входят в границу Парето: у A меньше операторов,\nу B меньше ошибка. Выражение $f_C(r)=3{,}6/r+0$ после упрощения совпадает\n",
+          "new": "\nТеперь фиксируем единственный кандидат $4/r^2$ и один раз открываем\nотложенную точку $r=8$, $y=1/16$. Предсказание $4/64=1/16$ даёт\nнулевую тестовую ошибку. Тем не менее все пять проверок прошла бы и\nформула $4/r^2+c(r-1)(r-2)(r-3)(r-4)(r-8)$: в каждой из пяти точек\nдобавка обращается в ноль. При $c=1/1000$ в неизмеренной точке $r=5$\nодна формула даёт 0,16, другая — 0,088. Отдельная тестовая точка\nпроверяет прогноз за пределами обучающего диапазона, но не делает\nзависимость единственно возможной.\n\nВ этом примере A и B оба входят в границу Парето: у A меньше операторов,\nу B меньше ошибка. Выражение $f_C(r)=3{,}6/r+0$ после упрощения совпадает\n"
+        },
+        {
+          "old": "равна $-a-b$. Поэтому после выбора $(0,0,0)$ и $(0,0,1)$ конструктор\nдолжен пропустить $(0,0,2)$.\n\nПри постоянном приоритете точки идут в лексикографическом порядке.\nПолучается восемь точек. Второй вариант ставит в начало девять точек\nс $z=x^2+y^2\\pmod 3$, по одной на каждую пару $(x,y)$. Конструктор\n",
+          "new": "равна $-a-b$. Поэтому после выбора $(0,0,0)$ и $(0,0,1)$ конструктор\nдолжен пропустить $(0,0,2)$.\n\nНа рисунке ниже приведён двумерный случай. Прямая может выходить за\nкрай сетки и продолжаться с противоположной стороны: после 2 снова\nидёт 0. Пронумеруем столбцы слева направо, строки сверху вниз, начиная\nс нуля. На красной прямой лежат $(0,1)$, $(1,2)$ и $(2,0)$:\nих сумма $(3,3)$ равна нулю по модулю 3. Первые две точки синие;\nдобавление третьей нарушило бы условие.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-3.png|Четыре синие точки в сетке 3 × 3. Цветные отрезки показывают прямые, которые продолжаются с противоположного края.]]\n\n*Romera-Paredes et al., [Mathematical discoveries from program search with large language models, рис. 3](https://www.nature.com/articles/s41586-023-06924-6/figures/3).\nРисунок издателя без изменений, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*\n\nПри постоянном приоритете точки идут в лексикографическом порядке.\nПолучается восемь точек. Второй вариант ставит в начало девять точек\nс $z=x^2+y^2\\pmod 3$, по одной на каждую пару $(x,y)$. Конструктор\n"
+        },
+        {
+          "old": "Приоритет с квадратами здесь задан вручную; пример не воспроизводит\nпоиск FunSearch. В опубликованном опыте авторы нашли программу,\nкоторая строит допустимое множество из 512 точек в размерности 8\n([статья, Cap sets и Fig. 4](https://doi.org/10.1038/s41586-023-06924-6)).\nУ [опубликованного списка](https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/cap_set/n8_size512.txt)\nпроверили все 130 816 пар: ни одна из них не образует прямую\nс третьей точкой из того же списка. Для этой проверки не нужно\n",
+          "new": "Приоритет с квадратами здесь задан вручную; пример не воспроизводит\nпоиск FunSearch. В опубликованном опыте авторы нашли программу,\nкоторая строит допустимое множество из 512 точек в размерности 8\n([рис. 4 статьи](https://www.nature.com/articles/s41586-023-06924-6/figures/4)).\nНа панели b — найденная функция `priority`: она учитывает совпадение\nкоординат, отсчитанных с разных концов вектора. Наблюдение подсказало\nавторам правило, по которому они вручную построили множество того же\nразмера (панель c).\nУ [опубликованного списка](https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/cap_set/n8_size512.txt)\nпроверили все 130 816 пар: ни одна из них не образует прямую\nс третьей точкой из того же списка. Для этой проверки не нужно\n"
+        },
+        {
+          "old": "- [[05 Источники/Papers/FunSearch|Romera-Paredes et al., FunSearch]]: спецификация, база программ и пример cap set.\n- [[05 Источники/Papers/AlphaEvolve|Novikov et al., AlphaEvolve]]: §§2–3.1, исходная схема и опубликованные коэффициенты разложения.\n\nПредыдущая глава: [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты|70. Формальные доказательства и математические агенты]].\n\nСледующая глава: [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/72 Безопасность агентных систем|72. Безопасность агентных систем]].\n",
+          "new": "- [[05 Источники/Papers/FunSearch|Romera-Paredes et al., FunSearch]]: спецификация, база программ и пример cap set.\n- [[05 Источники/Papers/AlphaEvolve|Novikov et al., AlphaEvolve]]: §§2–3.1, исходная схема и опубликованные коэффициенты разложения.\n\nПредыдущая глава: [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты|Формальные доказательства и математические агенты]].\n\nСледующая глава: [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/72 Безопасность агентных систем|Безопасность агентных систем]].\n"
+        }
+      ]
+    },
+    {
+      "source": "en/00 Textbook/17 Tools and Agents/71 Scientific discovery agents.md",
+      "before_sha256": "d0206869d2adc9b495f9ec63c7f74f54aca0ef885a3e5a5f686c7cbee68a6dcc",
+      "after_sha256": "560fbc07a763d57047766ac9ade1e64922fe4a370994e14647281e40e8220d5a",
+      "changes": [
+        {
+          "old": "locale: en\ntranslation_status: current\ntranslation_of: \"00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md\"\ncanonical_revision: \"e2b076b6e583c8ff0578fceb78eace665878bd16f5a085812b909252a14d61ab\"\ntranslation_reviewed: \"2026-11-22\"\nlast_updated: 2026-11-22\nlast_verified: 2026-11-22\nreference_terms:\n  - label: FunSearch — program search and cap-set verification\n    label_en: FunSearch — program search and cap-set verification\n",
+          "new": "locale: en\ntranslation_status: current\ntranslation_of: \"00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md\"\ncanonical_revision: \"a811066a393f7d695e678a73f659edc6aa3dd792d0500ea3495c03966bcd2b8d\"\ntranslation_reviewed: \"2026-12-08\"\nlast_updated: 2026-12-08\nlast_verified: 2026-12-08\nreference_terms:\n  - label: FunSearch — program search and cap-set verification\n    label_en: FunSearch — program search and cap-set verification\n"
+        },
+        {
+          "old": "\n<span id=\"71-агенты-научного-поиска-и-discovery\"></span>\n\nTwo measurements give $y=4$ at distance $r=1$ and $y=1$ at $r=2$.\nWe could fit $a/r$, $b/r^2$, or a polynomial. If the form is unknown,\nwe need to choose the operations and how to combine them, as well as\nfit the constants. This is *symbolic regression*: finding expressions\nfrom data.\n\nBoth families have a coefficient we can fit to the two points. They\nthen make different predictions at $r=3$. We use the prediction error\nand the complexity of the expression to decide which candidate to keep.\n\n<span id=\"нейронный-proposal-символическая-проверка-and-search\"></span>\n<span id=\"нейронная-генерация-кандидатов-символическая-проверка-и-поиск\"></span>\n",
+          "new": "\n<span id=\"71-агенты-научного-поиска-и-discovery\"></span>\n\nA sensor reads $y=4$ at distance $r=1$ and $y=1$ at $r=2$.\nDoubling the distance cuts the reading to a quarter. The first\nmeasurement fixes $a=4$ in $a/r$, but that gives 2 rather than 1\nat the second point. The formula $4/r^2$ matches both readings.\nWe can now measure at $r=3$ and check its prediction of $4/9$.\n\nWhen the form of the relationship is unknown, fitting a coefficient\nis only part of the job. We also have to choose an exponent or decide\nwhether to add another term. Finding expressions from data is called\n*symbolic regression*.\n\n<span id=\"нейронный-proposal-символическая-проверка-and-search\"></span>\n<span id=\"нейронная-генерация-кандидатов-символическая-проверка-и-поиск\"></span>\n"
+        },
+        {
+          "old": "\n## Selecting candidates\n\nStart with $a/r$. The generator supplies the inverse-proportional form.\nThe evaluator fits $a$ on the training points and measures the error.\nThe search procedure decides whether to keep that expression in the\npopulation. An LLM could propose replacing $r$ by $r^2$; the evaluator\nwould fit and score the new expression in the same way.\n\nThe evaluator depends on the task. LaSR computes expressions on\nobserved data. ESCHER scores how well descriptions match images.\n",
+          "new": "\n## Selecting candidates\n\nThe search can start with the same $a/r$, but fit $a$ on both\nreadings. The program fits the coefficient, computes the error,\nand decides whether to keep the expression for further search.\nThe model can propose $b/r^2$ instead. The program then fits its\ncoefficient and measures the error by the same rule.\n\nThe evaluator depends on the task. LaSR computes expressions on\nobserved data. ESCHER scores how well descriptions match images.\n"
+        },
+        {
+          "old": "\nIn the [[en/00 Textbook/17 Tools and Agents/70 Formal proofs and mathematical agents|previous chapter]],\na tactic contributed to a proof that could be checked under stated\naxioms. In regression, many expressions may agree on a finite set of\nmeasurements. Even exact agreement proves neither a causal relationship\nnor that the prediction remains correct beyond the measured range.\n\n<span id=\"научный-поиск-как-пространство-проверяемых-гипотез\"></span>\n<span id=\"как-сравнить-две-формулы\"></span>\n",
+          "new": "\nIn the [[en/00 Textbook/17 Tools and Agents/70 Formal proofs and mathematical agents|previous chapter]],\na tactic contributed to a proof that could be checked under stated\naxioms. In regression, even an exact match to the measurements does\nnot prove that the formula holds at other values of $r$.\n\n<span id=\"научный-поиск-как-пространство-проверяемых-гипотез\"></span>\n<span id=\"как-сравнить-две-формулы\"></span>\n"
+        },
+        {
+          "old": "also give an independent final estimate.\n\nFix $4/r^2$, then examine a held-out point at $r=8$ with $y=1/16$.\nIt predicts $4/64=1/16$. One check outside the training and validation\nrange cannot establish a physical law. On noisier, dimensional data\nwe would also need independent observations, units and uncertainty\nestimates.\n\nBoth A and B lie on the Pareto frontier: A is simpler and B has lower\nerror. The expression $f_C(r)=3.6/r+0$ simplifies to A. Before\n",
+          "new": "also give an independent final estimate.\n\nFix $4/r^2$, then examine a held-out point at $r=8$ with $y=1/16$.\nIt predicts $4/64=1/16$. Yet $4/r^2+c(r-1)(r-2)(r-3)(r-4)(r-8)$\nwould pass all five checks too: the extra term vanishes at every\nmeasured point. Set $c=1/1000$ and the formulas predict 0.16 and\n0.088 at the unmeasured point $r=5$. The held-out reading checks a\nprediction outside the training range; it cannot tell us the formula\nis the only possible one.\n\nBoth A and B lie on the Pareto frontier: A is simpler and B has lower\nerror. The expression $f_C(r)=3.6/r+0$ simplifies to A. Before\n"
+        },
+        {
+          "old": "Once the constructor chooses $(0,0,0)$ and $(0,0,1)$, it must skip\n$(0,0,2)$.\n\nA constant priority gives lexicographic order. The greedy constructor\nreturns eight points. Another ordering puts the nine points satisfying\n$z=x^2+y^2\\pmod 3$ first, one for each $(x,y)$. The constructor and\n",
+          "new": "Once the constructor chooses $(0,0,0)$ and $(0,0,1)$, it must skip\n$(0,0,2)$.\n\nThe figure below shows the two-dimensional case. Lines can wrap\naround the grid: after 2 comes 0. Number columns from left to right\nand rows from top to bottom, starting at zero. The red line contains\n$(0,1)$, $(1,2)$, and $(2,0)$; their sum $(3,3)$ is zero modulo 3.\nThe first two are blue. Adding the third would violate the constraint.\n\n![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-3.png|Four blue points in a 3 by 3 grid. The colored lines continue on the opposite edge of the grid.]]\n\n*Romera-Paredes et al., [Mathematical discoveries from program search with large language models, Figure 3](https://www.nature.com/articles/s41586-023-06924-6/figures/3).\nUnmodified publisher figure, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*\n\nA constant priority gives lexicographic order. The greedy constructor\nreturns eight points. Another ordering puts the nine points satisfying\n$z=x^2+y^2\\pmod 3$ first, one for each $(x,y)$. The constructor and\n"
+        },
+        {
+          "old": "\nThe quadratic priority in the example was chosen by hand. FunSearch's\npublished run found a function that constructs a set of 512 points\nin dimension 8 ([Cap sets and Figure 4](https://doi.org/10.1038/s41586-023-06924-6)).\nThe [published list](https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/cap_set/n8_size512.txt)\npasses all 130,816 pair checks: no pair has its third point in the\nlist. Checking pairs suffices because each pair fixes that third point.\n",
+          "new": "\nThe quadratic priority in the example was chosen by hand. FunSearch's\npublished run found a function that constructs a set of 512 points\nin dimension 8 ([Figure 4](https://www.nature.com/articles/s41586-023-06924-6/figures/4)).\nThe discovered `priority` function in panel b checks for equal entries\nat positions counted from opposite ends of the vector. This gave\nthe authors a rule they used to construct a set of the same size by\nhand (panel c).\nThe [published list](https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/cap_set/n8_size512.txt)\npasses all 130,816 pair checks: no pair has its third point in the\nlist. Checking pairs suffices because each pair fixes that third point.\n"
+        }
+      ]
+    },
+    {
+      "source": "05 Источники/asset-registry.yml",
+      "before_sha256": "f3d6658e70638a4ab9af77bb273fde28a9ded27f0d1ef71d66dea1eead9cb188",
+      "after_sha256": "a3fa961bec265a80e3f4b03de626ef0164741d3b33c22ee2c065471421e9fbcd",
+      "changes": [
+        {
+          "old": "    derivation: source-raster-copy\n    modifications: \"Complete original PNG copied byte-for-byte; no crop, relabeling or redraw.\"\n    used_in: [\"00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md\"]\n  - id: curated-alphaevolve-program-search-174fa955fcaf\n    asset: \"00 Учебник/Assets/Figures/curated/program-search-2026-11-09/alphaevolve-figure-2.png\"\n    title: \"AlphaEvolve, Fig. 2: Expanded view of the discovery process\"\n",
+          "new": "    derivation: source-raster-copy\n    modifications: \"Complete original PNG copied byte-for-byte; no crop, relabeling or redraw.\"\n    used_in: [\"00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md\"]\n  - id: curated-funsearch-cap-set-7357e2b10668\n    asset: \"00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-3.png\"\n    title: \"FunSearch, Fig. 3: a cap set of size four in dimension two\"\n    author: \"Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov et al.\"\n    source_url: \"https://www.nature.com/articles/s41586-023-06924-6/figures/3\"\n    source_image_url: \"https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-023-06924-6/MediaObjects/41586_2023_6924_Fig3_HTML.png\"\n    sha256: 7357e2b10668719a83f51646a14cb7735f4134356a552026af22559d1f25a26e\n    source_asset: \"00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-3.png\"\n    source_asset_sha256: 7357e2b10668719a83f51646a14cb7735f4134356a552026af22559d1f25a26e\n    source_page_snapshot: \"05 Источники/Originals/program-search-2026-11-09/funsearch.xml\"\n    source_page_sha256: 6c512b475e85a5f9be1208478934b38facef6d0f20e285a72b02eedfad2e4f81\n    license: CC BY 4.0\n    license_url: https://creativecommons.org/licenses/by/4.0/\n    license_evidence: \"05 Источники/Originals/program-search-2026-11-09/funsearch.xml\"\n    license_evidence_sha256: 6c512b475e85a5f9be1208478934b38facef6d0f20e285a72b02eedfad2e4f81\n    dimensions_px: [750, 750]\n    bytes: 25019\n    metadata_status: verified\n    provenance_confirmation: source-license-verified\n    rights_status: source-license-verified\n    derivation: source-raster-copy\n    modifications: \"Publisher's full PNG copied byte-for-byte; no crop or changes.\"\n    last_verified: \"2026-12-08\"\n    used_in: [\"00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery.md\", \"en/00 Textbook/17 Tools and Agents/71 Scientific discovery agents.md\"]\n  - id: curated-alphaevolve-program-search-174fa955fcaf\n    asset: \"00 Учебник/Assets/Figures/curated/program-search-2026-11-09/alphaevolve-figure-2.png\"\n    title: \"AlphaEvolve, Fig. 2: Expanded view of the discovery process\"\n"
+        }
+      ]
+    },
+    {
+      "source": "publishing/navigation.yml",
+      "before_sha256": "85759420b5f6c9346c694985e1608a5f806ce8169dff8b1afce8812c5dbb068d",
+      "after_sha256": "bd23e4decae6f01602a352cfa1a6f4ebdd4b49c8b5a8715b0a67e368b728d127",
+      "changes": [
+        {
+          "old": "              - label: Формальные доказательства и математические агенты\n                label_en: Formal proofs and mathematical agents\n                route: textbook/agents/formal-math\n              - label: Агенты научного поиска и discovery\n                label_en: Scientific discovery agents\n                route: textbook/agents/scientific-discovery\n              - label: Безопасность агентных систем\n",
+          "new": "              - label: Формальные доказательства и математические агенты\n                label_en: Formal proofs and mathematical agents\n                route: textbook/agents/formal-math\n              - label: Агенты научного поиска\n                label_en: Scientific discovery agents\n                route: textbook/agents/scientific-discovery\n              - label: Безопасность агентных систем\n"
+        }
+      ]
+    },
+    {
+      "source": "publishing/tests/site-output.test.ts",
+      "before_sha256": "2c91f1f8619318e3dfb18e91a467f12ceb0b184bcaa516e049dd8f642b2b3e3d",
+      "after_sha256": "905beb6e6d62ccc66f3924cbc74b91308964fe9869d4e0591bffa3af0fbbd6b0",
+      "changes": [
+        {
+          "old": "      expect(html).toContain(`id=\"${alias}\"`);\n    expect(html.indexOf('id=\"один-проход-на-условном-примере\"'))\n      .toBeLessThan(html.indexOf('id=\"lasr-совместная-эволюция-формул-и-библиотеки-понятий\"'));\n    expect([...html.matchAll(/<img[^>]+src=\"[^\"]*\\/curated\\/[^\"]+\"[^>]+alt=\"[^\"]+\"/g)]).toHaveLength(11);\n    expect(html).toContain('/textbook/agents/formal-math/');\n    expect(html).toContain('/textbook/agents/security/');\n    expect(html).not.toContain('https://github.com/trishullab/lasr');\n",
+          "new": "      expect(html).toContain(`id=\"${alias}\"`);\n    expect(html.indexOf('id=\"один-проход-на-условном-примере\"'))\n      .toBeLessThan(html.indexOf('id=\"lasr-совместная-эволюция-формул-и-библиотеки-понятий\"'));\n    expect([...html.matchAll(/<img[^>]+src=\"[^\"]*\\/curated\\/[^\"]+\"[^>]+alt=\"[^\"]+\"/g)]).toHaveLength(12);\n    expect(html).toContain('/textbook/agents/formal-math/');\n    expect(html).toContain('/textbook/agents/security/');\n    expect(html).not.toContain('https://github.com/trishullab/lasr');\n"
+        },
+        {
+          "old": "\n  it('renders FunSearch and AlphaEvolve originals, evidence and topic links', async () => {\n    const route = '/textbook/agents/scientific-discovery/';\n    for (const prefix of ['', '/en']) {\n      const html = await readFile(join(distDir, prefix, route, 'index.html'), 'utf8');\n      const ref = await readFile(join(distDir, prefix, 'reference/index.html'), 'utf8');\n      for (const anchor of ['funsearch-program-search', 'alphaevolve-evaluation-cascade']) {\n        expect(html).toContain(`id=\"${anchor}\"`);\n",
+          "new": "\n  it('renders FunSearch and AlphaEvolve originals, evidence and topic links', async () => {\n    const route = '/textbook/agents/scientific-discovery/';\n    const diagram = 'program-search-2026-11-09/funsearch-figure-3.png';\n    const original = await readFile(join(rootDir, '00 Учебник/Assets/Figures/curated', diagram));\n    expect(createHash('sha256').update(original).digest('hex')).toBe('7357e2b10668719a83f51646a14cb7735f4134356a552026af22559d1f25a26e');\n    for (const prefix of ['', '/en']) {\n      const html = await readFile(join(distDir, prefix, route, 'index.html'), 'utf8');\n      expect(html).toContain(diagram);\n      expect(html).toContain('https://www.nature.com/articles/s41586-023-06924-6/figures/3');\n      expect(html).toContain('id=\"71-агенты-научного-поиска-и-discovery\"');\n      const ref = await readFile(join(distDir, prefix, 'reference/index.html'), 'utf8');\n      for (const anchor of ['funsearch-program-search', 'alphaevolve-evaluation-cascade']) {\n        expect(html).toContain(`id=\"${anchor}\"`);\n"
+        },
+        {
+          "old": "        expect(html).toContain('Fitting coefficients and checking new points');\n        expect(html).toContain('Selecting class pairs without labels');\n        expect(html).toContain('four of 140 direct search runs');\n        expect([...html.matchAll(/<img[^>]+src=\"[^\"]*\\/curated\\/[^\"]+\"[^>]+alt=\"[^\"]+\"/g)]).toHaveLength(11);\n      }\n    }\n    for (const [paper, anchor] of [\n",
+          "new": "        expect(html).toContain('Fitting coefficients and checking new points');\n        expect(html).toContain('Selecting class pairs without labels');\n        expect(html).toContain('four of 140 direct search runs');\n        expect([...html.matchAll(/<img[^>]+src=\"[^\"]*\\/curated\\/[^\"]+\"[^>]+alt=\"[^\"]+\"/g)]).toHaveLength(12);\n      }\n    }\n    for (const [paper, anchor] of [\n"
+        }
+      ]
+    },
+    {
+      "source": "00 Учебник/_index.md",
+      "before_sha256": "3060c9157085bb1a188b4588b6d5817b46641cd35d2ee233176f47e00c5a8918",
+      "after_sha256": "2151eb225152d5f238db0169c64e5c2d76e4a41c337a51669849b1bc4667d0d1",
+      "changes": [
+        {
+          "old": "- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|Оценивание агентных систем]]\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents|Программирующие агенты и работа с интерфейсами]]\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты|Формальные доказательства и математические агенты]]\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery|Агенты научного поиска и discovery]]\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/72 Безопасность агентных систем|Безопасность агентных систем]]\n\n## Углублённые модули\n",
+          "new": "- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/68 Оценивание агентных систем|Оценивание агентных систем]]\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/69 Coding, web и computer-use agents|Программирующие агенты и работа с интерфейсами]]\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты|Формальные доказательства и математические агенты]]\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/71 Агенты научного поиска и discovery|Агенты научного поиска]]\n- [[02 Areas/ML & DL/00 Учебник/17 Tools и Agents/72 Безопасность агентных систем|Безопасность агентных систем]]\n\n## Углублённые модули\n"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "prose": "Opening compares 4/r with 4/r² on the two measured points; separates choice of expression from fitting coefficients. Explicitly interpolates all five observations with a different function and verifies their different prediction at r=5.",
+    "sequence": "From fitting and validation to LaSR's expression search, ESCHER's image descriptions, FunSearch's constructive witness, exact bilinear checks in AlphaEvolve and active measurement design. Chapter and sidebar share the same title without historical numbering or the redundant English suffix.",
+    "examples": "Preserves all four Python listings and eight display formulas, and distinguishes scores, construction witnesses and identities. Original FunSearch Fig. 3 explains wraparound lines before the three-dimensional constructor; Fig. 4 links the generated priority function to the authors' direct construction.",
+    "style": "Full read against no-ai-slop in both languages: preserve licensed extract, all 11 existing figures, and original anchors."
+  },
+  "sources": [
+    {
+      "url": "https://www.nature.com/articles/s41586-023-06924-6/figures/3",
+      "purpose": "Four selected points and wrapped lines modulo 3."
+    },
+    {
+      "url": "https://www.nature.com/articles/s41586-023-06924-6/figures/4",
+      "purpose": "Priority function and separate construction of a size-512 cap set."
+    },
+    {
+      "url": "https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/cap_set/n8_size512.txt",
+      "purpose": "Pinned witness; 512 distinct points and all 130,816 pairs checked locally."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.13131v1#S3.SS1",
+      "purpose": "AlphaEvolve and published 48-term complex decomposition; reran all 4096 exact coefficient checks with negative control."
+    }
+  ],
+  "figures": [
+    {
+      "asset": "00 Учебник/Assets/Figures/curated/program-search-2026-11-09/funsearch-figure-3.png",
+      "source": "https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-023-06924-6/MediaObjects/41586_2023_6924_Fig3_HTML.png",
+      "figure_url": "https://www.nature.com/articles/s41586-023-06924-6/figures/3",
+      "sha256": "7357e2b10668719a83f51646a14cb7735f4134356a552026af22559d1f25a26e",
+      "dimensions_px": [
+        750,
+        750
+      ],
+      "license": "CC BY 4.0",
+      "modifications": "None."
+    }
+  ]
+}

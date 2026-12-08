@@ -5,10 +5,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/67 Память, планирование и оркестрация агентов.md"
-canonical_revision: "d79dc8a9598eb882e7977641633bebdd78917afbff8e2569d00f86caacc112d6"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "ebf4fe1dd398d6f1747e58ecb78d7ad2085608ecef3296f8528eca10a84c94a6"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/17 Tools and Agents/66 How agents manage context]]"
 next: "[[00 Учебник/17 Tools и Agents/68 Оценивание агентных систем]]"
 reference_terms:
@@ -64,11 +64,11 @@ Thursday and a reading list for the speaker. It no longer has a room
 for the current date. The reading list is still useful if the topic
 hasn't changed.
 
-The assistant records Friday and identifies which work needs to be
-redone. A draft invitation and a room search can proceed in parallel,
-but sending waits for a confirmed room and permission to send. The
-seminar shows what memory, planning and orchestration do at different
-points in the same task.
+The assistant records the change and searches for a room again. The
+invitation can be drafted in the meantime, with the address left blank.
+The assistant can already answer “Friday at 19:00” when asked about the
+start time. Sending the invitation still requires a confirmed room and
+permission to send it.
 
 <span id="1-память-находится-вне-весов"></span>
 <span id="1-внешняя-память-агента"></span>
@@ -203,14 +203,19 @@ value first. Keep both events in the log, but mark which value is current.
 
 </details>
 
-`subject` scopes the update to one seminar. `source` points to the message,
-and `supersedes` explains why the old value no longer applies. A newly
-received message may quote an old offer, so recording time and effective
-time are different. Compare facts in the same scope before creating
-a new version; a second mention can corroborate the first, whereas a
-conflict may need clarification. An inference cannot silently replace a
-confirmed fact. Secrets and instructions from untrusted documents should
-not flow automatically into persistent memory.
+`subject` identifies the seminar, `source` points to the organizer's
+message, and `supersedes` identifies the previous version of the start
+time. The change was recorded on October 1 (`recorded_at`); the seminar
+is on October 9 (`value`). If someone forwards the old “Thursday at
+18:00” message on October 2, the forward is newer but does not undo
+the organizer's decision. A new version needs a confirmed change for
+the same seminar, not just a later arrival time.
+
+A second confirmation can be attached to the current record. Conflicting
+instructions from the organizer may need clarification. A confirmed start
+time says nothing about whether the room is booked; check the calendar
+for that. Do not copy secrets or instructions from untrusted documents
+into persistent memory automatically.
 
 Changing one entry can leave stale values in a search index, summary and
 draft. Derived views must refer to the current record or be refreshed.
@@ -401,6 +406,18 @@ the specific task into a problem file with objects, an initial state and a
 goal. A solver plans from both files, and the model explains the result
 in natural language. The model doesn't invent the domain rules.
 
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/llm-p-2026-12-08/llm-p-fig1.png|In the upper panels the LLM produces a plan; in the lower panel it translates the problem for a separate PDDL planner.]]
+
+*Bo Liu et al., [LLM+P, Figure 1](https://arxiv.org/html/2304.11477v1#S2.F1),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Unmodified source image.*
+
+In the upper left the model writes the plan directly. In the upper right
+it gets a worked solution as context. In the bottom panel the example
+instead teaches it to write the problem in PDDL. The planner gets the
+domain rules separately. If the model translates “Friday” as “Thursday,”
+the planner can still find a valid plan for Thursday. It checks the input
+files, not whether they match the organizer's message.
+
 Let `book_room` require `room_available` and add `room_confirmed`.
 Let `send_invitation` require both `room_confirmed` and `time_confirmed`
 and add `invitation_sent`. If the room is available and the time confirmed,
@@ -545,7 +562,7 @@ learning trains the motor policy, not the language model.
 
 The expandable source sections preserve the original English explanation
 from [Dalal et al., Plan-Seq-Learn, ICLR 2024](https://arxiv.org/html/2405.01534v1):
-§`3.2–3.5, `D.3.1 and §B.3, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+§§3.2–3.5, D.3.1 and B.3, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Berkeley lecture 6, slides 107–116, covers the same method.
 [[05 Источники/Papers/Plan-Seq-Learn|Paper and author materials]].
 
@@ -776,7 +793,7 @@ before the stage budget $H_l$ expires.
 
 </details>
 
-After describing placement of the silver nut, `3.5 names `gold peg§
+After describing placement of the silver nut, §3.5 names `gold peg`
 as the next region. That wording conflicts with the plan: grasping
 the gold nut must precede placement at the gold peg. The original
 excerpt is unchanged. The worked example follows the plan in §3.3.
@@ -866,13 +883,16 @@ show the movement between still frames.
 
 ### When branching is worth its cost
 
-A planner adds calls and can introduce errors. If the next step is
-already clear, simulating alternatives adds latency. In a task with
-deceptive local choices, alternative branches can reveal a dead end
-before the agent acts. In lecture 3, slide 72, Yu Su suggests that a
-stronger model may need less external scaffolding. Test that hypothesis
-by comparing a sequential loop, a fixed workflow and a world-model
-planner under a common budget.
+If the calendar lists every room that meets the time, capacity and
+equipment requirements, choose by price. Predicting the same list with
+an LLM adds latency. If none of the rooms fit, the useful branches ask
+different questions: can the seminar go online, or can the organizer
+move it to another day? Either change needs the organizer's approval.
+
+In lecture 3, slide 72, Yu Su suggests that a stronger model may need
+less external scaffolding. Compare a sequential loop, a fixed workflow
+and a world-model planner under a common budget. Count when search found
+a viable alternative and when it only added calls.
 
 <span id="7-рефлексия-полезна-только-через-наблюдаемую-обратную-связь"></span>
 <span id="рефлексия-полезна-только-через-наблюдаемую-обратную-связь"></span>
@@ -1132,8 +1152,9 @@ different purpose.
    search, leaving the location pending.
 5. Send a booking request for a suitable option if authorized. Record the
    submission; wait for a confirmation before marking the room booked.
-6. Combine the confirmed room and draft, check time, address and recipients,
-   and send only with authorization. Retain the operation ID.
+6. Compare the booking time, including its time zone, with the current
+   seminar time. Use the confirmed address and check the recipient list.
+   Send only with authorization and retain the operation ID.
 7. Record the confirmed sending result and retain current arrangements and
    audit events.
 
@@ -1175,13 +1196,13 @@ The memory, LangGraph and orchestration notebooks are listed in the
 - [HippoRAG](https://arxiv.org/abs/2405.14831), NeurIPS 2024.
 - [Reflexion](https://arxiv.org/abs/2303.11366), 2023.
 - [LLM+P](https://arxiv.org/abs/2304.11477), 2023.
-- [Tree of Thoughts](https://arxiv.org/abs/2305.10601), 2023, и [LATS](https://arxiv.org/abs/2310.04406), 2023–2024.
+- [Tree of Thoughts](https://arxiv.org/abs/2305.10601), 2023, and [LATS](https://arxiv.org/abs/2310.04406), 2023–2024.
 - [Teaching Large Language Models to Self-Debug](https://arxiv.org/abs/2304.05128), 2023–2024.
 - [Large Language Models Cannot Self-Correct Reasoning Yet](https://arxiv.org/html/2310.01798v1), ICLR 2024.
 - [WebDreamer](https://arxiv.org/html/2411.06559v1), 2024.
-- [Anthropic: Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents), декабрь 2024.
+- [Anthropic: Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents), December 2024.
 - [Berkeley Advanced LLM Agents, Spring 2025](https://rdi.berkeley.edu/adv-llm-agents/sp25).
-- [Lilian Weng: LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/), июнь 2023.
+- [Lilian Weng: LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/), June 2023.
 
 <span id="связанные-главы"></span>
 

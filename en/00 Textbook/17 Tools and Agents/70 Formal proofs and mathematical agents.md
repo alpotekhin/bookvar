@@ -6,10 +6,10 @@ status: canonical
 locale: en
 translation_status: current
 translation_of: "00 Учебник/17 Tools и Agents/70 Формальные доказательства и математические агенты.md"
-canonical_revision: "a4fbd9e8006b0a44a207afbf551957c28d8302025141abfdb7ea481b5b715fd7"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "749785ea60428a5838762c3177813cd9762d3875e7e09fa79c4246ec94468e15"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 reference_terms:
   - label: AlphaProof — search and adaptation budgets
     label_en: AlphaProof — search and adaptation budgets
@@ -95,11 +95,11 @@ theorem swap_and (P Q : Prop) (h : P ∧ Q) : Q ∧ P := by
 `exact h.left` would fail there: it proves `P`. Once both
 goals are closed, the Lean kernel checks the resulting term.
 
-For a harder theorem, the model may not know which lemma to try.
-It proposes tactics, Lean returns new goals or an error, and a
-search procedure chooses which branch to continue. A successful
-proof establishes the statement written in Lean. The translation
-from the original problem still has to be checked.
+The model could propose the two `exact` steps in the wrong order.
+Lean reports a type mismatch, so search can return to goal `Q`
+and try a different tactic. Neither that error nor a successful
+compilation tells us whether the statement in the file matches the
+original problem. Quantifier order and axiom checks below show why.
 
 <span id="часть-i-формальная-среда-и-базовый-контракт"></span>
 <span id="часть-i-формальная-среда-состояния-действия-и-доказательства"></span>
@@ -811,12 +811,35 @@ and tasks of suitable difficulty. Running out of time on
 <span id="alphaproof-формализатор-модель-доказательства-и-поиск"></span>
 <span id="две-модели-в-alphaproof"></span>
 
-### The two models in AlphaProof
+<span id="the-two-models-in-alphaproof"></span>
 
-One model translates informal problems into Lean statements;
-a second proposes proof steps. Search keeps a tree of states
-and decides what to explore. An autoformalizer can create more
-exercises than the library has human proofs for.
+### From proposing tactics to searching the proof tree
+
+AlphaProof's formalizer translates the problem into a Lean statement.
+Once the statement is fixed, the proof network gets a Lean state, not
+the original prose. Its decoder proposes tactics and a separate head
+estimates the remaining steps. Lean executes a tactic, and search
+chooses which state to expand next.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/alphaproof-nature/figure-1-proof-network-and-search.png|AlphaProof: Lean executes tactics, the proof network proposes tactics and a value, and search explores alternative transitions.]]
+
+*Thomas Hubert, Rishi Mehta, Laurent Sartran et al.,
+[AlphaProof, Figure 1](https://www.nature.com/articles/s41586-025-09833-y/figures/1),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Unmodified publisher's figure.*
+
+In panel **a**, `let` defines `p` as the smallest prime factor of
+`n! + 1`. The context now contains `p`, but the goal after `⊢`
+still begins with “there exists.” The proof still has to supply that
+witness and establish primality and the lower bound. Panel **b** shows
+the proposed tactics and the estimated value. In panel **c**, search
+can explore the `let` branch or try proof by contradiction.
+
+One successful tactic path is enough among alternatives. If a tactic
+splits `Q ∧ P` into independent goals `Q` and `P`, both must succeed.
+The paper's Methods calls this an AND–OR tree. At an AND node AlphaProof
+uses the longest branch for its value target. If two branches take two
+and five more steps, the target is −5, not −7. The estimate directs
+search; acceptance still requires checking the complete proof.
 
 <span id="от-mathlib-sft-к-rl-с-lean-verifier"></span>
 <span id="обучение-на-доказательствах-mathlib-и-на-результатах-поиска"></span>
@@ -1476,8 +1499,9 @@ Print Assumptions compile_correct.
 
 The sample computations check particular inputs, including underflow.
 The lemma covers every expression and every finite stack and continuation.
-`Print Assumptions` reports whether the resulting theorem depends on
-unproved assumptions.
+`Print Assumptions` reports any transitive axiom dependencies. The lemma
+doesn't promise that an arbitrary continuation succeeds. If `p` tries
+to pop more operands than it has, both sides of the equality return `None`.
 
 <span id="сравнение-архитектур-formal-prover"></span>
 <span id="сравнение-архитектур-формального-prover"></span>
@@ -1581,6 +1605,11 @@ yields the proposition about swapping the conjuncts.
 | `unfinished` | Yes | `sorryAx` |
 | `forged` | Yes | `invented` |
 | `Candidate.easy` | No | None |
+
+Two independent checks follow from the table. The type check rejects
+`Candidate.easy`. The axiom check rejects `unfinished` and `forged`
+even though they have the right type. Of the four candidates, only
+`valid` passes both.
 
 `#print axioms` follows dependencies transitively. The body of `forged`
 mentions neither `sorry` nor `invented`, but the command reaches

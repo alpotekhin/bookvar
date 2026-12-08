@@ -715,7 +715,7 @@ sections:
               - label: Формальные доказательства и математические агенты
                 label_en: Formal proofs and mathematical agents
                 route: textbook/agents/formal-math
-              - label: Агенты научного поиска и discovery
+              - label: Агенты научного поиска
                 label_en: Scientific discovery agents
                 route: textbook/agents/scientific-discovery
               - label: Безопасность агентных систем

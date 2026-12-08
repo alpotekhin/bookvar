@@ -7342,6 +7342,13 @@ describe('static handbook output', () => {
         expect(page).toContain(datum);
       expect(page).toContain('https://www.nature.com/articles/s41586-025-09833-y/figures/4');
       expect(page).toMatch(/<img[^>]+src="[^"]*\/figure-4-search-vs-ttrl\.png"/);
+      const proofSearch = page.match(/<img[^>]+src="([^"]*\/figure-1-proof-network-and-search\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(proofSearch).toBeDefined();
+      expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(proofSearch!)))).digest('hex'))
+        .toBe('5aa407d93b061ad3c33475654f3292f4ef1661f6c5314fea6598bec2dbdde299');
+      expect(page).toContain('https://www.nature.com/articles/s41586-025-09833-y/figures/1');
+      expect(page).toContain('AND–OR');
+      expect(page).toContain(prefix ? 'longest branch' : 'самой длинной ветви');
       const map = await readFile(join(distDir, prefix, 'textbook/agents/module-map/index.html'), 'utf8');
       expect(map).toContain(`href="${prefix}${route}#lean-proof-acceptance"`);
       expect(map).toContain(`href="${prefix}/textbook/agents/coding-web-computer-use/#web-agent-observation-bound-marks"`);
@@ -7349,7 +7356,7 @@ describe('static handbook output', () => {
       expect(page).not.toContain('katex-error');
       expect(page).toContain(`href="${prefix}/textbook/agents/coding-web-computer-use/"`);
       expect(page).toContain(`href="${prefix}/textbook/agents/scientific-discovery/"`);
-      expect([...page.matchAll(/<img[^>]+src="[^"]*\/curated\/[^"]+"[^>]+alt="[^"]+"/g)]).toHaveLength(34);
+      expect([...page.matchAll(/<img[^>]+src="[^"]*\/curated\/[^"]+"[^>]+alt="[^"]+"/g)]).toHaveLength(35);
       if (prefix) expect(page).toContain('A lemma for any stack and continuation');
     }
     const card = await readFile(join(distDir, 'sources/papers/alphaproof/index.html'), 'utf8');
@@ -7463,8 +7470,17 @@ describe('static handbook output', () => {
     const en = await readFile(join(distDir, 'en', route, 'index.html'), 'utf8');
     const figures = (html: string) => [...html.matchAll(/<img[^>]+src="([^"]*\/curated\/[^"]+)"[^>]+alt="([^"]+)"/g)]
       .map(match => match[1]);
-    expect(figures(ru)).toHaveLength(20);
+    expect(figures(ru)).toHaveLength(21);
     expect(figures(en)).toEqual(figures(ru));
+    const resolution = figures(ru).find(src => src.endsWith('/osworld-screenshot-resolution.png'));
+    expect(resolution).toBeDefined();
+    expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(resolution!)))).digest('hex'))
+      .toBe('2513ac44015b89862ab7144eba3a0b78e2367bb903ebd8d90be28e3ec743c96e');
+    for (const html of [ru, en]) {
+      expect(html).toContain('href="https://arxiv.org/pdf/2404.07972v1#page=13"');
+      expect(html).toContain('768×432');
+      expect(html).toContain('1920×1080');
+    }
     for (const title of ['Repairing a parser from a failing test', 'A mark belongs to one observation',
       'How OSWorld checks the saved result', 'How Aguvis learns where to click'])
       expect(en).toContain(title);
@@ -7503,13 +7519,14 @@ describe('static handbook output', () => {
     expect(html.includes('class="katex')).toBe(true);
     expect(html.includes('<p>![')).toBe(false);
   });
-  it('renders the licensed ToolSandbox and τ-bench originals on both evaluation routes', async () => {
+  it('renders the licensed ToolSandbox, τ-bench and PaperBench originals on both evaluation routes', async () => {
     const route = 'textbook/agents/evaluation/';
     const source = 'sources/papers/toolsandbox/';
     const originals = [
       ['toolsandbox-roles.png', 'c751b9a8d69298152c2ff1b2669122429972f263d517d1b56edd86c721f7f315', 'https://arxiv.org/html/2408.04682v2#S2.F2', 'https://creativecommons.org/licenses/by-sa/4.0/'],
       ['toolsandbox-trace.png', '90d2eb262f57820781ce514e30ea2d8cc3a40885667d19741324701a163cd069', 'https://arxiv.org/html/2408.04682v2#S1.F1', 'https://creativecommons.org/licenses/by-sa/4.0/'],
       ['tau-bench-passatk.svg', '8fb2df6aa42ed221cecb9a5fcb70354fdc43ef2a449c31305d476f90effce8c9', 'https://arxiv.org/html/2406.12045v1#S5.F4', 'https://creativecommons.org/licenses/by/4.0/'],
+      ['paperbench-judgeeval-cost.svg', '151fa08daf7e9ac8894b2592417bb2a5f62b10f2f1934915f5f0aa710631036d', 'https://arxiv.org/html/2504.01848v3#A7.F5', 'https://creativecommons.org/licenses/by/4.0/'],
     ];
     for (const locale of ['', 'en/']) {
       const chapter = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
@@ -7526,6 +7543,9 @@ describe('static handbook output', () => {
       expect(trace).toContain('ConnectionError');
       expect(trace).toContain('https://arxiv.org/html/2408.04682v2#S2.SS3');
       expect(chapter).toContain('id="agent-eval-tau-repeatability"');
+      expect(chapter).toContain('https://arxiv.org/html/2504.01848v3#A7.T8');
+      expect(chapter).toMatch(locale ? /the operation\s+ID/ : /идентификатор операции/);
+      expect(chapter).toContain(locale ? 'which pairs were dropped' : 'какие пары пришлось исключить');
       expect(chapter).toContain(`href="/${locale}${source}"`);
       expect(note).toContain(`href="/${locale}${route}#agent-eval-toolsandbox"`);
       expect(chapter).not.toContain('katex-error');
@@ -7643,6 +7663,10 @@ describe('static handbook output', () => {
       const reference = await readFile(join(distDir, locale, 'reference/index.html'), 'utf8');
       expect(html.match(/<details id="memory-code-/g)).toHaveLength(5);
       expect(html).toContain(locale ? 'The organizer moves a research seminar' : 'Организатор переносит научный семинар');
+      expect(html).toMatch(/<img[^>]+src="[^"]+\/llm-p-fig1\.png"/);
+      expect(html).toContain('href="https://arxiv.org/html/2304.11477v1#S2.F1"');
+      expect(html).toContain(locale ? 'the forward is newer' : 'письмо окажется новее');
+      expect(html).toContain(locale ? 'the planner can still find a valid plan for Thursday' : 'может найти корректный план на четверг');
       for (const term of ['agent-memory-records', 'agent-memory-ranking',
         'agent-planning-branches', 'agent-reflexion-feedback', 'agent-worker-dependencies']) {
         expect(html).toContain('id="' + term + '"');
@@ -8797,7 +8821,7 @@ describe('static handbook output', () => {
       expect(html).toContain(`id="${alias}"`);
     expect(html.indexOf('id="один-проход-на-условном-примере"'))
       .toBeLessThan(html.indexOf('id="lasr-совместная-эволюция-формул-и-библиотеки-понятий"'));
-    expect([...html.matchAll(/<img[^>]+src="[^"]*\/curated\/[^"]+"[^>]+alt="[^"]+"/g)]).toHaveLength(11);
+    expect([...html.matchAll(/<img[^>]+src="[^"]*\/curated\/[^"]+"[^>]+alt="[^"]+"/g)]).toHaveLength(12);
     expect(html).toContain('/textbook/agents/formal-math/');
     expect(html).toContain('/textbook/agents/security/');
     expect(html).not.toContain('https://github.com/trishullab/lasr');
@@ -8807,8 +8831,14 @@ describe('static handbook output', () => {
 
   it('renders FunSearch and AlphaEvolve originals, evidence and topic links', async () => {
     const route = '/textbook/agents/scientific-discovery/';
+    const diagram = 'program-search-2026-11-09/funsearch-figure-3.png';
+    const original = await readFile(join(rootDir, '00 Учебник/Assets/Figures/curated', diagram));
+    expect(createHash('sha256').update(original).digest('hex')).toBe('7357e2b10668719a83f51646a14cb7735f4134356a552026af22559d1f25a26e');
     for (const prefix of ['', '/en']) {
       const html = await readFile(join(distDir, prefix, route, 'index.html'), 'utf8');
+      expect(html).toContain(diagram);
+      expect(html).toContain('https://www.nature.com/articles/s41586-023-06924-6/figures/3');
+      expect(html).toContain('id="71-агенты-научного-поиска-и-discovery"');
       const ref = await readFile(join(distDir, prefix, 'reference/index.html'), 'utf8');
       for (const anchor of ['funsearch-program-search', 'alphaevolve-evaluation-cascade']) {
         expect(html).toContain(`id="${anchor}"`);
@@ -8825,7 +8855,7 @@ describe('static handbook output', () => {
         expect(html).toContain('Fitting coefficients and checking new points');
         expect(html).toContain('Selecting class pairs without labels');
         expect(html).toContain('four of 140 direct search runs');
-        expect([...html.matchAll(/<img[^>]+src="[^"]*\/curated\/[^"]+"[^>]+alt="[^"]+"/g)]).toHaveLength(11);
+        expect([...html.matchAll(/<img[^>]+src="[^"]*\/curated\/[^"]+"[^>]+alt="[^"]+"/g)]).toHaveLength(12);
       }
     }
     for (const [paper, anchor] of [
@@ -9736,6 +9766,9 @@ describe('static handbook output', () => {
 
   it('publishes bound approval, its queue semantics and the original outbox diagram', async () => {
     const route = '/textbook/agents/security/';
+    const before = 'agent-approval-2026-11-09/microsoft-outbox-before.svg';
+    const asset = await readFile(join(rootDir, '00 Учебник/Assets/Figures/curated', before));
+    expect(createHash('sha256').update(asset).digest('hex')).toBe('7f9af04899878ee9f25be9b2e2e222910b6d6c770387ef1c190178290545b2f3');
     for (const prefix of ['', '/en']) {
       const html = await readFile(join(distDir, prefix, route, 'index.html'), 'utf8');
       const reference = await readFile(join(distDir, prefix, 'reference/index.html'), 'utf8');
@@ -9747,6 +9780,12 @@ describe('static handbook output', () => {
         'BEGIN IMMEDIATE', 'before_commit', 'after_commit', 'OrderCreated'])
         expect(html).toContain(value);
       expect(html).toMatch(/<img[^>]+src="[^"]*\/microsoft-transactional-outbox\.svg"/);
+      expect(html).toContain(before);
+      expect(html.indexOf(before)).toBeLessThan(html.indexOf('/microsoft-transactional-outbox.svg'));
+      expect(html).toContain('https://rdi.berkeley.edu/adv-llm-agents/slides/dawn-agentic-ai.pdf#page=65');
+      expect(html).toContain(`href="${prefix}/textbook/agents/scientific-discovery/" rel="prev"`);
+      expect(html).toContain(`href="${prefix}/textbook/#${prefix ? 'curriculum' : 'полный-маршрут'}" rel="next"`);
+      expect([...html.matchAll(/<img[^>]+src="[^"]*\/curated\/[^"]+"[^>]+alt="[^"]+"/g)]).toHaveLength(9);
       expect(html).toContain('https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match');
       expect(html).not.toContain('aria-label="English edition status"');
       expect(html).not.toContain('katex-error');
@@ -9754,8 +9793,6 @@ describe('static handbook output', () => {
         expect(html).toContain('Approving one draft version');
         expect(html).toContain('Same receipt, still one row');
         expect(html).toContain('How Progent chooses a rule in v1 and v3');
-        expect(html).toContain('href="/en/textbook/agents/scientific-discovery/" rel="prev"');
-        expect(html).toContain('href="/en/textbook/#curriculum" rel="next"');
       }
     }
     const note = await readFile(join(distDir, 'sources/implementations/conditional-actions-outbox/index.html'), 'utf8');
@@ -9769,7 +9806,7 @@ describe('static handbook output', () => {
       '12-dawn-song-privilege-control-sequence.png', 'm12-p90.png',
       'datasentinel-detection.png'])
       expect(html, figure).toContain(figure);
-    expect([...html.matchAll(/<img[^>]+src="[^"]*\/curated\/[^"]+"[^>]+alt="[^"]+"/g)]).toHaveLength(8);
+    expect([...html.matchAll(/<img[^>]+src="[^"]*\/curated\/[^"]+"[^>]+alt="[^"]+"/g)]).toHaveLength(9);
     expect(html).toContain('https://www.sqlite.org/c3ref/bind_blob.html');
     expect(html).toContain('Квитанция');
     expect(html).not.toContain('agentpoison-overview.png');
