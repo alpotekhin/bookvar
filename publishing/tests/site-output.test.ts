@@ -8199,6 +8199,15 @@ describe('static handbook output', () => {
       expect(html).toContain('href="/' + prefix + 'textbook/multimodal/connectors-fusion/"');
       expect(html).toContain('href="/' + prefix + 'textbook/multimodal/training-data/"');
       expect(html).toContain('href="https://arxiv.org/pdf/2409.12191v1#page=4"');
+      const naflex = html.split('id="vlm-naflex-budget"')[1]?.split('id="qwen2-vl-native-resolution-merger-и-mrope"')[0];
+      expect(naflex).toBeDefined();
+      const figure = naflex!.match(/<img[^>]+src="([^"]*\/naflex-vs-square\.svg)"[^>]*>/);
+      expect(figure?.[0]).toMatch(/alt="[^"]+"/);
+      const svg = await readFile(join(distDir, decodeURIComponent(figure![1])));
+      expect(createHash('sha256').update(svg).digest('hex')).toBe('ede6278723096868bbc6ca670dc3cc3a4c17d0ddb7e401cebce1ed17e02c3de8');
+      for (const token of ['320×192', '240', '260', 'pixel_attention_mask', '7.4%', '6.1%', '78.5%', '79.1%',
+        'https://arxiv.org/html/2502.14786v1#S2.F3', 'https://creativecommons.org/licenses/by/4.0/'])
+        expect(naflex).toContain(token);
       for (const name of ['molmo', 'anyres', 'internvl', 'unshuffle', 'resize',
         'pixtral', 'positions', 'rotary', 'inverse'])
         expect(html).toContain('id="resolution-code-' + name + '"');
@@ -8241,6 +8250,15 @@ describe('static handbook output', () => {
     for (const prefix of ['', 'en/']) {
       const html = await readFile(join(distDir, prefix + route + 'index.html'), 'utf8');
       const reference = await readFile(join(distDir, prefix + 'reference/index.html'), 'utf8');
+      const paligemma = html.split('id="vlm-paligemma-prefix-lm"')[1]?.split('id="vlm-training-packing"')[0];
+      expect(paligemma).toBeDefined();
+      const image = paligemma!.match(/<img[^>]+src="([^"]*\/paligemma-prefix-mask\.svg)"[^>]*>/);
+      expect(image?.[0]).toMatch(/alt="[^"]+"/);
+      const bytes = await readFile(join(distDir, decodeURIComponent(image![1])));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe('ea64ca1f345625b28e822eed29528d6dfbfb86cdae3ba03490bae45c129e9812');
+      for (const term of ['46', '36', 'SEP', 'KV', 'EOS', 'out1',
+        'https://arxiv.org/html/2407.07726v2#S3.F2', 'https://creativecommons.org/licenses/by/4.0/'])
+        expect(paligemma).toContain(term);
       for (const name of ['prismatic-figure4.png', 'prismatic-figure5.png'])
         expect(html).toContain('/vlm-training-2026-11-09/' + name + '"');
       for (const anchor of ['vlm-training-freeze', 'vlm-training-targets', 'vlm-training-packing', 'vlm-training-mix', 'vlm-training-reduction', 'vlm-training-image-control']) {
@@ -8351,12 +8369,23 @@ describe('static handbook output', () => {
     const route = 'textbook/multimodal/documents-ocr-grounding/';
     for (const prefix of ['', 'en/']) {
       const html = await readFile(join(distDir, prefix + route + 'index.html'), 'utf8');
-      for (const name of ['invoice-rows', 'layoutlm-loss', 'resolution', 'line-items',
+      for (const name of ['ctc', 'invoice-rows', 'layoutlm-loss', 'resolution', 'line-items',
         'chart-scale', 'point-count', 'inverse', 'rotation', 'cer', 'anls', 'iou', 'risk'])
         expect(html).toContain('id="document-code-' + name + '"');
       const example = html.indexOf('id="document-code-invoice-rows"');
       const architecture = html.indexOf('id="doc-layoutlm"');
       expect(example).toBeGreaterThan(-1);
+      const recognizer = html.indexOf('id="doc-crnn-ctc"');
+      expect(recognizer).toBeGreaterThan(-1);
+      expect(recognizer).toBeLessThan(example);
+      const ctc = html.slice(recognizer, example);
+      const asset = ctc.match(/<img[^>]+src="([^"]*\/hannun-ctc-collapse\.svg)"[^>]*>/);
+      expect(asset?.[0]).toMatch(/alt="[^"]+"/);
+      const bytes = await readFile(join(distDir, decodeURIComponent(asset![1])));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe('d844064330116bcb1124113bf2d557b33833cf195d8876ed1c4bfc3aeb14faff');
+      for (const token of ['0.609525', '0.38845', '1__1', 'https://distill.pub/2017/ctc/#the-algorithm',
+        `/${prefix}textbook/multimodal/speech-recognition/#asr-forward`])
+        expect(ctc).toContain(token);
       expect(architecture).toBeGreaterThan(example);
       expect(html).toContain(`href="/${prefix}textbook/multimodal/training-data/"`);
       expect(html).toContain(`href="/${prefix}textbook/multimodal/video-audio-omni/"`);
@@ -8421,6 +8450,19 @@ describe('static handbook output', () => {
     const route = 'textbook/multimodal/video-audio-omni/';
     for (const prefix of ['', 'en/']) {
       const html = await readFile(join(distDir, prefix + route + 'index.html'), 'utf8');
+      const start = html.indexOf('id="omni-timesformer-divided-attention"');
+      const end = html.indexOf('id="xgen-video-temporal-compression"');
+      expect(start).toBeGreaterThan(-1);
+      expect(end).toBeGreaterThan(start);
+      const timesformer = html.slice(start, end);
+      const figure = timesformer.match(/<img[^>]+src="([^"]*\/timesformer-attention-blocks\.png)"[^>]*>/);
+      expect(figure?.[0]).toMatch(/alt="[^"]+"/);
+      const bytes = await readFile(join(distDir, decodeURIComponent(figure![1])));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe('d5bca640a4668d2b499431cc41f3a0f2b2842f7f0d2e00fab65c6a98d7e2da08');
+      for (const label of ['Time Att.', 'Space Att.', '1568', prefix ? '319,872' : '319 872',
+        prefix ? '2,458,624' : '2 458 624', 'https://proceedings.mlr.press/v139/bertasius21a.html',
+        'https://creativecommons.org/licenses/by/4.0/'])
+        expect(timesformer).toContain(label);
       for (const name of ['frame-sampling', 'frame-windows', 'pts', 'fft', 'rvq',
         'av-time', 'audio-shift', 'causal-conv', 'rtf', 'playback', 'interval-iou'])
         expect(html).toContain('id="omni-code-' + name + '"');
@@ -8433,6 +8475,9 @@ describe('static handbook output', () => {
       expect(html).toContain(prefix ? '1,920 samples' : '1920 отсчётов');
       expect(html).toContain(`href="/${prefix}textbook/multimodal/documents-ocr-grounding/"`);
       expect(html).toContain(`href="/${prefix}textbook/multimodal/speech-recognition/" rel="next"`);
+      expect(html).toMatch(new RegExp(
+        `href="/${prefix}textbook/multimodal/speech-recognition/"[^>]*>${prefix ? 'next chapter' : 'следующей главе'}</a>`
+      ));
     }
   });
 

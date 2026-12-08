@@ -4,11 +4,11 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "d8fedb7077a3ade4262c0d37f2d9d8b35062d51d083c83a9c3c83056c062b607"
-translation_reviewed: "2026-11-22"
+canonical_revision: "78e0e80beb0c9035e1ebb6fd0ce0d03a97fa3cc73b26d706ed7bfa8f7d713879"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/16 Multimodal Models/64e Видео, аудио и omni-модели.md"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/16 Multimodal Models/64d Documents, OCR, and visual grounding]]"
 next:
   - "[[en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition]]"
@@ -21,6 +21,7 @@ primary_sources:
   - https://arxiv.org/abs/2503.09146v1
   - https://arxiv.org/abs/2204.14198
   - https://arxiv.org/abs/2408.03326
+  - https://proceedings.mlr.press/v139/bertasius21a.html
   - https://arxiv.org/abs/2502.13923
   - https://arxiv.org/abs/2511.21631
   - https://arxiv.org/abs/2503.20215
@@ -42,18 +43,22 @@ Two seconds later we hear “Wait.” To answer what they said as
 the door opened, find the movement in the frames and read the
 sound from the same time.
 
-A saved clip lets us go back and sample around the door more
-closely. In a live call, later frames have not arrived. If the
-system must speak, it also needs to turn the chosen words into
-audio and decide when playback can start.
+A saved clip lets us sample more frames around the opening door.
+In a live call, the frames and audio arrive gradually. The system
+can also play the reply as it generates it, producing the next
+chunk while the listener hears the previous one.
 
 <span id="1-от-видеофайла-до-visual-tokens"></span>
 
 ## Which frames the model sees
 
-A minute sampled at two frames per second contains 120 images. At 256 tokens per frame, that is 30,720 visual tokens before text. Systems use uniform or scene-aware sampling, tubelets, temporal pooling, clip hierarchies, and resamplers. Uniform sampling is reproducible but may miss a brief event; learned selection adds its own computation and bias even when it reduces the answering model's input.
-
-At 8 fps the same minute would occupy $60\cdot8\cdot256=122\,880$ visual positions. Pooling groups of four frames in the 2-fps example reduces the sequence to 7,680 positions, but may erase a brief motion. A projector changes feature width; a position-wise linear map or MLP does **not** reduce frame or patch count. Temporal pooling or a resampler is a separate operation.
+A minute sampled at two frames per second contains 120 images.
+At 256 positions per frame, the decoder receives 30,720 visual
+tokens before counting audio or text. At 8 fps, the same minute
+would occupy $60\cdot8\cdot256=122\,880$ visual positions. A
+projector that maps each vector independently changes its width
+without changing either count. To shorten the sequence, select
+frames or combine their features.
 
 Let the door open during $[18.3,18.5)$ seconds. At 2 fps, samples at 18.0 and 18.5 miss the movement itself; changed states may suggest that a door opened, but its exact moment or a brief accompanying action is not observed. At 8 fps, a sample falls at 18.375:
 
@@ -83,8 +88,6 @@ its candidates. Reducing a frame may leave the door visible but
 erase strokes in “14 days.” Rereading the sign then requires a
 higher-resolution frame, not just more frames.
 
-Frame index is not physical time. Qwen2.5-VL scales temporal position IDs with seconds; [Qwen3-VL replaces that physical-time alignment with textual timestamps](https://arxiv.org/html/2511.21631v1#S2.SS3), while retaining interleaved M-RoPE. Reordering frames, deleting the event, and changing sampling rate are necessary causal tests.
-
 <span id="один-интерфейс-для-изображения-набора-изображений-и-видео"></span>
 
 ### Shared architecture, different media budgets
@@ -97,7 +100,51 @@ OneVision uses the same vision encoder and projector for single images, multiple
 
 <span id="timestamp-token-и-temporal-position--разные-сигналы"></span>
 
-A timestamp string and a temporal rotary coordinate have different roles: physical-time labels are not rotary position IDs. Qwen3-VL uses text to mark time rather than Qwen2.5-VL's time-scaled IDs. Swapping frames while leaving old timestamps creates contradictory evidence; changing sampling requires regenerating timestamps and positions according to the model's processor. Neither representation fixes a missed event between selected frames.
+A timestamp label gives the model the original time of an observation.
+A rotary index affects the relations used in attention. Qwen2.5-VL
+scales temporal position IDs with seconds. [Qwen3-VL](https://arxiv.org/html/2511.21631v1#S2.SS3)
+uses textual timestamps for physical time and retains interleaved MRoPE.
+
+<a id="omni-timesformer-divided-attention"></a>
+
+### TimeSformer: attention across frames and within a frame
+
+Encoding each frame separately gives the vision encoder no way to
+compare two positions of the door handle. [TimeSformer, §3](https://proceedings.mlr.press/v139/bertasius21a.html)
+feeds the clip to a vision Transformer. Each patch has a grid
+position and a frame index. Joint space-time attention (`ST`)
+can compare a patch with any patch in any frame. Divided attention
+(`T+S`) first reads the same grid position across frames and then
+exchanges the updated features across positions in the same frame.
+
+![[00 Учебник/Assets/Figures/curated/timesformer-2026-12-08/timesformer-attention-blocks.png|Five TimeSformer blocks. The second uses joint space-time attention. The third applies temporal attention, spatial attention, then an MLP.]]
+
+*Gedas Bertasius, Heng Wang, and Lorenzo Torresani,
+[Is Space-Time Attention All You Need for Video Understanding?, ICML 2021](https://proceedings.mlr.press/v139/bertasius21a.html),
+[Figure 1, PDF p. 3](https://proceedings.mlr.press/v139/bertasius21a/bertasius21a.pdf#page=3),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All five
+panels from the publication; only the page margins and printed
+caption were removed. The middle column puts `Time Att.` before
+`Space Att.`.*
+
+Take the handle patch in frame one and the sign patch in frame two.
+Temporal attention carries the handle feature to the same grid
+position in frame two. Spatial attention then lets the sign patch
+read that updated position. The signal crosses frames and positions
+in one block, through an intermediate patch. There is no direct
+comparison between the sign and the first-frame handle, and the
+fixed grid position is not a tracker that follows camera movement.
+[Figure 2](https://proceedings.mlr.press/v139/bertasius21a/bertasius21a.pdf#page=4)
+shows which patches each attention step reads.
+
+Eight 224×224 frames with 16×16 patches give 196 positions per
+frame and 1568 in the clip. Counting only patch pairs and excluding
+the classification token, `ST` compares each query with 1568 keys,
+or 2,458,624 pairs per head. In `T+S`, each position has eight
+keys for temporal attention and 196 for spatial attention, or
+319,872 pairs per head in total. Both blocks keep all 1568 patch
+positions. Factoring attention changes the connections and the cost
+of computing them; reducing the number of outputs is a separate step.
 
 <span id="xgen-video-temporal-compression"></span>
 
@@ -182,13 +229,9 @@ windows contain 256, 256, and 88 frames; overlap would add work. Retrieving
 Count both the sampler and the answering model when comparing computational
 cost, rather than only the latter's shortened input.
 
-For the door question, selected visual evidence must still be aligned with
-audio. GenS does not replace the audio pipeline. Removing the selected interval
-tests reliance on retrieved frames; shifting the soundtrack separately tests
-synchronization. [Original Figure 1](https://arxiv.org/html/2503.09146v1#S0.F1)
-illustrates why a temporal relation requires a sequence rather than a similar
-single frame. Neither frame retrieval nor xGen memory constitutes action
-execution; that requires its own observation–action–state verification loop.
+For the door question, the retrieved frame tells us where to look
+on the audio timeline. Without the soundtrack, the frame cannot
+tell us what the person said.
 
 ![[00 Учебник/Assets/Figures/curated/omni-review-2026-10/gens-frame-selection.png|For a question about what follows a meeting, GenS retrieves meeting and cooking frames. The right panel compares scores on a LongVideoBench subset.]]
 
@@ -214,7 +257,12 @@ assert len(selected) == min(len(candidates), budget) == 32
 
 </details>
 
-Overlapping windows require deduplication by original global frame identity. A local index is not physical time without the source mapping. GenS-Video-150K's synthetic pipeline builds detailed frame captions, generates frame-linked questions, expands candidate sets, and assigns relevance. Teacher mistakes can train a sampler to omit events that the answering VLM could otherwise understand. Count candidate processing as well as the answering model's input.
+When windows overlap, deduplicate frames by their original IDs. A local
+index needs the source mapping to recover its time. GenS-Video-150K uses
+synthetic captions and questions tied to particular frames. If those
+labels miss an event, the sampler can learn to skip it before the
+answering model has a chance to see it. Count the sampler's work on
+all candidates, not just the input to the answering model.
 
 <span id="preserve-presentation-timestamps"></span>
 
@@ -560,8 +608,6 @@ of the audio feature interface cites Qwen2-Audio (§2.2).
 
 Thinker and Talker use MoE, but attention configuration and sequence length determine KV-cache size, not expert count. Lower temporal frequency reduces positions without eliminating AuT, MTP, or Code2Wav work.
 
-Streaming changes the causal contract: input may continue while the model plans and speaks. The system must decide when to start, how to stop on interruption, and how much audio history to retain. Metrics include time to first audio, real-time factor, interruption latency, semantic accuracy, naturalness, and voice stability.
-
 ## How Moshi listens while speaking
 
 ### Moshi: one temporal step, several codebook decisions
@@ -861,12 +907,14 @@ assert np.isclose(snr_db, 10)
 
 These checks verify formulas, not model quality. Compare systems on the same clips and questions with equal audio access and comparable frame budgets. Service comparisons additionally include sampler, encoders, speech decoder, resource use, and client playback. Recognition, audiovisual alignment, response semantics, and blind listening quality need separate evidence.
 
-The [[en/00 Textbook/16 Multimodal Models/64f Evaluation, failure modes, and VLM serving|next chapter]]
-separates errors in the answer from cases where a correct answer
-reaches the client too late.
+The [[en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition|next chapter]]
+takes the audio clip on its own and follows it through transcription
+and word timing.
 
 ## Sources and next chapter
 
+- Gedas Bertasius et al., [TimeSformer, ICML 2021](https://proceedings.mlr.press/v139/bertasius21a.html),
+  §3 and Figures 1–2: spatial, temporal, and joint attention.
 - [Flamingo](https://arxiv.org/abs/2204.14198), [Qwen2.5-VL](https://arxiv.org/abs/2502.13923), [Qwen2.5-Omni](https://arxiv.org/abs/2503.20215), and [ImageBind](https://arxiv.org/abs/2305.05665).
 - [xGen-MM-Vid §2.1–2.3](https://arxiv.org/abs/2410.16267v2); [GenS §2](https://aclanthology.org/2025.findings-acl.921/); [EnCodec §3.1–3.2](https://arxiv.org/abs/2210.13438v1); [Moshi §3.3–3.4](https://arxiv.org/abs/2410.00037v2); [Whisper §2.2–2.3](https://arxiv.org/abs/2212.04356v1).
 - [Qwen2.5-Omni §2.1–2.4](https://arxiv.org/abs/2503.20215v1); [Qwen3-Omni §2.1–2.5](https://arxiv.org/abs/2509.17765v1); [Qwen3-VL §2.3](https://arxiv.org/abs/2511.21631v1); [ImageBind §3](https://arxiv.org/abs/2305.05665v1).

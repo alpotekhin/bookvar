@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT / "00 Учебник/16 Multimodal Models/64e Видео, аудио и omni-модели.md"
 ENGLISH = ROOT / "en/00 Textbook/16 Multimodal Models/64e Video, audio, and omni models.md"
 SOURCE = ROOT / "05 Источники/Originals/omni-2026-10-20"
+TIMESFORMER = ROOT / "05 Источники/Originals/timesformer-2026-12-08"
+TIMESFORMER_FIGURE = ROOT / "00 Учебник/Assets/Figures/curated/timesformer-2026-12-08/timesformer-attention-blocks.png"
 
 
 def sha(path):
@@ -39,6 +41,19 @@ def main():
     spaces = run_blocks(CHAPTER, "~~~")
     english_spaces = run_blocks(ENGLISH, "`" * 3)
     assert len(spaces) == len(english_spaces) == 18
+
+    # A query at (frame 1, sign) can only get (frame 0, handle) via both layers.
+    frame = np.array([0, 0, 1, 1])
+    position = np.array([0, 1, 0, 1])
+    temporal = position[:, None] == position[None, :]
+    spatial = frame[:, None] == frame[None, :]
+    assert not temporal[3, 0] and not spatial[3, 0]
+    assert temporal[2, 0] and spatial[3, 2]
+    assert int((spatial.astype(int) @ temporal.astype(int))[3, 0]) == 1
+    frames, per_frame = 8, (224 // 16)**2
+    positions = frames * per_frame
+    full_pairs, divided_pairs = positions**2, positions * (frames + per_frame)
+    assert (per_frame, positions, full_pairs, divided_pairs) == (196, 1568, 2_458_624, 319_872)
 
     rng = np.random.default_rng(20261020)
     # Causal convolution must agree across arbitrary nonempty chunk boundaries.
@@ -128,17 +143,30 @@ def main():
             assert sha(evidence) == row["license_evidence_sha256"]
             suffix = "by-nc-sa" if "NC" in row["license"] else "by"
             assert f"creativecommons.org/licenses/{suffix}/4.0/" in evidence.read_text()
-    reader_figures = {
-        link.split("|", 1)[0].rsplit("/", 1)[-1]
-        for link in re.findall(r"!\[\[([^\]\n]+)\]\]", chapter)
-    }
+    def figure_names(body):
+        return {
+            link.split("|", 1)[0].rsplit("/", 1)[-1]
+            for link in re.findall(r"!\[\[([^\]\n]+)\]\]", body)
+        }
+    reader_figures = figure_names(chapter)
+    assert reader_figures == figure_names(english)
     assert reader_figures == {
         "llava-onevision-modalities.png", "gens-frame-selection.png", "mimi-split-rvq.png",
         "qwen25omni-figure3-tmrope.png", "qwen25omni-figure2-thinker-talker.png",
         "qwen3omni-architecture.png", "qwen3omni-figure3-aut.png",
         "moshi-rq-transformer.png", "moshi-duplex-streams.png", "qwen25omni-block-attention.png",
-        "panda-act-figure2.jpg",
+        "panda-act-figure2.jpg", "timesformer-attention-blocks.png",
     }
+    orig_page = TIMESFORMER / "pmlr-v139-page3.png"
+    rights = TIMESFORMER / "pmlr-publication-agreement.html"
+    assert sha(orig_page) == "ea14d6bceb2dee83a70a683716fad609bed1fd14c02f0f85b9cb01a65bb92966"
+    assert sha(rights) == "b8b333e0ad7a9dd01a469c059b9d0657508f8c9de52edaf8f11a0e1f1016e8ae"
+    assert "creativecommons.org/licenses/by/4.0/legalcode" in rights.read_text()
+    assert sha(TIMESFORMER_FIGURE) == "d5bca640a4668d2b499431cc41f3a0f2b2842f7f0d2e00fab65c6a98d7e2da08"
+    src = Image.open(orig_page).convert("RGB")
+    asset = Image.open(TIMESFORMER_FIGURE).convert("RGB")
+    assert src.size == (3060, 3960) and asset.size == (1983, 1044)
+    assert ImageChops.difference(src.crop((486, 318, 2469, 1362)), asset).getbbox() is None
     assert "https://arxiv.org/pdf/2305.05665v2#page=1" in chapter
     journal = ROOT / "docs/audit/2026-11-13-internvl-imagebind-figures-additions.json"
     application = json.loads(journal.read_text())["figures"][1]
@@ -156,6 +184,8 @@ def main():
         "chapter_sha256": [sha(CHAPTER), sha(ENGLISH)],
         "standalone_and_shared_code_runs": 2 * (len(spaces) + len(english_spaces)),
         "offset_audio_slice": bounds, "qwen3_omni_rtf": .47,
+        "timesformer_patch_pairs": [full_pairs, divided_pairs],
+        "timesformer_full_figure_matches_source_pixels": True,
         "causal_chunk_cases": 100, "residual_bookkeeping_cases": 100,
         "conditional_joint_sum": float(joint.sum()), "deduplicated_selected_frames": len(selected),
         "new_original_figures": 6, "repaired_historical_figures": 1,

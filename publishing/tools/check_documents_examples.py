@@ -11,11 +11,13 @@ from typing import Any
 
 import numpy as np
 from PIL import Image, ImageChops
+import torch
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT / "00 Учебник/16 Multimodal Models/64d Документы, OCR и visual grounding.md"
 ENGLISH = ROOT / "en/00 Textbook/16 Multimodal Models/64d Documents, OCR, and visual grounding.md"
 SOURCE = ROOT / "05 Источники/Originals/documents-2026-10-20"
+CTC_FIGURE = ROOT / "00 Учебник/Assets/Figures/curated/speech-recognition-2026-11-22/hannun-ctc-collapse.svg"
 
 
 def sha(path):
@@ -24,7 +26,7 @@ def sha(path):
 
 def run_blocks(path, fence):
     blocks = re.findall(rf"^{fence}python\n(.*?)^{fence}", path.read_text(), re.M | re.S)
-    assert len(blocks) == 12, len(blocks)
+    assert len(blocks) == 13, len(blocks)
     spaces, shared = [], {}
     for i, block in enumerate(blocks, 1):
         code = compile(block, f"{path}:block-{i}", "exec")
@@ -45,6 +47,27 @@ def main():
                  for edition in [spaces, english_spaces]]
     assert row_cases[0]["items"] == row_cases[1]["items"]
     assert row_cases[0]["answer_box"] == row_cases[1]["answer_box"]
+
+    # Compare exhaustive path sums in the chapter with the CTC forward recurrence.
+    cases = [next(s for s in edition if "collapse" in s)
+             for edition in (spaces, english_spaces)]
+    assert cases[0]["probability"] == cases[1]["probability"]
+    p = torch.tensor(cases[0]["digit"], dtype=torch.float64)
+    logp = torch.stack((1 - p, p), dim=-1).log().unsqueeze(1)
+    probability = cases[0]["probability"]
+    for label in ("1", "11"):
+        nll = torch.nn.functional.ctc_loss(
+            logp, torch.ones(len(label), dtype=torch.long),
+            input_lengths=[len(p)], target_lengths=[len(label)], reduction="sum",
+        )
+        assert np.isclose(float((-nll).exp()), probability[label])
+    assert torch.isinf(torch.nn.functional.ctc_loss(
+        logp[:2], torch.ones(2, dtype=torch.long), [2], [2], reduction="sum",
+    ))
+    greedy = "".join("_1"[i] for i in logp[:, 0].argmax(dim=-1).tolist())
+    assert cases[0]["collapse"](greedy) == "1"
+    assert max(probability, key=probability.get) == "11"
+    assert sha(CTC_FIGURE) == "d844064330116bcb1124113bf2d557b33833cf195d8876ed1c4bfc3aeb14faff"
 
     # Execute only the two reviewed serialization methods, not the downloaded module.
     model = SOURCE / "donut-model.py"
@@ -170,22 +193,27 @@ def main():
     assert sha(figure_root/"donut-overview.png") == sha(SOURCE/"donut-overview.png")
     assert sha(ROOT/"site/public/licenses/donut-4cfcf972-MIT.txt") == sha(SOURCE/"donut-LICENSE.txt")
     assert sha(ROOT/"site/public/licenses/donut-4cfcf972-NOTICE.txt") == sha(SOURCE/"donut-NOTICE.txt")
-    reader_figures = {
-        link.split("|", 1)[0].rsplit("/", 1)[-1]
-        for link in re.findall(r"!\[\[([^\]\n]+)\]\]", chapter)
-    }
+    def figure_names(body):
+        return {
+            link.split("|", 1)[0].rsplit("/", 1)[-1]
+            for link in re.findall(r"!\[\[([^\]\n]+)\]\]", body)
+        }
+    reader_figures = figure_names(chapter)
+    assert reader_figures == figure_names(english)
     assert reader_figures == {
         "layoutlmv3-objectives.png", "donut-overview.png", "pix2struct-screenshot-parsing.png",
         "pix2struct-variable-resolution.png",
         "grits-figure1-alignment.png", "grits-figure2-representations.png",
-        "pp-doclayout-v2-reading-order.png",
+        "pp-doclayout-v2-reading-order.png", "hannun-ctc-collapse.svg",
     }
     assert "https://proceedings.mlr.press/v202/lee23g/lee23g.pdf#page=2" in chapter
     assert "https://arxiv.org/pdf/2409.12191v1#page=29" in chapter
     for block in re.findall(r"^~~~json\n(.*?)^~~~", chapter, re.M | re.S):
         json.loads(block)
     print(json.dumps({
-        "chapter_sha256": [sha(CHAPTER), sha(ENGLISH)], "standalone_and_shared_code_runs": 48,
+        "chapter_sha256": [sha(CHAPTER), sha(ENGLISH)], "standalone_and_shared_code_runs": 52,
+        "ctc_greedy": cases[0]["collapse"](greedy), "ctc_transcript_probabilities": dict(probability),
+        "ctc_too_short_for_duplicate_digits": True,
         "pinned_donut_serialization_cases": 5, "reading_order_permutations": 24,
         "paddleocr_figure3_reading_order": reading_order.tolist(),
         "pairwise_cycle_column_sums": cyc.sum(axis=0).round(2).tolist(),

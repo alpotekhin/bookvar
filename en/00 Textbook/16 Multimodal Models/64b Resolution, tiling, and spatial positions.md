@@ -4,11 +4,11 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "863735716405d1b65fde69cf066ea5a0a5dfee819d12f0c2cfb7e5f97ec198fe"
-translation_reviewed: "2026-11-22"
+canonical_revision: "4760173121804db276e4052e33b701dbb023b71f1e15c54d8455ffd6cac1b53b"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/16 Multimodal Models/64b Разрешение, tiling и пространственные позиции.md"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/16 Multimodal Models/64a Connectors and fusion]]"
 next:
   - "[[en/00 Textbook/16 Multimodal Models/64c Training VLMs — alignment, instruction tuning, and data]]"
@@ -19,23 +19,22 @@ primary_sources:
   - https://arxiv.org/abs/2508.18265v1
   - https://arxiv.org/abs/2409.12191
   - https://arxiv.org/abs/2511.21631
+  - https://arxiv.org/abs/2502.14786v1
+  - https://arxiv.org/abs/2307.06304v1
   - https://cs336.stanford.edu/
 ---
 
 # Resolution, tiling, and spatial positions
 
 In the [[en/00 Textbook/16 Multimodal Models/64a Connectors and fusion|previous chapter]],
-we compared ways to pass a scan's feature grid to an LLM. Take a
-1600×1000 scan of the same regulations. The number of days allowed
-for review is in a cell near the right edge, between columns 1475
-and 1525. Fitting the page into a 336×336 square keeps the cell,
-but shrinks its digits. Resizing the short side to 336 and cropping
-the center square drops the cell altogether.
-
-Tiling lets the ViT process more pixels per cell. The tile features
-then have to be put back in order and fit into the LLM's context.
-For the same scan, we will count pixels after preprocessing, patches
-at the ViT input, and positions passed to the LLM.
+we passed a scan's feature grid to an LLM. What reaches that grid
+depends on how we prepare the page. Consider a 1600×1000 scan of
+a set of regulations. A cell near the right edge, between columns
+1475 and 1525, gives the number of days allowed for review. Fit the
+page into a 336×336 square and the digits stay in view at about a
+fifth of their original size. Resize the short side to 336 and
+crop the central square, and the cell disappears. The ViT receives
+the same number of patches either way.
 
 <a id="vlm-pixel-budget"></a>
 
@@ -58,7 +57,11 @@ With 14-pixel patches and a $2\times2$ merger:
 
 The final row has as many merged positions as the preceding row has unmerged positions. “1344-pixel input” therefore does not determine LLM cost without patch size, merger, crop count, and special-token conventions.
 
-Doubling both sides multiplies the number of query–key pairs in full attention by 16. This is not a 16-fold estimate for the entire network: projections and FFNs scale linearly with positions, and FlashAttention changes memory traffic. The ViT works on the grid before merging; the LLM works on the shorter grid afterward. Merging cannot undo computation already performed by the ViT.
+Doubling both sides quadruples the patch count. Full attention in the ViT
+compares 16 times as many query–key pairs, while projections and FFNs process
+four times as many positions. Neither ratio gives wall-clock time, which also
+depends on memory traffic. The merger shortens the input to the LLM after
+the ViT has already processed its larger grid.
 
 ### Stretching, fitting, and center-cropping
 
@@ -71,18 +74,27 @@ whether it is readable depends on the font, contrast, and resampling.
 
 Resizing the short side to 336 gives a width of about 538.
 Center-cropping removes about 101 pixels per side in the resized
-image, leaving approximately original columns 301 through 1301.
+image, leaving approximately original columns 300 through 1300.
 The cell at 1475–1525 is outside that crop. All three routes still
 give the ViT 576 patches and the LLM 144 visual vectors after a
 2×2 merger. The position count alone cannot tell us if the cell survived.
 
 ## Global overview plus detailed crops
 
+If the ViT only accepts $336\times336$ squares, split the page into
+four crops and give each crop as many pixels as the whole page had
+before. The digit may now be legible in the right tile while its row
+heading lands in the left tile. A separate thumbnail shows where the
+two tiles belong on the page.
+
 <a id="vlm-molmo-overlap"></a>
 
 ### Molmo: overlapping crops and grid assembly
 
-Molmo combines a low-resolution view of the full image with overlapping high-resolution crops. The overview preserves composition; crops preserve fine detail; overlap prevents boundary objects from losing context. Special image and row/column tokens record the final layout.
+Molmo encodes an overview and overlapping high-resolution crops
+independently. Overlap lets patches near the seam attend to patches
+beyond it; only one copy of each retained position goes into the
+assembled high-resolution grid.
 
 In [Molmo, Figure 5, p. 9](https://arxiv.org/pdf/2409.17146v2#page=9),
 the left side shows the overview and four overlapping crops. On the
@@ -152,7 +164,9 @@ reduces the feature grid. In (b), the original AnyRes resizes the image
 before splitting it. The purple block in each panel is the whole-page view.
 Both panels are reproduced unchanged.*
 
-The overview cannot add fine resolution to a crop, but tells the model where that crop belongs. A large letter may be legible locally while its column heading is visible only globally. Increasing tile count helps only if layout markers and positions keep these sources distinguishable and later compression does not remove the regained detail.
+The global view can show a column heading outside a local tile.
+Adding tiles preserves more detail at the ViT input; the interpolated
+features still have to carry that detail to the LLM.
 
 ### Selecting a canvas and reassembling its grid
 
@@ -187,8 +201,7 @@ The pinned [`anyres_max`/`unpad` branch](https://github.com/LLaVA-VL/LLaVA-NeXT/
 
 InternVL chooses a grid of $448\times448$ tiles according to
 aspect ratio. Pixel unshuffle rearranges 1,024 patch features per
-tile into 256 positions. A processor accepting more tiles does not
-show how well the model reads them.
+tile into 256 positions.
 
 In [Figure 2 of Zhe Chen et al.](https://arxiv.org/pdf/2412.05271v5#page=3), an
 $800\times1300$ page is resized to $896\times1344$ and cut into two
@@ -309,11 +322,54 @@ both losses.
 
 ## A rectangular grid without tiling
 
-Qwen2-VL and Pixtral can encode the scan as one rectangular
-grid. Their preprocessors can still resize the page and round
-its dimensions to match the patch size and pixel budget.
-The encoder uses grid coordinates rather than a table for
-one fixed number of rows and columns.
+If the ViT accepts rectangular inputs, it can read the whole page
+without tiling. The preprocessor can still shrink the page and round
+its dimensions to multiples of the patch size. The encoder needs
+the number of rows and columns to position the resulting patches.
+
+<a id="vlm-naflex-budget"></a>
+
+### SigLIP 2 NaFlex: 240 patches within a budget of 256
+
+One [NaFlex checkpoint, §2.4.2](https://arxiv.org/html/2502.14786v1#S2.SS4.SSS2)
+can use several patch budgets. Take the original scan, 16×16 patches,
+and a cap of 256. The
+[Transformers v4.57.1 preprocessor](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/siglip2/image_processing_siglip2.py#L51-L88)
+uses a binary search to pick a common scale. At each step it rounds
+both sides up to multiples of 16 and checks the patch count. A scale
+of 0.192 gives 320×192 pixels: 20 columns and 12 rows, or 240 patches.
+Just above 0.192, the height rounds up to the next multiple of 16.
+The thirteenth row brings the count to 20×13 = 260, over the cap.
+
+Stretch the scan to 256×256 and the horizontal and vertical scales
+would be 0.16 and 0.256. For the rectangle they are much closer:
+0.20 and 0.192. The digits keep closer to their original proportions
+but do not get taller. A 16-pixel-tall digit spans about 3.1 pixels
+after the rectangular resize.
+
+All 240 patches contain page pixels. The preprocessor appends 16
+empty rows to the patch tensor and sets their entries in
+`pixel_attention_mask` to zero. It does not paint a border around
+the image. The encoder uses `spatial_shapes=(12, 20)` to interpolate
+position embeddings to the patch grid. Training-time packing in
+[NaViT, Figure 2](https://arxiv.org/html/2307.06304v1#S1.F2)
+places patches from different images in one sequence and blocks
+attention across images. How many positions reach an LLM still
+depends on the connector.
+
+![[00 Учебник/Assets/Figures/curated/siglip2-2026-12-08/naflex-vs-square.svg|SigLIP 2 retrieval and classification by sequence length. In the HierText panels, the blue NaFlex line is above the orange square-input line.]]
+
+*Michael Tschannen et al., [SigLIP 2 v1, Figure 3](https://arxiv.org/html/2502.14786v1#S2.F3),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original SVG,
+unchanged. Circles denote B/16 models; crosses denote So/16.*
+
+Compare the circles at length 256. In
+[Table 7](https://arxiv.org/html/2502.14786v1#A2), B/16 NaFlex ranks the
+matching image first for 7.4% of HierText text queries; the square model
+does so for 6.1%. On ImageNet-1k val the order reverses: 78.5% versus 79.1%.
+These are separately trained variants, and HierText here measures retrieval
+from text queries, not character recognition. The comparison does not
+isolate the effect of resizing.
 
 <span id="qwen2-vl-native-resolution-merger-и-mrope"></span>
 
@@ -340,8 +396,6 @@ as used in Stanford CS336 Lecture 17. The 224×28 strip gives
 $(224/28)\cdot(28/28)=8$ visual vectors, and the 1260×700 photo
 gives $(1260/28)\cdot(700/28)=1125$. Those counts follow the merger
 and exclude the boundary tokens.*
-
-“Native” resolution still means a processor-constrained grid. Record the resized dimensions and allowed pixel range rather than assuming that every original pixel reaches the encoder unchanged.
 
 For a concrete [`smart_resize` example](https://github.com/huggingface/transformers/blob/8cb5963cc22174954e7dca2c0a3320b7dc2f4edc/src/transformers/models/qwen2_vl/image_processing_qwen2_vl.py#L54-L85), set `factor=28`, `min_pixels=56*56`, and `max_pixels=1280*28*28`. An image of height 1000 and width 1600 first rounds to $1008\times1596$, exceeding the 1,003,520-pixel cap. The processor divides original sides by $\beta=\sqrt{1000\cdot1600/1{,}003{,}520}$ and rounds each down to a multiple of 28, producing $784\times1260$. The ViT sees $56\times90=5040$ patches and the LLM receives $28\times45=1260$ merged vectors. Discrete allowed dimensions mean the nominal 1280-position budget need not be filled exactly, and aspect ratio is preserved only approximately.
 
@@ -440,7 +494,12 @@ Q-Former and Perceiver Resampler instead read the grid with a fixed number of le
 
 ## From one-dimensional order to image geometry
 
-Flattening a grid into one sequence makes the end of one row adjacent to the start of the next. Qwen2-VL’s M-RoPE partitions rotary dimensions among time, height, and width. Text uses matching indices; images keep time fixed while height and width vary; video varies all three.
+With three columns, flattening puts patches $(0,2)$ and $(1,0)$
+next to each other even though they are on opposite edges of adjacent
+rows. Patches $(0,0)$ and $(1,0)$ share a column but sit three positions
+apart. Qwen2-VL's MRoPE assigns indices for time, height, and width.
+Text uses matching indices; image patches keep time fixed; video can
+vary all three.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/vlm-2026/qwen2vl-figure3-mrope.png|In Qwen2-VL MRoPE, text has equal indices on all three axes; image positions vary by height and width, and video also varies in time.]]
 
@@ -455,7 +514,11 @@ top row:    (3,3,3)  (3,3,4)  (3,3,5)
 bottom row: (3,4,3)  (3,4,4)  (3,4,5)
 ```
 
-Following text begins at the largest coordinate plus one, 6. The next two positions, `<|vision_end|>` and a question token, receive $(6,6,6)$ and $(7,7,7)$. There are 11 sequence positions, but the next rotary index is 8. The KV cache still contains 11 positions; geometric coordinates do not replace cache length.
+Following text begins at the largest coordinate plus one, 6.
+The next two positions, `<|vision_end|>` and a question token, receive
+$(6,6,6)$ and $(7,7,7)$. The next token gets rotary index 8 and
+occupies the twelfth KV-cache entry. Each layer already holds 11
+sets of keys and values.
 
 <details id="resolution-code-positions">
 <summary>MRoPE indices and cache length</summary>
@@ -663,4 +726,6 @@ looks at how such examples are used in training.
 
 - [Molmo and PixMo](https://arxiv.org/abs/2409.17146), [InternVL 2.5](https://arxiv.org/abs/2412.05271), [Qwen2-VL](https://arxiv.org/abs/2409.12191), and [Pixtral 12B](https://arxiv.org/abs/2410.07073).
 - Version-specific details: [Molmo Appendix A.1](https://arxiv.org/abs/2409.17146v2), [LLaVA-OneVision §3.2](https://arxiv.org/abs/2408.03326v1), [InternVL 2.5 §2.1, §3.1, §4.1](https://arxiv.org/abs/2412.05271v1), [Qwen2-VL §2.1](https://arxiv.org/abs/2409.12191v1), [Qwen2.5-VL §2.1](https://arxiv.org/abs/2502.13923v1), [Qwen3-VL §2.1–2.3](https://arxiv.org/abs/2511.21631v1), [Pixtral §2.1–2.3](https://arxiv.org/abs/2410.07073v1).
+- Tschannen et al., [SigLIP 2](https://arxiv.org/html/2502.14786v1#S2.SS4.SSS2),
+  §2.4.2, Figure 3 and Table 7; Dehghani et al., [NaViT](https://arxiv.org/html/2307.06304v1#S2.SS1), §2.1.
 - Previous: [[en/00 Textbook/16 Multimodal Models/64a Connectors and fusion|Connecting a vision encoder to an LLM]]. Next: [[en/00 Textbook/16 Multimodal Models/64c Training VLMs — alignment, instruction tuning, and data|Training VLMs]].

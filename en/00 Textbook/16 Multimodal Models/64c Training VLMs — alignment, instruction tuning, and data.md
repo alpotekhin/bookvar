@@ -4,11 +4,11 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "66f36ca58a55b60c092ae7c6f2d626264e4f89890e7c549f167c083fd617818d"
-translation_reviewed: "2026-11-22"
+canonical_revision: "b97010d582ee6decf4e6facc01f0f7ea54d46f9d6a670635623483eab02e74a4"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/16 Multimodal Models/64c Обучение VLM — alignment, instruction tuning и данные.md"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/16 Multimodal Models/64b Resolution, tiling, and spatial positions]]"
 next:
   - "[[en/00 Textbook/16 Multimodal Models/64d Documents, OCR, and visual grounding]]"
@@ -23,35 +23,36 @@ primary_sources:
   - https://arxiv.org/abs/2504.10479v1
   - https://arxiv.org/abs/2508.18265v1
   - https://arxiv.org/abs/2409.17146
+  - https://arxiv.org/abs/2407.07726v2
   - https://proceedings.mlr.press/v235/karamcheti24a.html
   - https://cs336.stanford.edu/
 ---
 
 # Training vision-language models
 
-On the [[en/00 Textbook/16 Multimodal Models/64b Resolution, tiling, and spatial positions#vlm-pixel-budget|scanned form from the previous chapter]],
-the cell at the right gives the return period: “14 days.” A question
-about the return period calls for “14 days.” A transcription task
-can ask for both the field's name and its value, exactly as printed.
-A request to point out where the period is printed calls for
-the cell's coordinates. The same image supports all three tasks,
-but each has its own target and way to check the answer.
+Return to the cell at the right of the
+[[en/00 Textbook/16 Multimodal Models/64b Resolution, tiling, and spatial positions#vlm-pixel-budget|scan from the previous chapter]].
+Suppose it says “Return period: 14 days.” A question about the
+period calls for “14 days.” A transcription task requires the whole
+line; a request to locate the field requires the cell's coordinates.
+The same scan supplies three examples with different targets.
 
-A [[en/00 Textbook/16 Multimodal Models/64a Connectors and fusion|projector and a language decoder]]
-let the LLM receive the image features. Training shows it an image
-and a prompt, then computes the loss against the annotated answer.
-The projector can be the only component trained at one stage; the
-vision encoder or the LLM may also be updated at another.
+The image passes through the vision encoder and
+[[en/00 Textbook/16 Multimodal Models/64a Connectors and fusion|projector]].
+The LLM receives the projected features and the text prompt. Loss
+is computed against the annotated answer. The current training
+stage determines which weights can change in response.
 
 <span id="what-changes-at-each-stage"></span>
 
 ## LLaVA's two training stages
 
-LLaVA starts with an already trained vision encoder. Models such
-as CLIP train that encoder by matching images to text. BLIP-2 then
-trains its Q-Former with contrastive, matching, and generation
-objectives. LLaVA's projector learns from prediction errors on
-caption tokens passed through the language model.
+LLaVA starts from a pretrained CLIP vision encoder. CLIP trained
+it to match images with text. To train the projector, LLaVA instead
+passes the image features to the language model and measures its
+errors on caption tokens. BLIP-2's
+[[en/00 Textbook/16 Multimodal Models/64a Connectors and fusion#vlm-qformer-masks|Q-Former]]
+has its own contrastive, matching, and captioning objectives.
 
 [Original LLaVA, §4.2](https://arxiv.org/html/2304.08485v2#S4.SS2),
 uses next-token prediction at both stages. The first trains only
@@ -72,7 +73,10 @@ $$
 =-\sum_{t=1}^{T}\log p_\theta(y_t\mid H_v,q,y_{<t}).
 $$
 
-The LLM parameters $\theta$ stay fixed while $\phi$ changes. Backpropagation still passes through the LLM to $H_v$: otherwise the projector receives no learning signal. Dimension matching is necessary, but the real task is finding continuous inputs that the pretrained language model can use.
+The LLM parameters $\theta$ stay fixed while $\phi$ changes.
+Backpropagation passes through the LLM to $H_v$. The projector
+must learn which vectors make the fixed decoder assign higher
+probability to the reference caption.
 
 Here $q$ is the prompt. The conditional probability factors into
 next-token probabilities, including the answer terminator if used
@@ -86,7 +90,8 @@ $$
 =\left(\frac{\partial H_v}{\partial\phi}\right)^\top\nabla_{H_v}\mathcal L.
 $$
 
-This does not require each visual vector to coincide with a word embedding. It requires useful conditioning of the fixed decoder.
+The vectors can change the decoder's output without coinciding
+with any particular word embedding.
 
 ### One projector update
 
@@ -157,7 +162,10 @@ m_t=\mathbf1[\text{assistant target at }t].
 \end{gathered}
 $$
 
-A zero loss mask does not hide an input from attention. Image and question positions must remain usable as conditions. In a multi-turn conversation, several assistant responses can contribute loss, but no response may see its future tokens. When packing independent dialogues, separate their attention regions so an earlier example does not silently become another example's context.
+An ignored label removes a prediction from the loss. It does not
+hide the corresponding input: answer tokens can still attend to the
+image and question. In a multi-turn conversation, the later answer can
+read the first, and both can contribute to the loss.
 
 ### Shift targets before computing cross-entropy
 
@@ -190,7 +198,58 @@ assert abs(loss.item() - 1.21300757) < 1e-7
 
 </details>
 
-Zero gradient on an ignored row's logits does not imply zero gradient on its input embedding in a Transformer: later answers can use that input through attention. Original LLaVA supervises answer terminators. Qwen-VL §3.3 supervises answers and designated special tokens, but not role names or user questions. The chat template determines exact boundaries; “assistant-only loss” does not specify them completely.
+The logits on an ignored row receive no direct loss gradient.
+Its input embedding can still receive a gradient through a later
+position that attends to it. Original LLaVA supervises answer
+terminators. Qwen-VL §3.3 supervises answers and designated special
+tokens, but not role names or user questions. Check the template
+and labels to see whether a particular end marker is a target.
+
+<a id="vlm-paligemma-prefix-lm"></a>
+
+### Bidirectional prefix attention in PaliGemma
+
+The [PaliGemma decoder, §3.1](https://arxiv.org/html/2407.07726v2#S3.SS1)
+receives image vectors, `BOS`, the prompt, a separator `SEP`
+(a newline), and, during training, the answer. Attention through
+`SEP` is bidirectional. In the first decoder block, an image
+position can already attend to words in the question. The ViT
+still encodes the image without the question.
+
+![[00 Учебник/Assets/Figures/curated/paligemma-2026-12-08/paligemma-prefix-mask.svg|In PaliGemma, image and prompt rows attend to every column through SEP. Answer predictions attend to the prefix and earlier answer tokens.]]
+
+*Lucas Beyer et al., [PaliGemma v2, Figure 2](https://arxiv.org/html/2407.07726v2#S3.F2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original SVG.
+The green checks on the `img1` row extend through `SEP`:
+the image position can attend to prompt words to its right.*
+
+Use the return-period example with five prefix positions
+`[A, B, BOS, question, SEP]` and four targets
+`[14, days, ., EOS]`. The row labeled `out1` in the figure
+shows the prediction of the first answer token using the entire
+prefix. In the tensor, that prediction comes from the logits
+at `SEP`. The logits at `14` predict “days” and can already
+use the reference token `14`. No image position reads the answer.
+
+The [mask implementation](https://github.com/google-research/big_vision/blob/7f662cea36eedf97ec34719202edfe3f1953de5b/big_vision/models/proj/paligemma/paligemma.py#L27-L51)
+gives all five prefix positions the same block number. Each answer
+position starts a new block. Queries can attend to keys in the same
+block or an earlier one. The
+[training code](https://github.com/google-research/big_vision/blob/7f662cea36eedf97ec34719202edfe3f1953de5b/big_vision/trainers/proj/paligemma/train.py#L341-L363)
+feeds all positions except the last: `EOS` is a target for the
+logits at the full stop. The eight input positions give 46 allowed
+query–key pairs: 25 within the prefix, 15 from the answer to the
+prefix, and 6 within the answer. A fully causal mask would give 36.
+Either mask leaves four predictions in the loss.
+
+Now the image states inside the LLM depend on the question. For a
+new question about the same scan, the ViT features can be reused,
+but the decoder KV cache computed for the previous question cannot
+be reused as a whole. In the
+[PaliGemma ablation, §5.2](https://arxiv.org/html/2407.07726v2#S5.SS2),
+the authors kept the loss on the answer and changed the mask.
+A shared bidirectional prefix scored higher on average than
+fully causal attention.
 
 <a id="vlm-training-packing"></a>
 
@@ -377,8 +436,6 @@ shows how annotations are obtained on the left and the resulting tasks on
 the right. A person supplies the coordinates in PixMo-Points; in
 PixMo-Clocks, the time is set before the clock face is drawn.
 
-PixMo's dense descriptions were collected by asking people to speak about an image and transcribing that speech. Point annotations provide a different supervision channel: the output location can be checked, and grounded counting can be audited by inspecting the individual points. The annotation interface therefore shapes what the model learns, not only how quickly examples are collected.
-
 Initially PixMo-Cap requested at least a minute of speech; later collection used one annotator with a 90-second minimum. Transcription and language-model processing converted speech into captions. The paper reports 712,000 images, 1.3 million transcripts/captions, and a mean final caption length of about 196 words. Recording duration describes collection, not a guarantee that every fact is correct.
 
 In PixMo-AskModelAnything, a person selected an image and asked a question. A language model received OCR and a detailed caption, proposed an answer, and the person accepted or corrected it against the image. The human saw pixels; the text assistant depended on the supplied evidence. PixMo-Points uses human point annotations. Counting examples list points before the count, allowing inspection of the counted objects, but valid coordinates alone do not prove that every object was found or that none was counted twice.
@@ -413,9 +470,9 @@ without inferring them from pixels. It does not check what an instruction means:
 buttons can measure a length, a correct bounding-box center still leaves
 the task ambiguous.
 
-Task or style tags distinguish short benchmark answers from open
-conversation; without that distinction, a strict extraction format can
-become the default for all requests.
+Some Molmo datasets use a style tag to ask for a short benchmark
+answer. The same scan can support a longer explanation under a
+different prompt.
 
 <span id="instruction-and-preference-tuning"></span>
 
@@ -558,7 +615,11 @@ than averaging the local means.
 
 ## Longer inputs and new task mixtures
 
-OneVision extends training from an initial connector stage through high-quality single-image learning to mixtures including multiple images and video. The visual budget and task distribution change along with the trainable components.
+With a question about two pages, the training answer has to require
+evidence from both. Packing unrelated images into the same tensor
+does not teach that comparison: the attention mask separates them.
+OneVision introduces multi-image and video tasks after training
+on single-image instructions.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/stanford-cs336-2026/multimodal/llava-onevision-training.png|LLaVA-OneVision training table: projector training, richer annotations, single-image instruction tuning, and a mixture of images and video.]]
 
@@ -566,7 +627,9 @@ OneVision extends training from an initial connector stage through high-quality 
 
 In OneVision §5 and Table 1, stage one trains the projector on 558,000 pairs at $384\times384$. Stage 1.5 trains all components on roughly four million examples of detailed descriptions, OCR, and language tasks. Next come 3.2 million single-image instructions and the final mixture of single images, multiple images, and video. The listed final counts, 560,000 multi-image, 350,000 video, and 800,000 single-image examples, sum to about 1.71 million rather than the report's “1.6M” label. A reproduction needs the actual manifest, not a guessed reconciliation of summary counts.
 
-After the first stage, the table gives vision learning rate $2\cdot10^{-6}$ versus $10^{-5}$ for the LLM and projector. Visual budgets grow by stage. Packing unrelated images into long sequences with isolated attention improves utilization but does not itself teach reasoning across a long document; training examples must require those cross-page comparisons.
+After the first stage, the table gives vision learning rate
+$2\cdot10^{-6}$ versus $10^{-5}$ for the LLM and projector.
+Visual budgets grow by stage.
 
 <span id="какие-способности-переносятся-между-сценариями"></span>
 
@@ -760,6 +823,8 @@ the model read it from the wrong row.
 ## Sources and next chapter
 
 - [Visual Instruction Tuning](https://arxiv.org/abs/2304.08485), [BLIP-2](https://arxiv.org/abs/2301.12597), [InternVL 2.5](https://arxiv.org/abs/2412.05271), and [Molmo and PixMo](https://arxiv.org/abs/2409.17146).
+- Beyer et al., [PaliGemma v2](https://arxiv.org/html/2407.07726v2#S3.SS1),
+  §3.1, Figure 2, and [the masking ablation, §5.2](https://arxiv.org/html/2407.07726v2#S5.SS2).
 - Jinguo Zhu et al., [InternVL 3](https://arxiv.org/abs/2504.10479v1), §§2.2 and 3.14;
   Weiyun Wang et al., [InternVL 3.5](https://arxiv.org/abs/2508.18265v1), §§2.1–2.3.
 - Detailed recipes: [LLaVA §3–4.2](https://arxiv.org/abs/2304.08485v2), [InternVL §3.2–3.4 and §4.2–4.5](https://arxiv.org/abs/2412.05271v1), [Molmo §2–4](https://arxiv.org/abs/2409.17146v2), [OneVision §4–5 and Table 1](https://arxiv.org/abs/2408.03326v1), [Qwen-VL §3.1–3.3](https://arxiv.org/abs/2308.12966v1), [Qwen3-VL §3.1 and §4](https://arxiv.org/abs/2511.21631v1).

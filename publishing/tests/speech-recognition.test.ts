@@ -82,8 +82,12 @@ describe('Automatic speech recognition', () => {
     for (const [i, [path, ruAlt]] of a.entries()) {
       expect(b[i][1]).not.toBe(ruAlt);
       const row = registry.assets.find((asset: {asset:string}) => asset.asset === path);
+      const reused = path.endsWith('/hannun-ctc-collapse.svg') ? [
+        '00 Учебник/16 Multimodal Models/64d Документы, OCR и visual grounding.md',
+        'en/00 Textbook/16 Multimodal Models/64d Documents, OCR, and visual grounding.md',
+      ] : [];
       expect(row).toMatchObject({ license: ['CC BY-NC-SA 4.0', 'BSD-2-Clause'][i] ?? 'CC BY 4.0',
-        rights_status: 'source-license-verified', sha256: hash(read(path)), used_in: [ruPath, enPath] });
+        rights_status: 'source-license-verified', sha256: hash(read(path)), used_in: [ruPath, enPath, ...reused] });
       for (const chapter of [ru, en]) {
         expect(chapter).toContain(row.source_url);
         expect(chapter).toContain(row.source_image_url);

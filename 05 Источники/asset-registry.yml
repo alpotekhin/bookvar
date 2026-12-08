@@ -1147,6 +1147,8 @@ assets:
     used_in:
       - 00 Учебник/16 Multimodal Models/64ea Распознавание речи.md
       - en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition.md
+      - 00 Учебник/16 Multimodal Models/64d Документы, OCR и visual grounding.md
+      - en/00 Textbook/16 Multimodal Models/64d Documents, OCR, and visual grounding.md
   - id: curated-hannun-ctc-forward-80d15891a248
     asset: 00 Учебник/Assets/Figures/curated/speech-recognition-2026-11-22/hannun-ctc-forward.svg
     title: "CTC forward states and the two final nodes"
@@ -1965,6 +1967,81 @@ assets:
     used_in:
       - 00 Учебник/16 Multimodal Models/64 Мультимодальные модели.md
       - en/00 Textbook/16 Multimodal Models/64 Multimodal models.md
+  - id: curated-timesformer-attention-blocks-d5bca640a466
+    asset: 00 Учебник/Assets/Figures/curated/timesformer-2026-12-08/timesformer-attention-blocks.png
+    title: "TimeSformer: five spatial and temporal attention blocks (Figure 1, ICML 2021)"
+    author: Gedas Bertasius, Heng Wang, and Lorenzo Torresani
+    source_url: https://proceedings.mlr.press/v139/bertasius21a.html
+    source_image_url: https://proceedings.mlr.press/v139/bertasius21a/bertasius21a.pdf#page=3
+    source_pdf_sha256: 6b5463b6c1ada31461c62f45c84321a9ce25b3ef7b72bdd8daabc05703446ed9
+    source_page: 3
+    sha256: d5bca640a4668d2b499431cc41f3a0f2b2842f7f0d2e00fab65c6a98d7e2da08
+    dimensions_px: [1983, 1044]
+    crop_px: [486, 318, 1983, 1044]
+    render_dpi: 360
+    bytes: 146365
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/timesformer-2026-12-08/pmlr-publication-agreement.html
+    license_evidence_sha256: b8b333e0ad7a9dd01a469c059b9d0657508f8c9de52edaf8f11a0e1f1016e8ae
+    rights_evidence: https://proceedings.mlr.press/pmlr-license-agreement.html
+    modifications: "Rasterized at 360 dpi and extracted the complete diagram without the surrounding text and printed caption."
+    derivation: source-pdf-render
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in:
+      - 00 Учебник/16 Multimodal Models/64e Видео, аудио и omni-модели.md
+      - en/00 Textbook/16 Multimodal Models/64e Video, audio, and omni models.md
+  - id: curated-paligemma-prefix-mask-ea64ca1f3456
+    asset: 00 Учебник/Assets/Figures/curated/paligemma-2026-12-08/paligemma-prefix-mask.svg
+    title: "PaliGemma: bidirectional input and autoregressive answer (Figure 2, v2)"
+    author: Lucas Beyer et al.
+    source_url: https://arxiv.org/html/2407.07726v2#S3.F2
+    source_image_url: https://arxiv.org/html/2407.07726v2/PaliGemma_image_prefix_suffix.svg
+    revision: arXiv:2407.07726v2
+    sha256: ea64ca1f345625b28e822eed29528d6dfbfb86cdae3ba03490bae45c129e9812
+    viewBox: [0, 0, 255.8, 216]
+    bytes: 213887
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/paligemma-2026-12-08/paligemma-v2-abstract.html
+    license_evidence_sha256: 1db8c90774a943ead594335ab15cd838de40e073aa957934332fdec4ab96d135
+    rights_evidence: https://arxiv.org/abs/2407.07726v2
+    modifications: Exact original SVG; no cropping or re-encoding.
+    derivation: source-svg-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in:
+      - 00 Учебник/16 Multimodal Models/64c Обучение VLM — alignment, instruction tuning и данные.md
+      - en/00 Textbook/16 Multimodal Models/64c Training VLMs — alignment, instruction tuning, and data.md
+  - id: curated-siglip2-naflex-vs-square-ede627872309
+    asset: 00 Учебник/Assets/Figures/curated/siglip2-2026-12-08/naflex-vs-square.svg
+    title: "SigLIP 2: rectangular NaFlex versus square inputs across sequence lengths (Figure 3, v1)"
+    author: Michael Tschannen et al.
+    source_url: https://arxiv.org/html/2502.14786v1#S2.F3
+    source_image_url: https://arxiv.org/html/2502.14786v1/naflex_vs_square.svg
+    revision: arXiv:2502.14786v1
+    sha256: ede6278723096868bbc6ca670dc3cc3a4c17d0ddb7e401cebce1ed17e02c3de8
+    viewBox: [0, 0, 1034.3676, 624.9888]
+    bytes: 442618
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/siglip2-2026-12-08/arxiv-v1-abstract.html
+    license_evidence_sha256: 2b41db74cdcff3b7d77bbcee01af128c16f500125d28181f28945fcf4e448df8
+    rights_evidence: https://arxiv.org/abs/2502.14786v1
+    modifications: Exact original SVG from arXiv HTML; no crop or re-encoding.
+    derivation: source-svg-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in:
+      - 00 Учебник/16 Multimodal Models/64b Разрешение, tiling и пространственные позиции.md
+      - en/00 Textbook/16 Multimodal Models/64b Resolution, tiling, and spatial positions.md
   - id: curated-ragchecker-metrics-874b271fe054
     asset: 00 Учебник/Assets/Figures/curated/ragchecker-2026-12-08/ragchecker-metric-simplified.png
     title: "RAGChecker: retriever, generator and overall metrics (Figure 1, v2)"

@@ -14,7 +14,10 @@ from topic_consolidation_baseline import before_topic_consolidation
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT / "00 Учебник/16 Multimodal Models/64c Обучение VLM — alignment, instruction tuning и данные.md"
+ENGLISH = ROOT / "en/00 Textbook/16 Multimodal Models/64c Training VLMs — alignment, instruction tuning, and data.md"
 SOURCE = ROOT / "05 Источники/Originals/vlm-training-2026-10-20"
+PALIGEMMA = ROOT / "05 Источники/Originals/paligemma-2026-12-08"
+PREFIX_FIGURE = "00 Учебник/Assets/Figures/curated/paligemma-2026-12-08/paligemma-prefix-mask.svg"
 
 
 def sha(path):
@@ -37,6 +40,8 @@ def source_function(path, name, **extra):
 
 def main():
     chapter = CHAPTER.read_text()
+    english = ENGLISH.read_text()
+    assert f'canonical_revision: "{sha(CHAPTER)}"' in english
     blocks = re.findall(r"^```python\n(.*?)^```", chapter, re.M | re.S)
     assert len(blocks) == 8
     spaces, shared = [], {}
@@ -46,6 +51,13 @@ def main():
         exec(code, local)
         exec(code, shared)
         spaces.append(local)
+    english_blocks = re.findall(r"^```python\n(.*?)^```", english, re.M | re.S)
+    assert len(english_blocks) == len(blocks)
+    shared_english = {}
+    for i, block in enumerate(english_blocks, 1):
+        code = compile(block, f"{ENGLISH}:block-{i}", "exec")
+        exec(code, {})
+        exec(code, shared_english)
 
     # Alignment toy: exact SGD update and nonzero gradient through a frozen head.
     first = spaces[0]
@@ -63,6 +75,26 @@ def main():
     # But using same-position targets incorrectly would change the objective.
     assert not torch.isclose(torch.nn.functional.cross_entropy(
         spaces[1]["logits"][1:], labels[1:]), baseline)
+
+    # Execute the upstream pure array mask with NumPy in place of jax.numpy.
+    pinned_mask = PALIGEMMA / "original-paligemma.py"
+    assert sha(pinned_mask) == "69c77b7e5d54fdb73b49795b74383dcc5e782d12f725ef742e9c425df361cfbe"
+    make_mask = source_function(pinned_mask, "make_attn_mask", jnp=np)
+    real = np.ones((1, 8), dtype=bool)
+    mask = make_mask(real, np.array([[0]*5 + [1]*3]))[0]
+    causal = make_mask(real, np.ones((1, 8), dtype=int))[0]
+    assert mask[:5, :5].all() and mask[5:, :5].all()
+    assert not mask[:5, 5:].any()
+    assert np.array_equal(mask[5:, 5:], np.tril(np.ones((3, 3), dtype=bool)))
+    assert mask[0, 3] and not causal[0, 3]
+    assert mask.sum() == 46 and causal.sum() == 36
+    # The unshifted last token is EOS; the input ends at '.', and SEP predicts '14'.
+    targets = np.array([False]*5 + [True]*4)
+    assert np.flatnonzero(targets[1:]).tolist() == [4, 5, 6, 7]
+    pinned_trainer = PALIGEMMA / "original-paligemma-train.py"
+    assert sha(pinned_trainer) == "6b28b5454ccfc9dfe544fe3069dcb84757aae3b92333f5a4a33b8756346347fb"
+    assert 'txts[:, :-1], mask_ar[:, :-1]' in pinned_trainer.read_text()
+    assert 'batch["mask_loss"][:, 1:]' in pinned_trainer.read_text()
 
     mask_cases = 0
     for left in range(1, 7):
@@ -193,9 +225,16 @@ def main():
         expected.append(figure["asset"])
         assert sha(ROOT/figure["asset"]) == figure["sha256"]
         assert list(Image.open(ROOT/figure["asset"]).size) == figure["dimensions_px"]
-    assert embedded_figures(chapter) == sorted(expected)
+    expected.append(PREFIX_FIGURE)
+    assert sha(ROOT / PREFIX_FIGURE) == "ea64ca1f345625b28e822eed29528d6dfbfb86cdae3ba03490bae45c129e9812"
+    license_page = PALIGEMMA / "paligemma-v2-abstract.html"
+    assert sha(license_page) == "1db8c90774a943ead594335ab15cd838de40e073aa957934332fdec4ab96d135"
+    assert 'href="http://creativecommons.org/licenses/by/4.0/"' in license_page.read_text()
+    assert embedded_figures(chapter) == embedded_figures(english) == sorted(expected)
     print(json.dumps({
-        "chapter_sha256": sha(CHAPTER), "standalone_and_shared_code_runs": 16,
+        "chapter_sha256": [sha(CHAPTER), sha(ENGLISH)], "standalone_and_shared_code_runs": 32,
+        "paligemma_allowed_pairs": [int(mask.sum()), int(causal.sum())],
+        "paligemma_supervised_predictions": np.flatnonzero(targets[1:]).tolist(),
         "packing_mask_sizes": mask_cases, "pinned_internvl_losses": actual_losses,
         "source_pack_boundaries": [0, 6, 24], "iou_property_cases": 100,
         "kl_nonnegativity_cases": 100, "repaired_original_figures": 2,

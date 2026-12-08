@@ -4,11 +4,11 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "4bb6889a62cb20a935624285a1c0b61ee84cb4d9e0d4f8c6ed2ec4f91439b51a"
-translation_reviewed: "2026-11-22"
+canonical_revision: "3403042993e74f2a638d3a4043f66bc6662742801996911824887ec79c556b3f"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/16 Multimodal Models/64d Документы, OCR и visual grounding.md"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 previous: "[[en/00 Textbook/16 Multimodal Models/64c Training VLMs — alignment, instruction tuning, and data]]"
 next:
   - "[[en/00 Textbook/16 Multimodal Models/64e Video, audio, and omni models]]"
@@ -21,16 +21,18 @@ primary_sources:
   - https://arxiv.org/abs/2204.08387
   - https://arxiv.org/abs/2409.17146
   - https://arxiv.org/abs/2203.12555v3
+  - https://arxiv.org/abs/1507.05717v1
+  - https://distill.pub/2017/ctc/
 ---
 
 # Reading documents: OCR, fields, and coordinates
 
 Return to the [[en/00 Textbook/16 Multimodal Models/64c Training VLMs — alignment, instruction tuning, and data|scanned return form]].
-The right-hand cell reads “14 days.” If a separate row also
-says “14 days” for the time to process a claim, finding the
-string is not enough. Read the label, associate it with the
-right cell, and keep the cell's location. Highlighting the
-processing period does not support an answer about the return period.
+Suppose “14 days” appears twice, once in the return-period row
+and once in the claim-processing row. OCR can read both perfectly
+while the application highlights the wrong row. To check the
+answer, we need the field label, the value, and the box of
+the cell that contains it.
 
 An invoice adds a calculation. Suppose the subtotal is 11,000 RUB,
 the tax is 1,480 RUB, and the printed total is 12,480 RUB.
@@ -43,11 +45,92 @@ cite the two visible fields instead of highlighting an unseen total.
 
 ## From page to answer
 
-A cascade runs specialist OCR first and gives text plus coordinates to an LLM. It is auditable and modular, but segmentation and reading-order errors become fixed upstream. An end-to-end VLM can combine text with color, arrows, and layout, yet its fluent answer is harder to verify and may fill missing characters from language priors.
+In an OCR cascade, a detector locates lines or words and a recognizer
+reads the cropped regions. If the recognizer puts a letter O where
+a zero belongs, it can read that crop again. If the detector omitted
+the total row, the recognizer has nothing to reread. A VLM can also
+inspect a crop identified by the cascade. Its answer still needs a
+source region that a reader can check.
 
-A hybrid can retain OCR candidates and their provenance while letting a VLM inspect both text and pixels. Neither component guarantees complete transcription. A detector can omit a line entirely; rerunning recognition on the detected crops will not recover an absent crop. Keep detection, character recognition, reading order, field selection, localization, and arithmetic as separately inspectable outputs.
+Sorting words by height mixes the two columns of a page. Identify the
+blocks first, then order lines inside each block. In an invoice,
+keep the box of the amount and its association with the field label.
+Passing only `Total 12480` to an LLM drops the link to the original
+region. A value might wrap to the next line or sit to the left of its
+label; a single geometric rule will not handle both.
 
-Sorting words by vertical position mixes the two columns of a page. A table, caption, and footnote can each follow a different reading order. Preserve block identity and layout before ordering lines within each block. When OCR words split into subword tokens, keep each token linked to the original region; a text-only string such as `Total 12480` loses that evidence link. Geometry can suggest a label–value pair but cannot establish semantics universally: values may wrap to the next line or follow a right-to-left layout.
+<a id="doc-crnn-ctc"></a>
+
+### How CRNN reads a line without character boxes
+
+The recognizer receives a crop, such as a line containing “11 000.”
+In [CRNN, §§2.1–2.3](https://arxiv.org/html/1507.05717v1#S2), a
+convolutional network builds a feature map. Its columns, taken from
+left to right, form a sequence. Each column describes a region of
+the image; it does not necessarily correspond to one character.
+A bidirectional LSTM uses neighboring columns and predicts a
+distribution over characters and a special blank label at each
+step. Training uses the line's text without character boxes.
+
+CTC (Connectionist Temporal Classification) converts a path of
+per-column labels into text. First merge adjacent repeats, then
+drop the blank, written `_` here. The path `1111` gives one `1`,
+whereas `1__1` gives two. With only two output columns, the encoder
+cannot produce `11` under this rule. Reducing the width of the
+feature map too far can make a correct transcription impossible
+before decoding starts.
+
+![[00 Учебник/Assets/Figures/curated/speech-recognition-2026-11-22/hannun-ctc-collapse.svg|The original Distill diagram separates the two groups of l with epsilon. Merging adjacent repeats and then removing epsilon leaves hello.]]
+
+*Awni Hannun, [Sequence Modeling With CTC](https://distill.pub/2017/ctc/#the-algorithm),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original SVG.
+“Hello” keeps both l's because a blank separates the two runs.*
+
+Take the first two digits of “11 000.” Suppose a toy recognizer has
+four output columns and only two labels, `1` and blank. The four
+probabilities of `1` are 0.90, 0.55, 0.55, and 0.90. Taking the
+most probable label at each column gives `1111`, which collapses to
+`1`. But CTC sums the probabilities of all paths that collapse to
+the same text. For example, `1__1` contributes
+$0.90\cdot0.45\cdot0.45\cdot0.90=0.164025$ to the probability of `11`.
+Adding the other four paths gives $P(11)=0.609525$, while $P(1)=0.38845$.
+
+<details id="document-code-ctc"><summary>Sum path probabilities for each string</summary>
+
+```python
+from collections import defaultdict
+from itertools import groupby, product
+from math import isclose, prod
+
+digit = (0.90, 0.55, 0.55, 0.90)
+
+def collapse(path):
+    return "".join(label for label, _ in groupby(path) if label != "_")
+
+probability = defaultdict(float)
+for path in product("1_", repeat=len(digit)):
+    mass = prod(p if label == "1" else 1 - p for p, label in zip(digit, path))
+    probability[collapse(path)] += mass
+
+assert collapse("1111") == "1" and collapse("1__1") == "11"
+assert isclose(probability["11"], 0.609525)
+assert isclose(probability["1"], 0.38845)
+assert isclose(sum(probability.values()), 1)
+assert max(probability, key=probability.get) == "11"
+```
+
+</details>
+
+The training loss is the negative log of the reference string's
+total probability, about 0.4951 for `11` in this example.
+On longer lines the forward recursion groups paths at each step
+by their progress through the known transcript. At inference
+the transcript is unknown. Greedy decoding is cheaper; prefix search
+can account for several probable paths producing the same string.
+See [[en/00 Textbook/16 Multimodal Models/64ea Automatic speech recognition#asr-forward|the speech recognition chapter]]
+for the same recursion over time steps. The crop recognizer only
+produces the line's text. Its place on the invoice still comes
+from the layout and the field label.
 
 <span id="trace-the-invoice-request"></span>
 
@@ -97,7 +180,13 @@ assert answer_box == (700, 1140, 910, 1180)
 
 </details>
 
-The row boundary 1120 is specific to this example, not a general layout algorithm. Keep the selected `v_total` ID and use its saved box for highlighting rather than asking a text model to invent coordinates afterward. If a VLM generates a box directly, evaluate that as a separate prediction. In a multipage file, “Total” on page 7 may concern last year while page 12 concerns this year; retrieval must preserve page, date, and table identity. If page 12 never reaches the answer model, it cannot extract the value from that missing context.
+The boundary 1120 separates these two rows. On a two-column page,
+rows of the same height may belong to different blocks. Use the
+saved box for `v_total` to highlight the selected value; if a VLM
+generates a box itself, check it separately. In a multipage file,
+“Total” on page 7 may refer to last year and the one on page 12 to
+this year. Keep the page, date, and table identity. If retrieval
+omits page 12, no answer model can extract its value from the input.
 
 <span id="two-specialist-alternatives"></span>
 
@@ -327,7 +416,12 @@ The example assumes exact pixel positions. Line thickness, compression, and tick
 
 Grounded counting exposes another useful check. If the answer says four cups, there should be four distinct valid points, not three points and a duplicate. For an absent object the correct output is an empty set. Relational descriptions such as “the cup to the right of the teapot” reduce ambiguity among similar objects.
 
-A point identifies an instance but not its extent. A box can include background or neighboring objects; a mask specifies pixels and supports shape/area checks. A precise mask cannot be recovered from a box alone without another prediction. Molmo trains on all-instance point annotations, including absent-object requests, and orders multiple points top-to-bottom and left-to-right. Four points can hit only three instances:
+A point identifies an instance but not its extent. A box can include
+background or neighboring objects; a mask specifies the object's
+pixels. [Molmo and PixMo](https://arxiv.org/html/2409.17146v2#A2.SS2)
+train on all-instance point annotations and requests for absent
+objects. Molmo's format numbers the points and scales coordinates
+to 0–100. Four points can still hit only three instances:
 
 <details id="document-code-point-count"><summary>Map points to instances</summary>
 
@@ -472,7 +566,8 @@ $$
 \mathrm{CER}=\frac{S+D+I}{N}=\frac1{10}=10\%.
 $$
 
-One of two words is wrong, so WER is 50%; the critical field's exact match is zero. These metrics tell different truths about the same output. State punctuation, whitespace, case, and Unicode normalization before reporting them.
+One of two words is wrong, so WER is 50%. The amount fails exact
+match. State which characters and spaces count before comparing scores.
 
 Levenshtein distance counts the minimum insertions, deletions, and substitutions. CER divides character edits by reference characters; WER divides word edits by reference words. The following uses the Russian source fixture, where Cyrillic `О` replaces digit `0`. Keeping the space gives length 11 and CER $1/11$; removing it gives 10%. Insertions can make CER exceed 100%, so it is not a bounded error probability:
 
@@ -678,15 +773,14 @@ change the extracted value. Swapping values between labels may
 expose an arithmetic contradiction. If the tile with the total
 never reaches the model, the system cannot cite a precise box in it.
 
-Repeat interventions over documents, recording expected changes, stability under irrelevant edits, and false certainty separately. One successful edited invoice does not establish general reliability.
+Score the edits separately. A value replacement tests whether the
+answer follows the changed cell. Moving the row tests whether the
+box follows it while the answer stays fixed. Accuracy on the
+unedited pages does not measure either behavior.
 
 <span id="a-document-system-contract"></span>
 
 ## What to keep with the answer
-
-For each critical field, retain the source page, preprocessing version, coordinate convention, recognized text, model revision, and prompt under an explicit retention policy. Evidence should be inspectable in the interface. A confidence number is useful only with a stated calibration method; self-reported certainty is not calibrated probability.
-
-If OCR and VLM disagree, a crop is missing, or the source is unreadable, return an abstention or review request. Do not silently “repair” a document from a familiar template. Counterfactual tests should replace the total, swap rows, hide the relevant region, and remove one tile. The predicted value and its evidence must follow the intervention.
 
 Keep raw extraction, semantic normalization, and calculation distinct. The source string `12 480 ₽` can normalize to decimal string `12480.00` and currency RUB; an ambiguous Cyrillic `О` should not silently turn into zero. A reproducible record can retain:
 
@@ -735,6 +829,9 @@ show a number, while another supplies the label that identifies it.
 
 ## Sources and next chapter
 
+- Baoguang Shi et al., [CRNN, §2](https://arxiv.org/html/1507.05717v1#S2);
+  Awni Hannun, [Sequence Modeling With CTC](https://distill.pub/2017/ctc/):
+  column features, label collapse, and transcript probability.
 - [Qwen2-VL](https://arxiv.org/abs/2409.12191), [Qwen2.5-VL](https://arxiv.org/abs/2502.13923), and [Molmo and PixMo](https://arxiv.org/abs/2409.17146).
 - [LayoutLMv3 §2.1–2.2, §3.1](https://arxiv.org/abs/2204.08387v3); [Donut §2](https://arxiv.org/abs/2111.15664v5); [Pix2Struct §2.2–2.5](https://proceedings.mlr.press/v202/lee23g.html); [Qwen3-VL document and grounding data, §3.2.3–3.2.4](https://arxiv.org/abs/2511.21631v1).
 - Cheng Cui et al., [[05 Источники/Papers/PaddleOCR-VL v1|PaddleOCR-VL v1]], §2.1: layout regions, reading order, and crop recognition.

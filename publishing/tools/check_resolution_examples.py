@@ -21,6 +21,8 @@ CHAPTER = ROOT / "00 Учебник/16 Multimodal Models/64b Разрешени�
 ENGLISH = ROOT / "en/00 Textbook/16 Multimodal Models/64b Resolution, tiling, and spatial positions.md"
 SOURCE = ROOT / "05 Источники/Originals/resolution-2026-10-20"
 FIGURES = ROOT / "00 Учебник/Assets/Figures/curated/resolution-review-2026-10"
+NAFLEX_SOURCE = ROOT / "05 Источники/Originals/siglip2-2026-12-08"
+NAFLEX_FIGURE = FIGURES.parent / "siglip2-2026-12-08/naflex-vs-square.svg"
 
 
 def sha(path):
@@ -244,6 +246,28 @@ def main():
     assert (224 // 28) * (28 // 28) == 8
     assert (1260 // 28) * (700 // 28) == 1125
 
+    # NaFlex uses empty rows after patchification, not letterbox pixels.
+    pinned = NAFLEX_SOURCE / "transformers-v4.57.1-siglip2-image-processor.py"
+    assert sha(pinned) == "0a0c44aec5dc3d27fd395b1cfad5d4afce70d65f509b7ee0a9cff37a8f028058"
+    size_for_budget = source_function(pinned, "get_image_size_for_max_num_patches")
+    patchify = source_function(pinned, "convert_image_to_patches")
+    pad_patches = source_function(pinned, "pad_along_first_dim")
+    sizes = {n: size_for_budget(1000, 1600, 16, n) for n in (128, 256, 576)}
+    assert sizes == {128: (144, 224), 256: (192, 320), 576: (304, 480)}
+    grid_at = lambda s: tuple(math.ceil(dim * s / 16) for dim in (1000, 1600))
+    assert grid_at(.192) == (12, 20) and grid_at(.19201) == (13, 20)
+    assert math.prod(grid_at(.19201)) == 260
+    valid_patches = patchify(np.full((*sizes[256], 3), 255, dtype=np.uint8), 16)
+    padded, mask = pad_patches(valid_patches, 256)
+    assert padded.shape == (256, 768) and mask.sum() == 240
+    assert (padded[:240] == 255).all() and (padded[240:] == 0).all()
+    assert mask[:240].all() and not mask[240:].any()
+    assert round(16 * sizes[256][0] / 1000, 1) == 3.1
+    assert sha(NAFLEX_FIGURE) == "ede6278723096868bbc6ca670dc3cc3a4c17d0ddb7e401cebce1ed17e02c3de8"
+    license_page = NAFLEX_SOURCE / "arxiv-v1-abstract.html"
+    assert sha(license_page) == "2b41db74cdcff3b7d77bbcee01af128c16f500125d28181f28945fcf4e448df8"
+    assert 'href="http://creativecommons.org/licenses/by/4.0/"' in license_page.read_text()
+
     # Pixel equality, hashes and explicit paper-license evidence for the new crop.
     records = json.loads((FIGURES/"assets.json").read_text())
     assert len(records) == 1
@@ -280,7 +304,7 @@ def main():
     assert reader_figures == {
         "llava-onevision-anyres.png",
         "qwen2-vl-architecture.png", "pixtral-vision-packing.png", "qwen2vl-figure3-mrope.png",
-        "internvl35-figure2c.png",
+        "internvl35-figure2c.png", "naflex-vs-square.svg",
     }
     assert "https://arxiv.org/pdf/2409.17146v2#page=9" in chapter
     left, right = list(range(24)), list(range(16, 40))
@@ -308,6 +332,9 @@ def main():
         "chapter_sha256": [sha(CHAPTER), sha(ENGLISH)], "standalone_and_shared_code_runs": 36,
         "same_size_scan_controls": {"fit_keeps_difference": True, "crop_loses_difference": True,
                                     "qwen_merged_columns": [41, 42], "qwen_positions_with_boundaries": 1262},
+        "naflex_scan": {"resized_hw": sizes[256], "tensor_shape": padded.shape,
+                        "valid_patches": int(mask.sum()), "padding_rows": 16,
+                        "original_figure_verified": True},
         "pinned_resize_cases": resize_cases, "internvl_images_with_thumbnail": image_counts,
         "molmo_axis_cases": 6, "pixtral_row_shapes": 20, "mrope_grid_shapes": 20,
         "molmo_seam_context_without_duplicate_patches": True,

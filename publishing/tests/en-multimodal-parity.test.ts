@@ -130,7 +130,9 @@ describe('English multimodal substantive parity evidence', () => {
     const read = (start: string) => readFileSync(resolve(root,
       report.entries.find((e: any) => e.path.split('/').at(-1).startsWith(start)).path), 'utf8');
     expect(read('64a ')).toContain('Both gates start at exactly zero');
-    expect(read('64b ')).toContain('geometric coordinates do not replace cache length');
+    const resolution = read('64b ');
+    expect(resolution).toMatch(/rotary index 8 and\s+occupies the twelfth KV-cache entry/);
+    expect(resolution).toMatch(/Each layer already holds 11\s+sets of keys and values/);
     expect(read('64c ')).toContain('names SAPO in this report version, not GRPO');
     const documents = read('64d ');
     expect(documents).toContain('https://arxiv.org/pdf/2409.12191v1#page=29');
