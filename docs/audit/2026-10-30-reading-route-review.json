@@ -370,15 +370,15 @@
       "stopBefore": "2026-11-21-decoder-block-editorial-pass.json"
     },
     "00 Учебник/07 Анатомия современной LLM/02 Современный decoder block.md": {
-      "currentSha256": "0ff3ab96c063353fd8653b83f0259963f60be28b410a4bdaef578c7b4983ba72",
+      "currentSha256": "17a2c9d810a71b06ba1834a8db36dc862b8fca0a569faf20788f64e09dd119e1",
       "stopBefore": "2026-11-21-llama-editorial-pass.json"
     },
     "00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md": {
-      "currentSha256": "23084f7630399202af0453352e3ca725394da6e5a2bde20c3a42d7adcf8cdb93",
+      "currentSha256": "4b26218cb822f3e64382cc1531a9b9f4f16d922938bd4f88a41d981479561eae",
       "stopBefore": "2026-11-21-gpt3-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning.md": {
-      "currentSha256": "b9729c7fce2de2bfeb9d1e6d0ab160f79de6ca6a972d84956f197b1cabfc2fd1",
+      "currentSha256": "325f08aab197ce1b7698b125700c1d8e6d263d531f0b1fa97d470f76f7e80211",
       "stopBefore": "2026-11-21-gpt2-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык.md": {
@@ -8442,7 +8442,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first forty-six chapters have hash-pinned sequence journals, ending with 2026-12-01-gpt2-reading-sequence.json. Next: GPT-3."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first forty-nine chapters have hash-pinned sequence journals, ending with 2026-12-08-decoder-block-reading-sequence.json. Next: Pre-norm, RMSNorm, SwiGLU, and residual connections."
     },
     {
       "id": "linked-figures",

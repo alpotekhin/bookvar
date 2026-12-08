@@ -117,6 +117,9 @@ describe('modern decoder chapter contracts',()=>{
      '[2048,1024]','[1024,2048]','[1,3,16,128]','[1,3,8,128]',
      '596 049 920','310 тензоров','448 МиБ','576 МиБ','19,3%','7000 МБ','1100 МБ'])
      expect(body).toContain(detail);
+   const route=['efficient-attention-boundary','qwen3-checkpoint-shapes','gemma3-mixed-kv-cache',
+     'decoder-hyperparameter-evidence'].map(id=>body.indexOf(`id="${id}"`));
+   expect(route.every((offset,i)=>offset>=0&&(!i||offset>route[i-1]))).toBe(true);
    const sha256='304affd7e22f11162d405f074e64c23fa08ab580407af332cf57e8ffcd17abf5';
    expect(hash(gemma)).toBe(sha256);
    expect(registry.find((r:any)=>r.asset===gemma)).toMatchObject({

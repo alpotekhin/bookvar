@@ -164,9 +164,14 @@ describe('LLaMA chapter contracts',()=>{
      expect(text.slice(gpt3,llama)).toContain('min-figure2-demonstrations.png');
      expect(text.slice(gpt3,llama)).toContain('mistral-sliding-window.png');
      const positions=text.slice(llama,ffn);
-     expect(positions).toMatch(/id="gpt-llama-position-shift"[\s\S]*gpt2-input-embedding-positional-encoding-3\.png[\s\S]*roformer-figure1\.png/);
+     expect(positions).toMatch(/id="gpt-llama-position-shift"[\s\S]*#llama-roformer-figure/);
+     expect(positions).toContain('gpt2-input-embedding-positional-encoding-3.png');
      expect(positions).toContain('-0.8415');
-     expect(text.slice(ffn,text.indexOf('id="сначала-вся-модель-на-одной-странице"'))).toContain('tajima-figure1-ffn.svg');
+     expect(text.slice(ffn,text.indexOf('id="gpt-llama-tokenization"'))).toContain('tajima-figure1-ffn.svg');
+     const rope=text.slice(text.indexOf('id="llama-roformer-figure"'),text.indexOf('id="изменение-4-swiglu-вместо-обычной-ffn"'));
+     expect(rope).toContain('roformer-figure1.png');
+     expect(rope).toContain('https://arxiv.org/pdf/2104.09864v5#page=5');
+     expect(text).toContain('$F(N(x)) = 0$');
      for(const count of [13e9,175e9]){
        const tokens=count===13e9?1e12:300e9;
        const flops=6*count*tokens;

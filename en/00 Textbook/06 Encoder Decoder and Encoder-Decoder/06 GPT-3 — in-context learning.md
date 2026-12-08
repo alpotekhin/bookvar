@@ -4,10 +4,10 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "b9729c7fce2de2bfeb9d1e6d0ab160f79de6ca6a972d84956f197b1cabfc2fd1"
-translation_reviewed: "2026-11-21"
+canonical_revision: "325f08aab197ce1b7698b125700c1d8e6d263d531f0b1fa97d470f76f7e80211"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning.md"
-last_updated: 2026-11-21
+last_updated: 2026-12-08
 primary_sources:
   - https://arxiv.org/abs/2005.14165v4
   - https://github.com/openai/gpt-3/tree/d7a9bb505df6f630f9bab3b30c889e52f22eb9ea
@@ -21,12 +21,14 @@ next: "[[02 Areas/ML & DL/00 Учебник/07 Анатомия современ
 
 # GPT-3: scaling and in-context learning
 
-The [[en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/05 GPT-2 — zero-shot through language#gpt2-relation-prefix|GPT-2 chapter]]
-scores three labels after `Relation:`. GPT-3's experiment changes
-the input: completed examples can precede that same pair. Brown et al.
-compare this setup across eight models from 125 million to 175 billion
-parameters. For any one model, going from zero-shot to few-shot
-changes the prompt, not the weights.
+For a premise/hypothesis pair,
+[[en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/04 GPT-1 — generative pre-training|GPT-1]]
+was fine-tuned with a classifier, while the
+[[en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/05 GPT-2 — zero-shot through language#gpt2-relation-prefix|GPT-2]]
+textbook example scores three labels as text after `Relation:`. With GPT-3, completed pairs
+are placed before that same pair and the continuations are scored again with the same
+weights. Brown et al. compared this shift from zero-shot to few-shot across eight models from
+125 million to 175 billion parameters.
 
 <a id="gpt3-relation-shots"></a>
 
@@ -150,6 +152,239 @@ In translation, pairs can indicate the direction and answer format,
 but cannot by themselves teach both languages. For an unusual word
 transformation, examples may specify the rule itself. One successful
 answer does not distinguish those cases (paper, Section 5).
+
+<span id="архитектура-знакомый-блок-в-новом-масштабе"></span>
+
+## GPT-3 architecture
+
+GPT-3 retains GPT-2's decoder-only architecture: next-token prediction,
+pre-sublayer normalization, modified initialization, and reversible
+tokenization. FFN width is $4d_{\rm model}$. Attention remains causal.
+Compared with GPT-2, context grows from 1024 to 2048 tokens, and full
+attention layers alternate with locally banded sparse layers
+([§2.1](https://arxiv.org/pdf/2005.14165v4#page=8)).
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt3-2026-10-22/07-gpt3-processing-transformer-blocks.gif|The vertical arrow traces one position through a stack of decoder blocks ending at block 96.]]
+
+*Jay Alammar, [How GPT3 Works — stack of 96 decoder layers](https://jalammar.github.io/how-gpt3-works-visualizations-animations/).
+One token passes through all 96 blocks of the largest model. Dots
+represent omitted blocks between 4 and 96. Internal attention and FFNs
+are not drawn; the animation does not specify local-layer masks.
+Original animation,
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).*
+
+The 175B model has hidden width 12,288, 96 heads, head dimension 128,
+and FFN width 49,152. For one length-$T$ request, block input has
+shape $[1,T,12288]$. Projected and head-split Q/K/V have shape
+$[1,96,T,128]$. Head outputs concatenate and project back to 12,288;
+the FFN then applies its two dense projections at each position.
+Sparse attention connections do not mean MoE: this GPT-3 has no router
+or selection of several experts.
+
+<a id="gpt3-full-local-attention"></a>
+
+### Full and local attention
+
+In GPT-2, the query at position $i$ could read keys at every $j\le i$
+in every layer. GPT-3 keeps full layers and alternates them with layers
+that restrict each query to its own position and a band immediately to
+its left.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/long-context-review-2026-09/mistral-sliding-window.png|Two masks for The cat sat on the; in the on row, the full mask allows The and the local mask excludes it]]
+
+*Albert Q. Jiang et al., [Mistral 7B, Figure 1](https://arxiv.org/html/2310.06825v1#S2.F1).
+[Unmodified original](https://arxiv.org/html/2310.06825v1/swa.png),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The right panel shows a stack of local layers in Mistral, not GPT-3's
+alternating pattern.*
+
+In the `on` row, each column is a key. The full mask allows `The`,
+`cat`, `sat`, and `on`. The middle panel's window holds three positions
+including the query itself, so `The` drops out. The final `the` is to
+the right of the query and stays masked in both panels. A one admits
+the score to softmax; it does not specify its weight. The GPT-3 paper
+does not give the exact band width in [Section 2.1](https://arxiv.org/html/2005.14165v4#S2.SS1).
+
+Take the query at `sleeps` in the [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|three-position attention example]].
+It gives scaled scores $(1,1,2)/\sqrt2$ for `a`, `cat` and `sleeps`.
+Full causal attention permits all three, with weights
+$(0.2483,0.2483,0.5035)$. A two-position window masks `a`, so
+softmax now normalizes only across `cat` and `sleeps`, giving
+$(0,0.3302,0.6698)$. The projection weights and the remaining scores
+stay the same. The difference comes from the mask.
+
+A local band restricts direct reading in one layer, not all input
+positions capable of affecting the final output. Suppose the first
+layer is full and the second local with width 3. Position 7 in layer
+two reads states 5, 6, and 7. State 5 already depends on inputs 0–5,
+state 6 on 0–6, and state 7 on 0–7. A path from input position 0 to
+final position 7 therefore remains through the preceding layer.
+This permits information transfer but does not guarantee that the
+intermediate vector retains everything needed. Two width-3 local
+layers without a full layer reach only positions 3–7: each read
+extends the region two positions leftward.
+
+For eight positions, a full causal mask has 36 allowed pairs; a local
+mask has 21. Two full layers have 72 pairs, while one full plus one
+local has 57. These count connections per head; Q/K/V projections,
+FFNs, and residual additions remain. They describe the teaching example,
+not measured savings in a GPT-3 run.
+
+Alternation retains direct access to distant tokens in full layers
+while reducing allowed pairs in local layers. Savings require an
+implementation that avoids computing discarded elements. Masking a
+dense $T\times T$ matrix after computing it is insufficient.
+Fully materializing scores for one 175B full-attention layer at
+$T=2048$ in FP16 would require
+$96\cdot2048^2\cdot2=805306368$ bytes, or 768 MiB. This is one tensor's
+size, not measured peak training memory.
+
+### Space for demonstrations and the answer
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt3-2026-10-22/context-window-frame-229.png|Prompt tokens and the generated continuation on the right occupy positions in one sequence.]]
+
+*Jay Alammar, [How GPT3 Works — context window](https://jalammar.github.io/how-gpt3-works-visualizations-animations/).
+Complete frame 229 of the [original animation](https://jalammar.github.io/images/gpt3/05-gpt3-generate-output-context-window.gif),
+without cropping or redrawing,
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Input and continuation occupy one sequence. Words are drawn as tokens
+for clarity; actual BPE can split a word into several pieces.*
+
+Suppose an instruction takes 80 tokens, each demonstration plus separator
+takes 36, and the new question takes 50. Reserve 128 for the answer.
+The 2048-token window then fits
+
+$$
+K_{\max}=\left\lfloor
+\frac{2048-80-50-128}{36}\right\rfloor=49
+$$
+
+demonstrations. The complete sequence uses 2022 tokens; a fiftieth
+demonstration would make 2058. These are assumed lengths, not a
+measurement of the `Relation:` prompt. Long documents and answers
+leave less room for examples.
+
+Demonstrations also increase inference cost. With ordinary MHA, a
+full 175B KV cache for 2048 positions in FP16 would require
+$2\cdot96\cdot2048\cdot12288\cdot2$ bytes, or 9 GiB per request.
+This includes all layers' keys and values, excluding weights and
+temporary tensors. It assumes the entire history is retained at
+every layer; local layers may retain fewer positions. Storing
+175 billion parameters at two bytes each alone needs roughly
+350 GB. Prompting avoids task-specific training, but every request
+still executes a large model.
+
+<a id="the-scaling-experiment"></a>
+
+## Eight GPT-3 model sizes
+
+The eight GPT-3 configurations span from 125 million to 175 billion parameters, growing from
+12 to 96 layers in depth and from 768 to 12,288 in width. All eight models share a
+2,048-token context window.
+
+<details id="gpt3-training-configurations">
+<summary>Dimensions and training settings for all eight models</summary>
+
+| Model | Parameters | Layers | $d_{\rm model}$ | Heads | $d_{\rm head}$ | Batch size, tokens | Peak learning rate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GPT-3 Small | 125M | 12 | 768 | 12 | 64 | 0.5M | $6.0\times10^{-4}$ |
+| GPT-3 Medium | 350M | 24 | 1024 | 16 | 64 | 0.5M | $3.0\times10^{-4}$ |
+| GPT-3 Large | 760M | 24 | 1536 | 16 | 96 | 0.5M | $2.5\times10^{-4}$ |
+| GPT-3 XL | 1.3B | 24 | 2048 | 24 | 128 | 1M | $2.0\times10^{-4}$ |
+| GPT-3 2.7B | 2.7B | 32 | 2560 | 32 | 80 | 1M | $1.6\times10^{-4}$ |
+| GPT-3 6.7B | 6.7B | 32 | 4096 | 32 | 128 | 2M | $1.2\times10^{-4}$ |
+| GPT-3 13B | 13.0B | 40 | 5140 | 40 | 128 | 2M | $1.0\times10^{-4}$ |
+| GPT-3 175B | 175.0B | 96 | 12288 | 96 | 128 | 3.2M | $0.6\times10^{-4}$ |
+
+</details>
+
+Data: Brown et al., [Table 2.1, page 8](https://arxiv.org/pdf/2005.14165v4#page=8).
+Batches are measured in tokens; learning rates are peak values. Published entries are retained, including XL's
+24 heads and 13B's width 5140; the inconsistencies are discussed below.
+
+All eight models train on 300 billion tokens. Larger configurations
+use larger batches and lower peak learning rates. For 125M, these
+are 0.5 million tokens and $6\cdot10^{-4}$; for 175B, 3.2 million
+and $6\cdot10^{-5}$. Depth, width, and GPU computation distribution
+also change. This compares coordinated configurations at different
+scales, not an isolated depth-versus-width effect at fixed budget.
+
+Some published entries cannot be reconstructed from the usual identity
+$d_{\rm model}=h d_{\rm head}$: 1.3B lists 2048, 24, and 128; 13B lists
+5140, 40, and 128. They should be treated as reported values, not
+silently corrected when transcribed. Full training code and GPT-3
+weights are not released in the
+[publication repository](https://github.com/openai/gpt-3/tree/d7a9bb505df6f630f9bab3b30c889e52f22eb9ea).
+The detailed shapes above use the internally consistent 175B row.
+
+Appendix B specifies Adam with $\beta_1=0.9$, $\beta_2=0.95$,
+$\epsilon=10^{-8}$, global gradient-norm clipping at 1.0, and weight
+decay 0.1. Learning rate warms up linearly over 375 million tokens,
+then follows cosine decay to 10% of its maximum by 260 billion tokens;
+remaining training uses that rate. Batch size grows from 32,000 tokens
+to its final size over the first 4–12 billion tokens depending on
+configuration. Converting the entire schedule into steps by dividing
+by the final batch is therefore inaccurate.
+
+Training uses V100s with matrix operations split across GPUs and
+layers split across GPUs. In current terminology, these are widthwise
+and depthwise forms of model parallelism. The paper does not publish
+a concrete TP/PP topology for every configuration.
+
+<a id="data-and-sampling"></a>
+
+## The pre-training corpus mixture
+
+Raw Common Crawl contains copies, boilerplate, and documents unlike
+the desired training text. The authors filter it, remove near duplicates,
+and mix it with selected corpora. Table 2.2 distinguishes available
+source size, mixture weight, and actual epochs.
+
+| Source | Tokens, billions | Weight | Epochs |
+|---|---:|---:|---:|
+| filtered Common Crawl | 410 | 60% | 0.44 |
+| WebText2 | 19 | 22% | 2.9 |
+| Books1 | 12 | 8% | 1.9 |
+| Books2 | 55 | 8% | 0.43 |
+| English Wikipedia | 3 | 3% | 3.4 |
+
+The caption defines weight as the fraction of sampled examples.
+Rounded percentages sum to 101%; they are not an exact sampler
+configuration. Epoch counts are reported from the table, not
+recomputed from rounded weights. WebText2, Books1, and Wikipedia
+repeat; Common Crawl and Books2 receive less than one complete pass.
+Uniformly shuffling all source text would produce a different mixture.
+
+### Quality filtering and near duplicates
+
+Appendix A takes positive classifier examples from curated WebText,
+Wikipedia, and books, and negatives from raw Common Crawl.
+Logistic regression uses HashingTF features. Its score measures
+similarity to curated corpora, not the truth of each document's claims.
+
+A document with score $s$ is retained if a draw from
+`np.random.pareto(9)` exceeds $1-s$. Retention probability is
+$(2-s)^{-9}$: 1 at $s=1$, approximately 0.424 at $s=0.9$, and
+$1/512$ at $s=0$. Stochastic selection keeps some low-scoring documents
+rather than imposing one hard threshold, retaining some diversity
+outside the positive-example distribution.
+
+MinHashLSH with ten hashes then finds near duplicates within and
+across corpora; WebText is additionally removed from Common Crawl.
+Appendix A reports an average dataset-size reduction of 10%.
+Corpus deduplication and test-overlap removal solve different problems:
+one reduces repeated text, the other prevents training on test answers.
+
+### Document packing
+
+Training uses length-2048 sequences. Short documents are packed together
+with an end-of-text token between them. In `a b EOT c d`, token
+`c` can still attend to `a`, `b`, and `EOT`: the authors do not
+apply document-boundary block-diagonal masks. EOT signals a boundary
+but does not itself block attention across it. Within each source,
+examples are drawn without replacement until the end of a pass;
+the source may then be reused
+([Appendix B](https://arxiv.org/pdf/2005.14165v4#page=43)).
 
 <a id="mechanics-of-a-few-shot-prompt"></a>
 
@@ -406,236 +641,6 @@ scores 82.8%, and the background correction scores 89.2%. On HellaSwag,
 the mean scores 77.2% and the correction drops to 53.5%. These are
 Holtzman et al.'s results, not Brown et al.'s.
 [[05 Источники/Papers/Holtzman et al. — Surface Form Competition.md|Experimental setup and sources]].
-
-<span id="архитектура-знакомый-блок-в-новом-масштабе"></span>
-
-## GPT-3 architecture
-
-GPT-3 retains GPT-2's decoder-only architecture: next-token prediction,
-pre-sublayer normalization, modified initialization, and reversible
-tokenization. FFN width is $4d_{\rm model}$. Attention remains causal.
-Compared with GPT-2, context grows from 1024 to 2048 tokens, and full
-attention layers alternate with locally banded sparse layers
-([§2.1](https://arxiv.org/pdf/2005.14165v4#page=8)).
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt3-2026-10-22/07-gpt3-processing-transformer-blocks.gif|The vertical arrow traces one position through a stack of decoder blocks ending at block 96.]]
-
-*Jay Alammar, [How GPT3 Works — stack of 96 decoder layers](https://jalammar.github.io/how-gpt3-works-visualizations-animations/).
-One token passes through all 96 blocks of the largest model. Dots
-represent omitted blocks between 4 and 96. Internal attention and FFNs
-are not drawn; the animation does not specify local-layer masks.
-Original animation,
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).*
-
-The 175B model has hidden width 12,288, 96 heads, head dimension 128,
-and FFN width 49,152. For one length-$T$ request, block input has
-shape $[1,T,12288]$. Projected and head-split Q/K/V have shape
-$[1,96,T,128]$. Head outputs concatenate and project back to 12,288;
-the FFN then applies its two dense projections at each position.
-Sparse attention connections do not mean MoE: this GPT-3 has no router
-or selection of several experts.
-
-<a id="gpt3-full-local-attention"></a>
-
-### Full and local attention
-
-In GPT-2, the query at position $i$ could read keys at every $j\le i$
-in every layer. GPT-3 keeps full layers and alternates them with layers
-that restrict each query to its own position and a band immediately to
-its left.
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/long-context-review-2026-09/mistral-sliding-window.png|Two masks for The cat sat on the; in the on row, the full mask allows The and the local mask excludes it]]
-
-*Albert Q. Jiang et al., [Mistral 7B, Figure 1](https://arxiv.org/html/2310.06825v1#S2.F1).
-[Unmodified original](https://arxiv.org/html/2310.06825v1/swa.png),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The right panel shows a stack of local layers in Mistral, not GPT-3's
-alternating pattern.*
-
-In the `on` row, each column is a key. The full mask allows `The`,
-`cat`, `sat`, and `on`. The middle panel's window holds three positions
-including the query itself, so `The` drops out. The final `the` is to
-the right of the query and stays masked in both panels. A one admits
-the score to softmax; it does not specify its weight. The GPT-3 paper
-does not give the exact band width in [Section 2.1](https://arxiv.org/html/2005.14165v4#S2.SS1).
-
-Take the query at `sleeps` in the [[00 Учебник/05 Attention и Transformer/02 Self-Attention — Q, K, V|three-position attention example]].
-It gives scaled scores $(1,1,2)/\sqrt2$ for `a`, `cat` and `sleeps`.
-Full causal attention permits all three, with weights
-$(0.2483,0.2483,0.5035)$. A two-position window masks `a`, so
-softmax now normalizes only across `cat` and `sleeps`, giving
-$(0,0.3302,0.6698)$. The projection weights and the remaining scores
-stay the same. The difference comes from the mask.
-
-A local band restricts direct reading in one layer, not all input
-positions capable of affecting the final output. Suppose the first
-layer is full and the second local with width 3. Position 7 in layer
-two reads states 5, 6, and 7. State 5 already depends on inputs 0–5,
-state 6 on 0–6, and state 7 on 0–7. A path from input position 0 to
-final position 7 therefore remains through the preceding layer.
-This permits information transfer but does not guarantee that the
-intermediate vector retains everything needed. Two width-3 local
-layers without a full layer reach only positions 3–7: each read
-extends the region two positions leftward.
-
-For eight positions, a full causal mask has 36 allowed pairs; a local
-mask has 21. Two full layers have 72 pairs, while one full plus one
-local has 57. These count connections per head; Q/K/V projections,
-FFNs, and residual additions remain. They describe the teaching example,
-not measured savings in a GPT-3 run.
-
-Alternation retains direct access to distant tokens in full layers
-while reducing allowed pairs in local layers. Savings require an
-implementation that avoids computing discarded elements. Masking a
-dense $T\times T$ matrix after computing it is insufficient.
-Fully materializing scores for one 175B full-attention layer at
-$T=2048$ in FP16 would require
-$96\cdot2048^2\cdot2=805306368$ bytes, or 768 MiB. This is one tensor's
-size, not measured peak training memory.
-
-### Space for demonstrations and the answer
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt3-2026-10-22/context-window-frame-229.png|Prompt tokens and the generated continuation on the right occupy positions in one sequence.]]
-
-*Jay Alammar, [How GPT3 Works — context window](https://jalammar.github.io/how-gpt3-works-visualizations-animations/).
-Complete frame 229 of the [original animation](https://jalammar.github.io/images/gpt3/05-gpt3-generate-output-context-window.gif),
-without cropping or redrawing,
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-Input and continuation occupy one sequence. Words are drawn as tokens
-for clarity; actual BPE can split a word into several pieces.*
-
-Suppose an instruction takes 80 tokens, each demonstration plus separator
-takes 36, and the new question takes 50. Reserve 128 for the answer.
-The 2048-token window then fits
-
-$$
-K_{\max}=\left\lfloor
-\frac{2048-80-50-128}{36}\right\rfloor=49
-$$
-
-demonstrations. The complete sequence uses 2022 tokens; a fiftieth
-demonstration would make 2058. These are assumed lengths, not a
-measurement of the sentiment prompt above. Long documents and answers
-leave less room for examples.
-
-Demonstrations also increase inference cost. With ordinary MHA, a
-full 175B KV cache for 2048 positions in FP16 would require
-$2\cdot96\cdot2048\cdot12288\cdot2$ bytes, or 9 GiB per request.
-This includes all layers' keys and values, excluding weights and
-temporary tensors. It assumes the entire history is retained at
-every layer; local layers may retain fewer positions. Storing
-175 billion parameters at two bytes each alone needs roughly
-350 GB. Prompting avoids task-specific training, but every request
-still executes a large model.
-
-<a id="the-scaling-experiment"></a>
-
-## Eight GPT-3 model sizes
-
-<details id="gpt3-training-configurations">
-<summary>Dimensions and training settings for all eight models</summary>
-
-| Model | Parameters | Layers | $d_{\rm model}$ | Heads | $d_{\rm head}$ | Batch size, tokens | Peak learning rate |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| GPT-3 Small | 125M | 12 | 768 | 12 | 64 | 0.5M | $6.0\times10^{-4}$ |
-| GPT-3 Medium | 350M | 24 | 1024 | 16 | 64 | 0.5M | $3.0\times10^{-4}$ |
-| GPT-3 Large | 760M | 24 | 1536 | 16 | 96 | 0.5M | $2.5\times10^{-4}$ |
-| GPT-3 XL | 1.3B | 24 | 2048 | 24 | 128 | 1M | $2.0\times10^{-4}$ |
-| GPT-3 2.7B | 2.7B | 32 | 2560 | 32 | 80 | 1M | $1.6\times10^{-4}$ |
-| GPT-3 6.7B | 6.7B | 32 | 4096 | 32 | 128 | 2M | $1.2\times10^{-4}$ |
-| GPT-3 13B | 13.0B | 40 | 5140 | 40 | 128 | 2M | $1.0\times10^{-4}$ |
-| GPT-3 175B | 175.0B | 96 | 12288 | 96 | 128 | 3.2M | $0.6\times10^{-4}$ |
-
-</details>
-
-Data: Brown et al., [Table 2.1, page 8](https://arxiv.org/pdf/2005.14165v4#page=8).
-All rows use a 2048-token context. Batches are measured in tokens; learning
-rates are peak values. Published entries are retained, including XL's
-24 heads and 13B's width 5140; the inconsistencies are discussed below.
-
-All eight models train on 300 billion tokens. Larger configurations
-use larger batches and lower peak learning rates. For 125M, these
-are 0.5 million tokens and $6\cdot10^{-4}$; for 175B, 3.2 million
-and $6\cdot10^{-5}$. Depth, width, and GPU computation distribution
-also change. This compares coordinated configurations at different
-scales, not an isolated depth-versus-width effect at fixed budget.
-
-Some published entries cannot be reconstructed from the usual identity
-$d_{\rm model}=h d_{\rm head}$: 1.3B lists 2048, 24, and 128; 13B lists
-5140, 40, and 128. They should be treated as reported values, not
-silently corrected when transcribed. Full training code and GPT-3
-weights are not released in the
-[publication repository](https://github.com/openai/gpt-3/tree/d7a9bb505df6f630f9bab3b30c889e52f22eb9ea).
-The detailed shapes above use the internally consistent 175B row.
-
-Appendix B specifies Adam with $\beta_1=0.9$, $\beta_2=0.95$,
-$\epsilon=10^{-8}$, global gradient-norm clipping at 1.0, and weight
-decay 0.1. Learning rate warms up linearly over 375 million tokens,
-then follows cosine decay to 10% of its maximum by 260 billion tokens;
-remaining training uses that rate. Batch size grows from 32,000 tokens
-to its final size over the first 4–12 billion tokens depending on
-configuration. Converting the entire schedule into steps by dividing
-by the final batch is therefore inaccurate.
-
-Training uses V100s with matrix operations split across GPUs and
-layers split across GPUs. In current terminology, these are widthwise
-and depthwise forms of model parallelism. The paper does not publish
-a concrete TP/PP topology for every configuration.
-
-<a id="data-and-sampling"></a>
-
-## The pre-training corpus mixture
-
-Raw Common Crawl contains copies, boilerplate, and documents unlike
-the desired training text. The authors filter it, remove near duplicates,
-and mix it with selected corpora. Table 2.2 distinguishes available
-source size, mixture weight, and actual epochs.
-
-| Source | Tokens, billions | Weight | Epochs |
-|---|---:|---:|---:|
-| filtered Common Crawl | 410 | 60% | 0.44 |
-| WebText2 | 19 | 22% | 2.9 |
-| Books1 | 12 | 8% | 1.9 |
-| Books2 | 55 | 8% | 0.43 |
-| English Wikipedia | 3 | 3% | 3.4 |
-
-The caption defines weight as the fraction of sampled examples.
-Rounded percentages sum to 101%; they are not an exact sampler
-configuration. Epoch counts are reported from the table, not
-recomputed from rounded weights. WebText2, Books1, and Wikipedia
-repeat; Common Crawl and Books2 receive less than one complete pass.
-Uniformly shuffling all source text would produce a different mixture.
-
-### Quality filtering and near duplicates
-
-Appendix A takes positive classifier examples from curated WebText,
-Wikipedia, and books, and negatives from raw Common Crawl.
-Logistic regression uses HashingTF features. Its score measures
-similarity to curated corpora, not the truth of each document's claims.
-
-A document with score $s$ is retained if a draw from
-`np.random.pareto(9)` exceeds $1-s$. Retention probability is
-$(2-s)^{-9}$: 1 at $s=1$, approximately 0.424 at $s=0.9$, and
-$1/512$ at $s=0$. Stochastic selection keeps some low-scoring documents
-rather than imposing one hard threshold, retaining some diversity
-outside the positive-example distribution.
-
-MinHashLSH with ten hashes then finds near duplicates within and
-across corpora; WebText is additionally removed from Common Crawl.
-Appendix A reports an average dataset-size reduction of 10%.
-Corpus deduplication and test-overlap removal solve different problems:
-one reduces repeated text, the other prevents training on test answers.
-
-### Document packing
-
-Training uses length-2048 sequences. Short documents are packed together
-with an end-of-text token between them. In `a b EOT c d`, token
-`c` can still attend to `a`, `b`, and `EOT`: the authors do not
-apply document-boundary block-diagonal masks. EOT signals a boundary
-but does not itself block attention across it. Within each source,
-examples are drawn without replacement until the end of a pass;
-the source may then be reused
-([Appendix B](https://arxiv.org/pdf/2005.14165v4#page=43)).
 
 <span id="ключевые-результаты-без-упрощения"></span>
 
@@ -1138,14 +1143,12 @@ instruction-tuned model, or tool-using system.
 
 ## From GPT-3 to the first LLaMA
 
-The [[00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура#gpt-llama-comparison|first LLaMA]]
-uses the same task format: demonstrations and the unfinished answer
-go in one sequence. The forward pass changes. Every layer uses full
-causal attention, RMSNorm replaces LayerNorm, RoPE applies position to
-queries and keys, and the FFN uses SwiGLU. Both papers use a 2,048-token
-window. At roughly the same model size (13B), LLaMA trained on one
-trillion tokens, compared with 300 billion for GPT-3. Comparing the
-finished models does not isolate the contribution of these changes.
+[[en/00 Textbook/07 Anatomy of a modern LLM/01 LLaMA as a baseline architecture#gpt-llama-comparison|The first LLaMA]]
+keeps the same prefix task format and 2,048-position context window, while changing the
+forward pass: every layer uses full causal attention, pre-norm uses RMSNorm, RoPE is applied
+to queries and keys, and the FFN uses SwiGLU. At roughly 13B parameters, LLaMA trained on 1
+trillion tokens compared with 300 billion for GPT-3 and uses a different tokenizer, so
+comparing the finished models does not isolate the effect of any single change.
 
 [[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/07 T5 — text-to-text Transformer|T5]]
 [first appeared as a preprint in 2019](https://arxiv.org/abs/1910.10683v1), before GPT-3. Its encoder reads the input in both directions, and a separate decoder attends to the encoder states when generating.

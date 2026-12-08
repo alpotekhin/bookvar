@@ -5100,7 +5100,7 @@ describe('static handbook output', () => {
     for (const locale of ['', 'en/']) {
       const html=await readFile(join(distDir,locale,'textbook/modern-llm/decoder-block/index.html'),'utf8');
       const gemma=html.match(/id="gemma3-mixed-kv-cache"[\s\S]*?(?=<h2\b)/)?.[0];
-      const qwen=html.match(/id="qwen3-checkpoint-shapes"[\s\S]*?(?=<h3\b)/)?.[0];
+      const qwen=html.match(/id="qwen3-checkpoint-shapes"[\s\S]*?(?=<h3\b[^>]*id="локальное-окно-меняет-доступный-контекст")/)?.[0];
       expect(gemma).toMatch(/<img[^>]+src="[^"]*\/gemma-3-kv-cache\.svg"[^>]*alt="[^"]+"/);
       expect(gemma).toContain('https://arxiv.org/html/2503.19786v1#S5.F6');
       expect(gemma).toContain('https://creativecommons.org/licenses/by/4.0/');
@@ -5195,7 +5195,7 @@ describe('static handbook output', () => {
     expect(positions.every((position,i)=>position>=0&&(i===0||position>positions[i-1]))).toBe(true);
     const chapter=await readFile(join(distDir,llama.slice(1),'index.html'),'utf8');
     expect(chapter).toContain('id="gpt-llama-comparison"');
-    const comparison=chapter.match(/<a id="gpt-llama-comparison"><\/a>[\s\S]*?(?=<h2\b[^>]*id="от-токенов-к-вероятности-продолжения")/)?.[0];
+    const comparison=chapter.match(/<a id="gpt-llama-comparison"><\/a>[\s\S]*?(?=<a id="gpt-llama-tokenization")/)?.[0];
     expect(comparison).toBeDefined();
     const generations=comparison!.match(/<table>[\s\S]*?<\/table>/)?.[0];
     expect(generations).toBeDefined();
@@ -5274,7 +5274,7 @@ describe('static handbook output', () => {
     const note = '/sources/papers/surface-form-competition/';
     for (const locale of ['', 'en/']) {
       const chapter = await readFile(join(distDir, locale, 'textbook/models/gpt-3/index.html'), 'utf8');
-      const section = chapter.match(/<a id="gpt3-surface-form-competition"><\/a>[\s\S]*?(?=<span id="архитектура-знакомый-блок-в-новом-масштабе")/)?.[0];
+      const section = chapter.match(/<a id="gpt3-surface-form-competition"><\/a>[\s\S]*?(?=<span id="ключевые-результаты-без-упрощения")/)?.[0];
       expect(section).toBeDefined();
       const image = section!.match(/<img[^>]+src="([^"]*\/holtzman-figure3\.png)"[^>]*alt="[^"]+"/)?.[1];
       expect(image).toBeDefined();
@@ -5373,14 +5373,14 @@ describe('static handbook output', () => {
       expect(html).not.toContain('katex-error');
     }
   });
-  it('presents the GPT-3 prompt, byte positions and demonstration figure before architecture', async () => {
+  it('presents the GPT-3 demonstrations before architecture and detailed scoring after it', async () => {
     for (const locale of ['', 'en/']) {
       const html=await readFile(join(distDir,locale,'textbook/models/gpt-3/index.html'),'utf8');
       const main=html.slice(html.indexOf('sl-markdown-content'));
       const sequence=['id="gpt3-relation-shots"','Relation: contradiction','39793, 434',
-        'min-figure2-demonstrations.png','tokens-through-stack-frame-385.png',
-        'id="gpt3-candidate-scores"','id="gpt3-full-local-attention"',
-        'id="gpt3-training-configurations"','id="gpt3-next-models"'];
+        'min-figure2-demonstrations.png','id="gpt3-full-local-attention"',
+        'id="gpt3-training-configurations"','tokens-through-stack-frame-385.png',
+        'id="gpt3-candidate-scores"','id="gpt3-next-models"'];
       const offsets=sequence.map(token=>main.indexOf(token));
       expect(offsets.every((at,i)=>at>=0&&(i===0||at>offsets[i-1]))).toBe(true);
       expect(main).toContain('href="/'+locale+'textbook/modern-llm/llama-architecture/" rel="next"');
@@ -5428,12 +5428,14 @@ describe('static handbook output', () => {
       expect(gpt3).toContain('href="https://aclanthology.org/2022.emnlp-main.759.pdf#page=2"');
       expect(createHash('sha256').update(await readFile(join(distDir, decodeURIComponent(figure!)))).digest('hex'))
         .toBe('0c9388f07b5f6f8bc6c2dda6e4336e837a61250dcf60568a7270b05daf69d587');
-      const order = ['id="gpt-llama-comparison"', 'cs336-model-overview.png', 'cs336-prenorm-block.png',
+      const order = ['cs336-model-overview.png', 'cs336-prenorm-block.png', 'roformer-figure1.png',
+        'id="gpt-llama-comparison"',
         'id="gpt-llama-beyond-block"', 'llama1-figure3-natural-questions.png', 'sardana24a-figure1.png']
         .map(fragment => llama.indexOf(fragment));
       expect(order.every((position, index) => position >= 0 && (index === 0 || position > order[index - 1]))).toBe(true);
-      const llamaRoute = ['id="llama-relation-prefix"', 'id="gpt-llama-tokenization"',
+      const llamaRoute = ['id="llama-relation-prefix"',
         'cs336-model-overview.png', 'id="llama-pretraining-data"', 'id="llama-v1-results"',
+        'id="gpt-llama-tokenization"',
         'id="natural-questions-gpt-llama"', 'id="llama-generations"']
         .map(fragment => llama.indexOf(fragment));
       expect(llamaRoute.every((position, index) => position >= 0 && (!index || position > llamaRoute[index - 1]))).toBe(true);
@@ -5971,13 +5973,13 @@ describe('static handbook output', () => {
     const route = 'textbook/modern-llm/llama-architecture/';
     for (const locale of ['', 'en/']) {
       const chapter = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
-      const section = chapter.match(/<a id="gpt-llama-comparison"><\/a>[\s\S]*?(?=<span id="сначала-вся-модель-на-одной-странице")/)?.[0];
+      const section = chapter.match(/<a id="gpt-llama-comparison"><\/a>[\s\S]*?(?=<a id="gpt-llama-tokenization")/)?.[0];
       expect(section).toBeDefined();
       const stops = [
         'id="gpt1-to-gpt2"', 'xiong-pre-post-norm.png',
         'id="gpt2-to-gpt3"', 'min-figure2-demonstrations.png', 'mistral-sliding-window.png',
         'id="gpt3-to-llama1"', 'id="gpt-llama-position-shift"',
-        'gpt2-input-embedding-positional-encoding-3.png', 'roformer-figure1.png', 'tajima-figure1-ffn.svg',
+        'gpt2-input-embedding-positional-encoding-3.png', 'tajima-figure1-ffn.svg',
       ].map(name => section!.indexOf(name));
       expect(stops.every((offset, i) => offset > (i ? stops[i - 1] : -1))).toBe(true);
       for (const url of [
@@ -5985,9 +5987,12 @@ describe('static handbook output', () => {
         'https://aclanthology.org/2022.emnlp-main.759.pdf#page=2',
         'https://arxiv.org/html/2310.06825v1#S2.F1',
         'https://jalammar.github.io/illustrated-gpt2/#input-encoding',
-        'https://arxiv.org/pdf/2104.09864v5#page=5',
         'https://arxiv.org/html/2506.23225v1#S1.F1',
       ]) expect(section).toContain(url);
+      expect(section).toContain('href="#llama-roformer-figure"');
+      const rope = chapter.match(/<a id="llama-roformer-figure"><\/a>[\s\S]*?(?=<span id="изменение-4-swiglu-вместо-обычной-ffn")/)?.[0];
+      expect(rope).toContain('roformer-figure1.png');
+      expect(rope).toContain('https://arxiv.org/pdf/2104.09864v5#page=5');
       const plate = section!.match(/<img[^>]+src="([^"]*\/min-figure2-demonstrations\.png)"[^>]+alt="[^"]+"/)?.[1];
       expect(plate).toBeDefined();
       const file = await readFile(join(distDir, decodeURIComponent(plate!)));

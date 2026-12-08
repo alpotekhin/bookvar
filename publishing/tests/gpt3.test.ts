@@ -120,4 +120,21 @@ describe('GPT-3 chapter contracts',()=>{
       expect(page).toContain('gpt3-training-configurations');
     }
   });
+  it('explains the model and its training before the detailed scoring rules in both editions',()=>{
+    const en=read('en/00 Textbook/06 Encoder Decoder and Encoder-Decoder/06 GPT-3 — in-context learning.md').toString();
+    for (const [page,data,mobileNumbers] of [
+      [body,'id="данные-и-режим-семплирования"','от 125 млн до 175 млрд параметров'],
+      [en,'id="data-and-sampling"','125 million to 175 billion parameters']
+    ]) {
+      const positions=[
+        'id="gpt3-relation-shots"','id="gpt3-full-local-attention"',
+        'id="gpt3-training-configurations"',data,'id="gpt3-candidate-scores"',
+        'id="ключевые-результаты-без-упрощения"','id="gpt3-next-models"'
+      ].map(id=>page.indexOf(id));
+      expect(positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1]))).toBe(true);
+      const preTable=page.slice(positions[1],positions[2]);
+      expect(preTable).toContain(mobileNumbers);
+      expect(preTable).toMatch(/(?:2048|2,048)/);
+    }
+  });
 });

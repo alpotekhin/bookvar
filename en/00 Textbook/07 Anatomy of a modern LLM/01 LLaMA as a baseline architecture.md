@@ -4,10 +4,10 @@ type: textbook-chapter
 status: canonical
 locale: en
 translation_status: current
-canonical_revision: "23084f7630399202af0453352e3ca725394da6e5a2bde20c3a42d7adcf8cdb93"
-translation_reviewed: "2026-11-21"
+canonical_revision: "4b26218cb822f3e64382cc1531a9b9f4f16d922938bd4f88a41d981479561eae"
+translation_reviewed: "2026-12-08"
 translation_of: "00 Учебник/07 Анатомия современной LLM/01 LLaMA как базовая архитектура.md"
-last_updated: 2026-11-21
+last_updated: 2026-12-08
 previous: "[[02 Areas/ML & DL/00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning]]"
 next: "[[02 Areas/ML & DL/00 Учебник/07 Анатомия современной LLM/02 Современный decoder block]]"
 primary_sources:
@@ -50,318 +50,10 @@ label. The [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 �
 of different lengths.
 
 
-<a id="gpt-llama-comparison"></a>
-<a id="от-gpt-3-к-первой-llama"></a>
-
-<a id="от-gpt-1-к-первой-llama"></a>
-
-## From GPT-1 to the first LLaMA
-
-GPT-1 applied a trained classifier to the last position of the pair.
-From GPT-2 onward, the vocabulary projection can score the answer.
-GPT-3 and LLaMA v1 share a 2,048-token window and a pretraining
-objective: predict the next token. They encode position at different stages and use different
-feed-forward layers.
-
-| Model | Decoder | Training and task interface |
-| --- | --- | --- |
-| [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение#gpt1-decoder-architecture|GPT-1 (2018)]] | Post-norm, absolute position embeddings; 512 tokens. | About 117M parameters. BooksCorpus, then task-specific fine-tuning. |
-| [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык#gpt2-pre-norm|GPT-2 (2019)]] | Pre-norm, final LayerNorm; 1,024 tokens. | Up to 1.56B parameters. WebText. The prefix specifies the task. |
-| [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-full-local-attention|GPT-3 (2020)]] | Alternating full and local attention layers; 2,048 tokens. | 125M to 175B parameters, 300B training tokens per model. Evaluation varies the number of demonstrations. |
-| LLaMA v1 (2023) | RMSNorm, RoPE, SwiGLU, full attention; 2,048 tokens. | 7B to 65B parameters, 1T to 1.4T training tokens. The prefix specifies the task. |
-
-Sources: [GPT-1, §§3–4](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=3),
-[GPT-2, §§2–3](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=3)
-and the [corrected release counts](https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/README.md),
-[GPT-3, §2](https://arxiv.org/html/2005.14165v4#S2), and
-[LLaMA, §§2–3](https://arxiv.org/html/2302.13971v1#S2).
-
-<details id="llama-gpt-history">
-<summary>How GPT‑1, GPT‑2 and GPT‑3 handle the same pair</summary>
-
-<a id="gpt1-to-gpt2"></a>
-
-### GPT-1 → GPT-2: from a classifier to text completion
-
-In [Figure 1 of the GPT-1 paper](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=4),
-the `Entailment` branch wraps the premise and hypothesis in special tokens:
-`[Start, A cat sleeps, Delim, An animal rests, Extract]`.
-At the last position, `Extract` can attend to both sentences.
-The `Task Classifier` maps its 768-dimensional state to three
-logits, one each for entailment, contradiction and neutrality.
-The labels are used to fine-tune the head and decoder. The correct
-label is not appended to the sentence pair.
-
-GPT-2 can take the task as ordinary text:
-
-~~~text
-Premise: A cat sleeps.
-Hypothesis: An animal rests.
-Relation:
-~~~
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt2-2026-10-22/gpt2-output-projection-2.png|The 768-dimensional output of small GPT-2 is compared with all 50,257 rows in its token embedding table.]]
-
-*Jay Alammar, [The Illustrated GPT-2, Model Output](https://jalammar.github.io/illustrated-gpt2/#model-output),
-[unmodified original](https://jalammar.github.io/images/gpt2/gpt2-output-projection-2.png),
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).*
-
-Alammar illustrates the first position. For the sentence pair, use
-the state of the last input token in `Relation:`. It is compared with all 50,257
-vocabulary rows. The projection scores possible next tokens rather than
-three classes. The [released GPT-2 code](https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/src/model.py)
-applies a final LayerNorm before this projection, omitted in the figure.
-In the [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык#gpt2-relation-prefix|worked GPT-2 example]],
-` entailment` is two tokens. If its first token has probability 0.4
-and its second has conditional probability 0.5, the whole label scores
-$0.4\cdot0.5=0.20$, below the single-token ` neutral` at 0.25.
-These probabilities illustrate the calculation; they are not
-predictions from the released GPT-2.
-
-Text completion and the move to pre-norm are separate changes.
-The smallest GPT-2 still has GPT-1's 12 layers, 12 heads, and width
-of 768, while the window grows from 512 to 1,024 tokens.
-Inside the block, LayerNorm moves from the sum to the input of the sublayer:
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/norm-gating-2026-10-22/xiong-pre-post-norm.png|Two residual paths: on the left, LayerNorm follows each addition; on the right, it precedes attention and the FFN.]]
-
-*Ruibin Xiong et al.,
-[On Layer Normalization in the Transformer Architecture](https://proceedings.mlr.press/v119/xiong20b.html),
-[Figure 1, p. 2](https://proceedings.mlr.press/v119/xiong20b/xiong20b.pdf#page=2),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The diagram
-compares the placement of LayerNorm, not the sizes or other details of GPT.*
-
-Follow the lower skip path. In the GPT-1 ordering on the left, the input
-bypasses attention, but the sum still passes through LayerNorm. In GPT-2
-on the right, the input goes straight to the addition, and LayerNorm
-prepares the input to attention. If attention adds zero, its
-residual addition on the right preserves the input. On the left the
-same sum still passes through LayerNorm.
-
-<a id="gpt2-to-gpt3"></a>
-
-### GPT-2 → GPT-3: demonstrations and scale
-
-GPT-2 already received demonstrations in some experiments, including
-[[#natural-questions-gpt-llama|closed-book question answering]].
-GPT-3 varied the number of demonstrations systematically. The model
-could receive a task description alone, the task with one solved example,
-or the task with several solved examples. The weights stay fixed across
-these evaluations.
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt-continuity-2026-11-10/min-figure2-demonstrations.png|Three labeled texts and a fourth with its label blank go into the model. Positive below the model is its prediction.]]
-
-*Sewon Min et al., [Rethinking the Role of Demonstrations, Figure 2](https://aclanthology.org/2022.emnlp-main.759.pdf#page=2).
-Complete figure, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
-
-The figure puts three texts labeled `Positive`, `Neutral`, and
-`Negative` before the test input. All four lines form one input
-sequence. The `Positive` below the model is its prediction, outside
-the prompt. Remove the first three lines and the same test input
-remains. Make the same change to the example about the cat: in
-one-shot, put a labeled pair about a door before it. Both prompts
-start with the same instruction to choose one of the three labels.
-Here is the text after the instruction:
-
-~~~text
-Premise: The door is open.
-Hypothesis: The door is shut.
-Relation: contradiction
-
-Premise: A cat sleeps.
-Hypothesis: An animal rests.
-Relation:
-~~~
-
-Remove the first pair and its blank separator for zero-shot. Both prompts score
-the same continuations after the final `Relation:`. The scores can
-change because the first pair's tokens are now in the context; there
-is no backward pass. The
-[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-relation-shots|GPT-3 chapter]]
-adds a second demonstration.
-
-Brown et al. repeated the evaluation on eight model sizes, from
-125 million to 175 billion parameters. Each model processed
-300 billion training tokens. This lets us compare how much the
-demonstrations helped at different sizes on the same task. On the
-ANLI R3 test split, another sentence-pair classification task,
-GPT-3 175B scored 34.5% with no demonstrations, 35.1% with one and
-40.2% with 50. The 13B model scored 34.5% with 50, close to the 33.3%
-expected from guessing among three labels.
-[Brown et al., Table H.1](https://arxiv.org/html/2005.14165v4#A8.T1).
-The [original plot, Figure 3.9](https://arxiv.org/html/2005.14165v4#S3.F9)
-traces the three conditions across model sizes. Compare the curves
-at the same horizontal position to see the effect of demonstrations.
-The plot's caption says `dev`; the numbers above come from the
-`test` row of Table H.1. The [ANLI prompt](https://arxiv.org/html/2005.14165v4#A7.F10)
-used `True`, `False` and `Neither` rather than the labels in our example.
-
-GPT-3 kept the main GPT-2 block but changed the mask in some layers.
-
-</details>
-
-<a id="какие-токены-читает-один-слой"></a>
-
-### Which tokens can one layer read?
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/long-context-review-2026-09/mistral-sliding-window.png|Full causal attention, a three-position causal window, and the receptive field across several local layers.]]
-
-*Albert Q. Jiang et al., [Mistral 7B, Figure 1](https://arxiv.org/html/2310.06825v1#S2.F1).
-[Unmodified original](https://arxiv.org/html/2310.06825v1/swa.png),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The two masks illustrate the principle, not GPT-3's configuration.*
-
-The row for `on` lists the keys its query can read. In the left matrix,
-those are `The`, `cat`, `sat` and `on` itself. In the middle, `The`
-drops out: the pictured window holds three positions including the
-current one. The final `the` is to the right of the query and is
-inaccessible in both masks. A one marks an allowed connection,
-not a softmax weight.
-
-GPT-1, GPT-2 and the first LLaMA use the left-hand mask at every layer.
-GPT-3 alternates full and local layers. If `cat` already read `The` in
-a full layer, the next local layer can receive information about `The`
-through the state at `cat`, even though `on` has no direct connection
-to `The`. The right panel shows a different case: several consecutive
-local layers, as in Mistral. The GPT-3 authors do not specify their
-local window width. The
-[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-full-local-attention|GPT-3 example]]
-computes a query's weights before and after removing a distant key.
-
-<a id="gpt3-to-llama1"></a>
-
-### GPT-3 → LLaMA: a new block at the same context length
-
-The first LLaMA uses full causal attention in every layer. In the
-example above, `on` can attend to `The` in each layer. The window
-stays at 2,048 tokens: the mask and the length of the window are
-separate choices. Its [[#Pre-norm and residual connections|pre-norm block]]
-keeps the GPT-2 and GPT-3 ordering, but RMSNorm rescales without
-subtracting the mean.
-
-<a id="gpt-llama-position-shift"></a>
-
-In GPT-2 and GPT-3, position enters the token state before the first
-block. The [GPT-2 implementation](https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/src/model.py#L141-L165)
-adds a row of the learned `wpe` table, selected by position, to each
-token embedding. GPT-3 keeps that design. Its local layers change which
-keys a query can read, not how positions are encoded
-([Brown et al., §2.1](https://arxiv.org/html/2005.14165v4#S2.SS1)).
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt2-2026-10-22/gpt2-input-embedding-positional-encoding-3.png|GPT-2 adds the token embedding and the position embedding before the first block.]]
-
-*Jay Alammar, [The Illustrated GPT-2, Input Encoding](https://jalammar.github.io/illustrated-gpt2/#input-encoding),
-[original PNG](https://jalammar.github.io/images/gpt2/gpt2-input-embedding-positional-encoding-3.png),
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-The figure labels the first position #1; the code indexes it at 0.*
-
-Take two toy tokens, `a` and `cat`, with embeddings $(1,0)$ and $(0,1)$.
-Use one head and identity Q/K/V projections, and leave out normalization
-to isolate the effect of position. Let the rows $p_0,p_1,p_2$ be
-$(0,0),(1,0),(0,1)$. At positions 0 and 1, the vectors after addition are
-$(1,0)$ and $(1,1)$. The dot product of the query for `cat` and the key
-for `a` is 1. Give the same tokens indices 1 and 2 instead and their
-vectors become $(2,0)$ and $(0,2)$, with a dot product of 0. The gap is
-unchanged, but the table rows are different. The values V change too:
-they are projected from the same input states.
-
-The [first LLaMA, §2.2](https://arxiv.org/html/2302.13971v1#S2.SS2) has
-no `wpe` table. Each layer computes Q, K and V first, then rotates Q
-and K. In RoFormer's upper panel, `Query / Key` is on the left and
-`Position Encoded Query / Key` is on the right. Between them is the
-rotation: position $m$ supplies the angle $m\theta_1$, and the input
-is the query or key that has already been projected.
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/positions-2026-10-21/roformer-figure1.png|RoFormer rotates one pair of coordinates in the upper panel and uses different frequencies for several pairs in the lower panel.]]
-
-*Jianlin Su et al., [RoFormer v5, Figure 1, p. 5](https://arxiv.org/pdf/2104.09864v5#page=5).
-Original figure and caption, unaltered;
-[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).*
-
-Return to `a` and `cat`. Without the added position vectors, the key
-and query before rotation are $(1,0)$ and $(0,1)$. At one radian per
-position, the key at 0 is unchanged and the query at 1 becomes
-$(-\sin 1,\cos 1)$. Their dot product is $-\sin 1\approx-0.8415$.
-At positions 1 and 2, both vectors rotate by one additional radian,
-so the dot product stays the same. The shift also preserves the other
-allowed dot products and the value vectors V. Softmax gives the same
-weights, and their weighted sum of V gives the same attention output.
-We only renumbered the tokens. Prepending another token would give
-the queries an additional key and could change the attention output.
-
-<a id="gpt-llama-ffn"></a>
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/tajima-figure1-ffn.svg|Left: GELU FFN with two matrices. Center: SwiGLU with separate input matrices, Swish on one branch and an elementwise product before the output matrix. Right: the separate SwiMGLU method.]]
-
-*Yukito Tajima, Nakamasa Inoue, Yusuke Sekikawa, Ikuro Sato and Rio Yokota,
-[Masked Gated Linear Unit, Figure 1](https://arxiv.org/html/2506.23225v1#S1.F1),
-[original SVG](https://arxiv.org/html/2506.23225v1/fig_swimlu_v2.svg),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Complete, unmodified figure.*
-
-Read the arrows from bottom to top. On the left, the token vector passes
-through the expansion matrix $W$, then GELU, then the output matrix $W_o$.
-GPT-3 uses this FFN. In the center, the same input goes to two matrices,
-$W_g$ and $W_v$. Swish (SiLU at $\beta=1$) acts only on the output of
-$W_g$. The two branches are multiplied elementwise before $W_o$.
-This is the first LLaMA's FFN. The right panel shows SwiMGLU, a later
-method from the figure's authors.
-
-GPT-3 6.7B and LLaMA-7B both have 32 layers, 32 heads and a
-model width of 4,096. At that width, GPT-3's FFN expands to 16,384
-coordinates; each of LLaMA's two branches expands to 11,008.
-The narrower branches keep the increase in FFN weights to about
-0.78% despite the third matrix. The [[#FFN width and rounding|matrix count below]]
-shows how these widths arise.
-
-<a id="gpt-llama-tokenization"></a>
-
-<a id="сколько-позиций-занимает-одна-и-та-же-строка"></a>
-
-## One string in three tokenizers
-
-Consider `A cat sleeps 123`. In the released GPT-1 code,
-pre-tokenization is followed by lowercasing; BPE operates within words,
-and `</w>` marks a word boundary. GPT-2 starts from UTF-8 bytes.
-It preserves case and spaces; a leading space can be part of the same
-token as the letters or digits that follow. GPT-3 retains GPT-2's
-reversible tokenizer. The first LLaMA uses SentencePiece BPE and splits
-numbers into individual digits.
-See the [GPT-1 code](https://github.com/openai/finetune-transformer-lm/blob/a69b5c43b0452462890bca8ff92fb75dee9290cf/text_utils.py),
-[GPT-2, §2.2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4),
-[GPT-3, §2.1](https://arxiv.org/html/2005.14165v4#S2.SS1) and
-[LLaMA, §2.1](https://arxiv.org/html/2302.13971v1#S2.SS1).
-
-The table counts only the string's tokens, without special tokens.
-
-| Model | Count | Pieces |
-| --- | ---: | --- |
-| GPT-1 | 5 | `a</w>` · `cat</w>` · `sleeps</w>` · `1` · `23</w>` |
-| GPT-2 / GPT-3 | 4 | `A` · `␠cat` · `␠sleeps` · `␠123` |
-| LLaMA v1 | 8 | `▁A` · `▁cat` · `▁sle` · `eps` · `▁` · `1` · `2` · `3` |
-
-The symbol `␠` displays a literal space inside a GPT-2 token.
-The LLaMA row shows SentencePiece vocabulary entries, where `▁` marks
-a space. The encoder inserts a dummy leading space that decoding removes.
-That space is not BOS; adding BOS separately takes another position.
-
-![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt-30/gpt2-token-embeddings-wte-2.png|GPT-2's token embedding table, with 50,257 rows and width 768, 1,024, 1,280 or 1,600.]]
-
-*Jay Alammar, [The Illustrated GPT-2](https://jalammar.github.io/illustrated-gpt2/),
-[original Token Embeddings (wte) figure](https://jalammar.github.io/images/gpt2/gpt2-token-embeddings-wte-2.png),
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/),
-unchanged. The words at the right are examples, not a map of actual IDs.*
-
-GPT-2 assigns `␠cat` ID 3797 and reads row 3797 of the embedding table.
-In the small model that row has 768 coordinates. LLaMA assigns `▁cat`
-ID 6635, and the 7B model reads a row of width 4,096. The vocabularies
-and weights belong together; swapping the tokenizer does not preserve
-the mapping from text to model inputs.
-
-A 2,048-position window limits the number of tokens in the encoded
-prompt. GPT-3 spends one position on the space and `123`; LLaMA spends
-four. This is one string, not an estimate of context capacity on a
-corpus. To count how many demonstrations fit, tokenize the actual
-prompt with its separators and leave room for the answer.
+Both models score the first label token from the logits at the last input position.
+The first LLaMA keeps the 2,048-token window but uses full causal attention in every
+layer. RMSNorm comes before attention and before the FFN. The CS336 diagram shows
+how the input IDs become logits.
 
 <span id="сначала-вся-модель-на-одной-странице"></span>
 <span id="что-унаследовано-от-gpt"></span>
@@ -455,10 +147,12 @@ $$
 \end{aligned}
 $$
 
-If the sublayer $F$ outputs zero, pre-norm returns $x$ unchanged;
-post-norm still returns $N(x)$. For instance, RMSNorm with unit gain
-and $\epsilon=0$ maps $(1,2,2)$ and $(2,4,4)$ to the same vector. The
-pre-norm residual path retains the difference at that addition.
+A zero sublayer contribution corresponds to different conditions: $F(x) = 0$ in
+post-norm and $F(N(x)) = 0$ in pre-norm. When the sublayer adds zero in both cases,
+pre-norm leaves the input $x$ unchanged, whereas post-norm still applies the
+normalization $N(x)$. Under RMSNorm without $\epsilon$ and with unit gain, the inputs
+$(1, 2, 2)$ and $(2, 4, 4)$ collapse to the same vector in post-norm because they
+differ only by scale. In the pre-norm residual path they remain distinct.
 
 The difference also appears in backpropagation. The pre-norm Jacobian
 includes a direct term $I$: $I+J_FJ_N$. In post-norm the entire result is
@@ -559,9 +253,16 @@ at $n=1$ rotates by one radian to $k'=(0.5403,0.8415)$.
 Their dot product is $\cos(1-3)\approx-0.4161$. Adding 7 to both
 positions leaves it unchanged.
 
-The [[#gpt-llama-position-shift|RoFormer figure above]] shows one
-rotation in the upper panel and several pairs with different
-frequencies in the lower panel.
+<a id="llama-roformer-figure"></a>
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/positions-2026-10-21/roformer-figure1.png|RoFormer rotates one pair of coordinates in the upper panel and uses different frequencies for several pairs in the lower panel.]]
+
+*Jianlin Su et al., [RoFormer v5, Figure 1, p. 5](https://arxiv.org/pdf/2104.09864v5#page=5).
+Original figure and caption, unaltered;
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).*
+
+The upper panel shows one rotation. The lower panel shows how different
+frequencies are assigned to different coordinate pairs.
 
 For a single pair the rotation is
 
@@ -1115,7 +816,7 @@ accounts for about 63 billion sampled tokens; Table 1 reports
 remains 4.5%, but only 45 billion tokens are sampled. The epoch counts
 in the 1.4T column do not carry over to all model sizes.
 
-The [[#Model size and pre-training tokens|two 13B models compared earlier]]
+The [[#Model size and pre-training tokens|two 13B models]]
 have similar parameter counts but saw different numbers of training
 tokens. At the other end, storing GPT-3 175B at two bytes per
 parameter takes about 350 GB, against about 26 GB for LLaMA-13B.
@@ -1220,6 +921,312 @@ layout, vocabulary and weight tying. Some errors cause a shape
 mismatch. Others, such as reordering RoPE coordinate pairs or swapping
 the two SwiGLU input branches, can keep all the shapes and still
 change the computation.
+
+<a id="gpt-llama-comparison"></a>
+<a id="от-gpt-3-к-первой-llama"></a>
+
+<a id="от-gpt-1-к-первой-llama"></a>
+
+## From GPT-1 to the first LLaMA
+
+In the GPT-1 paper, classification was handled by training a separate task-specific
+head on top of the pretrained decoder, whereas in GPT-2, GPT-3, and LLaMA the same
+example can be scored directly by the probability of a text continuation over the
+vocabulary output.
+
+| Model | Decoder | Training and task interface |
+| --- | --- | --- |
+| [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/04 GPT-1 — генеративное предобучение#gpt1-decoder-architecture|GPT-1 (2018)]] | Post-norm, absolute position embeddings; 512 tokens. | About 117M parameters. BooksCorpus, then task-specific fine-tuning. |
+| [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык#gpt2-pre-norm|GPT-2 (2019)]] | Pre-norm, final LayerNorm; 1,024 tokens. | Up to 1.56B parameters. WebText. The prefix specifies the task. |
+| [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-full-local-attention|GPT-3 (2020)]] | Alternating full and local attention layers; 2,048 tokens. | 125M to 175B parameters, 300B training tokens per model. Evaluation varies the number of demonstrations. |
+| LLaMA v1 (2023) | RMSNorm, RoPE, SwiGLU, full attention; 2,048 tokens. | 7B to 65B parameters, 1T to 1.4T training tokens. The prefix specifies the task. |
+
+Sources: [GPT-1, §§3–4](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=3),
+[GPT-2, §§2–3](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=3)
+and the [corrected release counts](https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/README.md),
+[GPT-3, §2](https://arxiv.org/html/2005.14165v4#S2), and
+[LLaMA, §§2–3](https://arxiv.org/html/2302.13971v1#S2).
+
+<details id="llama-gpt-history">
+<summary>How GPT‑1, GPT‑2 and GPT‑3 handle the same pair</summary>
+
+<a id="gpt1-to-gpt2"></a>
+
+### GPT-1 → GPT-2: from a classifier to text completion
+
+In [Figure 1 of the GPT-1 paper](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=4),
+the `Entailment` branch wraps the premise and hypothesis in special tokens:
+`[Start, A cat sleeps, Delim, An animal rests, Extract]`.
+At the last position, `Extract` can attend to both sentences.
+The `Task Classifier` maps its 768-dimensional state to three
+logits, one each for entailment, contradiction and neutrality.
+The labels are used to fine-tune the head and decoder. The correct
+label is not appended to the sentence pair.
+
+GPT-2 can take the task as ordinary text:
+
+~~~text
+Premise: A cat sleeps.
+Hypothesis: An animal rests.
+Relation:
+~~~
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt2-2026-10-22/gpt2-output-projection-2.png|The 768-dimensional output of small GPT-2 is compared with all 50,257 rows in its token embedding table.]]
+
+*Jay Alammar, [The Illustrated GPT-2, Model Output](https://jalammar.github.io/illustrated-gpt2/#model-output),
+[unmodified original](https://jalammar.github.io/images/gpt2/gpt2-output-projection-2.png),
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).*
+
+Alammar illustrates the first position. For the sentence pair, use
+the state of the last input token in `Relation:`. It is compared with all 50,257
+vocabulary rows. The projection scores possible next tokens rather than
+three classes. The [released GPT-2 code](https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/src/model.py)
+applies a final LayerNorm before this projection, omitted in the figure.
+In the [[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/05 GPT-2 — zero-shot через язык#gpt2-relation-prefix|worked GPT-2 example]],
+` entailment` is two tokens. If its first token has probability 0.4
+and its second has conditional probability 0.5, the whole label scores
+$0.4\cdot0.5=0.20$, below the single-token ` neutral` at 0.25.
+These probabilities illustrate the calculation; they are not
+predictions from the released GPT-2.
+
+Text completion and the move to pre-norm are separate changes.
+The smallest GPT-2 still has GPT-1's 12 layers, 12 heads, and width
+of 768, while the window grows from 512 to 1,024 tokens.
+Inside the block, LayerNorm moves from the sum to the input of the sublayer:
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/norm-gating-2026-10-22/xiong-pre-post-norm.png|Two residual paths: on the left, LayerNorm follows each addition; on the right, it precedes attention and the FFN.]]
+
+*Ruibin Xiong et al.,
+[On Layer Normalization in the Transformer Architecture](https://proceedings.mlr.press/v119/xiong20b.html),
+[Figure 1, p. 2](https://proceedings.mlr.press/v119/xiong20b/xiong20b.pdf#page=2),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The diagram
+compares the placement of LayerNorm, not the sizes or other details of GPT.*
+
+Follow the lower skip path. In the GPT-1 ordering on the left, the input
+bypasses attention, but the sum still passes through LayerNorm. In GPT-2
+on the right, the input goes straight to the addition, and LayerNorm
+prepares the input to attention. If attention adds zero, its
+residual addition on the right preserves the input. On the left the
+same sum still passes through LayerNorm.
+
+<a id="gpt2-to-gpt3"></a>
+
+### GPT-2 → GPT-3: demonstrations and scale
+
+GPT-2 already received demonstrations in some experiments, including
+[[#natural-questions-gpt-llama|closed-book question answering]].
+GPT-3 varied the number of demonstrations systematically. The model
+could receive a task description alone, the task with one solved example,
+or the task with several solved examples. The weights stay fixed across
+these evaluations.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt-continuity-2026-11-10/min-figure2-demonstrations.png|Three labeled texts and a fourth with its label blank go into the model. Positive below the model is its prediction.]]
+
+*Sewon Min et al., [Rethinking the Role of Demonstrations, Figure 2](https://aclanthology.org/2022.emnlp-main.759.pdf#page=2).
+Complete figure, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+
+The figure puts three texts labeled `Positive`, `Neutral`, and
+`Negative` before the test input. All four lines form one input
+sequence. The `Positive` below the model is its prediction, outside
+the prompt. Remove the first three lines and the same test input
+remains. Make the same change to the example about the cat: in
+one-shot, put a labeled pair about a door before it. Both prompts
+start with the same instruction to choose one of the three labels.
+Here is the text after the instruction:
+
+~~~text
+Premise: The door is open.
+Hypothesis: The door is shut.
+Relation: contradiction
+
+Premise: A cat sleeps.
+Hypothesis: An animal rests.
+Relation:
+~~~
+
+Remove the first pair and its blank separator for zero-shot. Both prompts score
+the same continuations after the final `Relation:`. The scores can
+change because the first pair's tokens are now in the context; there
+is no backward pass. The
+[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-relation-shots|GPT-3 chapter]]
+adds a second demonstration.
+
+Brown et al. repeated the evaluation on eight model sizes, from
+125 million to 175 billion parameters. Each model processed
+300 billion training tokens. This lets us compare how much the
+demonstrations helped at different sizes on the same task. On the
+ANLI R3 test split, another sentence-pair classification task,
+GPT-3 175B scored 34.5% with no demonstrations, 35.1% with one and
+40.2% with 50. The 13B model scored 34.5% with 50, close to the 33.3%
+expected from guessing among three labels.
+[Brown et al., Table H.1](https://arxiv.org/html/2005.14165v4#A8.T1).
+The [original plot, Figure 3.9](https://arxiv.org/html/2005.14165v4#S3.F9)
+traces the three conditions across model sizes. Compare the curves
+at the same horizontal position to see the effect of demonstrations.
+The plot's caption says `dev`; the numbers above come from the
+`test` row of Table H.1. The [ANLI prompt](https://arxiv.org/html/2005.14165v4#A7.F10)
+used `True`, `False` and `Neither` rather than the labels in our example.
+
+GPT-3 kept the main GPT-2 block but changed the mask in some layers.
+
+</details>
+
+<a id="какие-токены-читает-один-слой"></a>
+
+### Which tokens can one layer read?
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/long-context-review-2026-09/mistral-sliding-window.png|Full causal attention, a three-position causal window, and the receptive field across several local layers.]]
+
+*Albert Q. Jiang et al., [Mistral 7B, Figure 1](https://arxiv.org/html/2310.06825v1#S2.F1).
+[Unmodified original](https://arxiv.org/html/2310.06825v1/swa.png),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The two masks illustrate the principle, not GPT-3's configuration.*
+
+The row for `on` lists the keys its query can read. In the left matrix,
+those are `The`, `cat`, `sat` and `on` itself. In the middle, `The`
+drops out: the pictured window holds three positions including the
+current one. The final `the` is to the right of the query and is
+inaccessible in both masks. A one marks an allowed connection,
+not a softmax weight.
+
+GPT-1, GPT-2 and the first LLaMA use the left-hand mask at every layer.
+GPT-3 alternates full and local layers. If `cat` already read `The` in
+a full layer, the next local layer can receive information about `The`
+through the state at `cat`, even though `on` has no direct connection
+to `The`. The right panel shows a different case: several consecutive
+local layers, as in Mistral. The GPT-3 authors do not specify their
+local window width. The
+[[00 Учебник/06 Encoder, Decoder и Encoder-Decoder/06 GPT-3 — in-context learning#gpt3-full-local-attention|GPT-3 example]]
+computes a query's weights before and after removing a distant key.
+
+<a id="gpt3-to-llama1"></a>
+
+### GPT-3 → LLaMA: a new block at the same context length
+
+The first LLaMA uses full causal attention in every layer. In the
+example above, `on` can attend to `The` in each layer. The window
+stays at 2,048 tokens: the mask and the length of the window are
+separate choices. Its [[#Pre-norm and residual connections|pre-norm block]]
+keeps the GPT-2 and GPT-3 ordering, but RMSNorm rescales without
+subtracting the mean.
+
+<a id="gpt-llama-position-shift"></a>
+
+In GPT-2 and GPT-3, position enters the token state before the first
+block. The [GPT-2 implementation](https://github.com/openai/gpt-2/blob/9b63575ef42771a015060c964af2c3da4cf7c8ab/src/model.py#L141-L165)
+adds a row of the learned `wpe` table, selected by position, to each
+token embedding. GPT-3 keeps that design. Its local layers change which
+keys a query can read, not how positions are encoded
+([Brown et al., §2.1](https://arxiv.org/html/2005.14165v4#S2.SS1)).
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt2-2026-10-22/gpt2-input-embedding-positional-encoding-3.png|GPT-2 adds the token embedding and the position embedding before the first block.]]
+
+*Jay Alammar, [The Illustrated GPT-2, Input Encoding](https://jalammar.github.io/illustrated-gpt2/#input-encoding),
+[original PNG](https://jalammar.github.io/images/gpt2/gpt2-input-embedding-positional-encoding-3.png),
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The figure labels the first position #1; the code indexes it at 0.*
+
+Take two toy tokens, `a` and `cat`, with embeddings $(1,0)$ and $(0,1)$.
+Use one head and identity Q/K/V projections, and leave out normalization
+to isolate the effect of position. Let the rows $p_0,p_1,p_2$ be
+$(0,0),(1,0),(0,1)$. At positions 0 and 1, the vectors after addition are
+$(1,0)$ and $(1,1)$. The dot product of the query for `cat` and the key
+for `a` is 1. Give the same tokens indices 1 and 2 instead and their
+vectors become $(2,0)$ and $(0,2)$, with a dot product of 0. The gap is
+unchanged, but the table rows are different. The values V change too:
+they are projected from the same input states.
+
+The [first LLaMA, §2.2](https://arxiv.org/html/2302.13971v1#S2.SS2) has
+no `wpe` table. Each layer computes Q, K and V first, then rotates Q
+and K. In the upper panel of the [[#llama-roformer-figure|RoFormer figure]], `Query / Key` is on the left and
+`Position Encoded Query / Key` is on the right. Between them is the
+rotation: position $m$ supplies the angle $m\theta_1$, and the input
+is the query or key that has already been projected.
+
+Return to `a` and `cat`. Without the added position vectors, the key
+and query before rotation are $(1,0)$ and $(0,1)$. At one radian per
+position, the key at 0 is unchanged and the query at 1 becomes
+$(-\sin 1,\cos 1)$. Their dot product is $-\sin 1\approx-0.8415$.
+At positions 1 and 2, both vectors rotate by one additional radian,
+so the dot product stays the same. The shift also preserves the other
+allowed dot products and the value vectors V. Softmax gives the same
+weights, and their weighted sum of V gives the same attention output.
+We only renumbered the tokens. Prepending another token would give
+the queries an additional key and could change the attention output.
+
+<a id="gpt-llama-ffn"></a>
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt-history-2026-11-09/tajima-figure1-ffn.svg|Left: GELU FFN with two matrices. Center: SwiGLU with separate input matrices, Swish on one branch and an elementwise product before the output matrix. Right: the separate SwiMGLU method.]]
+
+*Yukito Tajima, Nakamasa Inoue, Yusuke Sekikawa, Ikuro Sato and Rio Yokota,
+[Masked Gated Linear Unit, Figure 1](https://arxiv.org/html/2506.23225v1#S1.F1),
+[original SVG](https://arxiv.org/html/2506.23225v1/fig_swimlu_v2.svg),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Complete, unmodified figure.*
+
+Read the arrows from bottom to top. On the left, the token vector passes
+through the expansion matrix $W$, then GELU, then the output matrix $W_o$.
+GPT-3 uses this FFN. In the center, the same input goes to two matrices,
+$W_g$ and $W_v$. Swish (SiLU at $\beta=1$) acts only on the output of
+$W_g$. The two branches are multiplied elementwise before $W_o$.
+This is the first LLaMA's FFN. The right panel shows SwiMGLU, a later
+method from the figure's authors.
+
+GPT-3 6.7B and LLaMA-7B both have 32 layers, 32 heads and a
+model width of 4,096. At that width, GPT-3's FFN expands to 16,384
+coordinates; each of LLaMA's two branches expands to 11,008.
+The narrower branches keep the increase in FFN weights to about
+0.78% despite the third matrix. The [[#FFN width and rounding|matrix count below]]
+shows how these widths arise.
+
+<a id="gpt-llama-tokenization"></a>
+
+<a id="сколько-позиций-занимает-одна-и-та-же-строка"></a>
+
+## One string in three tokenizers
+
+Consider `A cat sleeps 123`. In the released GPT-1 code,
+pre-tokenization is followed by lowercasing; BPE operates within words,
+and `</w>` marks a word boundary. GPT-2 starts from UTF-8 bytes.
+It preserves case and spaces; a leading space can be part of the same
+token as the letters or digits that follow. GPT-3 retains GPT-2's
+reversible tokenizer. The first LLaMA uses SentencePiece BPE and splits
+numbers into individual digits.
+See the [GPT-1 code](https://github.com/openai/finetune-transformer-lm/blob/a69b5c43b0452462890bca8ff92fb75dee9290cf/text_utils.py),
+[GPT-2, §2.2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4),
+[GPT-3, §2.1](https://arxiv.org/html/2005.14165v4#S2.SS1) and
+[LLaMA, §2.1](https://arxiv.org/html/2302.13971v1#S2.SS1).
+
+The table counts only the string's tokens, without special tokens.
+
+| Model | Count | Pieces |
+| --- | ---: | --- |
+| GPT-1 | 5 | `a</w>` · `cat</w>` · `sleeps</w>` · `1` · `23</w>` |
+| GPT-2 / GPT-3 | 4 | `A` · `␠cat` · `␠sleeps` · `␠123` |
+| LLaMA v1 | 8 | `▁A` · `▁cat` · `▁sle` · `eps` · `▁` · `1` · `2` · `3` |
+
+The symbol `␠` displays a literal space inside a GPT-2 token.
+The LLaMA row shows SentencePiece vocabulary entries, where `▁` marks
+a space. The encoder inserts a dummy leading space that decoding removes.
+That space is not BOS; adding BOS separately takes another position.
+
+![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/gpt-30/gpt2-token-embeddings-wte-2.png|GPT-2's token embedding table, with 50,257 rows and width 768, 1,024, 1,280 or 1,600.]]
+
+*Jay Alammar, [The Illustrated GPT-2](https://jalammar.github.io/illustrated-gpt2/),
+[original Token Embeddings (wte) figure](https://jalammar.github.io/images/gpt2/gpt2-token-embeddings-wte-2.png),
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/),
+unchanged. The words at the right are examples, not a map of actual IDs.*
+
+GPT-2 assigns `␠cat` ID 3797 and reads row 3797 of the embedding table.
+In the small model that row has 768 coordinates. LLaMA assigns `▁cat`
+ID 6635, and the 7B model reads a row of width 4,096. The vocabularies
+and weights belong together; swapping the tokenizer does not preserve
+the mapping from text to model inputs.
+
+A 2,048-position window limits the number of tokens in the encoded
+prompt. GPT-3 spends one position on the space and `123`; LLaMA spends
+four. This is one string, not an estimate of context capacity on a
+corpus. To count how many demonstrations fit, tokenize the actual
+prompt with its separators and leave room for the answer.
 
 <a id="gpt-llama-beyond-block"></a>
 
