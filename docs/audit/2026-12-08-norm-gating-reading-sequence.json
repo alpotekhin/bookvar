@@ -119,6 +119,32 @@
           "new": "|Normalization, residual connections, and SwiGLU]]"
         }
       ]
+    },
+    {
+      "source": "01 Справочник/_index.md",
+      "before_sha256": "5705e1b4e9e746818e829243630ce46684201348a3dd1bd61cbca459678fa280",
+      "after_sha256": "3e13b88a49e651167a70078b1fcf3a545942b2185dcd54f2e87fa6bc1428629d",
+      "changes": [
+        {
+          "old": "- [[00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|Длинный контекст — расширение, разреженность и оценивание]]\n",
+          "new": "- [[00 Учебник/08 Эффективный Attention и длинный контекст/03 Длинный контекст — расширение, разреженность и оценивание|Длинный контекст — расширение, разреженность и оценивание]]\n- [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual|Нормализация, остаточные связи и SwiGLU]]\n  - [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual#gemma2-sandwich-norm|Gemma 2 — RMSNorm до и после каждого подслоя]]\n"
+        },
+        {
+          "old": "- [[00 Учебник/08 Эффективный Attention и длинный контекст/02 MLA и сжатие KV-cache|MLA и сжатие KV-cache]]\n- [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual|Pre-norm, RMSNorm, SwiGLU и residual stream]]\n  - [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual#gemma2-sandwich-norm|Gemma 2 — RMSNorm до и после каждого подслоя]]\n",
+          "new": "- [[00 Учебник/08 Эффективный Attention и длинный контекст/02 MLA и сжатие KV-cache|MLA и сжатие KV-cache]]\n"
+        }
+      ]
+    },
+    {
+      "source": "en/01 Reference/_index.md",
+      "before_sha256": "9a6965f1a39f8243210ff04fc34c0021b89272a5fad28d5d347f7b628d9f0159",
+      "after_sha256": "7292aa6ebe8ebaca6d48f1de20d825d6112f9f4e68eea471fa14b3426dade7eb",
+      "changes": [
+        {
+          "old": "- [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual|Pre-norm, RMSNorm, SwiGLU, and residual connections]]\n",
+          "new": "- [[00 Учебник/07 Анатомия современной LLM/03 Pre-norm, RMSNorm, SwiGLU и residual|Normalization, residual connections, and SwiGLU]]\n"
+        }
+      ]
     }
   ]
 }
