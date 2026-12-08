@@ -133,8 +133,12 @@
       "currentSha256": "16d87325d1d6f84cd94c4be6c0ad631cc4ba6f8bab3d76a63616ab9a33b33578",
       "stopBefore": "2026-11-22-interpretability-editorial-pass.json"
     },
+    "00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md": {
+      "currentSha256": "b2f9a55ad207cf1279d04bf2fa4d575e8d4281966d47be203e48bb5cb41a555c",
+      "stopBefore": "2026-11-22-interpretability-editorial-pass.json"
+    },
     "00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация.md": {
-      "currentSha256": "77723944d6cc6e75ec0d152af970d7658a5527b9bd10f6a82bf91338e2b7e91b",
+      "currentSha256": "083cf1dd35b496efd51c9ebc360219598925f414559e4c8920fe6b01395e424f",
       "stopBefore": "2026-11-22-discourse-dialogue-editorial-pass.json"
     },
     "00 Учебник/06 Encoder, Decoder и Encoder-Decoder/10 Ответы на вопросы.md": {
@@ -250,11 +254,11 @@
       "stopBefore": "2026-11-22-retrieval-editorial-pass.json"
     },
     "00 Учебник/15 Embeddings, Retrieval и RAG/61 Retrieval — от BM25 до dense и hybrid.md": {
-        "currentSha256": "6db98b8f0c15d2089ff894d516483f7c7bb5c5ab0d32a0b3f575c1c1dfde2059",
+        "currentSha256": "d71fced184e877f6a7b7f82638c47f216ebb2055b502aa0005463c5011754cc2",
       "stopBefore": "2026-11-22-embeddings-editorial-pass.json"
     },
     "00 Учебник/15 Embeddings, Retrieval и RAG/60 Embeddings и metric learning.md": {
-        "currentSha256": "b2537dbccc938e58a47aca65075b406249b51f0584503987758db779b257fa59",
+        "currentSha256": "433475fa57073ceb47018ef9c4b15025faab3a6313c4632c3c9cb9f08dba2535",
       "stopBefore": "2026-11-22-evaluation-editorial-pass.json"
     },
     "00 Учебник/13 Reasoning и Test-time Compute/01 Test-time compute.md": {
@@ -8442,7 +8446,7 @@
   "openIssues": [
     {
       "id": "whole-book-explanation-review",
-      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first seventy-seven chapters have hash-pinned sequence journals, ending with 2026-12-08-test-time-compute-reading-sequence.json. Twenty-six main-route chapters remain. Next: Model evaluation and contamination."
+      "next": "The earlier owner reads establish coverage of reading receipts, not whole-book acceptance. Continue through the 103-chapter main route in order; track source and worked-example evidence separately from prose, navigation, illustration rights and rendered figures. The first eighty-one chapters have hash-pinned sequence journals, ending with 2026-12-08-hybrid-retrieval-reading-sequence.json. Twenty-two main-route chapters remain. Next: Document reranking."
     },
     {
       "id": "linked-figures",

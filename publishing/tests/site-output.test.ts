@@ -1576,10 +1576,11 @@ describe('static handbook output', () => {
         expect(html).toContain(value);
       expect(html.match(/<pre\b/g)).toHaveLength(13);
       expect(html.match(/<details\b[^>]*id="eval-code-/g)).toHaveLength(9);
-      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(20);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(22);
       const steps = ['eval-paired-example', 'формальные-ограничения-и-содержательная-правильность',
         'reference-based-text-evaluation', 'eval-paired-uncertainty', 'humaneval-benchmark',
-        'eval-contamination', 'перестановочный-тест-без-доступа-к-корпусу'];
+        'eval-contamination', 'перестановочный-тест-без-доступа-к-корпусу',
+        'eval-livecodebench-release-windows'];
       const positions = steps.map(id => html.indexOf(`id="${id}"`));
       expect(positions.every((position, i) => position > (positions[i - 1] ?? -1))).toBe(true);
       expect(html).toContain('id="что-такое-контаминация"');
@@ -1593,11 +1594,16 @@ describe('static handbook output', () => {
   it('renders the interpretability chapter and its place in both reading routes', async () => {
     for (const locale of ['', 'en/']) {
       const html = await readFile(join(distDir, locale, 'textbook/evaluation/interpretability/index.html'), 'utf8');
-      for (const anchor of ['interp-probe','interp-lens','interp-patching','interp-circuits','interp-sae'])
+      for (const anchor of ['interp-probe','interp-lens','interp-patching','interp-circuits','interp-induction-qk-ov','interp-sae'])
         expect(html).toContain('id="'+anchor+'"');
       for (const img of ["hewitt-liang-selectivity-fig2.png","belrose-tuned-lens-fig2.png","yeo-activation-patching-fig1.png","gao-reconstruction-and-loss-fig5b.png"])
         expect(html).toContain(img);
-      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(4);
+      expect(html.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(5);
+      const figure = html.match(/<img[^>]+src="([^"]+\/olsson-induction-qk-ov\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(figure).toBeDefined();
+      const bytes = await readFile(join(distDir, decodeURIComponent(figure!)));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe('d613f07cb7f171abbcbb7a3b2d41dcb88233d987e7599c9280c8859cf2c83ba0');
+      expect(html).toContain('https://arxiv.org/pdf/2209.11895v1#page=27');
       expect(html).toContain('class="katex-display"');
       expect(html).toContain('probe reads the unused coordinate; recovery: 0.75 / 0.25 / 0');
       expect(html).toContain('href="/'+locale+'textbook/evaluation/models-contamination/"');
@@ -1688,11 +1694,12 @@ describe('static handbook output', () => {
     for (const locale of ['', 'en/']) {
       const chapter = await readFile(join(distDir, locale, route, 'index.html'), 'utf8');
       const section = chapter.match(/<a id="emb-gradcache"><\/a>[\s\S]*?(?=<a id="emb-simcse")/)?.[0];
-      expect(chapter.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(9);
+      expect(chapter.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(10);
       expect(chapter.match(/<pre\b/g)).toHaveLength(4);
       expect(chapter.match(/<details\b[^>]*id="emb-code-/g)).toHaveLength(3);
       const anchors = ['emb-password-case', 'emb-pooling', 'emb-encoders', 'emb-batch-example',
-        'emb-positive-sets', 'emb-negatives', 'emb-gradcache', 'emb-exact-search',
+        'emb-positive-sets', 'emb-negatives', 'emb-positive-aware-mining',
+        'emb-in-batch', 'emb-masked-in-batch', 'emb-gradcache', 'emb-exact-search',
         'emb-error-decomposition'];
       const positions = anchors.map(id => chapter.indexOf(`id="${id}"`));
       expect(positions.every((pos, i) => pos > (positions[i - 1] ?? -1))).toBe(true);
@@ -1710,6 +1717,25 @@ describe('static handbook output', () => {
       const note = await readFile(join(distDir, locale, paper, 'index.html'), 'utf8');
       expect(note).toContain(`href="/${locale}${route}#emb-gradcache"`);
       expect(section).not.toContain('katex-error');
+    }
+  });
+  it('renders the original NV-Retriever figure and keeps offline filtering distinct from in-batch masking', async () => {
+    for (const locale of ['', 'en/']) {
+      const chapter = await readFile(join(distDir, locale, 'textbook/retrieval/embeddings-metric-learning/index.html'), 'utf8');
+      const mining = chapter.match(/<a id="emb-positive-aware-mining"><\/a>[\s\S]*?(?=<a id="emb-in-batch")/)?.[0];
+      const masking = chapter.match(/<a id="emb-masked-in-batch"><\/a>[\s\S]*?(?=<a id="emb-gradcache")/)?.[0];
+      expect(mining).toBeDefined();
+      expect(masking).toBeDefined();
+      expect(mining).toContain('https://arxiv.org/html/2407.15831v1#S3.F1');
+      expect(mining).toContain('https://creativecommons.org/licenses/by-nc-nd/4.0/');
+      expect(mining).toContain('0.5856');
+      expect(masking).toContain('https://arxiv.org/html/2402.16829v1#S3.SS1');
+      expect(masking).toContain('0.376');
+      expect(masking).toContain('0.665');
+      const figure = mining!.match(/<img[^>]+src="([^"]+\/nv-retriever-negative-scores\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(figure).toBeDefined();
+      const bytes = await readFile(join(distDir, decodeURIComponent(figure!)));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe('ba9750684d2f659ab6c8faf9f5fc33cd61b8799e616743cc010d70e8a3f83dd3');
     }
   });
   it('publishes the same PEFT chapter, fourteen source figures and nineteen examples in both locale routes', async () => {
@@ -6043,6 +6069,31 @@ describe('static handbook output', () => {
       expect(courseHub).toContain(`href="/${chapter}${anchor}"`);
     }
   });
+  it('renders both original LiveCodeBench panels with the common-window evaluation example', async () => {
+    const figures = [
+      ['livecodebench-code-generation.png', 'd765a6e129253c6122bf74e62672ae762c79e72dcc7cdc2ed725797e2f5c7aee'],
+      ['livecodebench-test-output.png', '2b72c884c1145e84e63ddd49d40c7597780d8e200ff4f8b4948e9c50461a1d77'],
+    ];
+    for (const prefix of ['', 'en/']) {
+      const html = await readFile(join(distDir, prefix, 'textbook/evaluation/models-contamination/index.html'), 'utf8');
+      const section = html.slice(html.indexOf('<a id="eval-livecodebench-release-windows"></a>'),
+        html.indexOf('<span id="как-писать-честный-результат"></span>'));
+      expect(section).toContain('eval-livecodebench-release-windows');
+      expect(section).toContain('https://arxiv.org/html/2403.07974v2#S1.F1');
+      expect(section).toContain('https://creativecommons.org/licenses/by/4.0/');
+      expect(section).toContain('30 процентных пунктов');
+      expect(section).toContain('оба балла равны 65%');
+      expect(section).not.toContain('katex-error');
+      for (const [file, hash] of figures) {
+        const tag = [...section.matchAll(/<img[^>]+src="([^"]+)"[^>]+alt="([^"]+)"/g)]
+          .find(match => match[1].endsWith('/' + file));
+        expect(tag, file).toBeDefined();
+        expect(tag![2]).toContain('Pass@1');
+        const bytes = await readFile(join(distDir, decodeURIComponent(tag![1])));
+        expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash);
+      }
+    }
+  });
   it('links the original WildBench material and demonstrates the strict winning-length margin', async () => {
     const adjust = (judgment: number, a: number, b: number, k: number) =>
       Math.abs(judgment) === 0.5 && Math.sign(judgment) * (a - b) > k ? 0 : judgment;
@@ -7770,14 +7821,20 @@ describe('static handbook output', () => {
     expect(html).toContain('rel="next"');
     for (const locale of ['', 'en/']) {
       const chapter = await readFile(join(distDir, locale, 'textbook/retrieval/sparse-dense-hybrid/index.html'), 'utf8');
-      expect(chapter.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(8);
+      expect(chapter.match(/<img\b[^>]*\bsrc=/g)).toHaveLength(9);
       expect(chapter.match(/<pre\b/g)).toHaveLength(7);
       expect(chapter.match(/<details\b[^>]*id="ret-code-/g)).toHaveLength(6);
       const ids = ['ret-e42-case', 'ret-recall', 'ret-bm25', 'ret-ann', 'ret-chunking',
-        'ret-rrf', 'ret-fusion-limits', 'ret-trace'];
+        'ret-rrf', 'ret-three-limits', 'ret-fusion-limits', 'ret-evidence-budget', 'ret-trace'];
       const offsets = ids.map(id => chapter.indexOf(`id="${id}"`));
       expect(offsets.every((n, i) => n > (offsets[i - 1] ?? -1))).toBe(true);
       expect(chapter).toContain('https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf');
+      const figure = chapter.match(/<img[^>]+src="([^"]+\/milvus-multi-vector-rerank\.png)"[^>]+alt="[^"]+"/)?.[1];
+      expect(figure).toBeDefined();
+      const bytes = await readFile(join(distDir, decodeURIComponent(figure!)));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe('6b5731a18daebf27cc6889574ea4a614b0228823571aa17f498fc4348c28bf70');
+      expect(chapter).toContain('https://github.com/milvus-io/milvus-docs/blob/81f1caf8c4b61dfed85d40f21dc4e51a66df5ca4/site/en/userGuide/search-query-get/reranking.md');
+      expect(chapter).toContain('до двух из двух при том же лимите');
       expect(chapter).toContain(`href="/${locale}textbook/retrieval/embeddings-metric-learning/"`);
       expect(chapter).toContain(`href="/${locale}textbook/retrieval/reranking/"`);
       if (locale) expectCanonicalEditionNotice(chapter);

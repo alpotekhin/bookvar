@@ -5,6 +5,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 JOURNALS = (
+    '2026-12-08-hybrid-retrieval-reading-sequence.json',
+    '2026-12-08-embeddings-reading-sequence.json',
+    '2026-12-08-interpretability-reading-sequence.json',
+    '2026-12-08-model-evaluation-reading-sequence.json',
     '2026-12-08-test-time-compute-reading-sequence.json',
     '2026-12-08-distillation-reading-sequence.json',
     '2026-12-08-grpo-reading-sequence.json',

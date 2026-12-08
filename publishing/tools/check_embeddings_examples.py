@@ -15,7 +15,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAPTER = ROOT / '00 Учебник/15 Embeddings, Retrieval и RAG/60 Embeddings и metric learning.md'
-SOURCES = ROOT / '05 Источники/Originals/embeddings-2026-10-20'
+ORIGINALS = ROOT / '05 Источники/Originals'
+SOURCES = ORIGINALS / 'embeddings-2026-10-20'
 FIGURES = ROOT / '00 Учебник/Assets/Figures/curated/embeddings-review-2026-10'
 
 
@@ -89,6 +90,31 @@ def main():
     prob = ce(concentrated, [0, 1])[1]
     assert set_loss < 1e-10 and -np.log(prob[:2]).mean() > 9.9
     cases['temperature_accumulation_and_positive_objective'] = 5
+
+    # Offline mining: hold the labeling policy fixed and vary the query threshold.
+    candidate_scores = {'d3': .82, 'd2': .74, 'd4': .20}
+    threshold = .95 * .80
+    assert math.isclose(threshold, .76)
+    eligible = [doc for doc, score in candidate_scores.items() if score <= threshold]
+    assert eligible == ['d2', 'd4'] and max(eligible, key=candidate_scores.get) == 'd2'
+    assert math.isclose(.95 * .60, .57)
+
+    # In-batch filtering: the guide output masks a cell, not a document everywhere.
+    student_logits = np.array([2., 1.9, 1., 0.])
+    guide_logits = np.array([.80, .82, .74, .20])
+    keep = guide_logits <= guide_logits[0]
+    assert keep.tolist() == [True, False, True, True]
+    _, unmasked_probs, unmasked_grad = ce(student_logits, [0])
+    assert .414 < unmasked_probs[0] < .416 and .375 < unmasked_grad[1] < .377
+    filtered_loss, retained_probs, retained_grad = ce(student_logits[keep], [0])
+    assert .664 < retained_probs[0] < .666
+    masked_weights = np.exp(np.where(keep, student_logits, -np.inf))
+    masked_probs = masked_weights / masked_weights.sum()
+    masked_grad = masked_probs - np.array([1., 0., 0., 0.])
+    assert masked_grad[1] == 0
+    assert np.allclose(masked_grad[keep], retained_grad)
+    assert math.isclose(filtered_loss, -math.log(masked_probs[0]))
+    cases['offline_mining_and_in_batch_mask'] = 8
 
     q = np.array([1., 0.])
     d = np.array([[2., 0.], [1., 1.], [0., 1.]])
@@ -178,7 +204,7 @@ def main():
            '5-triplet-multiple-negatives-и-distillation', '6-анизотропия-pooling-и-размерность',
            '7-как-проверять-эмбеддинг', 'источники-и-дальнейшее-чтение']
     assert all(page.find(id=name) for name in old)
-    assert len(article.select('img')) == 9
+    assert len(article.select('img')) == 10
     assert len(article.select('pre')) == 4
     assert not article.select('.katex-error')
     assert len(article.select('.katex-display')) == 12
@@ -186,9 +212,19 @@ def main():
     assert 'cross-encoder MiniLM' in article.get_text(' ', strip=True)
     assert 'без NLI-классификатора' in article.get_text(' ', strip=True)
     assert article.select_one('a[href$="/textbook/retrieval/sparse-dense-hybrid/"]') is not None
-    assert article.select_one('a[href$="/textbook/evaluation/models-contamination/"]') is not None
+    assert article.select_one('a[href$="/textbook/evaluation/interpretability/"]') is not None
     assert len(article.select('details[id^="emb-code-"]')) == 3
     cases['built_anchors_images_math_quotes_and_navigation'] = len(old) + 9
+    assert article.find(id='emb-positive-aware-mining') and article.find(id='emb-masked-in-batch')
+    nv_asset = ROOT / '00 Учебник/Assets/Figures/curated/embeddings-nv-retriever-2026-12-08/nv-retriever-negative-scores.png'
+    nv_license = ORIGINALS / 'embeddings-nv-retriever-2026-12-08/arxiv-v1-abstract.html'
+    assert digest(nv_asset) == 'ba9750684d2f659ab6c8faf9f5fc33cd61b8799e616743cc010d70e8a3f83dd3'
+    assert 'creativecommons.org/licenses/by-nc-nd/4.0/' in nv_license.read_text()
+    assert digest(nv_license) == 'f3cc37dfda823dc594398d04e299668d545ac0d0f7a9ea82eb5c02148fe8cab8'
+    with Image.open(nv_asset) as image:
+        image.verify()
+        assert image.size == (2596, 1210)
+    cases['nv_retriever_source_rights_and_anchors'] = 4
     print(json.dumps({'chapter_sha256': digest(CHAPTER), 'case_groups': cases,
                       'cases_total': sum(cases.values()),
                       'scope': 'synthetic examples and built page; no real-model retrieval benchmark'},

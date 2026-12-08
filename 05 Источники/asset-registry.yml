@@ -1864,6 +1864,128 @@ assets:
     rights_status: source-license-verified
     last_verified: "2026-11-14"
     used_in: [ "00 Учебник/12 Post-training и Alignment/07 GRPO и DeepSeek-R1.md" ]
+  - id: curated-milvus-fusion-limits-6b5731a18dae
+    asset: 00 Учебник/Assets/Figures/curated/retrieval-fusion-2026-12-08/milvus-multi-vector-rerank.png
+    title: "Milvus multi-vector search: per-channel and final candidate limits"
+    author: Milvus documentation contributors / Zilliz
+    source_url: https://github.com/milvus-io/milvus-docs/blob/81f1caf8c4b61dfed85d40f21dc4e51a66df5ca4/site/en/userGuide/search-query-get/reranking.md
+    source_image_url: https://milvus-docs.s3.us-west-2.amazonaws.com/assets/multi-vector-rerank.png
+    commit: 81f1caf8c4b61dfed85d40f21dc4e51a66df5ca4
+    source_code: 05 Источники/Originals/retrieval-fusion-2026-12-08/milvus-reranking-v25.md
+    source_code_sha256: d74666c4d2ae95430776d13be2320868c582088ea2d1b242de3b5c0d2eebecc0
+    source_asset: 00 Учебник/Assets/Figures/curated/retrieval-fusion-2026-12-08/milvus-multi-vector-rerank.png
+    source_asset_sha256: 6b5731a18daebf27cc6889574ea4a614b0228823571aa17f498fc4348c28bf70
+    sha256: 6b5731a18daebf27cc6889574ea4a614b0228823571aa17f498fc4348c28bf70
+    dimensions_px: [704, 744]
+    bytes: 36570
+    license: Apache-2.0
+    license_url: https://github.com/milvus-io/milvus-docs/blob/81f1caf8c4b61dfed85d40f21dc4e51a66df5ca4/LICENSE
+    license_evidence: 05 Источники/Originals/retrieval-fusion-2026-12-08/milvus-v25-LICENSE
+    license_evidence_sha256: 1ca3cba938dffe5efeb13d44bf5482f318342f78a636eeca69779214bbae6d4c
+    rights_evidence: https://github.com/milvus-io/milvus-docs/blob/81f1caf8c4b61dfed85d40f21dc4e51a66df5ca4/LICENSE
+    modifications: "None; full native documentation PNG."
+    derivation: source-png-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in: [ "00 Учебник/15 Embeddings, Retrieval и RAG/61 Retrieval — от BM25 до dense и hybrid.md" ]
+  - id: curated-nv-retriever-negative-scores-ba9750684d2f
+    asset: 00 Учебник/Assets/Figures/curated/embeddings-nv-retriever-2026-12-08/nv-retriever-negative-scores.png
+    title: "NV-Retriever: Naive Top-k and positive-aware score distributions (Figure 1, v1)"
+    author: Gabriel de Souza P. Moreira, Radek Osmulski, Mengyao Xu, Ronay Ak, Benedikt Schifferer, Even Oldridge
+    source_url: https://arxiv.org/html/2407.15831v1#S3.F1
+    source_image_url: https://arxiv.org/html/2407.15831v1/images/histograms_positive_x_negatives.png
+    source_asset: 00 Учебник/Assets/Figures/curated/embeddings-nv-retriever-2026-12-08/nv-retriever-negative-scores.png
+    source_asset_sha256: ba9750684d2f659ab6c8faf9f5fc33cd61b8799e616743cc010d70e8a3f83dd3
+    sha256: ba9750684d2f659ab6c8faf9f5fc33cd61b8799e616743cc010d70e8a3f83dd3
+    dimensions_px: [2596, 1210]
+    bytes: 273056
+    license: CC BY-NC-ND 4.0
+    license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+    license_evidence: 05 Источники/Originals/embeddings-nv-retriever-2026-12-08/arxiv-v1-abstract.html
+    license_evidence_sha256: f3cc37dfda823dc594398d04e299668d545ac0d0f7a9ea82eb5c02148fe8cab8
+    rights_evidence: https://arxiv.org/abs/2407.15831v1
+    modifications: "None; native complete PNG for this noncommercial textbook."
+    derivation: source-png-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in: [ "00 Учебник/15 Embeddings, Retrieval и RAG/60 Embeddings и metric learning.md" ]
+  - id: curated-olsson-induction-qk-ov-d613f07cb7f1
+    asset: 00 Учебник/Assets/Figures/curated/interpretability-induction-2026-12-08/olsson-induction-qk-ov.png
+    title: "Induction heads: key and query shifting (both panels and caption)"
+    author: Catherine Olsson et al.
+    source_url: https://arxiv.org/abs/2209.11895v1
+    source_image_url: https://arxiv.org/pdf/2209.11895v1#page=27
+    source_pdf_sha256: 9fa4a667e559431efac5bf1d9463f3b0005633e0b78f3ebbacfb901e4ed36e50
+    source_page: 27
+    sha256: d613f07cb7f171abbcbb7a3b2d41dcb88233d987e7599c9280c8859cf2c83ba0
+    dimensions_px: [1545, 945]
+    crop_px: [170, 255, 1545, 945]
+    render_dpi: 300
+    bytes: 262790
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/interpretability-induction-2026-12-08/arxiv-v1-abstract.html
+    license_evidence_sha256: 31b0871d08a81add37b7237fb5f8177f88747cf8fde5be013c6911868af3a429
+    rights_evidence: https://arxiv.org/abs/2209.11895v1
+    modifications: "Rasterized at 300 dpi; extracted the two complete panels and their printed caption. No labels or panels removed."
+    derivation: source-pdf-render
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in:
+      - 00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md
+      - en/00 Textbook/18 Evaluation and Methodology/59b Interpreting language models.md
+  - id: curated-evaluation-livecodebench-d765a6e12925
+    asset: 00 Учебник/Assets/Figures/curated/evaluation-livecodebench-2026-12-08/livecodebench-code-generation.png
+    title: "LiveCodeBench: Code generation by problem release month (Figure 1, left)"
+    author: Naman Jain, King Han, Alex Gu, Wen-Ding Li, Fanjia Yan, Tianjun Zhang, Sida I. Wang, Armando Solar-Lezama, Koushik Sen, Ion Stoica
+    source_url: https://arxiv.org/html/2403.07974v2#S1.F1
+    source_image_url: https://arxiv.org/html/2403.07974v2/figures/contamination_new/main_14_codegen_leetcode.png
+    source_asset: 00 Учебник/Assets/Figures/curated/evaluation-livecodebench-2026-12-08/livecodebench-code-generation.png
+    source_asset_sha256: d765a6e129253c6122bf74e62672ae762c79e72dcc7cdc2ed725797e2f5c7aee
+    sha256: d765a6e129253c6122bf74e62672ae762c79e72dcc7cdc2ed725797e2f5c7aee
+    dimensions_px: [1890, 1410]
+    bytes: 230147
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/evaluation-livecodebench-2026-12-08/arxiv-v2-abstract.html
+    license_evidence_sha256: 7f678d509fd5e87fd18921d8885c351e5643c730dd7257b43bcb206ad4d3a8f7
+    rights_evidence: https://arxiv.org/abs/2403.07974v2
+    modifications: "None; complete native PNG used for the left panel of Figure 1."
+    derivation: source-png-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in: [ "00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация.md" ]
+  - id: curated-evaluation-livecodebench-2b72c884c114
+    asset: 00 Учебник/Assets/Figures/curated/evaluation-livecodebench-2026-12-08/livecodebench-test-output.png
+    title: "LiveCodeBench: Test output prediction by problem release month (Figure 1, right)"
+    author: Naman Jain, King Han, Alex Gu, Wen-Ding Li, Fanjia Yan, Tianjun Zhang, Sida I. Wang, Armando Solar-Lezama, Koushik Sen, Ion Stoica
+    source_url: https://arxiv.org/html/2403.07974v2#S1.F1
+    source_image_url: https://arxiv.org/html/2403.07974v2/figures/contamination_new/main_14_testgen_leetcode.png
+    source_asset: 00 Учебник/Assets/Figures/curated/evaluation-livecodebench-2026-12-08/livecodebench-test-output.png
+    source_asset_sha256: 2b72c884c1145e84e63ddd49d40c7597780d8e200ff4f8b4948e9c50461a1d77
+    sha256: 2b72c884c1145e84e63ddd49d40c7597780d8e200ff4f8b4948e9c50461a1d77
+    dimensions_px: [1890, 1410]
+    bytes: 192445
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence: 05 Источники/Originals/evaluation-livecodebench-2026-12-08/arxiv-v2-abstract.html
+    license_evidence_sha256: 7f678d509fd5e87fd18921d8885c351e5643c730dd7257b43bcb206ad4d3a8f7
+    rights_evidence: https://arxiv.org/abs/2403.07974v2
+    modifications: "None; complete native PNG used for the right panel of Figure 1."
+    derivation: source-png-copy
+    metadata_status: verified
+    provenance_confirmation: source-license-verified
+    rights_status: source-license-verified
+    last_verified: "2026-12-08"
+    used_in: [ "00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация.md" ]
   - id: curated-ttc-adaptive-consistency-57bb98923974
     asset: 00 Учебник/Assets/Figures/curated/ttc-adaptive-consistency-2026-12-08/adaptive-consistency-stopping.png
     title: "Adaptive-Consistency — sampling and early stopping (Figure 1)"

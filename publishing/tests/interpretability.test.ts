@@ -35,10 +35,10 @@ describe.each(cases)('$route', ({route, output}) => {
   });
 
   it('preserves the original figures and localizes their descriptions', () => {
-    const figures = (s: string) => [...s.matchAll(/^!\[\[02 Areas\/ML & DL\/([^|]+)\|([^\]]+)\]\]/gm)]
+    const figures = (s: string) => [...s.matchAll(/^!\[\[(?:02 Areas\/ML & DL\/)?([^|]+)\|([^\]]+)\]\]/gm)]
       .map(m => m.slice(1));
     const a = figures(ru), b = figures(en);
-    expect(a).toHaveLength(4);
+    expect(a).toHaveLength(5);
     expect(b.map(([path]) => path)).toEqual(a.map(([path]) => path));
     for (const [i, [path, ruAlt]] of a.entries()) {
       expect(b[i][1]).not.toBe(ruAlt);
@@ -49,6 +49,42 @@ describe.each(cases)('$route', ({route, output}) => {
         expect(chapter).toContain(row.source_url);
         expect(chapter).toContain(row.source_image_url);
       }
+    }
+  });
+
+  it('distinguishes changing the attention scores from changing the values', () => {
+    const contribution = (scores: number[], values: number[]) => {
+      const weights = scores.map(s => Math.exp(s));
+      const total = weights.reduce((sum, w) => sum + w, 0);
+      return weights.reduce((sum, w, i) => sum + w / total * values[i], 0);
+    };
+    const scores = [0, 3, 0, 0], values = [0, 1, 0, 0];
+    expect(contribution(scores, values)).toBeCloseTo(0.87, 2);
+    expect(contribution([0, 0, 0, 0], values)).toBe(0.25);
+    expect(contribution(scores, [0, 0, 0, 0])).toBe(0);
+    expect(Math.exp(3) / (Math.exp(3) + 3)).toBeCloseTo(0.87, 2);
+    for (const chapter of [ru, en]) {
+      expect(chapter).toContain('$(0,3,0,0)$');
+      expect(chapter).toContain('$1/4$');
+    }
+  });
+
+  it('selects two decoder directions and preserves the reconstruction residual during ablation', () => {
+    const scores = [2, 0.1, 1, -1], k = 2;
+    const active = scores.map((v, i) => ({v, i})).sort((a, b) => b.v - a.v).slice(0, k);
+    const z = scores.map((_, i) => active.find(x => x.i === i)?.v ?? 0);
+    expect(z).toEqual([2, 0, 1, 0]);
+    const directions = [[0.5, 0, 0], [1, 0, 1], [0, 1, 0], [0, 0, 1]];
+    const decoded = [0, 1, 2].map(j => z.reduce((sum, value, i) => sum + value * directions[i][j], 0));
+    const original = [1, 1, 1];
+    const ablated = original.map((v, j) => v - z[0] * directions[0][j]);
+    const ablatedReconstruction = decoded.map((v, j) => v - z[0] * directions[0][j]);
+    expect(decoded).toEqual([1, 1, 0]);
+    expect(ablated).toEqual([0, 1, 1]);
+    expect(ablated.map((v, j) => v - ablatedReconstruction[j])).toEqual([0, 0, 1]);
+    for (const chapter of [ru, en]) {
+      expect(chapter).toContain('$z=(2,0,1,0)$');
+      expect(chapter).toContain('$2d_1+d_3=(1,1,0)$');
     }
   });
 });

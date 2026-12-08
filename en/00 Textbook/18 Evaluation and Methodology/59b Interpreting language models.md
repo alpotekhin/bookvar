@@ -7,10 +7,10 @@ locale: en
 source_language: en
 translation_of: "00 Учебник/18 Evaluation и методология/59b Интерпретируемость языковых моделей.md"
 translation_status: current
-canonical_revision: "55501d261a417c65393baf9a6fe60bc65181ab8c7587ae43f7f27f9338cd83a6"
-translation_reviewed: "2026-11-22"
-last_updated: 2026-11-22
-last_verified: 2026-11-22
+canonical_revision: "b2f9a55ad207cf1279d04bf2fa4d575e8d4281966d47be203e48bb5cb41a555c"
+translation_reviewed: "2026-12-08"
+last_updated: 2026-12-08
+last_verified: 2026-12-08
 reference_terms:
   - label: "Linear probes and memorization controls"
     anchor: interp-probe
@@ -29,17 +29,18 @@ primary_sources:
   - https://aclanthology.org/2025.emnlp-main.529/
   - https://arxiv.org/abs/2309.16042
   - https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html
+  - https://arxiv.org/abs/2209.11895v1
   - https://arxiv.org/abs/2406.04093v1
 previous: "[[00 Учебник/18 Evaluation и методология/59 Оценивание моделей и контаминация]]"
 next: "[[00 Учебник/15 Embeddings, Retrieval и RAG/60 Embeddings и metric learning]]"
 ---
 
-Finish the sentence *The key to the cabinets …*. The subject is
-singular, so we expect *is*, even though the closer noun, *cabinets*,
-is plural. Change *key* to *keys* and we expect *are*. We can score
-the model's answer by comparing two logits. To explain the answer,
-we need to find out where the model represents the subject's number
-and whether changing that representation changes the prediction.
+In *The key to the cabinets …*, the verb agrees with *key*, so *is*
+fits even though *cabinets* is closer. Change *key* to *keys* and
+*are* fits instead. Suppose the model ranks the correct verb higher
+in both cases. We can test where the subject's number is readable
+and whether replacing an activation changes the margin between the
+two verbs.
 
 Compare the same two next-token logits, $z_{\mathrm{is}}$ and
 $z_{\mathrm{are}}$, for both prefixes. Before running the experiment,
@@ -59,11 +60,11 @@ number, and train only $w$ and $b$ in $\sigma(w^\top h+b)$. If the
 classifier succeeds on held-out inputs, we know that this readout
 can recover subject number from $h$.
 
-The split matters. If the same nouns appear in both sets, the
-classifier may recognize the words instead of reading a feature
-that generalizes. Test it on unseen lemmas and on sentences where
-the nearest noun and the subject disagree in number. One sentence
-pair cannot distinguish these possibilities.
+If the same nouns appear in both sets, the classifier may learn
+to recognize `key`. Hold out whole lemmas to test whether that
+readout transfers to new words. Include both mismatch patterns:
+*The key to the cabinets …* and *The keys to the cabinet …*. A rule
+that agrees with the nearest noun picks the wrong verb in each case.
 
 Hewitt and Liang used a control task for part-of-speech probes.
 They sampled a random label for each word type and kept that label
@@ -76,8 +77,7 @@ percentage points, is their measure of *selectivity*.
 
 *John Hewitt and Percy Liang, [Designing and Interpreting Probes with Control Tasks](https://aclanthology.org/D19-1275/), [Figure 2](https://aclanthology.org/D19-1275.pdf#page=2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original plot, extracted without changes.*
 
-The curves approach each other at the right of the plot. One MLP
-in the paper reaches 97.3% on the real task and 92.8% on the control,
+One MLP in the paper reaches 97.3% on the real task and 92.8% on the control,
 a gap of 4.5 points. The linear probe reaches 97.2% and 71.2%,
 respectively, a gap of 26.0 points. Almost identical headline scores
 come with very different abilities to learn random word labels.
@@ -101,8 +101,8 @@ ordinary generation. An early layer might carry information in a
 direction that the final readout does not expose. Belrose and
 colleagues train a separate affine translator $A_\ell h_\ell+b_\ell$
 at each layer before applying the final readout. The *tuned lens*
-fits the decoder's final output distribution, not a label such as
-subject number. The decoder's weights stay fixed.
+uses the original decoder's next-token distribution as its target.
+The decoder stays frozen; only the translator's weights are updated.
 
 ![[02 Areas/ML & DL/00 Учебник/Assets/Figures/curated/interpretability-2026-11-22/belrose-tuned-lens-fig2.png|Belrose and colleagues show a dotted path from intermediate state h1 through a learned translator to the vocabulary readout, bypassing the remaining decoder blocks.]]
 
@@ -177,35 +177,68 @@ for the intervention.
 
 ## Testing a circuit: induction heads
 
-Consider a sequence $A,B,\ldots,A$ in which the model gives
-$B$ a higher logit after the last $A$. A two-head circuit can
-produce this effect. At the position of the first $B$, one head
-writes information about the previous token, $A$, into the hidden
-state. At the second $A$, another head uses that information to
-find the earlier $B$ position and reads information about $B$ from
-its value. The causal mask allows both heads to use only preceding
-or current positions.
+Consider the prefix $A,B,C,A$. An induction head can raise the
+logit for $B$ because $B$ followed $A$ earlier in the prefix.
+Matching token identities directly would find the earlier $A$.
+The head needs to read from the position after it.
 
-An attention weight alone cannot tell us what is transferred
-through the value and output projections or how that affects
-the logit for $B$. In the small models examined by Olsson and
-colleagues, analyses of the weights and interventions helped
-test the proposed computation. If disabling the proposed
-connection removes the effect on repeated patterns, that is
-evidence for the circuit under test. It does not explain every
-form of in-context learning.
+In a two-layer circuit, a head in the first layer writes information
+about the previous token into the residual stream at each position
+after the first. The state at $B$ now carries information about both
+the current $B$ and the earlier $A$. The second head reads the
+previous token into its key and the current token into its value.
+The query from the last $A$ matches the key at $B$, then reads
+information about $B$ from that position's value.
+The query–key dot product (QK) determines the attention score.
+The value and output projections (OV) determine what the head
+adds to the residual stream at the resulting weight.
+
+<a id="interp-induction-qk-ov"></a>
+
+![[00 Учебник/Assets/Figures/curated/interpretability-induction-2026-12-08/olsson-induction-qk-ov.png|Two diagrams from Olsson and colleagues trace a query from a later word fragment, a key at an earlier position, the value transfer, and the change in the continuation's logit.]]
+
+*Catherine Olsson et al., [In-context Learning and Induction Heads, v1, p. 25](https://arxiv.org/pdf/2209.11895v1#page=27),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Both panels and the original caption are intact; only the surrounding page text was removed.*
+
+In the top panel, the later `Pot` supplies the query in teal. The key
+at the earlier `ters` carries information from the preceding `Pot`
+via the green path. The red line shows the value transfer; violet
+marks the effect on the logit for `ters` after the later `Pot`.
+The lower panel shows a richer query that also takes information
+from the previous token.
+
+Suppose the last $A$ gives attention scores $(0,3,0,0)$ to the
+four positions $A,B,C,A$. The weight on $B$ is then
+$e^3/(e^3+3)\approx0.87$. If the transformed value at $B$ would add
+one unit to the $B$ logit at full weight, it adds $0.87$ here.
+Zero only the matching score and the weight drops to $1/4$.
+Zero the value instead and the weight stays at $0.87$, but its
+contribution to the $B$ logit disappears. These scores and values
+are for a toy head, not measurements from a trained model.
+
+Olsson and colleagues compared weight analyses with ablation results
+in small models. Testing on repeated random tokens helps separate
+copying from remembered phrases. It does not show that the same
+circuit explains every form of in-context learning.
 
 <a id="interp-sae"></a>
 
 ## A sparse dictionary of directions
 
-We should not expect each coordinate of a hidden state to stand
-for one concept. A *sparse autoencoder* (SAE) reconstructs the
-activation as $\hat h=b+\sum_j z_j d_j$. The $d_j$ are learned
-decoder directions; the encoder supplies the coefficients $z_j$.
-There can be more directions than dimensions in $h$. A TopK
-encoder keeps only the $k$ highest scores for each input and
-zeros the other coefficients.
+A *sparse autoencoder* (SAE) learns to reconstruct saved activations
+from a frozen language model. Its encoder scores a set of directions
+for each $h$. A TopK encoder keeps the $k$ highest scores and sets
+the other coefficients to zero. The decoder adds the chosen
+directions with those weights: $\hat h=b+\sum_j z_j d_j$. The dictionary
+can have more directions than $h$ has dimensions, even though each
+activation uses at most $k$ of them.
+
+Given scores $(2,0.1,1,-1)$ and $k=2$, the encoder returns
+$z=(2,0,1,0)$. With $b=0$, $d_1=(0.5,0,0)$, and $d_3=(0,1,0)$,
+the decoder returns $2d_1+d_3=(1,1,0)$. The training signal is
+the error against the saved activation. It needs no labels such
+as “singular subject.”
 
 Return to $h=(1,1,1)$. Replacing it with $(1,1,0)$ loses the
 third coordinate and leaves $m=2$. The reconstruction $(0,1,1)$
@@ -258,14 +291,13 @@ not tell us whether a single direction has a useful description.
 
 *Leo Gao et al., [Scaling and evaluating sparse autoencoders, v1](https://arxiv.org/abs/2406.04093v1), [Figure 5(b)](https://arxiv.org/pdf/2406.04093v1#page=5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Right panel extracted with axes and legend intact.*
 
-To investigate one direction, inspect examples that give it a
-large coefficient, then look for inputs that could disprove your
-interpretation. Subtract its contribution $z_j d_j$ from the
-original activation, leaving the reconstruction residual in place.
-Measure what happens to the prediction. A plausible label for the
-direction is a hypothesis this test can help check. The next
-chapter uses vectors for a different purpose: comparing queries
-with documents.
+A direction that activates strongly on *keys* and *cabinets* might
+track plurality. Test it on *The key to the cabinets …* to see whether
+it affects agreement with the subject or merely tracks a plural noun.
+To measure the effect of removing that direction, subtract $z_j d_j$
+from the original $h$. This preserves the residual $h-\hat h$.
+Subtracting from $\hat h$ instead would mix the ablation with the
+effect of replacing the activation by its reconstruction.
 
 ## Sources
 

@@ -7,6 +7,7 @@ All vectors and queries used for algorithm checks are synthetic.
 from __future__ import annotations
 
 from collections import Counter
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -178,6 +179,18 @@ def main():
     assert shortened == ['B', 'A', 'C']
     assert set(shortened[:2]) & needed == {'A'}
     counts['atlas_evidence_coverage_and_fusion_cutoff'] = 6
+    for c in (Fraction(1, 10), Fraction(1), Fraction(10), Fraction(60), Fraction(1000)):
+        # A has a single first place. B's two second places win for c > 0.
+        difference = 2 / (c + 2) - 1 / (c + 1)
+        assert difference == c / ((c + 1) * (c + 2)) > 0
+        assert [doc for doc, _ in rrf([lexical, dense], c=float(c))][:2] == ['C', 'B']
+    assert [doc for doc, _ in rrf([lexical, dense], c=0)][:2] == ['C', 'A']
+    by_subquery = [['A', 'B'], ['C', 'D']]
+    allocated = [docs[0] for docs in by_subquery]
+    assert len(allocated) == len(atlas[:2]) == 2
+    assert set(allocated) & needed == needed
+    assert set(atlas[:2]) & needed == {'C'}
+    counts['rank_constant_and_subquery_coverage_at_equal_budget'] = 9
     assert rrf([['A'], ['B']], weights=[0, 2]) == [('B', 2 / 61)]
     assert rrf([[], []]) == []
     assert rrf([['B'], ['A']]) == [('A', 1 / 61), ('B', 1 / 61)]
@@ -241,13 +254,26 @@ def main():
                     '7-обновления-и-версии-индекса', '8-диагностика-retrieval',
                     'источники-и-дальнейшее-чтение']:
         assert page.find(id=heading), heading
-    assert len(article.select('img')) == 8 and len(article.select('pre')) == 7
+    assert len(article.select('img')) == 9 and len(article.select('pre')) == 7
     assert not article.select('.katex-error') and len(article.select('.katex-display')) == 8
     assert len(page.select('[data-figure-viewer]')) == 1
     assert not article.select('[data-figure-viewer]')
     assert article.select_one('a[href$="/textbook/retrieval/embeddings-metric-learning/"]')
     assert article.select_one('a[href$="/textbook/retrieval/reranking/"]')
     counts['built_anchors_math_images_code_and_viewer'] = 17
+    assert article.find(id='ret-three-limits') and article.find(id='ret-evidence-budget')
+    source = ROOT / '05 Источники/Originals/retrieval-fusion-2026-12-08'
+    image = ROOT / '00 Учебник/Assets/Figures/curated/retrieval-fusion-2026-12-08/milvus-multi-vector-rerank.png'
+    assert digest(image) == '6b5731a18daebf27cc6889574ea4a614b0228823571aa17f498fc4348c28bf70'
+    assert digest(source / 'milvus-reranking-v25.md') == 'd74666c4d2ae95430776d13be2320868c582088ea2d1b242de3b5c0d2eebecc0'
+    assert '![Multi Vector Rerank](../../../../assets/multi-vector-rerank.png)' in (
+        source / 'milvus-reranking-v25.md').read_text()
+    assert (source / 'milvus-v25-LICENSE').read_bytes() == (
+        ROOT / 'site/public/licenses/milvus-docs-9acdc999-Apache-2.0.txt').read_bytes()
+    with Image.open(image) as original:
+        original.verify()
+        assert original.size == (704, 744)
+    counts['milvus_fusion_figure_source_rights_and_anchors'] = 5
     print(json.dumps({'chapter_sha256': digest(CHAPTER), 'faiss_version': faiss.__version__,
                       'case_groups': counts, 'case_groups_total': sum(counts.values()),
                       'scope': 'synthetic arithmetic, real Faiss API, frozen sources and built HTML; no model benchmark'},

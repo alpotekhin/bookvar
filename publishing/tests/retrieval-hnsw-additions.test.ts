@@ -50,8 +50,11 @@ describe('retrieval explanation and HNSW base-layer reasoning',()=>{
   });
   it('preserves original figure bytes, clarifies the HNSW caption and pins source fixtures',()=>{
     const assets=YAML.parse(read('05 Источники/asset-registry.yml')).assets,figures=images(body);
-    expect(figures).toHaveLength(8);
-    expect(figures.map(m=>m[1])).toEqual(images(old).map(m=>m[1]));
+    const newDiagram='00 Учебник/Assets/Figures/curated/retrieval-fusion-2026-12-08/milvus-multi-vector-rerank.png';
+    const undisturbed=figures.map(m=>m[1]).filter(path=>path!==newDiagram);
+    expect(figures).toHaveLength(9);
+    expect(figures.map(m=>m[1])).toContain(newDiagram);
+    expect(undisturbed).toEqual(images(old).map(m=>m[1]));
     for(const f of figures){
       expect(f[2]?.trim()).toBeTruthy();
       const a=assets.find((a:any)=>a.asset===f[1]);
